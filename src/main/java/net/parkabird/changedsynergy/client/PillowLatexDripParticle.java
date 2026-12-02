@@ -30,6 +30,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import net.parkabird.changedsynergy.block.TrappedPillowBlock;
 
@@ -125,7 +126,8 @@ public final class PillowLatexDripParticle extends LatexParticle {
         double worldX = pos.getX() + 0.5D + localPos.x();
         double worldZ = pos.getZ() + 0.5D + localPos.z();
         double worldY = pos.getY() + Mth.lerp(random.nextDouble(), 0.09D, 0.27D);
-        Vector3f normal = new Vector3f(nx, 0.0F, nz).rotateY(yawRad).normalize();
+        // Upward rim bevel normal matches beaded latex droplets clinging to the pillow edge instead of shading sideways into shadow.
+        Vector3f normal = new Vector3f(nx, 0.85F, nz).rotateY(yawRad).normalize();
 
         int maxTicksAttached = Mth.nextInt(random, 60, 220);
         engine.addParticle(new LatexParticleProvider<PillowLatexDripParticle>() {
@@ -308,9 +310,17 @@ public final class PillowLatexDripParticle extends LatexParticle {
         int light = level.isLoaded(lightPos) ? LevelRenderer.getLightColor(level, lightPos) : 0;
 
         if (Changed.config.client.renderDripParticlesWithNormal.get()) {
-            Vector3f viewNormal = attached
-                    ? camera.rotation().transformInverse(surfaceNormal, new Vector3f())
-                    : new Vector3f(0.0F, 0.0F, 1.0F);
+            // LevelRenderer transforms world normals into view space via rotateX(xRot) * rotateY(yRot + 180).
+            // camera.rotation().transformInverse omits the 180 Y offset and inverts pitch, plunging attached drops into ambient shadow.
+            Vector3f viewNormal;
+            if (attached) {
+                Quaternionf worldToView = new Quaternionf()
+                        .rotateX(camera.getXRot() * Mth.DEG_TO_RAD)
+                        .rotateY((camera.getYRot() + 180.0F) * Mth.DEG_TO_RAD);
+                viewNormal = worldToView.transform(surfaceNormal, new Vector3f()).normalize();
+            } else {
+                viewNormal = new Vector3f(0.0F, 0.0F, 1.0F);
+            }
             float nx = viewNormal.x();
             float ny = viewNormal.y();
             float nz = viewNormal.z();

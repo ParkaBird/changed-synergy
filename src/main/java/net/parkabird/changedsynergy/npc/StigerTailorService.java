@@ -80,7 +80,6 @@ public final class StigerTailorService {
     private static final int HUMAN_GRAB_PULSES = 4; // 4 pulses (~3.6s) to fill tolerance cleanly
     private static final int HUMAN_GRAB_TOTAL_TICKS = HUMAN_GRAB_PULSE_TICKS * HUMAN_GRAB_PULSES;
     private static final int SECONDARY_GRAB_TICKS = 106; // aligns with AddonSecondaryGrabGoal.SECONDARY_HOLD_TICKS
-    private static final int SECONDARY_GRAB_PULSE_TICKS = 20;
 
     private static final Map<UUID, ActiveSequence> ACTIVE = new HashMap<>();
 
@@ -835,11 +834,7 @@ public final class StigerTailorService {
             }
 
             if (seq.secondaryHold) {
-                // Already-transfurred player: align with secondary transfur hold pacing (106 ticks).
-                if (seq.ticks % SECONDARY_GRAB_PULSE_TICKS == 0) {
-                    ChangedSounds.broadcastSound(npc, ChangedSounds.TRANSFUR_HURT, 0.8F, 1.0F);
-                    player.level().broadcastEntityEvent(player, (byte) 2);
-                }
+                // Already-transfurred player: align with secondary transfur hold pacing (106 ticks, no transfur hurt pulses).
                 if (seq.ticks >= seq.holdTargetTicks) {
                     completeSequence(npc, player, seq);
                 }

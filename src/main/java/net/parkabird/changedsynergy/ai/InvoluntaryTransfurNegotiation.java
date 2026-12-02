@@ -2342,6 +2342,7 @@ public final class InvoluntaryTransfurNegotiation {
         CreatureCommunityData.bind(released);
         String storyNpcKey = claim.getString(STORY_NPC_KEY);
         CompoundTag npcRecord = null;
+        UUID previousActor = null;
         if (!storyNpcKey.isEmpty()) {
             var npcStore = net.parkabird.changedsynergy.npc.StoryNpcData.get(player.server);
             npcRecord = npcStore.records.get(storyNpcKey);
@@ -2350,9 +2351,19 @@ public final class InvoluntaryTransfurNegotiation {
                 npcTag.putInt("Generation", npcRecord.getInt("Generation"));
                 npcTag.putString("Key", storyNpcKey);
                 released.getPersistentData().put(net.parkabird.changedsynergy.npc.StoryNpcService.DATA, npcTag);
+                // Update Actor BEFORE addFreshEntity so StoryNpcService.join accepts this restored Story NPC.
+                previousActor = npcRecord.hasUUID("Actor") ? npcRecord.getUUID("Actor") : null;
+                npcRecord.putUUID("Actor", released.getUUID());
             }
         }
         if (!player.serverLevel().addFreshEntity(released)) {
+            if (npcRecord != null) {
+                if (previousActor != null) {
+                    npcRecord.putUUID("Actor", previousActor);
+                } else {
+                    npcRecord.remove("Actor");
+                }
+            }
             released.discard();
             return null;
         }

@@ -8,6 +8,7 @@ import net.parkabird.changedsynergy.event.HuntAIEvents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /** Stable lateral bursts make armed-player pursuit less like a straight line. */
@@ -39,7 +40,8 @@ public final class FirearmEvasionGoal extends Goal {
                 || !HuntAIEvents.isEligibleHunter(mob)
                 || !HuntAIEvents.isHostilePlayerRelation(mob, player)
                 || !FirearmCompat.isHoldingFirearm(player)
-                || !mob.hasLineOfSight(player)) {
+                || !mob.hasLineOfSight(player)
+                || !isThreatAimingAtMob(player)) {
             return false;
         }
         double distance = mob.distanceToSqr(player);
@@ -61,7 +63,36 @@ public final class FirearmEvasionGoal extends Goal {
                 && !mob.getNavigation().isDone()
                 && !mob.isInWaterOrBubble()
                 && !CreatureGrabService.isGrabberBusy(mob)
-                && FirearmCompat.isHoldingFirearm(threat);
+                && FirearmCompat.isHoldingFirearm(threat)
+                && mob.hasLineOfSight(threat)
+                && isThreatAimingAtMob(threat);
+    }
+
+    private boolean isThreatAimingAtMob(ServerPlayer player) {
+        return !FirearmCompat.isReloadingFirearm(player)
+                && isAimedAt(player.getEyePosition(), player.getLookAngle(), mob.getBoundingBox());
+    }
+
+    static boolean isAimedAt(Vec3 eyePosition, Vec3 lookDirection, AABB targetBox) {
+        if (eyePosition == null || lookDirection == null || targetBox == null) {
+            return false;
+        }
+        double lookLenSqr = lookDirection.lengthSqr();
+        if (lookLenSqr < 1.0E-6D) {
+            return false;
+        }
+        Vec3 toTarget = targetBox.getCenter().subtract(eyePosition);
+        double distSqr = toTarget.lengthSqr();
+        if (distSqr < 1.0E-4D) {
+            return true;
+        }
+        double dist = Math.sqrt(distSqr);
+        Vec3 lookNorm = lookDirection.scale(1.0D / Math.sqrt(lookLenSqr));
+        Vec3 dirNorm = toTarget.scale(1.0D / dist);
+        double targetRadius = Math.max(targetBox.getXsize(), targetBox.getYsize()) * 0.5D;
+        double halfAngle = Math.min(Math.toRadians(35.0D),
+                Math.toRadians(22.0D) + Math.atan2(targetRadius, dist));
+        return lookNorm.dot(dirNorm) >= Math.cos(halfAngle);
     }
 
     @Override
@@ -83,6 +114,10 @@ public final class FirearmEvasionGoal extends Goal {
 
     @Override
     public void stop() {
+        if (dodgeTicks > 0) {
+            // Stop lateral evasion path immediately when the player reloads or looks away so pursuit resumes cleanly.
+            mob.getNavigation().stop();
+        }
         int baseCooldown = 28 + mob.getRandom().nextInt(22);
         nextDodgeTick = mob.tickCount + Math.max(12, (int)Math.round(
                 baseCooldown * CreaturePersonality.firearmEvasionCooldownMultiplier(mob)));

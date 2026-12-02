@@ -27,5 +27,6 @@ Changes since **1.1.5-Beta.2-hotfix.2**.
 
 ### AI, Compatibility, and Fixes
 
-* **Grab Transfur Progress & Visual Stability**: Fixed scripted grab transfur progress resetting between pulses and prevented partial transfur overlays from retreating or inheriting nearby bystanders' colors.
+* **Grab Transfur Progress, Hold Audio, & Story NPC Release**: Fixed scripted grab transfur progress resetting between pulses, prevented partial transfur overlays from retreating or inheriting nearby bystanders' colors, removed erroneous `TRANSFUR_HURT` sound pulses while holding already-transfurred players, and fixed Stiger Tailor player-control absorption release failing with false space-too-tight delays.
+* **Firearm Evasion & Pillow Drip Shading**: Creatures now resume direct pursuit instead of strafing when a firearm-wielding player is reloading (TACZ / Superb Warfare) or aiming away, and fixed Trapped Pillow clinging latex drips shading darker before detaching.
 * **Pursuit, Navigation & Companions**: Fixed pursuit flickering/stalling against wrapped players, generalized 2-block crouch passage navigation, fixed follower hazard rescue/disembarkation and native Shift + empty-hand pet interaction, added 3D Skin Layers first-person arm sync, and hardened `/untf` bonded-suit separation and structure/NPC persistence.

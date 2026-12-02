@@ -30,10 +30,15 @@ public final class FirearmCompat {
     private static Method taczGunGetter;
     private static Method taczOperatorFromLivingEntity;
     private static Method taczOperatorGetCacheProperty;
+    private static Method taczOperatorGetSynReloadState;
+    private static Method taczReloadStateGetStateType;
+    private static Method taczReloadStateTypeIsReloading;
     private static Method taczCacheGetByName;
     private static Method fastutilPairLeft;
     private static Method fastutilPairRight;
     private static Method superbGetData;
+    private static Method superbGunDataFrom;
+    private static Method superbGunDataReloading;
     private static Method superbIsBarrelSilenced;
     private static Field superbAttachments;
     private static Method superbAttachmentGet;
@@ -67,6 +72,7 @@ public final class FirearmCompat {
         }
         registered = true;
         if (ModList.get().isLoaded(TACZ)) {
+            initializeTaczReloadAccess(FirearmCompat.class.getClassLoader());
             registerShootEvent(
                     TACZ,
                     "com.tacz.guns.api.event.common.GunShootEvent",
@@ -86,12 +92,45 @@ public final class FirearmCompat {
                     "getShooter");
         }
         if (ModList.get().isLoaded(SUPERB_WARFARE)) {
+            initializeSuperbReloadAccess(FirearmCompat.class.getClassLoader());
             registerShootEvent(
                     SUPERB_WARFARE,
                     "com.atsuishio.superbwarfare.api.event.ShootEvent$Post",
                     "com.atsuishio.superbwarfare.item.gun.GunItem",
                     null);
         }
+    }
+
+    public static boolean isReloadingFirearm(LivingEntity entity) {
+        if (entity == null) {
+            return false;
+        }
+        try {
+            if (taczOperatorFromLivingEntity != null
+                    && taczOperatorGetSynReloadState != null
+                    && taczReloadStateGetStateType != null
+                    && taczReloadStateTypeIsReloading != null) {
+                Object operator = taczOperatorFromLivingEntity.invoke(null, entity);
+                Object reloadState = operator == null ? null : taczOperatorGetSynReloadState.invoke(operator);
+                Object stateType = reloadState == null ? null : taczReloadStateGetStateType.invoke(reloadState);
+                if (stateType != null && Boolean.TRUE.equals(taczReloadStateTypeIsReloading.invoke(stateType))) {
+                    return true;
+                }
+            }
+            if (superbGunItem != null && superbGunDataFrom != null && superbGunDataReloading != null) {
+                for (ItemStack stack : new ItemStack[]{entity.getMainHandItem(), entity.getOffhandItem()}) {
+                    if (!stack.isEmpty() && superbGunItem.isInstance(stack.getItem())) {
+                        Object data = superbGunDataFrom.invoke(null, stack);
+                        if (data != null && Boolean.TRUE.equals(superbGunDataReloading.invoke(data))) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException exception) {
+            ChangedSynergyMod.LOGGER.debug("Optional firearm reload recognition failed", exception);
+        }
+        return false;
     }
 
     public static boolean isHoldingFirearm(LivingEntity entity) {
@@ -182,6 +221,37 @@ public final class FirearmCompat {
         taczCacheGetByName = cacheClass.getMethod("getCache", String.class);
         fastutilPairLeft = pairClass.getMethod("left");
         fastutilPairRight = pairClass.getMethod("right");
+    }
+
+    private static void initializeTaczReloadAccess(ClassLoader loader) {
+        try {
+            Class<?> operatorClass = Class.forName(
+                    "com.tacz.guns.api.entity.IGunOperator", false, loader);
+            Class<?> reloadStateClass = Class.forName(
+                    "com.tacz.guns.api.entity.ReloadState", false, loader);
+            Class<?> stateTypeClass = Class.forName(
+                    "com.tacz.guns.api.entity.ReloadState$StateType", false, loader);
+            if (taczOperatorFromLivingEntity == null) {
+                taczOperatorFromLivingEntity =
+                        operatorClass.getMethod("fromLivingEntity", LivingEntity.class);
+            }
+            taczOperatorGetSynReloadState = operatorClass.getMethod("getSynReloadState");
+            taczReloadStateGetStateType = reloadStateClass.getMethod("getStateType");
+            taczReloadStateTypeIsReloading = stateTypeClass.getMethod("isReloading");
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException exception) {
+            ChangedSynergyMod.LOGGER.debug("Optional TACZ reload check unavailable", exception);
+        }
+    }
+
+    private static void initializeSuperbReloadAccess(ClassLoader loader) {
+        try {
+            Class<?> gunDataClass = Class.forName(
+                    "com.atsuishio.superbwarfare.data.gun.GunData", false, loader);
+            superbGunDataFrom = gunDataClass.getMethod("from", ItemStack.class);
+            superbGunDataReloading = gunDataClass.getMethod("reloading");
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException exception) {
+            ChangedSynergyMod.LOGGER.debug("Optional Superb Warfare reload check unavailable", exception);
+        }
     }
 
     private static void registerControlEvent(
