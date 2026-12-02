@@ -85,14 +85,22 @@ public abstract class TakeoverGrabMixin implements net.parkabird.changedsynergy.
                 && TakeoverService.allowsNativeRelease(carrier);
     }
 
+    @Unique
+    private boolean changedSynergy$lockedStigerHold() {
+        GrabEntityAbilityInstance grab = (GrabEntityAbilityInstance)(Object)this;
+        if (grab.entity == null || grab.grabbedEntity == null) {
+            return false;
+        }
+        return grab.entity.getLevel().isClientSide()
+                ? net.parkabird.changedsynergy.network.FriendlySocialHugState.isLocked(
+                        grab.entity.getEntity().getId(), grab.grabbedEntity.getId())
+                : net.parkabird.changedsynergy.npc.StigerTailorService.isLockedHold(grab);
+    }
+
     @Inject(method = "handleEscape()V", at = @At("HEAD"), cancellable = true, require = 1)
     private void changedSynergy$blockNativeEscape(CallbackInfo callback) {
         GrabEntityAbilityInstance grab = (GrabEntityAbilityInstance)(Object)this;
-        boolean lockedStiger = grab.entity.getLevel().isClientSide()
-                ? grab.grabbedEntity != null && net.parkabird.changedsynergy.network.FriendlySocialHugState.isLocked(
-                        grab.entity.getEntity().getId(), grab.grabbedEntity.getId())
-                : net.parkabird.changedsynergy.npc.StigerTailorService.isLockedHold(grab);
-        if (changedSynergy$takeoverLocked() || lockedStiger) {
+        if (changedSynergy$takeoverLocked() || changedSynergy$lockedStigerHold()) {
             grab.currentEscapeKey = null;
             grab.lastEscapeKey = null;
             grab.ticksUnpressed = 0;
@@ -117,7 +125,7 @@ public abstract class TakeoverGrabMixin implements net.parkabird.changedsynergy.
             @At(value = "FIELD", target = "Lnet/ltxprogrammer/changed/ability/GrabEntityAbilityInstance;useDown:Z", opcode = 180)
     }, require = 1)
     private void changedSynergy$clearNativeInputs(CallbackInfo callback) {
-        if (changedSynergy$takeoverLocked()) {
+        if (changedSynergy$takeoverLocked() || changedSynergy$lockedStigerHold()) {
             GrabEntityAbilityInstance grab = (GrabEntityAbilityInstance)(Object)this;
             grab.attackDown = false;
             grab.useDown = false;
@@ -131,7 +139,7 @@ public abstract class TakeoverGrabMixin implements net.parkabird.changedsynergy.
             at = @At("HEAD"), cancellable = true, require = 1)
     private void changedSynergy$blockNativeAssimilation(
             CallbackInfoReturnable<LatexAssimilationDecision<?>> callback) {
-        if (changedSynergy$takeoverLocked()) {
+        if (changedSynergy$takeoverLocked() || changedSynergy$lockedStigerHold()) {
             callback.setReturnValue(null);
         }
     }

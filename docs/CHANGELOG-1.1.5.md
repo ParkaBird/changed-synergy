@@ -1,9 +1,10 @@
 # Changed: Synergy 1.1.5
 
-Release notes for the 1.1.5 series. The current preview is **1.1.5-Beta.3-pre.4**.
+Release notes for the 1.1.5 series. The current release is **1.1.5-Beta.3**.
 
 | Version | Release notes |
 | --- | --- |
+| [Beta.3](CHANGELOG-1.1.5-Beta.3.md) | Full Beta.3 release: new species, communities, Stiger Tailor NPC, Trapped Pillows, player-hug creature dialogue, grab progress/visual fixes and companion/AI updates |
 | [Beta.3-pre.4](CHANGELOG-1.1.5-Beta.3-pre.4.md) | Latex Cervine Fusion Taur, 16-color Trapped Pillows, Stiger Tailor story NPC & fatal absorption, pursuit atonement (256 weight), non-player bonded revival, friendly/chase-hug escalation and audit fixes |
 | [Beta.3-pre.3](CHANGELOG-1.1.5-Beta.3-pre.3.md) | The Burrow & The Shoal communities, Latex Manuls & Gray Foxes, Burrow Shawl, Stiger Hut, placeable Dark Latex Mask block, optional FD structure split and pursuit/AI fixes |
 | [Beta.3-pre.1](CHANGELOG-1.1.5-Beta.3-pre.1.md) | Latex Spidtaur, Partial Pure White Latex Wolf, Lush Cabin and Caretaker, Build mode, companion safety fixes and 3D Skin Layers sync |

@@ -38,6 +38,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.DistExecutor;
 import net.parkabird.changedsynergy.client.PillowLatexDripParticle;
+import net.parkabird.changedsynergy.event.TransfurVisualEvents;
 import net.parkabird.changedsynergy.init.ChangedSynergyBlockEntities;
 import net.parkabird.changedsynergy.init.ChangedSynergyItems;
 
@@ -47,7 +48,8 @@ import net.parkabird.changedsynergy.init.ChangedSynergyItems;
  * normal Changed pillow once transfur finishes.
  */
 public final class TrappedPillowBlockEntity extends PillowBlockEntity {
-    private static final float TRANSFUR_DAMAGE_PER_PULSE = 4.0F;
+    /** Matches Changed's AbstractPuddle transfur damage per pulse (6.0F). */
+    private static final float TRANSFUR_DAMAGE_PER_PULSE = 6.0F;
 
     @Nullable
     private DyeColor colorOverride;
@@ -193,6 +195,7 @@ public final class TrappedPillowBlockEntity extends PillowBlockEntity {
             return;
         }
 
+        TransfurVisualEvents.applyVisual(player, null, variant);
         boolean transfurred = ProcessTransfur.progressTransfur(
                 player,
                 LatexAssimilationDecision.fromBlockOrItem(

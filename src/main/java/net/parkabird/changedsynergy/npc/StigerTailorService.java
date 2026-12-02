@@ -23,6 +23,7 @@ import net.ltxprogrammer.changed.network.packet.GrabEntityPacket;
 import net.ltxprogrammer.changed.network.packet.GrabEntityPacket.GrabType;
 import net.ltxprogrammer.changed.network.packet.SyncTransfurPacket;
 import net.ltxprogrammer.changed.process.ProcessTransfur;
+import net.ltxprogrammer.changed.process.TransfurEvents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -33,6 +34,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -132,6 +134,19 @@ public final class StigerTailorService {
 
         public static boolean isHighFamiliarity(int familiarity) {
             return familiarity >= HIGH_FAMILIARITY_THRESHOLD;
+        }
+
+        public static float nextHumanGrabProgress(
+                float current,
+                float tolerance,
+                int pulseIndex,
+                int totalPulses) {
+            float safeTolerance = Math.max(1.0F, tolerance);
+            int safeTotal = Math.max(1, totalPulses);
+            int clampedPulse = Math.max(1, Math.min(safeTotal, pulseIndex));
+            float pulseStep = safeTolerance / (float) safeTotal;
+            float targetFloor = safeTolerance * ((float) clampedPulse / (float) safeTotal);
+            return Math.min(safeTolerance, Math.max(current + pulseStep, targetFloor));
         }
     }
 
@@ -547,6 +562,26 @@ public final class StigerTailorService {
         return seq != null && seq.mode != SequenceMode.HUG_TO_TAKEOVER;
     }
 
+    public static boolean isHumanTransfurHold(@Nullable Player player) {
+        if (player == null) {
+            return false;
+        }
+        ActiveSequence seq = ACTIVE.get(player.getUUID());
+        return seq != null
+                && seq.phase == SequencePhase.HOLDING
+                && seq.mode != SequenceMode.HUG_TO_TAKEOVER
+                && !seq.secondaryHold;
+    }
+
+    @SubscribeEvent
+    public static void onTickPlayerTransfurProgress(TransfurEvents.TickPlayerTransfurProgressEvent event) {
+        if (!event.getPlayer().level().isClientSide()
+                && event.getDeltaProgress() < 0.0F
+                && isHumanTransfurHold(event.getPlayer())) {
+            event.setDeltaProgress(0.0F);
+        }
+    }
+
     public static boolean startSequence(ChangedEntity npc, ServerPlayer player, SequenceMode mode) {
         return startSequence(npc, player, mode, null);
     }
@@ -642,8 +677,9 @@ public final class StigerTailorService {
 
         ((GrabAbilityTick) ability).changedSynergy$tickHoldIfNeeded();
         ChangedSounds.broadcastSound(npc, ChangedSounds.LATEX_GRAB_ENTITY, 0.85F, friendlyHug ? 1.12F : 1.0F);
-        if (!friendlyHug && !secondaryHold && npc.getSelfVariant() != null) {
-            TransfurVisualEvents.applyVisual(player, npc, npc.getSelfVariant());
+        if (!friendlyHug && !secondaryHold) {
+            // Reset Changed's transfur-decay timer (matches AssimilationBehavior.stepAssimilate) without tagging an attacker.
+            player.setLastHurtByMob(null);
         }
         return true;
     }
@@ -810,13 +846,14 @@ public final class StigerTailorService {
                 continue;
             }
 
-            // Human player: align with normal latex grab damage pulse cadence & species primary goo color.
+            // Human player: keep Changed's decay timer fresh every tick, advance monotonically, and stamp visual color right before setting progress.
+            player.setLastHurtByMob(null);
             if (seq.ticks % HUMAN_GRAB_PULSE_TICKS == 0) {
                 TransfurVariant<?> variant = npc.getSelfVariant();
                 float tolerance = (float) Math.max(1.0D, ProcessTransfur.getEntityTransfurTolerance(player));
-                float pulseStep = tolerance / (float) HUMAN_GRAB_PULSES;
+                int pulseIndex = Math.min(HUMAN_GRAB_PULSES, seq.ticks / HUMAN_GRAB_PULSE_TICKS);
                 float current = ProcessTransfur.getPlayerTransfurProgress(player);
-                float next = Math.min(tolerance, current + pulseStep);
+                float next = Rules.nextHumanGrabProgress(current, tolerance, pulseIndex, HUMAN_GRAB_PULSES);
                 if (variant != null) {
                     TransfurVisualEvents.applyVisual(player, npc, variant);
                 }

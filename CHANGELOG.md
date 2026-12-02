@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.5-Beta.3
+
+Full **1.1.5-Beta.3** release (consolidating `pre.1`–`pre.4` plus final polish):
+
+* **Stiger Grab Progress & Visual Color Alignment**: Fixed NPC grab transfur progress resetting between pulses and fixed the Legacy Transfur visual progress overlay flashing back to pale default colors or picking up nearby bystander species colors; progress now advances smoothly using the Stiger's primary goo color.
+* **Trapped Pillow Hazard Parity**: Increased Trapped Pillow transfur damage per pulse from `4.0F` to `6.0F` (matching white latex puddles) and synchronized the partial transfur overlay color immediately with the soaked species.
+* **Player Friendly-Hug Creature Dialogue**: Added voiced, relationship-aware dialogue reactions (`white`, `dark`, `organic`, `aquatic`, `light` across English, Simplified Chinese, and Russian) when creatures are gently hugged or carefully put down by a player in friendly-hug mode.
+
 ## 1.1.5-Beta.3-pre.4
 
 ### New Content and Mechanics

@@ -35,12 +35,15 @@ import net.minecraftforge.registries.ForgeRegistries;
 import net.parkabird.changedsynergy.ChangedSynergyConfig;
 import net.parkabird.changedsynergy.compat.ChangedAddonCompat;
 import net.parkabird.changedsynergy.compat.TrueTransfurCompat;
+import net.parkabird.changedsynergy.dialogue.NpcDialogue;
 import net.parkabird.changedsynergy.network.*;
 
 /** Player preference and validation; the native ability remains the sole owner of the actual grab. */
 @Mod.EventBusSubscriber(modid = "changed_synergy")
 public final class PlayerHugService {
     private static final String MODE = "ChangedSynergyPlayerFriendlyHug";
+    private static final String HUG_DIALOGUE_AT = "ChangedSynergyPlayerHugLineAt";
+    private static final String HUG_STARTED_AT = "ChangedSynergyPlayerHugStartedAt";
     private static final Map<UUID, PlayerHugStatePacket> CLIENT = new HashMap<>();
     private static final java.util.Set<UUID> CLIENT_PENDING = new java.util.HashSet<>();
     private static final Map<UUID, GrabEntityAbilityInstance> SERVER = new HashMap<>();
@@ -175,7 +178,11 @@ public final class PlayerHugService {
                 || owner(grab.entity.getEntity()) != player) return;
         if (action == PlayerHugActionPacket.SYNC) { sync(grab); return; }
         if (action == PlayerHugActionPacket.RELEASE) {
-            if (active(grab)) release(grab);
+            if (active(grab)) {
+                var target = grab.grabbedEntity;
+                release(grab);
+                onVoluntaryRelease(player, target);
+            }
             return;
         }
         if (TakeoverService.active(player) || InvoluntaryTransfurNegotiation.isReleaseParticipant(player)
@@ -204,7 +211,8 @@ public final class PlayerHugService {
     }
     public static void began(GrabEntityAbilityInstance grab) {
         if (grab.grabbedEntity == null || !mode(grab)) return;
-        if (!active(grab)) {
+        boolean freshlyBegan = !active(grab);
+        if (freshlyBegan) {
             var state = grab.entity.getLevel().isClientSide() ? clientState(grab) : null;
             ((PlayerHugAccess)grab).changedSynergy$setUprightCarry(state == null
                     ? grab.entity.getEntity().getRandom().nextBoolean() : state.uprightCarry());
@@ -215,10 +223,44 @@ public final class PlayerHugService {
         ChangedAddonCompat.configureFriendlyGrab(grab, true, true);
         if (!grab.entity.getLevel().isClientSide()) {
             var player = owner(grab.entity.getEntity());
-            if (player != null) SERVER.put(player.getUUID(), grab);
+            if (player != null) {
+                SERVER.put(player.getUUID(), grab);
+                if (freshlyBegan) onHugBegan(player, grab.grabbedEntity);
+            }
             sync(grab);
         }
         linkEscapePlayer(grab);
+    }
+
+    private static void onHugBegan(ServerPlayer player, LivingEntity target) {
+        if (!(target instanceof ChangedEntity hugged) || !hugged.isAlive() || !player.isAlive()) return;
+        long now = hugged.level().getGameTime();
+        hugged.getPersistentData().putLong(HUG_STARTED_AT, now);
+        if (hugged.getPersistentData().getLong(HUG_DIALOGUE_AT) > now) return;
+        NpcDialogue.Cue cue = LatexSocialMemory.isBonded(hugged, player) || LatexSocialMemory.isPetOwner(hugged, player)
+                ? NpcDialogue.Cue.PLAYER_HUG_RECEIVED_BONDED
+                : CreaturePersonality.hasTrustedRelationship(hugged, player)
+                        ? NpcDialogue.Cue.PLAYER_HUG_RECEIVED_FRIEND
+                        : NpcDialogue.Cue.PLAYER_HUG_RECEIVED_NEUTRAL;
+        if (NpcDialogue.trigger(hugged, player, cue)) {
+            hugged.getPersistentData().putLong(HUG_DIALOGUE_AT, now + 100L);
+        }
+    }
+
+    private static void onVoluntaryRelease(ServerPlayer player, @Nullable LivingEntity target) {
+        if (!(target instanceof ChangedEntity hugged) || !hugged.isAlive() || !player.isAlive()) return;
+        long now = hugged.level().getGameTime();
+        long startedAt = hugged.getPersistentData().getLong(HUG_STARTED_AT);
+        hugged.getPersistentData().remove(HUG_STARTED_AT);
+        if (startedAt <= 0L || now - startedAt < 40L || hugged.getPersistentData().getLong(HUG_DIALOGUE_AT) > now) return;
+        NpcDialogue.Cue cue = LatexSocialMemory.isBonded(hugged, player) || LatexSocialMemory.isPetOwner(hugged, player)
+                ? NpcDialogue.Cue.PLAYER_HUG_RELEASED_BONDED
+                : CreaturePersonality.hasTrustedRelationship(hugged, player)
+                        ? NpcDialogue.Cue.PLAYER_HUG_RELEASED_FRIEND
+                        : null;
+        if (cue != null && NpcDialogue.trigger(hugged, player, cue)) {
+            hugged.getPersistentData().putLong(HUG_DIALOGUE_AT, now + 60L);
+        }
     }
     public static void linkEscapePlayer(GrabEntityAbilityInstance grab) {
         var player = escapePlayer(grab);

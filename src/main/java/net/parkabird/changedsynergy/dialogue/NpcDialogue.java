@@ -606,6 +606,7 @@ public final class NpcDialogue {
         return name.startsWith("PAT_")
                 || name.startsWith("CHASE_PLAY_")
                 || name.startsWith("SOCIAL_")
+                || name.startsWith("PLAYER_HUG_")
                 || name.startsWith("RELATIONSHIP_")
                 || name.startsWith("NEGOTIATION_")
                 || name.startsWith("TAKEOVER_")
@@ -801,6 +802,10 @@ public final class NpcDialogue {
                     SOCIAL_PLAY_HUG_FRIEND,
                     SOCIAL_PLAY_HUG_RELEASE_BONDED,
                     SOCIAL_PLAY_HUG_RELEASE_FRIEND,
+                    PLAYER_HUG_RECEIVED_BONDED,
+                    PLAYER_HUG_RECEIVED_FRIEND,
+                    PLAYER_HUG_RELEASED_BONDED,
+                    PLAYER_HUG_RELEASED_FRIEND,
                     SOCIAL_REST,
                     VOLUNTARY_BOND_CONFIRM, VOLUNTARY_BOND_COMPLETE,
                     VOLUNTARY_TRANSFUR_CONFIRM, VOLUNTARY_TRANSFUR_COMPLETE,
@@ -1075,6 +1080,8 @@ public final class NpcDialogue {
                     SOCIAL_PLAY_HUG_BONDED, SOCIAL_PLAY_HUG_FRIEND,
                     SOCIAL_PLAY_HUG_RELEASE_BONDED,
                     SOCIAL_PLAY_HUG_RELEASE_FRIEND,
+                    PLAYER_HUG_RECEIVED_BONDED, PLAYER_HUG_RECEIVED_FRIEND,
+                    PLAYER_HUG_RELEASED_BONDED, PLAYER_HUG_RELEASED_FRIEND,
                     PAT_PLAYER_FORMER_BONDED, PAT_PLAYER_FORMER_RESPECT,
                     PAT_BONDED_NEW_FORM, PAT_PLAYER_BONDED_NEW_FORM -> switch (archetype) {
                 case SOLDIER, AVIAN, INSECT -> Emote.IDEA;
@@ -1260,6 +1267,11 @@ public final class NpcDialogue {
                     SOCIAL_PLAY_HUG_FRIEND,
                     SOCIAL_PLAY_HUG_RELEASE_BONDED,
                     SOCIAL_PLAY_HUG_RELEASE_FRIEND,
+                    PLAYER_HUG_RECEIVED_BONDED,
+                    PLAYER_HUG_RECEIVED_FRIEND,
+                    PLAYER_HUG_RECEIVED_NEUTRAL,
+                    PLAYER_HUG_RELEASED_BONDED,
+                    PLAYER_HUG_RELEASED_FRIEND,
                     SOCIAL_REST,
                     SOCIAL_FOLLOW, SOCIAL_WAIT,
                     FRIEND_COMBAT_ASSIST,
@@ -1320,6 +1332,9 @@ public final class NpcDialogue {
                     SOCIAL_PLAY_HUG_BONDED, SOCIAL_PLAY_HUG_FRIEND,
                     SOCIAL_PLAY_HUG_RELEASE_BONDED,
                     SOCIAL_PLAY_HUG_RELEASE_FRIEND,
+                    PLAYER_HUG_RECEIVED_BONDED, PLAYER_HUG_RECEIVED_FRIEND,
+                    PLAYER_HUG_RECEIVED_NEUTRAL,
+                    PLAYER_HUG_RELEASED_BONDED, PLAYER_HUG_RELEASED_FRIEND,
                     SOCIAL_REST,
                     VOLUNTARY_BOND_CONFIRM, VOLUNTARY_BOND_COMPLETE,
                     VOLUNTARY_TRANSFUR_CONFIRM, VOLUNTARY_TRANSFUR_COMPLETE,
@@ -1741,6 +1756,11 @@ public final class NpcDialogue {
         SOCIAL_PLAY_HUG_FRIEND(Emote.HEART, 1.0, true, 2, true),
         SOCIAL_PLAY_HUG_RELEASE_BONDED(Emote.CASUAL, 1.0, true, 2, true),
         SOCIAL_PLAY_HUG_RELEASE_FRIEND(Emote.CASUAL, 1.0, true, 2, true),
+        PLAYER_HUG_RECEIVED_BONDED(Emote.HEART, 1.0, true, 2, true),
+        PLAYER_HUG_RECEIVED_FRIEND(Emote.HEART, 1.0, true, 2, true),
+        PLAYER_HUG_RECEIVED_NEUTRAL(Emote.STARTLED, 1.0, true, 2, true),
+        PLAYER_HUG_RELEASED_BONDED(Emote.CASUAL, 1.0, true, 2, true),
+        PLAYER_HUG_RELEASED_FRIEND(Emote.CASUAL, 1.0, true, 2, true),
         SOCIAL_REST(Emote.HEART, 1.0, true, 2, true),
         SOCIAL_FOLLOW(Emote.CASUAL, 1.0, true, 2, true),
         SOCIAL_WAIT(Emote.PAUSE, 1.0, true, 2, true),

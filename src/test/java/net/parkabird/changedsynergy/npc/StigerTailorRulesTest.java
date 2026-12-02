@@ -88,4 +88,54 @@ class StigerTailorRulesTest {
         assertEquals("A", StigerTailorService.order("lab_coat").route());
         assertEquals("B", StigerTailorService.order("forest_canopy_outfit").route());
     }
+
+    @Test
+    void humanGrabProgressAdvancesMonotonicallyAcrossPulses() {
+        float tolerance = 12.0F;
+        float progress = 0.0F;
+        float[] expected = {3.0F, 6.0F, 9.0F, 12.0F};
+        for (int pulse = 1; pulse <= 4; pulse++) {
+            progress = StigerTailorService.Rules.nextHumanGrabProgress(progress, tolerance, pulse, 4);
+            assertEquals(expected[pulse - 1], progress, 0.0001F);
+        }
+        // Even if current progress decayed externally between pulses, the target floor prevents empty/full bouncing.
+        assertEquals(6.0F, StigerTailorService.Rules.nextHumanGrabProgress(0.0F, tolerance, 2, 4), 0.0001F);
+        assertEquals(9.0F, StigerTailorService.Rules.nextHumanGrabProgress(0.0F, tolerance, 3, 4), 0.0001F);
+        assertEquals(12.0F, StigerTailorService.Rules.nextHumanGrabProgress(10.0F, tolerance, 4, 4), 0.0001F);
+    }
+
+    @Test
+    void playerHugDialogueKeysExistAcrossLocalesWithoutNeutralPlaceholders() throws Exception {
+        String[] locales = {"en_us.json", "zh_cn.json", "ru_ru.json"};
+        String[] voices = {"white", "dark", "organic", "aquatic", "light"};
+        String[] cues = {
+            "player_hug_received_bonded",
+            "player_hug_received_friend",
+            "player_hug_received_neutral",
+            "player_hug_released_bonded",
+            "player_hug_released_friend"
+        };
+        for (String locale : locales) {
+            try (var stream = StigerTailorRulesTest.class.getResourceAsStream("/assets/changed_synergy/lang/" + locale)) {
+                assertNotNull(stream, "Missing lang resource: " + locale);
+                var json = com.google.gson.JsonParser.parseReader(
+                        new java.io.InputStreamReader(stream, java.nio.charset.StandardCharsets.UTF_8))
+                        .getAsJsonObject();
+                for (String voice : voices) {
+                    for (String cue : cues) {
+                        for (int i = 0; i < 2; i++) {
+                            String key = "dialogue.changed_synergy." + voice + "." + cue + "." + i;
+                            assertTrue(json.has(key), "Missing key " + key + " in " + locale);
+                            String value = json.get(key).getAsString();
+                            assertFalse(value.isBlank(), "Blank value for " + key + " in " + locale);
+                            if (cue.equals("player_hug_received_neutral")) {
+                                assertFalse(value.contains("%1$s") || value.contains("%2$s"),
+                                        "Neutral hug key must not use social address placeholders: " + key + " in " + locale);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 }

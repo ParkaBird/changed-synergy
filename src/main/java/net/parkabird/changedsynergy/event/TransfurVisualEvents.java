@@ -3,6 +3,7 @@ package net.parkabird.changedsynergy.event;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import javax.annotation.Nullable;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
 import net.ltxprogrammer.changed.entity.variant.TransfurVariant;
 import net.ltxprogrammer.changed.process.ProcessTransfur;
@@ -11,6 +12,7 @@ import net.parkabird.changedsynergy.ChangedSynergyMod;
 import net.parkabird.changedsynergy.ai.LatexSocialMemory;
 import net.parkabird.changedsynergy.network.ChangedSynergyNetwork;
 import net.parkabird.changedsynergy.network.TransfurVisualPacket;
+import net.parkabird.changedsynergy.npc.StigerTailorService;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -31,6 +33,7 @@ public final class TransfurVisualEvents {
     private static final Map<UUID, Candidate> CANDIDATES = new HashMap<>();
     private static final Map<UUID, VisualStyle> ACTIVE_STYLES = new HashMap<>();
     private static final Map<UUID, Float> LAST_PROGRESS = new HashMap<>();
+    private static final Map<UUID, Long> EXPLICIT_OVERRIDE_UNTIL = new HashMap<>();
 
     private TransfurVisualEvents() {
     }
@@ -57,8 +60,12 @@ public final class TransfurVisualEvents {
             ServerPlayer player,
             LivingEntity source,
             TransfurVariant<?> variant) {
-        double distanceSqr = source == null ? 0.0 : source.distanceToSqr(player);
         long now = player.level().getGameTime();
+        if (StigerTailorService.isHumanTransfurHold(player)
+                || EXPLICIT_OVERRIDE_UNTIL.getOrDefault(player.getUUID(), 0L) >= now) {
+            return;
+        }
+        double distanceSqr = source == null ? 0.0 : source.distanceToSqr(player);
         int color = variant.getColors().getFirst().toInt();
         boolean organic = source instanceof ChangedEntity changed
                 && LatexSocialMemory.isOrganic(changed);
@@ -90,8 +97,15 @@ public final class TransfurVisualEvents {
         }
 
         Candidate candidate = CANDIDATES.get(id);
-        boolean freshCandidate = candidate != null && player.level().getGameTime() - candidate.tick <= 5L;
-        if ((progress > previous + 0.0001F || !ACTIVE_STYLES.containsKey(id)) && freshCandidate) {
+        long now = player.level().getGameTime();
+        boolean freshCandidate = candidate != null && now - candidate.tick <= 5L;
+        boolean explicitOverride = EXPLICIT_OVERRIDE_UNTIL.getOrDefault(id, 0L) >= now
+                || StigerTailorService.isHumanTransfurHold(player);
+        if (explicitOverride && candidate != null) {
+            CANDIDATES.remove(id);
+        } else if (!explicitOverride
+                && (progress > previous + 0.0001F || !ACTIVE_STYLES.containsKey(id))
+                && freshCandidate) {
             activate(player, candidate.color, candidate.organic);
             CANDIDATES.remove(id);
         } else if (!ACTIVE_STYLES.containsKey(id)
@@ -116,6 +130,7 @@ public final class TransfurVisualEvents {
         CANDIDATES.remove(id);
         ACTIVE_STYLES.remove(id);
         LAST_PROGRESS.remove(id);
+        EXPLICIT_OVERRIDE_UNTIL.remove(id);
         if (original.getPersistentData().contains(SAVED_COLOR, Tag.TAG_INT)) {
             clone.getPersistentData().putInt(SAVED_COLOR, original.getPersistentData().getInt(SAVED_COLOR));
             clone.getPersistentData().putBoolean(
@@ -177,6 +192,7 @@ public final class TransfurVisualEvents {
         CANDIDATES.remove(id);
         ACTIVE_STYLES.remove(id);
         LAST_PROGRESS.remove(id);
+        EXPLICIT_OVERRIDE_UNTIL.remove(id);
     }
 
     @SubscribeEvent
@@ -184,13 +200,16 @@ public final class TransfurVisualEvents {
         CANDIDATES.clear();
         ACTIVE_STYLES.clear();
         LAST_PROGRESS.clear();
+        EXPLICIT_OVERRIDE_UNTIL.clear();
     }
 
-    /** Explicitly aligns partial transfur goo overlay color with a scripted creature's primary color. */
-    public static void applyVisual(ServerPlayer player, ChangedEntity source, TransfurVariant<?> variant) {
+    /** Explicitly aligns partial transfur goo overlay color with a scripted creature's or hazard's primary color. */
+    public static void applyVisual(ServerPlayer player, @Nullable ChangedEntity source, TransfurVariant<?> variant) {
         if (player == null || variant == null || variant.getColors() == null || variant.getColors().getFirst() == null) {
             return;
         }
+        CANDIDATES.remove(player.getUUID());
+        EXPLICIT_OVERRIDE_UNTIL.put(player.getUUID(), player.level().getGameTime() + 6L);
         int color = variant.getColors().getFirst().toInt();
         boolean organic = source != null && LatexSocialMemory.isOrganic(source);
         activate(player, color, organic);
@@ -210,6 +229,7 @@ public final class TransfurVisualEvents {
     private static void clear(ServerPlayer player) {
         UUID id = player.getUUID();
         CANDIDATES.remove(id);
+        EXPLICIT_OVERRIDE_UNTIL.remove(id);
         player.getPersistentData().remove(SAVED_COLOR);
         player.getPersistentData().remove(SAVED_ORGANIC);
         if (ACTIVE_STYLES.remove(id) != null) {
