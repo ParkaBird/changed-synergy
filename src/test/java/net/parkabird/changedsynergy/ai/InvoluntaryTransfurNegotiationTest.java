@@ -1,0 +1,127 @@
+package net.parkabird.changedsynergy.ai;
+
+import net.minecraft.nbt.CompoundTag;
+import org.junit.jupiter.api.Test;
+
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class InvoluntaryTransfurNegotiationTest {
+
+    private static CompoundTag baseAbsorptionClaim() {
+        CompoundTag tag = new CompoundTag();
+        tag.putUUID("SourceUuid", UUID.randomUUID());
+        tag.putString("Mode", "ABSORPTION");
+        return tag;
+    }
+
+    @Test
+    void hasReleasableClaimCoversNormalForgivenAndNegotiationDisabled() {
+        assertFalse(AbsorptionClaimRules.hasReleasableClaim(null));
+        assertFalse(AbsorptionClaimRules.hasReleasableClaim(new CompoundTag()));
+
+        CompoundTag normal = baseAbsorptionClaim();
+        assertTrue(AbsorptionClaimRules.hasReleasableClaim(normal));
+
+        CompoundTag forgiven = baseAbsorptionClaim();
+        forgiven.putBoolean("Forgiven", true);
+        assertTrue(AbsorptionClaimRules.hasReleasableClaim(forgiven));
+
+        CompoundTag negotiationDisabled = baseAbsorptionClaim();
+        negotiationDisabled.putBoolean("NegotiationDisabled", true);
+        assertTrue(AbsorptionClaimRules.hasReleasableClaim(negotiationDisabled));
+    }
+
+    @Test
+    void hasReleasableClaimRejectsPendingRemovedAndNonAbsorptionClaims() {
+        CompoundTag capturePending = baseAbsorptionClaim();
+        capturePending.putBoolean("CapturePending", true);
+        assertFalse(AbsorptionClaimRules.hasReleasableClaim(capturePending));
+
+        CompoundTag formRestorePending = baseAbsorptionClaim();
+        formRestorePending.putBoolean("FormRestorePending", true);
+        assertFalse(AbsorptionClaimRules.hasReleasableClaim(formRestorePending));
+
+        CompoundTag externalRemoved = baseAbsorptionClaim();
+        externalRemoved.putBoolean("ExternalFormRemoved", true);
+        assertFalse(AbsorptionClaimRules.hasReleasableClaim(externalRemoved));
+
+        CompoundTag missingUuid = new CompoundTag();
+        missingUuid.putString("Mode", "ABSORPTION");
+        assertFalse(AbsorptionClaimRules.hasReleasableClaim(missingUuid));
+
+        CompoundTag wrongMode = baseAbsorptionClaim();
+        wrongMode.putString("Mode", "OTHER");
+        assertFalse(AbsorptionClaimRules.hasReleasableClaim(wrongMode));
+    }
+
+    @Test
+    void hasPriorFormRecognizesFusionSplitAndWhiteKnightSplit() {
+        assertFalse(AbsorptionClaimRules.hasPriorForm(null));
+
+        CompoundTag plain = baseAbsorptionClaim();
+        assertFalse(AbsorptionClaimRules.hasPriorForm(plain));
+
+        CompoundTag missingSplitFlag = baseAbsorptionClaim();
+        missingSplitFlag.putString("OriginalPlayerForm", "changed:form_latex_blue_wolf");
+        assertFalse(AbsorptionClaimRules.hasPriorForm(missingSplitFlag));
+
+        CompoundTag invalidFormId = baseAbsorptionClaim();
+        invalidFormId.putBoolean("FusionSplit", true);
+        invalidFormId.putString("OriginalPlayerForm", "not valid id!!!");
+        assertFalse(AbsorptionClaimRules.hasPriorForm(invalidFormId));
+
+        CompoundTag fusionSplit = baseAbsorptionClaim();
+        fusionSplit.putBoolean("FusionSplit", true);
+        fusionSplit.putString("OriginalPlayerForm", "changed:form_latex_blue_wolf");
+        assertTrue(AbsorptionClaimRules.hasPriorForm(fusionSplit));
+
+        CompoundTag whiteKnightSplit = baseAbsorptionClaim();
+        whiteKnightSplit.putBoolean("WhiteKnightSplit", true);
+        whiteKnightSplit.putString("OriginalPlayerForm", "changed:form_white_latex_wolf_male");
+        assertTrue(AbsorptionClaimRules.hasPriorForm(whiteKnightSplit));
+    }
+
+    @Test
+    void queuedReleaseHidesNegotiationSlotAndAllowsFusionUnderReversalBlock() {
+        CompoundTag active = baseAbsorptionClaim();
+        assertTrue(AbsorptionClaimRules.hasNegotiationEntry(active, true, false));
+        assertFalse(AbsorptionClaimRules.hasNegotiationEntry(active, false, false));
+        assertFalse(AbsorptionClaimRules.hasNegotiationEntry(active, true, true));
+
+        CompoundTag queued = baseAbsorptionClaim();
+        queued.putBoolean("ReleaseWhenSafe", true);
+        assertTrue(AbsorptionClaimRules.isReleaseQueued(queued));
+        assertFalse(AbsorptionClaimRules.hasNegotiationEntry(queued, true, false));
+
+        assertTrue(AbsorptionClaimRules.canCancelQueuedReleaseForReversalBlock(queued, true));
+        assertFalse(AbsorptionClaimRules.canCancelQueuedReleaseForReversalBlock(queued, false));
+
+        CompoundTag queuedFusion = baseAbsorptionClaim();
+        queuedFusion.putBoolean("ReleaseWhenSafe", true);
+        queuedFusion.putBoolean("FusionSplit", true);
+        queuedFusion.putString("OriginalPlayerForm", "changed:form_latex_blue_wolf");
+        assertFalse(AbsorptionClaimRules.canCancelQueuedReleaseForReversalBlock(queuedFusion, true));
+
+        CompoundTag activeFusion = baseAbsorptionClaim();
+        activeFusion.putBoolean("FusionSplit", true);
+        activeFusion.putString("OriginalPlayerForm", "changed:form_latex_blue_wolf");
+        assertTrue(AbsorptionClaimRules.hasNegotiationEntry(activeFusion, true, true));
+
+        CompoundTag forgiven = baseAbsorptionClaim();
+        forgiven.putBoolean("Forgiven", true);
+        assertFalse(AbsorptionClaimRules.hasNegotiationEntry(forgiven, true, false));
+
+        CompoundTag disabled = baseAbsorptionClaim();
+        disabled.putBoolean("NegotiationDisabled", true);
+        assertFalse(AbsorptionClaimRules.hasNegotiationEntry(disabled, true, false));
+
+        CompoundTag instantRelease = baseAbsorptionClaim();
+        instantRelease.putBoolean("InstantRelease", true);
+        assertTrue(AbsorptionClaimRules.hasNegotiationEntry(instantRelease, false, false));
+        assertTrue(AbsorptionClaimRules.hasNegotiationEntry(instantRelease, true, false));
+        assertFalse(AbsorptionClaimRules.hasNegotiationEntry(instantRelease, false, true));
+    }
+}

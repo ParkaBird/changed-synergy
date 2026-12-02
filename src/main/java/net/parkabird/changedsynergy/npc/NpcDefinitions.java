@@ -19,9 +19,9 @@ public final class NpcDefinitions extends SimpleJsonResourceReloadListener {
     public record Profile(String id,String template,String species,String trait,boolean chief,boolean dialogue,
                           List<String> equipment,Map<String,Node> nodes) {}
     private static Map<String,Profile> profiles=Map.of();
-    private static final Set<String> CONDITIONS=Set.of("always","chief","can_join","cannot_join","member","can_reversible","can_permanent","understands","stranger","human","transformed","day","night_human","night_transformed","human_join","transformed_join");
+    private static final Set<String> CONDITIONS=Set.of("always","chief","can_join","cannot_join","member","can_reversible","can_permanent","understands","stranger","human","transformed","day","night_human","night_transformed","human_join","transformed_join","hardcore","not_hardcore","high_familiarity","low_familiarity","high_familiarity_not_hardcore","low_familiarity_not_hardcore","stiger_has_order","stiger_can_deliver");
     private static boolean validCondition(String c){return CONDITIONS.contains(c)||c.startsWith("clue:")&&c.length()>5;}
-    private static final Set<String> EFFECTS=Set.of("none","close","join","reversible","permanent","leave","reverse_rite");
+    private static final Set<String> EFFECTS=Set.of("none","close","join","reversible","permanent","leave","reverse_rite","stiger_fatal_absorb","stiger_fatal_absorb_pitfall_reward","stiger_player_control_absorb","stiger_friendly_takeover","stiger_hug","stiger_willing_tf","stiger_select_order","stiger_accept_order","stiger_deliver_order");
     private NpcDefinitions(){super(new Gson(),"story_npcs");}
     @SubscribeEvent public static void reload(AddReloadListenerEvent event){event.addListener(new NpcDefinitions());}
     public static Profile get(String id){return profiles.get(id);}

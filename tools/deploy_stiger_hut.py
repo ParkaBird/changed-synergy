@@ -20,13 +20,28 @@ def main() -> None:
     assert list(map(int, data["size"])) == [16, 9, 15]
     palette = data["palette"]
 
+    # Replace the black pillow in the hut with a stiger-soaked trapped black pillow (preserving facing/rotation/etc.)
+    for entry in palette:
+        if str(entry["Name"]) == "changed:black_pillow":
+            entry["Name"] = nbt.String("changed_synergy:black_trapped_pillow")
+
     # Mark chest as small camp reserve and re-point LootTable to changed_synergy:chests/stiger_hut
     chests = 0
+    trapped_pillows = 0
     for b in data["blocks"]:
         name = str(palette[int(b["state"])]["Name"])
         assert "farmersdelight" not in name, f"Unexpected FD block in stiger_hut: {name}"
         if "nbt" in b:
             b["nbt"].pop("ForgeCaps", None)
+        if name == "changed_synergy:black_trapped_pillow":
+            b["nbt"] = nbt.Compound(
+                {
+                    "id": nbt.String("changed_synergy:trapped_pillow"),
+                    "form": nbt.String("changed:form_latex_stiger"),
+                    "ForgeData": nbt.Compound(),
+                }
+            )
+            trapped_pillows += 1
         if name == "minecraft:chest":
             tag = b["nbt"]
             tag["LootTable"] = nbt.String("changed_synergy:chests/stiger_hut")
@@ -36,6 +51,7 @@ def main() -> None:
             flags["ChangedSynergyPrivate"] = nbt.Byte(1)
             chests += 1
     assert chests == 1, f"Expected 1 chest in stiger_hut, found {chests}"
+    assert trapped_pillows == 1, f"Expected 1 stiger trapped black pillow in stiger_hut, found {trapped_pillows}"
 
     # Verify floor & open air at (7, 1..3, 7) before spawning latex_stiger
     grid = {tuple(map(int, b["pos"])): str(palette[int(b["state"])]["Name"]) for b in data["blocks"]}
@@ -60,9 +76,9 @@ def main() -> None:
                             "Size": deepcopy(data["size"]),
                             "Yaw": nbt.Float(-90.0),
                             "Outfit": nbt.String(""),
-                            "Camp": nbt.Byte(1),
-                            "Character": nbt.Byte(0),
-                            "ReserveOnly": nbt.Byte(1),
+                            "Camp": nbt.Byte(0),
+                            "Character": nbt.Byte(1),
+                            "ReserveOnly": nbt.Byte(0),
                         }
                     ),
                 }

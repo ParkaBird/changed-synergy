@@ -91,7 +91,7 @@ public final class PlayerRelationshipMenu extends AbstractContainerMenu
                 && !variant.getParent().getEntityType()
                         .is(ChangedTags.EntityTypes.LATEX);
         this.absorptionNegotiation = server != null
-                && InvoluntaryTransfurNegotiation.hasAbsorptionClaim(server);
+                && InvoluntaryTransfurNegotiation.hasNegotiationWheelEntry(server);
         this.negotiationUsesRelationshipSlot = absorptionNegotiation
                 && !hasFreeAbilitySlot(server);
         if (server != null) {
@@ -154,10 +154,6 @@ public final class PlayerRelationshipMenu extends AbstractContainerMenu
     /** Humans intentionally use the organic frame language with inventory colors. */
     public boolean usesOrganicStyle() {
         return !transfurred || organicStyle;
-    }
-
-    public boolean hasAbsorptionNegotiation() {
-        return absorptionNegotiation;
     }
 
     public boolean usesAbsorptionNegotiationSlot() {
@@ -681,7 +677,7 @@ public final class PlayerRelationshipMenu extends AbstractContainerMenu
         buffer.writeBoolean(transfurred);
         buffer.writeBoolean(organic);
         boolean absorption = InvoluntaryTransfurNegotiation
-                .hasAbsorptionClaim(player);
+                .hasNegotiationWheelEntry(player);
         buffer.writeBoolean(absorption);
         buffer.writeBoolean(absorption && !hasFreeAbilitySlot(player));
         buffer.writeVarInt(PlayerRelationshipSettings.formation(player).ordinal());

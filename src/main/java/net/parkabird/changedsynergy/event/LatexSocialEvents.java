@@ -360,37 +360,43 @@ public final class LatexSocialEvents {
         }
     }
 
-    /** Changed represents NPC fusion as an entity replacement; retain the initiating individual. */
+    /** Changed represents fusion directionally depending on who initiated; capture either side cleanly. */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onChangedCreatureFusion(
             TransfurEvents.ChangedEntityFusionWithChangedEntityEvent event) {
-        if (!(event.getSourceEntity() instanceof ChangedEntity previous)) {
-            return;
-        }
         if (event.getFusionEntity().getEntity() instanceof ChangedEntity replacement) {
-            CreatureMorphContinuity.transfer(previous, replacement);
+            if (event.getSourceEntity() instanceof ChangedEntity previous) {
+                CreatureMorphContinuity.transfer(previous, replacement);
+            }
             return;
         }
-        var previousPlayerForm = event.getAbstractedTargetEntity().getSelfVariant();
-        if (event.getFusionEntity().getEntity() instanceof ServerPlayer player
-                && event.getAbstractedTargetEntity().getTransfurVariantInstance() != null
-                && !event.getAbstractedTargetEntity().getTransfurVariantInstance()
-                        .isTemporaryFromSuit()
-                && LatexFusionIntent.mayCapture(previous, previousPlayerForm)) {
+        if (!(event.getFusionEntity().getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        var abstractedSource = event.getAbstractedSourceEntity();
+        var abstractedTarget = event.getAbstractedTargetEntity();
+        ChangedEntity previous = abstractedSource.getEntity() instanceof ChangedEntity sourceEntity
+                ? sourceEntity
+                : abstractedTarget.getEntity() instanceof ChangedEntity targetEntity ? targetEntity : null;
+        var abstractedPlayer = abstractedSource.getEntity() instanceof ServerPlayer
+                ? abstractedSource
+                : abstractedTarget.getEntity() instanceof ServerPlayer ? abstractedTarget : null;
+        var previousInstance = abstractedPlayer == null ? null : abstractedPlayer.getTransfurVariantInstance();
+        var previousPlayerForm = previousInstance == null ? null : previousInstance.getParent();
+        if (previous == null || previousInstance == null || previousInstance.isTemporaryFromSuit()
+                || net.parkabird.changedsynergy.npc.StoryNpcService.keepsIdentityOnDeath(previous)) {
+            return;
+        }
+        if (LatexFusionIntent.mayCapture(previous, previousPlayerForm)) {
             if (LatexFusionIntent.isWhiteKnight(previous)
-                    && LatexFusionIntent.isOrdinaryWhiteLatexWolf(
-                            previousPlayerForm)) {
-                NpcDialogue.trigger(
-                        previous, player, Cue.WHITE_KNIGHT_FUSION_COMPLETE);
+                    && LatexFusionIntent.isOrdinaryWhiteLatexWolf(previousPlayerForm)) {
+                NpcDialogue.trigger(previous, player, Cue.WHITE_KNIGHT_FUSION_COMPLETE);
             } else {
                 NpcDialogue.trigger(previous, player, Cue.FUSION_COMPLETE);
             }
-            InvoluntaryTransfurNegotiation.completeFusionCapture(
-                    previous,
-                    player,
-                    event.getFusionEntity(),
-                    previousPlayerForm);
         }
+        InvoluntaryTransfurNegotiation.completeFusionCapture(
+                previous, player, event.getFusionEntity(), previousPlayerForm);
     }
 
     /** The same replacement path is used when a creature absorbs an ordinary/undead mob. */
@@ -682,12 +688,12 @@ public final class LatexSocialEvents {
                 || mob.level().isClientSide) {
             return;
         }
-        if (!net.parkabird.changedsynergy.ai.TransfurConsciousness.isKept(player)
-                && event.getAmount() == Float.MAX_VALUE
+        if (event.getAmount() == Float.MAX_VALUE
                 && (event.getSource().is(net.ltxprogrammer.changed.init.ChangedDamageSources.TRANSFUR.key())
                     || event.getSource().is(net.ltxprogrammer.changed.init.ChangedDamageSources.ABSORB.key()))) {
-            // This is Changed committing an already completed conversion, not
-            // another swipe. The new species/kinship must not cancel its death.
+            // This is Changed or a scripted fatal absorption committing a completed
+            // conversion/absorption death, not a melee swipe. Social neutrality must
+            // never cancel it even when changed:keepConscious is enabled.
             return;
         }
         if (net.parkabird.changedsynergy.compat.TrueTransfurCompat.isInstinctBody(mob)) {
@@ -896,7 +902,9 @@ public final class LatexSocialEvents {
             return;
         }
         if (attacker instanceof ChangedEntity changed
-                && LatexCreatureCombatRules.areCompatriots(changed, target)) {
+                && LatexCreatureCombatRules.areCompatriots(changed, target)
+                && !net.parkabird.changedsynergy.ai.LatexFusionIntent.mayInitiateMobFusion(
+                        changed, target)) {
             LatexCreatureCombatRules.disengage(attacker, target);
             event.setAmount(0.0F);
             return;
@@ -1693,9 +1701,11 @@ public final class LatexSocialEvents {
             return;
         }
         boolean temporarySuit = event.getVariantInstance().isTemporaryFromSuit();
-        if (!player.onGround()
-                && (temporarySuit
-                        || InvoluntaryTransfurNegotiation.hasAbsorptionClaim(player))) {
+        boolean absorptionClaim = InvoluntaryTransfurNegotiation.hasAbsorptionClaim(player);
+        boolean positionReady = temporarySuit
+                ? (player.onGround() || (player.getVehicle() != null && player.getVehicle().onGround()))
+                : !absorptionClaim || InvoluntaryTransfurNegotiation.canReleaseAtCurrentPosition(player);
+        if (!positionReady && (temporarySuit || absorptionClaim)) {
             event.setCanceled(true);
             if (temporarySuit) {
                 player.displayClientMessage(Component.translatable(

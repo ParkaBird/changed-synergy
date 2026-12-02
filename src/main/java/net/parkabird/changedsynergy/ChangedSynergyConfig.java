@@ -160,6 +160,7 @@ public final class ChangedSynergyConfig {
         public final ForgeConfigSpec.BooleanValue takeoverNegotiation;
         public final ForgeConfigSpec.BooleanValue takeoverHostileFinale;
         public final ForgeConfigSpec.BooleanValue takeoverOranges;
+        public final ForgeConfigSpec.DoubleValue permanentTransfurRiskChance;
         public final ForgeConfigSpec.IntValue takeoverSeconds;
         public final ForgeConfigSpec.IntValue takeoverPunitiveSeconds;
         public final ForgeConfigSpec.IntValue takeoverExoskeletonSeconds;
@@ -251,6 +252,8 @@ public final class ChangedSynergyConfig {
                     .define("HostileFinale", true);
             takeoverOranges = builder.comment("One compensation after non-hostile ordinary takeover sleep, with a 20-minute cooldown.")
                     .define("NonHostileOrangeCompensation", true);
+            permanentTransfurRiskChance = builder.comment("Chance for an involuntary latex transfur to become permanent when TrueTransfur is installed and gamerule changedSynergyPermanentTransfurRisk is enabled.")
+                    .defineInRange("PermanentTransfurRiskChance", 0.20D, 0.0D, 1.0D);
             takeoverSeconds = builder.defineInRange("OrdinarySeconds", 180, 30, 300);
             takeoverPunitiveSeconds = builder.defineInRange("PunitiveSeconds", 240, 30, 300);
             takeoverExoskeletonSeconds = builder.comment("Awake time before automatic sleep, NOT a voluntary release timer.")

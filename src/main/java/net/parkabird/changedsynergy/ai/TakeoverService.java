@@ -22,6 +22,7 @@ import net.ltxprogrammer.changed.entity.LivingEntityDataExtension;
 import net.ltxprogrammer.changed.init.ChangedItems;
 import net.ltxprogrammer.changed.init.ChangedDamageSources;
 import net.ltxprogrammer.changed.init.ChangedSounds;
+import net.ltxprogrammer.changed.init.ChangedTags;
 import net.ltxprogrammer.changed.init.ChangedRegistry;
 import net.ltxprogrammer.changed.network.packet.GrabEntityPacket;
 import net.ltxprogrammer.changed.network.packet.GrabEntityPacket.GrabType;
@@ -103,6 +104,11 @@ public final class TakeoverService {
         final String carrierName;
         boolean transfurApplied;
         boolean confinement;
+        boolean pursuitConfinement;
+        boolean atoned;
+        boolean pursuitResolved;
+        boolean suppressAmbientLines;
+        boolean guaranteedNegotiationRelease;
         boolean directOutcome;
         boolean hostileFatalOutcome;
         boolean surrendered;
@@ -152,6 +158,10 @@ public final class TakeoverService {
             this.carrierName = saved.getString("CarrierName");
             this.transfurApplied = saved.getBoolean("TransfurApplied");
         this.confinement = saved.getBoolean("Confinement");
+            this.pursuitConfinement = saved.getBoolean("PursuitConfinement");
+            this.atoned = saved.getBoolean("Atoned");
+            this.suppressAmbientLines = saved.getBoolean("SuppressAmbientLines");
+            this.guaranteedNegotiationRelease = saved.getBoolean("GuaranteedNegotiationRelease");
             this.directOutcome = saved.contains("DirectOutcome")
                     ? saved.getBoolean("DirectOutcome")
                     : saved.getBoolean("HostilePermanentOutcome");
@@ -481,6 +491,166 @@ public final class TakeoverService {
         return beginOrdinaryAuthorized(carrier, player, true);
     }
 
+    /** Scripted friendly takeover initiated directly by a story NPC (e.g. Stiger Tailor). */
+    public static boolean beginNpcFriendlyTakeover(
+            ChangedEntity carrier, ServerPlayer player, boolean suppressAmbientLines) {
+        return beginNpcFriendlyTakeover(carrier, player, suppressAmbientLines, false);
+    }
+
+    /** Only non-organic latex creatures can escalate a friendly play-hug or chase-catch hug into a takeover. */
+    public static boolean canPlayHugEscalate(ChangedEntity carrier, ServerPlayer player) {
+        return ChangedSynergyConfig.COMMON.takeoverEnabled.get()
+                && Changed.config.server.isGrabEnabled.get()
+                && carrier != null && carrier.isAlive()
+                && player != null && player.isAlive()
+                && !player.isCreative() && !player.isSpectator()
+                && !ProcessTransfur.isPlayerTransfurred(player)
+                && !LatexSocialMemory.isOrganic(carrier)
+                && carrier.getType().is(ChangedTags.EntityTypes.LATEX)
+                && !active(player) && !carrying(carrier)
+                && !TrueTransfurCompat.isInstinctShell(player)
+                && !TrueTransfurCompat.isRebirthing(player);
+    }
+
+    /** Probability of escalating an unescaped play-hug or chase-catch hug into a friendly takeover. */
+    public static double playHugTakeoverChance(ChangedEntity carrier) {
+        return CreaturePersonality.has(carrier, CreaturePersonality.Trait.SHOW_OFF) ? 0.50D : 0.25D;
+    }
+
+    /** Friendly takeover escalated from a social play-hug or chase-catch hug: normal friendly takeover lines, guaranteed release on request. */
+    public static boolean beginPlayHugFriendlyTakeover(ChangedEntity carrier, ServerPlayer player) {
+        if (!canPlayHugEscalate(carrier, player)) {
+            return false;
+        }
+        return beginNpcFriendlyTakeover(carrier, player, false, true);
+    }
+
+    /** Shared commit helper for play-hug and chase-catch takeover escalation with clean release fallback. */
+    public static void commitPlayHugTakeoverOrRelease(
+            ChangedEntity carrier,
+            ServerPlayer player,
+            GrabEntityAbilityInstance ability) {
+        ChangedAddonCompat.configureFriendlyGrab(ability, false);
+        ChangedSynergyNetwork.CHANNEL.send(
+                PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> carrier),
+                new net.parkabird.changedsynergy.network.FriendlySocialHugSyncPacket(
+                        carrier.getId(), player.getId(), false, 0));
+        if (beginPlayHugFriendlyTakeover(carrier, player)) {
+            return;
+        }
+        if (ability.grabbedEntity == player) {
+            ability.releaseEntity(false);
+        }
+        Changed.PACKET_HANDLER.send(
+                PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> carrier),
+                new GrabEntityPacket(carrier, player, GrabType.RELEASE));
+    }
+
+    private static boolean beginNpcFriendlyTakeover(
+            ChangedEntity carrier,
+            ServerPlayer player,
+            boolean suppressAmbientLines,
+            boolean guaranteedNegotiationRelease) {
+        if (!ChangedSynergyConfig.COMMON.takeoverEnabled.get()
+                || !Changed.config.server.isGrabEnabled.get()
+                || carrier == null || !carrier.isAlive() || player == null || !player.isAlive()
+                || player.isCreative() || player.isSpectator()
+                || ProcessTransfur.isPlayerTransfurred(player)
+                || active(player) || carrying(carrier)
+                || TrueTransfurCompat.isInstinctShell(player) || TrueTransfurCompat.isRebirthing(player)) {
+            return false;
+        }
+        GrabEntityAbilityInstance ability = CreatureGrabService.ensureAbility(carrier);
+        if (ability == null) {
+            return false;
+        }
+        ChangedSynergyNetwork.CHANNEL.send(
+                PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> carrier),
+                new net.parkabird.changedsynergy.network.RevivalGrabAbilityPacket(carrier.getId()));
+        ChangedSynergyNetwork.CHANNEL.send(
+                PacketDistributor.PLAYER.with(() -> player),
+                new net.parkabird.changedsynergy.network.RevivalGrabAbilityPacket(carrier.getId()));
+        String form = currentForm(player);
+        if (!promoteGrabToSuit(carrier, player, ability)) {
+            return false;
+        }
+        clearIntent(carrier);
+        long ticks = 20L * ChangedSynergyConfig.COMMON.takeoverSeconds.get();
+        TakeoverSession session = TakeoverSession.ordinary(now(player.server), ticks,
+                false, false, TakeoverSession.SleepOutcome.RELEASE_ON_TIMEOUT);
+        Entry entry = new Entry(player, carrier, session, form, new CompoundTag());
+        entry.suppressAmbientLines = suppressAmbientLines;
+        entry.guaranteedNegotiationRelease = guaranteedNegotiationRelease;
+        activateOrdinaryTakeover(entry, carrier, player, ability, true);
+        if (!suppressAmbientLines) {
+            NpcDialogue.trigger(carrier, player, Cue.TAKEOVER_PROACTIVE_START);
+        }
+        save(entry, player);
+        return true;
+    }
+
+    private static boolean promoteGrabToSuit(
+            ChangedEntity carrier,
+            ServerPlayer player,
+            GrabEntityAbilityInstance ability) {
+        STARTING_PLAYERS.add(player.getUUID());
+        boolean suited = false;
+        boolean wasSafe = CreatureGrabService.isSafeGrab(ability);
+        try {
+            releasePreviousGrabbers(player, carrier);
+            ChangedAddonCompat.configureFriendlyGrab(ability, false);
+            suited = ability.suitEntity(player);
+        } finally {
+            if (!suited && wasSafe) ChangedAddonCompat.configureFriendlyGrab(ability, true);
+            STARTING_PLAYERS.remove(player.getUUID());
+        }
+        return suited;
+    }
+
+    private static void activateOrdinaryTakeover(
+            Entry entry,
+            ChangedEntity carrier,
+            ServerPlayer player,
+            GrabEntityAbilityInstance ability,
+            boolean syncPlayerSuitDirectly) {
+        ACTIVE.put(player.getUUID(), entry);
+        InvoluntaryTransfurNegotiation.abandonForTakeover(player);
+        ability.suited = true;
+        ability.grabbedHasControl = false;
+        ability.attackDown = false;
+        ability.useDown = false;
+        ability.grabStrength = 1.0F;
+        if (carrier.getTarget() == player) carrier.setTarget(null);
+        SocialAudienceGoal.end(carrier, player);
+        PatAnimationService.stop(carrier);
+        carrier.getNavigation().stop();
+        FactionHostilityGrace.beginGlobal(player);
+        LatexSocialEvents.calmTakeoverThreats(player, carrier);
+        player.getFoodData().setFoodLevel(20);
+        if (player instanceof LivingEntityDataExtension extension) extension.setGrabbedBy(carrier);
+        player.getPersistentData().putBoolean(CLIENT, true);
+        carrier.getPersistentData().putBoolean(CLIENT, true);
+        InvoluntaryTransfurNegotiation.abandonForSecondaryTransfur(player);
+        ProcessTransfur.setPlayerTransfurProgress(player, 0.0F);
+        if (syncPlayerSuitDirectly) {
+            Changed.PACKET_HANDLER.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> carrier),
+                    new GrabEntityPacket(carrier, player, GrabType.SUIT));
+            Changed.PACKET_HANDLER.send(PacketDistributor.PLAYER.with(() -> player),
+                    new GrabEntityPacket(carrier, player, GrabType.SUIT));
+            Changed.PACKET_HANDLER.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> player),
+                    SyncTransfurPacket.Builder.of(player));
+            ((GrabAbilityTick) ability).changedSynergy$tickHoldIfNeeded();
+        } else {
+            Changed.PACKET_HANDLER.send(PacketDistributor.TRACKING_ENTITY.with(() -> carrier),
+                    new GrabEntityPacket(carrier, player, GrabType.SUIT));
+        }
+        ChangedSounds.broadcastSound(carrier, ChangedSounds.LATEX_SUIT_ENTITY, 1.0F, 1.0F);
+        if (carrier.getSelfVariant() != null) {
+            ChangedSounds.broadcastSound(player, carrier.getSelfVariant().sound, 1.0F, 1.0F);
+        }
+        sync(entry, player, carrier, true);
+    }
+
     /** Authorization permits an approach; capture still needs unobstructed bodily reach. */
     public static boolean canPhysicallyCapture(ChangedEntity carrier, LivingEntity player) {
         if (player instanceof Player rider && net.parkabird.changedsynergy.compat.FirearmCompat.ridingSuperbVehicle(rider) != null) return false;
@@ -526,11 +696,13 @@ public final class TakeoverService {
         boolean aggression = !confinement
                 && ChangedSynergyConfig.COMMON.takeoverPunitive.get()
                 && (authorized.aggression() || forcedHostility);
-        boolean direct = aggression && ChangedSynergyConfig.COMMON.takeoverHostileFinale.get()
-                && standing == FactionReputation.Standing.DISTRUSTED;
-        boolean fatal = aggression && ChangedSynergyConfig.COMMON.takeoverHostileFinale.get()
+        boolean pursuitCapture = !confinement
+                && FactionPursuitService.isMinimumReputationCapture(carrier, player);
+        boolean direct = pursuitCapture || (aggression && ChangedSynergyConfig.COMMON.takeoverHostileFinale.get()
+                && standing == FactionReputation.Standing.DISTRUSTED);
+        boolean fatal = !pursuitCapture && aggression && ChangedSynergyConfig.COMMON.takeoverHostileFinale.get()
                 && standing == FactionReputation.Standing.HOSTILE;
-        boolean friendly = !confinement && !aggression;
+        boolean friendly = !confinement && !aggression && !pursuitCapture;
         String form = currentForm(player);
         // Absorption normally completes from a plain grab. Promote the existing
         // reference through Changed's own suit path so temporary-form bookkeeping
@@ -538,18 +710,7 @@ public final class TakeoverService {
         // End a prior creature's hold before Changed checks whether this grab can
         // be stolen. Keeping both references alive lets the old holder reclaim the
         // player as soon as the newer takeover ends.
-        STARTING_PLAYERS.add(player.getUUID());
-        boolean suited = false;
-        boolean wasSafe = CreatureGrabService.isSafeGrab(ability);
-        try {
-            releasePreviousGrabbers(player, carrier);
-            ChangedAddonCompat.configureFriendlyGrab(ability, false);
-            suited = ability.suitEntity(player);
-        } finally {
-            if (!suited && wasSafe) ChangedAddonCompat.configureFriendlyGrab(ability, true);
-            STARTING_PLAYERS.remove(player.getUUID());
-        }
-        if (!suited) {
+        if (!promoteGrabToSuit(carrier, player, ability)) {
             clearIntent(carrier);
             ChangedSynergyMod.LOGGER.warn("Takeover could not promote the active absorption for {} -> {}",
                     carrier.getUUID(), player.getGameProfile().getName());
@@ -560,44 +721,21 @@ public final class TakeoverService {
             LatexSocialMemory.endFriendlySuit(carrier, player);
             BondedSuitService.syncOwnerSuitState(carrier, player, false);
         }
-        long ticks = confinement ? 1200L : 20L * (aggression
+        long ticks = confinement ? 1200L : 20L * (aggression || pursuitCapture
                 ? ChangedSynergyConfig.COMMON.takeoverPunitiveSeconds.get()
                 : ChangedSynergyConfig.COMMON.takeoverSeconds.get());
         TakeoverSession session = TakeoverSession.ordinary(now(player.server), ticks,
                 friendly && ChangedSynergyConfig.COMMON.takeoverOranges.get(),
-                aggression || confinement,
+                aggression || confinement || pursuitCapture,
                 direct ? TakeoverSession.SleepOutcome.TRANSFUR
                         : fatal ? TakeoverSession.SleepOutcome.RELEASE
                                 : TakeoverSession.SleepOutcome.RELEASE_ON_TIMEOUT);
         Entry entry = new Entry(player, carrier, session, form, new CompoundTag());
         entry.confinement = confinement;
+        entry.pursuitConfinement = pursuitCapture;
         entry.directOutcome = direct;
         entry.hostileFatalOutcome = fatal;
-        ACTIVE.put(player.getUUID(), entry);
-        InvoluntaryTransfurNegotiation.abandonForTakeover(player);
-        ability.suited = true;
-        ability.grabbedHasControl = false;
-        ability.attackDown = false;
-        ability.useDown = false;
-        ability.grabStrength = 1.0F;
-        if (carrier.getTarget() == player) carrier.setTarget(null);
-        SocialAudienceGoal.end(carrier, player);
-        PatAnimationService.stop(carrier);
-        carrier.getNavigation().stop();
-        FactionHostilityGrace.beginGlobal(player);
-        LatexSocialEvents.calmTakeoverThreats(player, carrier);
-        player.getFoodData().setFoodLevel(20);
-        if (player instanceof LivingEntityDataExtension extension) extension.setGrabbedBy(carrier);
-        player.getPersistentData().putBoolean(CLIENT, true);
-        carrier.getPersistentData().putBoolean(CLIENT, true);
-        InvoluntaryTransfurNegotiation.abandonForSecondaryTransfur(player);
-        ProcessTransfur.setPlayerTransfurProgress(player, 0.0F);
-        Changed.PACKET_HANDLER.send(PacketDistributor.TRACKING_ENTITY.with(() -> carrier),
-                new GrabEntityPacket(carrier, player, GrabType.SUIT));
-        ChangedSounds.broadcastSound(carrier, ChangedSounds.LATEX_SUIT_ENTITY, 1.0F, 1.0F);
-        if (carrier.getSelfVariant() != null)
-            ChangedSounds.broadcastSound(player, carrier.getSelfVariant().sound, 1.0F, 1.0F);
-        sync(entry, player, carrier, true);
+        activateOrdinaryTakeover(entry, carrier, player, ability, false);
         if (confinement) {
             Cue tone = switch (CreaturePersonality.dominantTrait(carrier)) {
                 case PROTECTIVE, SENSITIVE -> Cue.BOND_KIN_CONFINEMENT_START_PROTECTIVE;
@@ -659,10 +797,15 @@ public final class TakeoverService {
             case TakeoverActionPacket.SURRENDER -> {
                 if (tick > e.surrenderConfirmUntil || !canSurrender(e, player, carrier) || !e.session.surrender(tick)) return;
                 e.surrenderConfirmUntil = -1;
-                e.surrenderedPunitive = e.hostileFatalOutcome;
+                e.surrenderedPunitive = e.hostileFatalOutcome || e.pursuitConfinement;
                 e.surrendered = true;
-                e.hostileFatalOutcome = true;
-                e.directOutcome = false;
+                if (e.pursuitConfinement) {
+                    e.hostileFatalOutcome = false;
+                    e.directOutcome = true;
+                } else {
+                    e.hostileFatalOutcome = true;
+                    e.directOutcome = false;
+                }
                 e.failedNegotiationAt = -1;
                 if (!e.surrenderedPunitive && carrier != null) {
                     CreaturePersonality.establishRelationship(carrier, player);
@@ -670,6 +813,34 @@ public final class TakeoverService {
                 }
                 NpcDialogue.trigger(carrier, player, e.surrenderedPunitive
                         ? Cue.TAKEOVER_SURRENDER_PUNITIVE : Cue.TAKEOVER_SURRENDER);
+            }
+            case TakeoverActionPacket.ATONE -> {
+                if (!e.pursuitConfinement || e.atoned || carrier == null
+                        || e.session.getKind() != TakeoverSession.Kind.ORDINARY
+                        || (e.session.getPhase() != TakeoverSession.Phase.CONTROLLED
+                                && e.session.getPhase() != TakeoverSession.Phase.BORROWED)) return;
+                if (!AtonementTributeRules.canAfford(player.getInventory())) {
+                    player.displayClientMessage(Component.translatable(
+                            "takeover.changed_synergy.notice.atonement_insufficient",
+                            AtonementTributeRules.totalValue(player.getInventory()),
+                            AtonementTributeRules.REQUIRED_VALUE), true);
+                    return;
+                }
+                // Confirm the session can still transition to release before deducting items
+                // so a same-tick deadline expiry never consumes tribute without releasing.
+                if (!e.session.negotiateRelease(tick) || !AtonementTributeRules.deductTribute(player)) {
+                    return;
+                }
+                e.atoned = true;
+                e.pursuitResolved = true;
+                e.directOutcome = false;
+                e.hostileFatalOutcome = false;
+                e.failedNegotiationAt = -1;
+                FactionPursuitService.resolvePursuitToNeutral(carrier, player);
+                NpcDialogue.trigger(carrier, player, Cue.TAKEOVER_ATONEMENT_ACCEPTED);
+                Component notice = Component.translatable("takeover.changed_synergy.notice.atonement_success");
+                player.sendSystemMessage(notice);
+                player.displayClientMessage(notice, true);
             }
             case TakeoverActionPacket.REQUEST_CONTROL -> {
                 if (ChangedSynergyConfig.COMMON.takeoverBorrow.get()) {
@@ -712,7 +883,7 @@ public final class TakeoverService {
                 double chance = strict ? 0.18D : 0.52D;
                 chance += Math.max(-0.12D, Math.min(0.22D, reputation / 300.0D));
                 if (carrier != null && LatexSocialMemory.isBonded(carrier, player)) chance += 0.18D;
-                if (player.getRandom().nextDouble() < chance) {
+                if (e.guaranteedNegotiationRelease || player.getRandom().nextDouble() < chance) {
                     e.session.negotiateRelease(tick);
                     if (carrier != null) NpcDialogue.trigger(carrier, player,
                             Cue.TAKEOVER_NEGOTIATION_SUCCESS);
@@ -976,7 +1147,7 @@ public final class TakeoverService {
             }
             return;
         }
-        if (tick >= e.nextAmbientLine) {
+        if (!e.suppressAmbientLines && tick >= e.nextAmbientLine) {
             NpcDialogue.trigger(carrier, player, e.hostileFatalOutcome
                     ? Cue.TAKEOVER_PUNITIVE_FATAL_AMBIENT
                     : e.directOutcome
@@ -1077,7 +1248,9 @@ public final class TakeoverService {
         e.nextReleaseAttempt = tick + 10;
         e.releaseAttempts++;
         boolean transfurOutcome = e.session.getReleaseReason()
-                == TakeoverSession.ReleaseReason.TRANSFUR;
+                == TakeoverSession.ReleaseReason.TRANSFUR
+                || (e.pursuitConfinement && !e.atoned
+                        && e.session.getReleaseReason() == TakeoverSession.ReleaseReason.SLEEP);
         boolean transfurFailed = false;
         boolean totemReversal = e.hostileFatalOutcome && e.session.getKind() == TakeoverSession.Kind.ORDINARY
                 && (e.session.getReleaseReason() == TakeoverSession.ReleaseReason.SLEEP
@@ -1275,6 +1448,13 @@ public final class TakeoverService {
             player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
                     "takeover.changed_synergy.notice.transfur_after_sleep_failed"), false);
         }
+        if (!e.pursuitResolved
+                && PursuitResolutionRules.shouldResetToNeutral(
+                        e.pursuitConfinement, e.session.getReleaseReason(), e.atoned)
+                && carrier != null) {
+            e.pursuitResolved = true;
+            FactionPursuitService.resolvePursuitToNeutral(carrier, player);
+        }
         if (e.confinement && !e.transfurApplied
                 && !(e.hostileFatalOutcome
                         && e.session.getReleaseReason() == TakeoverSession.ReleaseReason.SLEEP)
@@ -1336,6 +1516,28 @@ public final class TakeoverService {
             TransfurVariant<?> targetVariant,
             Entry entry) {
         try {
+            boolean ttSupported = net.parkabird.changedsynergy.compat.PermanentTransfurService.supportsPermanent();
+            boolean alreadyPermanent = TrueTransfurCompat.isPermanentPlayer(player)
+                    || net.parkabird.changedsynergy.origin.NativeOriginService.isNative(player);
+            boolean pursuitPermanent = PursuitResolutionRules.shouldApplyPermanentTransfur(
+                    entry.pursuitConfinement, ttSupported, alreadyPermanent,
+                    entry.atoned, entry.session.getReleaseReason());
+            boolean riskPermanent = !pursuitPermanent
+                    && ttSupported && !alreadyPermanent
+                    && net.parkabird.changedsynergy.init.ChangedSynergyGameRules.permanentTransfurRisk(player.level())
+                    && (FactionPursuitService.isMinimumReputationCapture(carrier, player)
+                            || player.getRandom().nextDouble()
+                                    < ChangedSynergyConfig.COMMON.permanentTransfurRiskChance.get());
+            if (pursuitPermanent || riskPermanent) {
+                if (net.parkabird.changedsynergy.compat.PermanentTransfurService.applyPermanentTransfur(
+                        player, targetVariant, carrier, TransfurCause.GRAB_ABSORB, true)) {
+                    ChangedSounds.broadcastSound(player, targetVariant.sound, 1.0F, 1.0F);
+                    player.refreshDimensions();
+                    entry.transfurApplied = true;
+                    save(entry, player);
+                    return true;
+                }
+            }
             TransfurContext context = TransfurContext.npcLatexHazard(
                     carrier, TransfurCause.GRAB_ABSORB);
             var instance = ProcessTransfur.setPlayerTransfurVariant(
@@ -1545,6 +1747,10 @@ public final class TakeoverService {
         if (!e.carrierName.isEmpty()) tag.putString("CarrierName", e.carrierName);
         tag.putBoolean("TransfurApplied", e.transfurApplied);
         tag.putBoolean("Confinement", e.confinement);
+        tag.putBoolean("PursuitConfinement", e.pursuitConfinement);
+        tag.putBoolean("Atoned", e.atoned);
+        tag.putBoolean("SuppressAmbientLines", e.suppressAmbientLines);
+        tag.putBoolean("GuaranteedNegotiationRelease", e.guaranteedNegotiationRelease);
         tag.putBoolean("DirectOutcome", e.directOutcome);
         tag.putBoolean("HostileFatalOutcome", e.hostileFatalOutcome);
         tag.putBoolean("Surrendered", e.surrendered);
@@ -1609,6 +1815,11 @@ public final class TakeoverService {
             case RELEASING -> TakeoverStatePacket.RELEASING;
             case FINISHED -> TakeoverStatePacket.FINISHED;
         };
+        boolean atonementAllowed = e.pursuitConfinement && !e.atoned
+                && e.session.getKind() == TakeoverSession.Kind.ORDINARY
+                && (e.session.getPhase() == TakeoverSession.Phase.CONTROLLED
+                        || e.session.getPhase() == TakeoverSession.Phase.BORROWED);
+        int atonementCurrent = atonementAllowed ? AtonementTributeRules.totalValue(player.getInventory()) : 0;
         var packet = new TakeoverStatePacket(e.id, e.session.getKind().ordinal(), phase,
                 carrier == null ? -1 : carrier.getId(), player.getId(),
                 releaseRemaining, releaseTotal, cooldown,
@@ -1619,7 +1830,8 @@ public final class TakeoverService {
                 e.session.getQteIndex(), e.session.getQteLength(), fade,
                 carrier == null ? "Exoskeleton" : carrier.getDisplayName().getString(),
                 canSurrender(e, player, carrier),
-                targetVariant(e) == null ? 0 : targetVariant(e).getColors().getFirst().toInt() & 0xFFFFFF);
+                targetVariant(e) == null ? 0 : targetVariant(e).getColors().getFirst().toInt() & 0xFFFFFF,
+                e.pursuitConfinement, atonementAllowed, atonementCurrent, AtonementTributeRules.REQUIRED_VALUE);
         ChangedSynergyNetwork.CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> player), packet);
     }
 

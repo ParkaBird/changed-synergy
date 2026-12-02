@@ -278,7 +278,9 @@ public final class CreaturePeerInteractionService {
                     else move(creature);
                 }
             } else if (session.stage == CHASING) missed(session);
-            else {
+            else if (session.stage == HUG && tryEscalateChaseHugToTakeover(session)) {
+                return;
+            } else {
                 end(session, session.stage == INVITED || session.stage == READY);
             }
             return;
@@ -706,6 +708,39 @@ public final class CreaturePeerInteractionService {
                         (int)Math.max(0, session.deadline - session.now()), session.chaser == session.player, session.first.getId()));
     }
 
+    private static boolean tryEscalateChaseHugToTakeover(Session session) {
+        if (!(session.runner instanceof ServerPlayer player)
+                || session.holder == null
+                || session.hold == null
+                || session.hold.grabbedEntity != player
+                || !TakeoverService.canPlayHugEscalate(session.holder, player)
+                || session.holder.getRandom().nextDouble() >= TakeoverService.playHugTakeoverChance(session.holder)) {
+            return false;
+        }
+        ChangedEntity carrier = session.holder;
+        var hold = session.hold;
+        // Clear chase session first so ChasePlayGrabMixin does not block suitEntity().
+        clearSession(session);
+        TakeoverService.commitPlayHugTakeoverOrRelease(carrier, player, hold);
+        return true;
+    }
+
+    private static void clearSession(Session session) {
+        SESSIONS.remove(session);
+        PARTICIPANTS.remove(session.first.getUUID(), session);
+        PARTICIPANTS.remove(session.second.getUUID(), session);
+        for (ChangedEntity creature : session.npcs()) {
+            creature.getNavigation().stop();
+            PatAnimationService.stop(creature);
+            restorePose(creature);
+            CreaturePeerMemory.data(creature).putLong(NEXT_SOCIAL, session.now() + 900);
+        }
+        if (session.player != null) {
+            session.stage = CLEAR;
+            sync(session);
+        }
+    }
+
     private static void end(Session session, boolean interrupted) {
         if (!SESSIONS.contains(session)) return;
         boolean closingLine = interrupted && session.stage != HUG && session.stage != COMFORT && session.stage != FALSE_START;
@@ -721,20 +756,10 @@ public final class CreaturePeerInteractionService {
                     PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> session.holder),
                     new GrabEntityPacket(session.holder, session.runner, GrabType.RELEASE));
         }
-        SESSIONS.remove(session);
-        PARTICIPANTS.remove(session.first.getUUID(), session);
-        PARTICIPANTS.remove(session.second.getUUID(), session);
-        for (ChangedEntity creature : session.npcs()) {
-            creature.getNavigation().stop();
-            PatAnimationService.stop(creature);
-            restorePose(creature);
-            CreaturePeerMemory.data(creature).putLong(NEXT_SOCIAL, session.now() + 900);
-        }
-        if (session.player != null) {
-            session.stage = CLEAR;
-            sync(session);
-            if ((closingLine || monsterWarning) && session.player.isAlive() && session.player.connection != null && session.first.isAlive())
-                NpcDialogue.trigger(session.first, session.player, monsterWarning ? Cue.CHASE_PLAY_MONSTER : Cue.CHASE_PLAY_ENDED);
+        clearSession(session);
+        if (session.player != null
+                && (closingLine || monsterWarning) && session.player.isAlive() && session.player.connection != null && session.first.isAlive()) {
+            NpcDialogue.trigger(session.first, session.player, monsterWarning ? Cue.CHASE_PLAY_MONSTER : Cue.CHASE_PLAY_ENDED);
         }
     }
 

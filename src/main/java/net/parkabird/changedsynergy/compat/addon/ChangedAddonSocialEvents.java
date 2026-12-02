@@ -272,7 +272,8 @@ public final class ChangedAddonSocialEvents {
                 && ability != null
                 && ability.grabbedEntity instanceof ServerPlayer player
                 && !LatexSocialMemory.mayInitiateHostileGrab(mob, player)) {
-            if (LatexSocialMemory.isFriendlyArmHoldActive(mob, player)) {
+            if (LatexSocialMemory.isFriendlyArmHoldActive(mob, player)
+                    || net.parkabird.changedsynergy.npc.StigerTailorService.isActiveHold(ability)) {
                 return;
             }
             boolean protectedBySocialRules =

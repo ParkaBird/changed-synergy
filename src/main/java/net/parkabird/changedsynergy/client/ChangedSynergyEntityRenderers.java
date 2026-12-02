@@ -10,6 +10,8 @@ import net.parkabird.changedsynergy.client.model.LatexSilkMothModel;
 import net.parkabird.changedsynergy.client.model.LatexSwordfishModel;
 import net.parkabird.changedsynergy.client.model.LatexMuntjacModel;
 import net.parkabird.changedsynergy.client.model.LatexMuntjacFemaleModel;
+import net.parkabird.changedsynergy.client.model.CervineFusionTaurModelLayers;
+import net.parkabird.changedsynergy.client.model.LatexCervineFusionTaurModel;
 import net.parkabird.changedsynergy.client.model.LatexSpottedHyenaModel;
 import net.parkabird.changedsynergy.client.model.SpottedHyenaModelLayers;
 import net.parkabird.changedsynergy.client.model.LatexSpidtaurModel;
@@ -35,6 +37,8 @@ public final class ChangedSynergyEntityRenderers {
         event.registerEntityRenderer(ChangedSynergyEntities.LATEX_SWORDFISH.get(), LatexSwordfishRenderer::new);
         event.registerEntityRenderer(ChangedSynergyEntities.LATEX_MUNTJAC.get(), LatexMuntjacRenderer::new);
         event.registerEntityRenderer(ChangedSynergyEntities.LATEX_MUNTJAC_FEMALE.get(), LatexMuntjacFemaleRenderer::new);
+        event.registerEntityRenderer(ChangedSynergyEntities.LATEX_CERVINE_FUSION_TAUR.get(), context -> new LatexCervineFusionTaurRenderer(context, false));
+        event.registerEntityRenderer(ChangedSynergyEntities.LATEX_CERVINE_FUSION_TAUR_FEMALE.get(), context -> new LatexCervineFusionTaurRenderer(context, true));
         event.registerEntityRenderer(ChangedSynergyEntities.LATEX_SPOTTED_HYENA_MALE.get(), context -> new LatexSpottedHyenaRenderer(context, false));
         event.registerEntityRenderer(ChangedSynergyEntities.LATEX_SPOTTED_HYENA_FEMALE.get(), context -> new LatexSpottedHyenaRenderer(context, true));
         event.registerEntityRenderer(ChangedSynergyEntities.LATEX_SPIDTAUR.get(), LatexSpidtaurRenderer::new);
@@ -58,6 +62,8 @@ public final class ChangedSynergyEntityRenderers {
         event.registerLayerDefinition(LatexSwordfishModel.LAYER_LOCATION, LatexSwordfishModel::createBodyLayer);
         event.registerLayerDefinition(LatexMuntjacModel.LAYER_LOCATION, LatexMuntjacModel::createBodyLayer);
         event.registerLayerDefinition(LatexMuntjacFemaleModel.LAYER_LOCATION, LatexMuntjacFemaleModel::createBodyLayer);
+        event.registerLayerDefinition(LatexCervineFusionTaurModel.MALE_LAYER, CervineFusionTaurModelLayers::male);
+        event.registerLayerDefinition(LatexCervineFusionTaurModel.FEMALE_LAYER, CervineFusionTaurModelLayers::female);
         event.registerLayerDefinition(LatexSpottedHyenaModel.MALE_LAYER, SpottedHyenaModelLayers::male);
         event.registerLayerDefinition(LatexSpottedHyenaModel.FEMALE_LAYER, SpottedHyenaModelLayers::female);
         event.registerLayerDefinition(LatexSpidtaurModel.LAYER_LOCATION, LatexSpidtaurModel::createBodyLayer);

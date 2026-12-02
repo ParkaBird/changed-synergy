@@ -1,0 +1,2166 @@
+{
+  "template": "stiger_hut",
+  "species": "changed:latex_stiger",
+  "trait": "SHOW_OFF",
+  "chief": false,
+  "dialogue": true,
+  "equipment": [],
+  "nodes": {
+    "root": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.stiger_tailor.root.0.0",
+              "emotion": "surprised",
+              "effect": "pulse",
+              "speed": 1.0,
+              "intensity": 0.75,
+              "pause": 120
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.root.0.1",
+              "emotion": "happy",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 80
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.root.0.2",
+              "emotion": "excited",
+              "effect": "bounce",
+              "speed": 1.0,
+              "intensity": 0.7,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.root.0.3",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 0
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.stiger_tailor.root.1.0",
+              "emotion": "curious",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 80
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.root.1.1",
+              "emotion": "happy",
+              "effect": "wave",
+              "speed": 0.95,
+              "intensity": 0.6,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.root.1.2",
+              "emotion": "happy",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "what_do",
+          "text": "npc.changed_synergy.stiger_tailor.root.choice.what_do",
+          "next": "what_do",
+          "condition": "always",
+          "effect": "none"
+        },
+        {
+          "id": "here_for_you",
+          "text": "npc.changed_synergy.stiger_tailor.root.choice.here_for_you",
+          "next": "return",
+          "condition": "always",
+          "effect": "none"
+        },
+        {
+          "id": "goodbye",
+          "text": "npc.changed_synergy.stiger_tailor.root.choice.goodbye",
+          "next": "goodbye",
+          "condition": "always",
+          "effect": "none"
+        }
+      ]
+    },
+    "what_do": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.stiger_tailor.what_do.0.0",
+              "emotion": "happy",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.what_do.0.1",
+              "emotion": "happy",
+              "effect": "wave",
+              "speed": 0.95,
+              "intensity": 0.65,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.what_do.0.2",
+              "emotion": "neutral",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.what_do.0.3",
+              "emotion": "excited",
+              "effect": "emphasis",
+              "speed": 1.0,
+              "intensity": 0.75,
+              "pause": 120
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.what_do.0.4",
+              "emotion": "curious",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "deliver_order",
+          "text": "npc.changed_synergy.stiger_tailor.what_do.choice.deliver_order",
+          "next": "order_deliver",
+          "condition": "stiger_can_deliver",
+          "effect": "stiger_deliver_order"
+        },
+        {
+          "id": "check_order",
+          "text": "npc.changed_synergy.stiger_tailor.what_do.choice.check_order",
+          "next": "order_active",
+          "condition": "stiger_has_order",
+          "effect": "none"
+        },
+        {
+          "id": "route_a",
+          "text": "npc.changed_synergy.stiger_tailor.what_do.choice.route_a",
+          "next": "order_a",
+          "condition": "always",
+          "effect": "none"
+        },
+        {
+          "id": "route_b",
+          "text": "npc.changed_synergy.stiger_tailor.what_do.choice.route_b",
+          "next": "order_b",
+          "condition": "always",
+          "effect": "none"
+        },
+        {
+          "id": "route_c",
+          "text": "npc.changed_synergy.stiger_tailor.what_do.choice.route_c",
+          "next": "route_c",
+          "condition": "always",
+          "effect": "none"
+        },
+        {
+          "id": "goodbye",
+          "text": "npc.changed_synergy.stiger_tailor.what_do.choice.goodbye",
+          "next": "goodbye",
+          "condition": "always",
+          "effect": "none"
+        }
+      ]
+    },
+    "return": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.stiger_tailor.return.0.0",
+              "emotion": "happy",
+              "effect": "bounce",
+              "speed": 1.0,
+              "intensity": 0.7,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.return.0.1",
+              "emotion": "neutral",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 120
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.return.0.2",
+              "emotion": "curious",
+              "effect": "wave",
+              "speed": 0.95,
+              "intensity": 0.6,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "deliver_order",
+          "text": "npc.changed_synergy.stiger_tailor.return.choice.deliver_order",
+          "next": "order_deliver",
+          "condition": "stiger_can_deliver",
+          "effect": "stiger_deliver_order"
+        },
+        {
+          "id": "check_order",
+          "text": "npc.changed_synergy.stiger_tailor.return.choice.check_order",
+          "next": "order_active",
+          "condition": "stiger_has_order",
+          "effect": "none"
+        },
+        {
+          "id": "route_a",
+          "text": "npc.changed_synergy.stiger_tailor.return.choice.route_a",
+          "next": "order_a",
+          "condition": "always",
+          "effect": "none"
+        },
+        {
+          "id": "route_b",
+          "text": "npc.changed_synergy.stiger_tailor.return.choice.route_b",
+          "next": "order_b",
+          "condition": "always",
+          "effect": "none"
+        },
+        {
+          "id": "route_c",
+          "text": "npc.changed_synergy.stiger_tailor.return.choice.route_c",
+          "next": "route_c",
+          "condition": "always",
+          "effect": "none"
+        },
+        {
+          "id": "goodbye",
+          "text": "npc.changed_synergy.stiger_tailor.return.choice.goodbye",
+          "next": "goodbye",
+          "condition": "always",
+          "effect": "none"
+        }
+      ]
+    },
+    "return_long": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.stiger_tailor.return_long.0.0",
+              "emotion": "surprised",
+              "effect": "pulse",
+              "speed": 1.0,
+              "intensity": 0.75,
+              "pause": 120
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.return_long.0.1",
+              "emotion": "happy",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.return_long.0.2",
+              "emotion": "happy",
+              "effect": "wave",
+              "speed": 0.95,
+              "intensity": 0.65,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.return_long.0.3",
+              "emotion": "neutral",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 0
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.stiger_tailor.return_long.1.0",
+              "emotion": "shy",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "deliver_order",
+          "text": "npc.changed_synergy.stiger_tailor.return_long.choice.deliver_order",
+          "next": "order_deliver",
+          "condition": "stiger_can_deliver",
+          "effect": "stiger_deliver_order"
+        },
+        {
+          "id": "check_order",
+          "text": "npc.changed_synergy.stiger_tailor.return_long.choice.check_order",
+          "next": "order_active",
+          "condition": "stiger_has_order",
+          "effect": "none"
+        },
+        {
+          "id": "route_a",
+          "text": "npc.changed_synergy.stiger_tailor.return_long.choice.route_a",
+          "next": "order_a",
+          "condition": "always",
+          "effect": "none"
+        },
+        {
+          "id": "route_b",
+          "text": "npc.changed_synergy.stiger_tailor.return_long.choice.route_b",
+          "next": "order_b",
+          "condition": "always",
+          "effect": "none"
+        },
+        {
+          "id": "route_c",
+          "text": "npc.changed_synergy.stiger_tailor.return_long.choice.route_c",
+          "next": "route_c",
+          "condition": "always",
+          "effect": "none"
+        },
+        {
+          "id": "goodbye",
+          "text": "npc.changed_synergy.stiger_tailor.return_long.choice.goodbye",
+          "next": "goodbye",
+          "condition": "always",
+          "effect": "none"
+        }
+      ]
+    },
+    "return_long_fatal": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.stiger_tailor.return_long_fatal.0.0",
+              "emotion": "surprised",
+              "effect": "wave",
+              "speed": 0.95,
+              "intensity": 0.75,
+              "pause": 140
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.return_long_fatal.0.1",
+              "emotion": "happy",
+              "effect": "pulse",
+              "speed": 1.0,
+              "intensity": 0.75,
+              "pause": 120
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.return_long_fatal.0.2",
+              "emotion": "curious",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.return_long_fatal.0.3",
+              "emotion": "happy",
+              "effect": "wave",
+              "speed": 0.92,
+              "intensity": 0.75,
+              "pause": 140
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.return_long_fatal.0.4",
+              "emotion": "neutral",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.return_long_fatal.0.5",
+              "emotion": "whisper",
+              "effect": "whisper",
+              "speed": 0.9,
+              "intensity": 0.7,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.return_long_fatal.0.6",
+              "emotion": "curious",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 0
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.stiger_tailor.return_long_fatal.1.0",
+              "emotion": "curious",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 80
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.return_long_fatal.1.1",
+              "emotion": "happy",
+              "effect": "wave",
+              "speed": 0.95,
+              "intensity": 0.6,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.return_long_fatal.1.2",
+              "emotion": "happy",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "deliver_order",
+          "text": "npc.changed_synergy.stiger_tailor.return_long_fatal.choice.deliver_order",
+          "next": "order_deliver",
+          "condition": "stiger_can_deliver",
+          "effect": "stiger_deliver_order"
+        },
+        {
+          "id": "check_order",
+          "text": "npc.changed_synergy.stiger_tailor.return_long_fatal.choice.check_order",
+          "next": "order_active",
+          "condition": "stiger_has_order",
+          "effect": "none"
+        },
+        {
+          "id": "route_a",
+          "text": "npc.changed_synergy.stiger_tailor.return_long_fatal.choice.route_a",
+          "next": "order_a",
+          "condition": "always",
+          "effect": "none"
+        },
+        {
+          "id": "route_b",
+          "text": "npc.changed_synergy.stiger_tailor.return_long_fatal.choice.route_b",
+          "next": "order_b",
+          "condition": "always",
+          "effect": "none"
+        },
+        {
+          "id": "route_c",
+          "text": "npc.changed_synergy.stiger_tailor.return_long_fatal.choice.route_c",
+          "next": "route_c",
+          "condition": "always",
+          "effect": "none"
+        },
+        {
+          "id": "goodbye",
+          "text": "npc.changed_synergy.stiger_tailor.return_long_fatal.choice.goodbye",
+          "next": "goodbye",
+          "condition": "always",
+          "effect": "none"
+        }
+      ]
+    },
+    "return_pitfall_reward": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.stiger_tailor.return_pitfall_reward.0.0",
+              "emotion": "surprised",
+              "effect": "wave",
+              "speed": 0.95,
+              "intensity": 0.75,
+              "pause": 120
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.return_pitfall_reward.0.1",
+              "emotion": "happy",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.return_pitfall_reward.0.2",
+              "emotion": "excited",
+              "effect": "emphasis",
+              "speed": 1.0,
+              "intensity": 0.75,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.return_pitfall_reward.0.3",
+              "emotion": "happy",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 80
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.return_pitfall_reward.0.4",
+              "emotion": "happy",
+              "effect": "wave",
+              "speed": 0.95,
+              "intensity": 0.65,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.return_pitfall_reward.0.5",
+              "emotion": "curious",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 0
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.stiger_tailor.return_pitfall_reward.1.0",
+              "emotion": "curious",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 80
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.return_pitfall_reward.1.1",
+              "emotion": "happy",
+              "effect": "wave",
+              "speed": 0.95,
+              "intensity": 0.6,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.return_pitfall_reward.1.2",
+              "emotion": "happy",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "deliver_order",
+          "text": "npc.changed_synergy.stiger_tailor.return_pitfall_reward.choice.deliver_order",
+          "next": "order_deliver",
+          "condition": "stiger_can_deliver",
+          "effect": "stiger_deliver_order"
+        },
+        {
+          "id": "check_order",
+          "text": "npc.changed_synergy.stiger_tailor.return_pitfall_reward.choice.check_order",
+          "next": "order_active",
+          "condition": "stiger_has_order",
+          "effect": "none"
+        },
+        {
+          "id": "route_a",
+          "text": "npc.changed_synergy.stiger_tailor.return_pitfall_reward.choice.route_a",
+          "next": "order_a",
+          "condition": "always",
+          "effect": "none"
+        },
+        {
+          "id": "route_b",
+          "text": "npc.changed_synergy.stiger_tailor.return_pitfall_reward.choice.route_b",
+          "next": "order_b",
+          "condition": "always",
+          "effect": "none"
+        },
+        {
+          "id": "route_c",
+          "text": "npc.changed_synergy.stiger_tailor.return_pitfall_reward.choice.route_c",
+          "next": "route_c",
+          "condition": "always",
+          "effect": "none"
+        },
+        {
+          "id": "goodbye",
+          "text": "npc.changed_synergy.stiger_tailor.return_pitfall_reward.choice.goodbye",
+          "next": "goodbye",
+          "condition": "always",
+          "effect": "none"
+        }
+      ]
+    },
+    "order_a": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.stiger_tailor.order_a.0.0",
+              "emotion": "curious",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.order_a.0.1",
+              "emotion": "happy",
+              "effect": "wave",
+              "speed": 0.95,
+              "intensity": 0.65,
+              "pause": 120
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.order_a.0.2",
+              "emotion": "neutral",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 80
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.order_a.0.3",
+              "emotion": "determined",
+              "effect": "emphasis",
+              "speed": 1.0,
+              "intensity": 0.7,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "order_lab_coat",
+          "text": "npc.changed_synergy.stiger_tailor.order_a.choice.order_lab_coat",
+          "next": "order_quote",
+          "condition": "always",
+          "effect": "stiger_select_order"
+        },
+        {
+          "id": "order_black_tshirt",
+          "text": "npc.changed_synergy.stiger_tailor.order_a.choice.order_black_tshirt",
+          "next": "order_quote",
+          "condition": "always",
+          "effect": "stiger_select_order"
+        },
+        {
+          "id": "order_white_tshirt",
+          "text": "npc.changed_synergy.stiger_tailor.order_a.choice.order_white_tshirt",
+          "next": "order_quote",
+          "condition": "always",
+          "effect": "stiger_select_order"
+        },
+        {
+          "id": "order_black_pants",
+          "text": "npc.changed_synergy.stiger_tailor.order_a.choice.order_black_pants",
+          "next": "order_quote",
+          "condition": "always",
+          "effect": "stiger_select_order"
+        },
+        {
+          "id": "order_navy_pants",
+          "text": "npc.changed_synergy.stiger_tailor.order_a.choice.order_navy_pants",
+          "next": "order_quote",
+          "condition": "always",
+          "effect": "stiger_select_order"
+        },
+        {
+          "id": "order_tsc_vest",
+          "text": "npc.changed_synergy.stiger_tailor.order_a.choice.order_tsc_vest",
+          "next": "order_quote",
+          "condition": "always",
+          "effect": "stiger_select_order"
+        },
+        {
+          "id": "order_red_neck_tie",
+          "text": "npc.changed_synergy.stiger_tailor.order_a.choice.order_red_neck_tie",
+          "next": "order_quote",
+          "condition": "always",
+          "effect": "stiger_select_order"
+        },
+        {
+          "id": "back",
+          "text": "npc.changed_synergy.stiger_tailor.order_a.choice.back",
+          "next": "return",
+          "condition": "always",
+          "effect": "none"
+        }
+      ]
+    },
+    "order_b": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.stiger_tailor.order_b.0.0",
+              "emotion": "happy",
+              "effect": "bounce",
+              "speed": 1.0,
+              "intensity": 0.65,
+              "pause": 80
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.order_b.0.1",
+              "emotion": "neutral",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.order_b.0.2",
+              "emotion": "happy",
+              "effect": "wave",
+              "speed": 0.95,
+              "intensity": 0.7,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "order_forest_canopy_outfit",
+          "text": "npc.changed_synergy.stiger_tailor.order_b.choice.order_forest_canopy_outfit",
+          "next": "order_quote",
+          "condition": "always",
+          "effect": "stiger_select_order"
+        },
+        {
+          "id": "order_desert_nomad_outfit",
+          "text": "npc.changed_synergy.stiger_tailor.order_b.choice.order_desert_nomad_outfit",
+          "next": "order_quote",
+          "condition": "always",
+          "effect": "stiger_select_order"
+        },
+        {
+          "id": "order_hyena_trailcloth_outfit",
+          "text": "npc.changed_synergy.stiger_tailor.order_b.choice.order_hyena_trailcloth_outfit",
+          "next": "order_quote",
+          "condition": "always",
+          "effect": "stiger_select_order"
+        },
+        {
+          "id": "order_cave_miner_outfit",
+          "text": "npc.changed_synergy.stiger_tailor.order_b.choice.order_cave_miner_outfit",
+          "next": "order_quote",
+          "condition": "always",
+          "effect": "stiger_select_order"
+        },
+        {
+          "id": "order_field_coat",
+          "text": "npc.changed_synergy.stiger_tailor.order_b.choice.order_field_coat",
+          "next": "order_quote",
+          "condition": "always",
+          "effect": "stiger_select_order"
+        },
+        {
+          "id": "order_burrow_shawl",
+          "text": "npc.changed_synergy.stiger_tailor.order_b.choice.order_burrow_shawl",
+          "next": "order_quote",
+          "condition": "always",
+          "effect": "stiger_select_order"
+        },
+        {
+          "id": "order_eagle_owl_aviator_outfit",
+          "text": "npc.changed_synergy.stiger_tailor.order_b.choice.order_eagle_owl_aviator_outfit",
+          "next": "order_quote",
+          "condition": "always",
+          "effect": "stiger_select_order"
+        },
+        {
+          "id": "back",
+          "text": "npc.changed_synergy.stiger_tailor.order_b.choice.back",
+          "next": "return",
+          "condition": "always",
+          "effect": "none"
+        }
+      ]
+    },
+    "order_quote": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.stiger_tailor.order_quote.0.0",
+              "emotion": "neutral",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.order_quote.0.1",
+              "emotion": "determined",
+              "effect": "emphasis",
+              "speed": 1.0,
+              "intensity": 0.75,
+              "pause": 120
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.order_quote.0.2",
+              "emotion": "curious",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 80
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.order_quote.0.3",
+              "emotion": "whisper",
+              "effect": "wave",
+              "speed": 0.9,
+              "intensity": 0.7,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "ask_materials",
+          "text": "npc.changed_synergy.stiger_tailor.order_quote.choice.ask_materials",
+          "next": "order_materials",
+          "condition": "always",
+          "effect": "none"
+        },
+        {
+          "id": "supplement_hc",
+          "text": "npc.changed_synergy.stiger_tailor.order_quote.choice.supplement_hc",
+          "next": "pitfall_hc_1",
+          "condition": "hardcore",
+          "effect": "none"
+        },
+        {
+          "id": "supplement_high",
+          "text": "npc.changed_synergy.stiger_tailor.order_quote.choice.supplement_high",
+          "next": "pitfall_warn_high",
+          "condition": "high_familiarity_not_hardcore",
+          "effect": "none"
+        },
+        {
+          "id": "supplement_low",
+          "text": "npc.changed_synergy.stiger_tailor.order_quote.choice.supplement_low",
+          "next": "pitfall_trigger",
+          "condition": "low_familiarity_not_hardcore",
+          "effect": "none"
+        },
+        {
+          "id": "reconsider",
+          "text": "npc.changed_synergy.stiger_tailor.order_quote.choice.reconsider",
+          "next": "return",
+          "condition": "always",
+          "effect": "none"
+        }
+      ]
+    },
+    "order_materials": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.stiger_tailor.order_materials.0.0",
+              "emotion": "happy",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.order_materials.0.1",
+              "emotion": "determined",
+              "effect": "emphasis",
+              "speed": 1.0,
+              "intensity": 0.7,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.order_materials.0.2",
+              "emotion": "curious",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "accept_order",
+          "text": "npc.changed_synergy.stiger_tailor.order_materials.choice.accept_order",
+          "next": "order_accepted",
+          "condition": "always",
+          "effect": "stiger_accept_order"
+        },
+        {
+          "id": "decline_order",
+          "text": "npc.changed_synergy.stiger_tailor.order_materials.choice.decline_order",
+          "next": "return",
+          "condition": "always",
+          "effect": "none"
+        },
+        {
+          "id": "ask_discount",
+          "text": "npc.changed_synergy.stiger_tailor.order_materials.choice.ask_discount",
+          "next": "order_discount",
+          "condition": "always",
+          "effect": "none"
+        }
+      ]
+    },
+    "order_accepted": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.stiger_tailor.order_accepted.0.0",
+              "emotion": "excited",
+              "effect": "bounce",
+              "speed": 1.0,
+              "intensity": 0.7,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.order_accepted.0.1",
+              "emotion": "happy",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "deliver_now",
+          "text": "npc.changed_synergy.stiger_tailor.order_accepted.choice.deliver_now",
+          "next": "order_deliver",
+          "condition": "stiger_can_deliver",
+          "effect": "stiger_deliver_order"
+        },
+        {
+          "id": "close",
+          "text": "npc.changed_synergy.stiger_tailor.order_accepted.choice.close",
+          "next": "order_accepted",
+          "condition": "always",
+          "effect": "close"
+        }
+      ]
+    },
+    "order_active": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.stiger_tailor.order_active.0.0",
+              "emotion": "curious",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.order_active.0.1",
+              "emotion": "happy",
+              "effect": "emphasis",
+              "speed": 1.0,
+              "intensity": 0.65,
+              "pause": 80
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.order_active.0.2",
+              "emotion": "neutral",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "deliver_now",
+          "text": "npc.changed_synergy.stiger_tailor.order_active.choice.deliver_now",
+          "next": "order_deliver",
+          "condition": "stiger_can_deliver",
+          "effect": "stiger_deliver_order"
+        },
+        {
+          "id": "back",
+          "text": "npc.changed_synergy.stiger_tailor.order_active.choice.back",
+          "next": "return",
+          "condition": "always",
+          "effect": "none"
+        }
+      ]
+    },
+    "order_deliver": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.stiger_tailor.order_deliver.0.0",
+              "emotion": "excited",
+              "effect": "pulse",
+              "speed": 1.0,
+              "intensity": 0.8,
+              "pause": 120
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.order_deliver.0.1",
+              "emotion": "happy",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 140
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.order_deliver.0.2",
+              "emotion": "excited",
+              "effect": "bounce",
+              "speed": 1.0,
+              "intensity": 0.75,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.order_deliver.0.3",
+              "emotion": "happy",
+              "effect": "wave",
+              "speed": 0.95,
+              "intensity": 0.6,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "back",
+          "text": "npc.changed_synergy.stiger_tailor.order_deliver.choice.back",
+          "next": "return",
+          "condition": "always",
+          "effect": "none"
+        },
+        {
+          "id": "close",
+          "text": "npc.changed_synergy.stiger_tailor.order_deliver.choice.close",
+          "next": "order_deliver",
+          "condition": "always",
+          "effect": "close"
+        }
+      ]
+    },
+    "order_discount": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.stiger_tailor.order_discount.0.0",
+              "emotion": "angry",
+              "effect": "impact",
+              "speed": 1.0,
+              "intensity": 0.95,
+              "pause": 160
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.order_discount.0.1",
+              "emotion": "angry",
+              "effect": "none",
+              "speed": 1.05,
+              "intensity": 0.0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.order_discount.0.2",
+              "emotion": "determined",
+              "effect": "emphasis",
+              "speed": 1.0,
+              "intensity": 0.85,
+              "pause": 120
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.order_discount.0.3",
+              "emotion": "angry",
+              "effect": "none",
+              "speed": 1.05,
+              "intensity": 0.0,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.order_discount.0.4",
+              "emotion": "angry",
+              "effect": "shake",
+              "speed": 1.0,
+              "intensity": 0.85,
+              "pause": 120
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.order_discount.0.5",
+              "emotion": "determined",
+              "effect": "none",
+              "speed": 1.05,
+              "intensity": 0.0,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "uh_oh",
+          "text": "npc.changed_synergy.stiger_tailor.order_discount.choice.uh_oh",
+          "next": "order_discount",
+          "condition": "always",
+          "effect": "stiger_friendly_takeover"
+        }
+      ]
+    },
+    "pitfall_warn_high": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.stiger_tailor.pitfall_warn_high.0.0",
+              "emotion": "curious",
+              "effect": "none",
+              "speed": 0.95,
+              "intensity": 0.0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.pitfall_warn_high.0.1",
+              "emotion": "determined",
+              "effect": "emphasis",
+              "speed": 0.95,
+              "intensity": 0.8,
+              "pause": 140
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.pitfall_warn_high.0.2",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 0.95,
+              "intensity": 0.0,
+              "pause": 120
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.pitfall_warn_high.0.3",
+              "emotion": "whisper",
+              "effect": "whisper",
+              "speed": 0.9,
+              "intensity": 0.75,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "yes",
+          "text": "npc.changed_synergy.stiger_tailor.pitfall_warn_high.choice.yes",
+          "next": "pitfall_trigger_high",
+          "condition": "always",
+          "effect": "none"
+        },
+        {
+          "id": "no",
+          "text": "npc.changed_synergy.stiger_tailor.pitfall_warn_high.choice.no",
+          "next": "order_quote",
+          "condition": "always",
+          "effect": "none"
+        }
+      ]
+    },
+    "pitfall_trigger_high": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.stiger_tailor.pitfall_trigger_high.0.0",
+              "emotion": "happy",
+              "effect": "bounce",
+              "speed": 1.0,
+              "intensity": 0.7,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.pitfall_trigger_high.0.1",
+              "emotion": "happy",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.pitfall_trigger_high.0.2",
+              "emotion": "whisper",
+              "effect": "wave",
+              "speed": 0.9,
+              "intensity": 0.8,
+              "pause": 120
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.pitfall_trigger_high.0.3",
+              "emotion": "happy",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "wait",
+          "text": "npc.changed_synergy.stiger_tailor.pitfall_trigger_high.choice.wait",
+          "next": "pitfall_trigger_high",
+          "condition": "always",
+          "effect": "stiger_fatal_absorb_pitfall_reward"
+        }
+      ]
+    },
+    "pitfall_trigger": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.stiger_tailor.pitfall_trigger.0.0",
+              "emotion": "happy",
+              "effect": "bounce",
+              "speed": 1.0,
+              "intensity": 0.7,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.pitfall_trigger.0.1",
+              "emotion": "happy",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.pitfall_trigger.0.2",
+              "emotion": "whisper",
+              "effect": "wave",
+              "speed": 0.9,
+              "intensity": 0.8,
+              "pause": 120
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.pitfall_trigger.0.3",
+              "emotion": "happy",
+              "effect": "wave",
+              "speed": 0.95,
+              "intensity": 0.65,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "wait",
+          "text": "npc.changed_synergy.stiger_tailor.pitfall_trigger.choice.wait",
+          "next": "pitfall_trigger",
+          "condition": "always",
+          "effect": "stiger_fatal_absorb"
+        }
+      ]
+    },
+    "pitfall_hc_1": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.stiger_tailor.pitfall_hc_1.0.0",
+              "emotion": "surprised",
+              "effect": "pulse",
+              "speed": 0.9,
+              "intensity": 0.75,
+              "pause": 160
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.pitfall_hc_1.0.1",
+              "emotion": "determined",
+              "effect": "none",
+              "speed": 0.95,
+              "intensity": 0.0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.pitfall_hc_1.0.2",
+              "emotion": "determined",
+              "effect": "emphasis",
+              "speed": 0.95,
+              "intensity": 0.9,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.pitfall_hc_1.0.3",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 0.95,
+              "intensity": 0.0,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "believe_yes",
+          "text": "npc.changed_synergy.stiger_tailor.pitfall_hc_1.choice.believe_yes",
+          "next": "pitfall_hc_final",
+          "condition": "always",
+          "effect": "none"
+        },
+        {
+          "id": "reconsider",
+          "text": "npc.changed_synergy.stiger_tailor.pitfall_hc_1.choice.reconsider",
+          "next": "order_quote",
+          "condition": "always",
+          "effect": "none"
+        }
+      ]
+    },
+    "pitfall_hc_final": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.stiger_tailor.pitfall_hc_final.0.0",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 0.92,
+              "intensity": 0.0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.pitfall_hc_final.0.1",
+              "emotion": "determined",
+              "effect": "emphasis",
+              "speed": 0.9,
+              "intensity": 0.8,
+              "pause": 180
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.pitfall_hc_final.0.2",
+              "emotion": "whisper",
+              "effect": "none",
+              "speed": 0.9,
+              "intensity": 0.0,
+              "pause": 120
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.pitfall_hc_final.0.3",
+              "emotion": "whisper",
+              "effect": "whisper",
+              "speed": 0.88,
+              "intensity": 0.85,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "thanks_warn",
+          "text": "npc.changed_synergy.stiger_tailor.pitfall_hc_final.choice.thanks_warn",
+          "next": "order_quote",
+          "condition": "always",
+          "effect": "none"
+        },
+        {
+          "id": "assure_fine",
+          "text": "npc.changed_synergy.stiger_tailor.pitfall_hc_final.choice.assure_fine",
+          "next": "pitfall_hc_trigger",
+          "condition": "always",
+          "effect": "none"
+        }
+      ]
+    },
+    "pitfall_hc_trigger": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.stiger_tailor.pitfall_hc_trigger.0.0",
+              "emotion": "sad",
+              "effect": "droop",
+              "speed": 0.88,
+              "intensity": 0.65,
+              "pause": 160
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.pitfall_hc_trigger.0.1",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 0.92,
+              "intensity": 0.0,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.pitfall_hc_trigger.0.2",
+              "emotion": "whisper",
+              "effect": "wave",
+              "speed": 0.9,
+              "intensity": 0.75,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "accept_fate",
+          "text": "npc.changed_synergy.stiger_tailor.pitfall_hc_trigger.choice.accept_fate",
+          "next": "pitfall_hc_trigger",
+          "condition": "always",
+          "effect": "stiger_fatal_absorb"
+        }
+      ]
+    },
+    "route_c": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.stiger_tailor.route_c.0.0",
+              "emotion": "curious",
+              "effect": "pulse",
+              "speed": 1.0,
+              "intensity": 0.7,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.route_c.0.1",
+              "emotion": "happy",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.route_c.0.2",
+              "emotion": "happy",
+              "effect": "wave",
+              "speed": 0.95,
+              "intensity": 0.6,
+              "pause": 80
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.route_c.0.3",
+              "emotion": "happy",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "lore_origin",
+          "text": "npc.changed_synergy.stiger_tailor.route_c.choice.lore_origin",
+          "next": "lore_origin",
+          "condition": "always",
+          "effect": "none"
+        },
+        {
+          "id": "hug",
+          "text": "npc.changed_synergy.stiger_tailor.route_c.choice.hug",
+          "next": "hug_prompt",
+          "condition": "always",
+          "effect": "none"
+        },
+        {
+          "id": "try_on_low",
+          "text": "npc.changed_synergy.stiger_tailor.route_c.choice.try_on_low",
+          "next": "try_on_low",
+          "condition": "low_familiarity",
+          "effect": "none"
+        },
+        {
+          "id": "try_on_high",
+          "text": "npc.changed_synergy.stiger_tailor.route_c.choice.try_on_high",
+          "next": "try_on_high",
+          "condition": "high_familiarity",
+          "effect": "none"
+        },
+        {
+          "id": "donate",
+          "text": "npc.changed_synergy.stiger_tailor.route_c.choice.donate",
+          "next": "donate_confirm",
+          "condition": "always",
+          "effect": "none"
+        },
+        {
+          "id": "willing_tf",
+          "text": "npc.changed_synergy.stiger_tailor.route_c.choice.willing_tf",
+          "next": "willing_tf",
+          "condition": "high_familiarity",
+          "effect": "none"
+        },
+        {
+          "id": "back",
+          "text": "npc.changed_synergy.stiger_tailor.route_c.choice.back",
+          "next": "return",
+          "condition": "always",
+          "effect": "none"
+        }
+      ]
+    },
+    "lore_origin": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.stiger_tailor.lore_origin.0.0",
+              "emotion": "surprised",
+              "effect": "pulse",
+              "speed": 1.0,
+              "intensity": 0.7,
+              "pause": 120
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.lore_origin.0.1",
+              "emotion": "happy",
+              "effect": "bounce",
+              "speed": 1.0,
+              "intensity": 0.7,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.lore_origin.0.2",
+              "emotion": "neutral",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.lore_origin.0.3",
+              "emotion": "dreamy",
+              "effect": "float",
+              "speed": 0.92,
+              "intensity": 0.65,
+              "pause": 140
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.lore_origin.0.4",
+              "emotion": "happy",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "back",
+          "text": "npc.changed_synergy.stiger_tailor.lore_origin.choice.back",
+          "next": "route_c",
+          "condition": "always",
+          "effect": "none"
+        }
+      ]
+    },
+    "hug_prompt": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.stiger_tailor.hug_prompt.0.0",
+              "emotion": "happy",
+              "effect": "pulse",
+              "speed": 1.0,
+              "intensity": 0.7,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.hug_prompt.0.1",
+              "emotion": "curious",
+              "effect": "none",
+              "speed": 0.95,
+              "intensity": 0.0,
+              "pause": 80
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.hug_prompt.0.2",
+              "emotion": "whisper",
+              "effect": "wave",
+              "speed": 0.92,
+              "intensity": 0.7,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "accept_hug",
+          "text": "npc.changed_synergy.stiger_tailor.hug_prompt.choice.accept_hug",
+          "next": "hug_prompt",
+          "condition": "always",
+          "effect": "stiger_hug"
+        },
+        {
+          "id": "cancel",
+          "text": "npc.changed_synergy.stiger_tailor.hug_prompt.choice.cancel",
+          "next": "route_c",
+          "condition": "always",
+          "effect": "none"
+        }
+      ]
+    },
+    "try_on_low": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.stiger_tailor.try_on_low.0.0",
+              "emotion": "happy",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.try_on_low.0.1",
+              "emotion": "excited",
+              "effect": "emphasis",
+              "speed": 1.0,
+              "intensity": 0.75,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.try_on_low.0.2",
+              "emotion": "happy",
+              "effect": "pulse",
+              "speed": 1.0,
+              "intensity": 0.7,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.try_on_low.0.3",
+              "emotion": "happy",
+              "effect": "wave",
+              "speed": 0.95,
+              "intensity": 0.65,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "go",
+          "text": "npc.changed_synergy.stiger_tailor.try_on_low.choice.go",
+          "next": "try_on_low",
+          "condition": "always",
+          "effect": "stiger_friendly_takeover"
+        },
+        {
+          "id": "back",
+          "text": "npc.changed_synergy.stiger_tailor.try_on_low.choice.back",
+          "next": "route_c",
+          "condition": "always",
+          "effect": "none"
+        }
+      ]
+    },
+    "try_on_high": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.stiger_tailor.try_on_high.0.0",
+              "emotion": "happy",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.try_on_high.0.1",
+              "emotion": "happy",
+              "effect": "pulse",
+              "speed": 1.0,
+              "intensity": 0.7,
+              "pause": 80
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.try_on_high.0.2",
+              "emotion": "happy",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "player_control",
+          "text": "npc.changed_synergy.stiger_tailor.try_on_high.choice.player_control",
+          "next": "try_on_high",
+          "condition": "always",
+          "effect": "stiger_player_control_absorb"
+        },
+        {
+          "id": "stiger_control",
+          "text": "npc.changed_synergy.stiger_tailor.try_on_high.choice.stiger_control",
+          "next": "try_on_high",
+          "condition": "always",
+          "effect": "stiger_friendly_takeover"
+        },
+        {
+          "id": "back",
+          "text": "npc.changed_synergy.stiger_tailor.try_on_high.choice.back",
+          "next": "route_c",
+          "condition": "always",
+          "effect": "none"
+        }
+      ]
+    },
+    "donate_confirm": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.stiger_tailor.donate_confirm.0.0",
+              "emotion": "excited",
+              "effect": "bounce",
+              "speed": 1.0,
+              "intensity": 0.8,
+              "pause": 120
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.donate_confirm.0.1",
+              "emotion": "surprised",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 80
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.donate_confirm.0.2",
+              "emotion": "happy",
+              "effect": "wave",
+              "speed": 0.92,
+              "intensity": 0.75,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "yes_hc",
+          "text": "npc.changed_synergy.stiger_tailor.donate_confirm.choice.yes_hc",
+          "next": "donate_hc_warn",
+          "condition": "hardcore",
+          "effect": "none"
+        },
+        {
+          "id": "yes_high",
+          "text": "npc.changed_synergy.stiger_tailor.donate_confirm.choice.yes_high",
+          "next": "donate_accept_high",
+          "condition": "high_familiarity_not_hardcore",
+          "effect": "none"
+        },
+        {
+          "id": "yes_low",
+          "text": "npc.changed_synergy.stiger_tailor.donate_confirm.choice.yes_low",
+          "next": "donate_accept_low",
+          "condition": "low_familiarity_not_hardcore",
+          "effect": "none"
+        },
+        {
+          "id": "no",
+          "text": "npc.changed_synergy.stiger_tailor.donate_confirm.choice.no",
+          "next": "donate_decline",
+          "condition": "always",
+          "effect": "none"
+        }
+      ]
+    },
+    "donate_hc_warn": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.stiger_tailor.donate_hc_warn.0.0",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 0.92,
+              "intensity": 0.0,
+              "pause": 120
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.donate_hc_warn.0.1",
+              "emotion": "determined",
+              "effect": "emphasis",
+              "speed": 0.92,
+              "intensity": 0.8,
+              "pause": 140
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.donate_hc_warn.0.2",
+              "emotion": "sad",
+              "effect": "droop",
+              "speed": 0.88,
+              "intensity": 0.7,
+              "pause": 180
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.donate_hc_warn.0.3",
+              "emotion": "whisper",
+              "effect": "whisper",
+              "speed": 0.86,
+              "intensity": 0.8,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "hc_yes",
+          "text": "npc.changed_synergy.stiger_tailor.donate_hc_warn.choice.hc_yes",
+          "next": "donate_accept_high",
+          "condition": "always",
+          "effect": "none"
+        },
+        {
+          "id": "hc_no",
+          "text": "npc.changed_synergy.stiger_tailor.donate_hc_warn.choice.hc_no",
+          "next": "route_c",
+          "condition": "always",
+          "effect": "none"
+        }
+      ]
+    },
+    "donate_accept_high": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.stiger_tailor.donate_accept_high.0.0",
+              "emotion": "happy",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.donate_accept_high.0.1",
+              "emotion": "excited",
+              "effect": "pulse",
+              "speed": 1.0,
+              "intensity": 0.85,
+              "pause": 120
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.donate_accept_high.0.2",
+              "emotion": "happy",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 80
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.donate_accept_high.0.3",
+              "emotion": "happy",
+              "effect": "wave",
+              "speed": 0.95,
+              "intensity": 0.75,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "commit",
+          "text": "npc.changed_synergy.stiger_tailor.donate_accept_high.choice.commit",
+          "next": "donate_accept_high",
+          "condition": "always",
+          "effect": "stiger_fatal_absorb"
+        }
+      ]
+    },
+    "donate_accept_low": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.stiger_tailor.donate_accept_low.0.0",
+              "emotion": "happy",
+              "effect": "pulse",
+              "speed": 1.0,
+              "intensity": 0.7,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.donate_accept_low.0.1",
+              "emotion": "happy",
+              "effect": "wave",
+              "speed": 0.95,
+              "intensity": 0.7,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "commit",
+          "text": "npc.changed_synergy.stiger_tailor.donate_accept_low.choice.commit",
+          "next": "donate_accept_low",
+          "condition": "always",
+          "effect": "stiger_fatal_absorb"
+        }
+      ]
+    },
+    "donate_decline": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.stiger_tailor.donate_decline.0.0",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.donate_decline.0.1",
+              "emotion": "happy",
+              "effect": "wave",
+              "speed": 0.95,
+              "intensity": 0.65,
+              "pause": 80
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.donate_decline.0.2",
+              "emotion": "happy",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "back",
+          "text": "npc.changed_synergy.stiger_tailor.donate_decline.choice.back",
+          "next": "route_c",
+          "condition": "always",
+          "effect": "none"
+        }
+      ]
+    },
+    "willing_tf": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.stiger_tailor.willing_tf.0.0",
+              "emotion": "happy",
+              "effect": "pulse",
+              "speed": 1.0,
+              "intensity": 0.7,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.willing_tf.0.1",
+              "emotion": "neutral",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.willing_tf.0.2",
+              "emotion": "excited",
+              "effect": "wave",
+              "speed": 0.95,
+              "intensity": 0.75,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "confirm",
+          "text": "npc.changed_synergy.stiger_tailor.willing_tf.choice.confirm",
+          "next": "willing_tf",
+          "condition": "always",
+          "effect": "stiger_willing_tf"
+        },
+        {
+          "id": "cancel",
+          "text": "npc.changed_synergy.stiger_tailor.willing_tf.choice.cancel",
+          "next": "route_c",
+          "condition": "always",
+          "effect": "none"
+        }
+      ]
+    },
+    "goodbye": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.stiger_tailor.goodbye.0.0",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 80
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.goodbye.0.1",
+              "emotion": "happy",
+              "effect": "wave",
+              "speed": 0.95,
+              "intensity": 0.6,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "close",
+          "text": "npc.changed_synergy.stiger_tailor.goodbye.choice.close",
+          "next": "goodbye",
+          "condition": "always",
+          "effect": "close"
+        }
+      ]
+    }
+  }
+}

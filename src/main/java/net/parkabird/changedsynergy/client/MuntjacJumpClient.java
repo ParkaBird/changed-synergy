@@ -32,9 +32,10 @@ public final class MuntjacJumpClient {
         var mc = Minecraft.getInstance();
         if (event.getEntity() != mc.player || !controlsAllowed() || !MuntjacJumpService.refresh(mc.player)) return;
         var state = MuntjacJumpService.state(mc.player);
+        boolean active = state.holding();
         boolean crouched = event.getInput().shiftKeyDown && mc.player.isShiftKeyDown();
-        if (!crouched) {
-            if (state.pressed() || state.holding() || state.charging()) {
+        if (!active && !crouched) {
+            if (state.pressed() || state.charging()) {
                 ChangedSynergyNetwork.CHANNEL.sendToServer(new MuntjacJumpInputPacket(MuntjacJumpInputPacket.CANCEL));
                 state.cancel(false);
             }
@@ -46,8 +47,12 @@ public final class MuntjacJumpClient {
                     ? MuntjacJumpInputPacket.PRESS : MuntjacJumpInputPacket.RELEASE));
             if (MuntjacJumpService.input(mc.player, down) >= 0) mc.player.jumpFromGround();
         }
-        // Vanilla's flight double-tap reads this edge too. The ground-jump mixin already holds the charge.
-        if (state.holding() && !mc.player.getAbilities().mayfly) event.getInput().jumping = false;
+        if (state.holding()) {
+            // Releasing crouch during an active charge keeps sneaking until the jump completes or cancels.
+            event.getInput().shiftKeyDown = true;
+            // Vanilla's flight double-tap reads this edge too. The ground-jump mixin already holds the charge.
+            if (!mc.player.getAbilities().mayfly) event.getInput().jumping = false;
+        }
     }
 
     @SubscribeEvent public static void tick(TickEvent.ClientTickEvent event) {

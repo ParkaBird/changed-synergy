@@ -60,7 +60,8 @@ public final class SocialGrabDamageGoal extends Goal {
                     && !LatexFusionIntent.nativeFusionAvailable(mob, player)
                     && !LatexSocialMemory.isFriendlyArmHoldTarget(mob, player)
                     && LatexSocialMemory.mayInitiateHostileGrab(mob, player)
-                    && !LatexSocialMemory.isSecondaryGrabActive(mob, player);
+                    && !LatexSocialMemory.isSecondaryGrabActive(mob, player)
+                    && !net.parkabird.changedsynergy.npc.StigerTailorService.isActiveHold(ability);
         }
 
         // Addon's stock damage goal can pulse against any held living entity.

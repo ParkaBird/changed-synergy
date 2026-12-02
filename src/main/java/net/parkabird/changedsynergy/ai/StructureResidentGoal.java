@@ -42,8 +42,18 @@ public final class StructureResidentGoal extends Goal {
         character = data.getBoolean("Character");
         var building = new AABB(data.getDouble("MinX"), data.getDouble("MinY"), data.getDouble("MinZ"),
                 data.getDouble("MaxX"), data.getDouble("MaxY"), data.getDouble("MaxZ"));
-        bounds = NaturalCampService.laboratoryResident(mob) ? NaturalCampService.restBounds(mob) : character ? building : NaturalCampService.activityBounds(mob);
         home = new Vec3(data.getDouble("HomeX"), data.getDouble("HomeY"), data.getDouble("HomeZ"));
+        AABB rawBounds = NaturalCampService.laboratoryResident(mob)
+                ? NaturalCampService.restBounds(mob)
+                : character ? building : NaturalCampService.activityBounds(mob);
+        if (NaturalCampService.isStandaloneStoryNpc(mob)) {
+            AABB tight = new AABB(home.x - 6.5D, home.y - 2.5D, home.z - 6.5D,
+                    home.x + 6.5D, home.y + 4.5D, home.z + 6.5D);
+            AABB intersected = rawBounds.intersect(tight);
+            bounds = intersected.getXsize() >= 2.0D && intersected.getZsize() >= 2.0D ? intersected : tight;
+        } else {
+            bounds = rawBounds;
+        }
         setFlags(EnumSet.of(Flag.MOVE));
     }
 
@@ -305,13 +315,19 @@ public final class StructureResidentGoal extends Goal {
 
         @Override public boolean canUse() {
             if (NaturalCampService.isRoutineActive(mob)) return false;
-            if (NaturalCampService.hasIdleStation(mob) && !NaturalCampService.withinStation(mob, mob.position(), 12.0D, 3.5D)) return false;
+            if (NaturalCampService.hasIdleStation(mob)
+                    && !NaturalCampService.withinStation(mob, mob.position(),
+                            NaturalCampService.stationIdleHorizontal(mob),
+                            NaturalCampService.stationIdleVertical(mob))) return false;
             return delegate.canUse();
         }
 
         @Override public boolean canContinueToUse() {
             if (aborted || NaturalCampService.isRoutineActive(mob)) return false;
-            if (NaturalCampService.hasIdleStation(mob) && !NaturalCampService.withinStation(mob, mob.position(), 13.0D, 3.5D)) return false;
+            if (NaturalCampService.hasIdleStation(mob)
+                    && !NaturalCampService.withinStation(mob, mob.position(),
+                            NaturalCampService.stationReturnHorizontal(mob),
+                            NaturalCampService.stationIdleVertical(mob))) return false;
             return delegate.canContinueToUse();
         }
 
@@ -320,7 +336,9 @@ public final class StructureResidentGoal extends Goal {
             delegate.start();
             if (NaturalCampService.hasIdleStation(mob)) {
                 var target = mob.getNavigation().getTargetPos();
-                if (target == null || !NaturalCampService.withinStation(mob, Vec3.atCenterOf(target), 12.0D, 3.5D)) {
+                if (target == null || !NaturalCampService.withinStation(mob, Vec3.atCenterOf(target),
+                        NaturalCampService.stationIdleHorizontal(mob),
+                        NaturalCampService.stationIdleVertical(mob))) {
                     aborted = true;
                     mob.getNavigation().stop();
                 }
@@ -358,11 +376,15 @@ public final class StructureResidentGoal extends Goal {
         @Override public boolean canUse() {
             if (!(mob.level() instanceof net.minecraft.server.level.ServerLevel level) || level.getGameTime() < nextCheck) return false;
             if (!idleToReturn()) return false;
-            return !NaturalCampService.withinStation(mob, mob.position(), 13.0D, 3.5D);
+            return !NaturalCampService.withinStation(mob, mob.position(),
+                    NaturalCampService.stationReturnHorizontal(mob),
+                    NaturalCampService.stationIdleVertical(mob));
         }
 
         @Override public boolean canContinueToUse() {
-            return ticks < 300 && idleToReturn() && !NaturalCampService.withinStation(mob, mob.position(), 5.5D, 2.5D);
+            return ticks < 300 && idleToReturn() && !NaturalCampService.withinStation(mob, mob.position(),
+                    NaturalCampService.stationStopHorizontal(mob),
+                    NaturalCampService.stationIdleVertical(mob));
         }
 
         @Override public void start() {

@@ -308,12 +308,13 @@ public final class CreatureComfortGoal extends Goal {
         boolean seated = false;
         if (state.is(net.minecraft.tags.BlockTags.WOOL_CARPETS) && mob.level() instanceof ServerLevel level)
             seated = CreatureRestPlaces.carpetFree(mob,level,target) && CreatureRestPlaces.sitOnGround(mob,level,target);
-        if (mob.level().getBlockEntity(target) instanceof PillowBlockEntity pillow) {
-            seated = state.getBlock() instanceof Pillow
+        var restEntity = mob.level().getBlockEntity(target);
+        if (net.parkabird.changedsynergy.block.TrappedPillowBlock.isSafePillowEntity(restEntity)) {
+            seated = net.parkabird.changedsynergy.block.TrappedPillowBlock.isSafePillow(state.getBlock())
                     && state.hasProperty(Pillow.OCCUPIED)
                     && !state.getValue(Pillow.OCCUPIED)
-                    && pillow.sitEntity(mob);
-        } else if (mob.level().getBlockEntity(target) instanceof ChairBlockEntity chair) {
+                    && ((PillowBlockEntity) restEntity).sitEntity(mob);
+        } else if (restEntity instanceof ChairBlockEntity chair) {
             seated = PlayerOutpostRestGoal.isChairSeat(state)
                     && chair.getSeatedEntity() == null
                     && chair.sitEntity(mob);
@@ -495,7 +496,7 @@ public final class CreatureComfortGoal extends Goal {
 
     private static boolean isAvailableRestSeatState(BlockState state) {
         if (state.is(net.minecraft.tags.BlockTags.WOOL_CARPETS)) return true;
-        if (state.getBlock() instanceof Pillow) {
+        if (net.parkabird.changedsynergy.block.TrappedPillowBlock.isSafePillow(state.getBlock())) {
             return state.hasProperty(Pillow.OCCUPIED)
                     && !state.getValue(Pillow.OCCUPIED);
         }

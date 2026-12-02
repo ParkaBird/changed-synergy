@@ -17,6 +17,7 @@ import net.parkabird.changedsynergy.entity.LatexManul;
 import net.parkabird.changedsynergy.entity.LatexManulFemale;
 import net.parkabird.changedsynergy.entity.LatexMuntjac;
 import net.parkabird.changedsynergy.entity.LatexMuntjacFemale;
+import net.parkabird.changedsynergy.entity.LatexCervineFusionTaur;
 import net.parkabird.changedsynergy.entity.LatexSpottedHyena;
 import net.parkabird.changedsynergy.entity.LatexSpidtaur;
 import net.parkabird.changedsynergy.entity.WhiteLatexWolfPartial;
@@ -60,6 +61,22 @@ public final class ChangedSynergyTransfurVariants {
     public static final RegistryObject<TransfurVariant<LatexMuntjacFemale>> LATEX_MUNTJAC_FEMALE =
             REGISTRY.register("form_latex_muntjac/female", () -> TransfurVariant.Builder
                     .<LatexMuntjacFemale>of(ChangedSynergyEntities.LATEX_MUNTJAC_FEMALE).build());
+
+    public static final RegistryObject<TransfurVariant<LatexCervineFusionTaur>> LATEX_CERVINE_FUSION_TAUR =
+            REGISTRY.register("form_latex_cervine_fusion_taur/male", () -> TransfurVariant.Builder
+                    .<LatexCervineFusionTaur>of(ChangedSynergyEntities.LATEX_CERVINE_FUSION_TAUR)
+                    .quadrupedal()
+                    .cameraZOffset(7.0F / 16.0F)
+                    .rideable()
+                    .build());
+
+    public static final RegistryObject<TransfurVariant<LatexCervineFusionTaur>> LATEX_CERVINE_FUSION_TAUR_FEMALE =
+            REGISTRY.register("form_latex_cervine_fusion_taur/female", () -> TransfurVariant.Builder
+                    .<LatexCervineFusionTaur>of(ChangedSynergyEntities.LATEX_CERVINE_FUSION_TAUR_FEMALE)
+                    .quadrupedal()
+                    .cameraZOffset(7.0F / 16.0F)
+                    .rideable()
+                    .build());
 
     public static final RegistryObject<TransfurVariant<LatexSpottedHyena>> LATEX_SPOTTED_HYENA_MALE =
             REGISTRY.register("form_latex_spotted_hyena/male", () -> TransfurVariant.Builder
@@ -137,13 +154,7 @@ public final class ChangedSynergyTransfurVariants {
 
     /** Saved Synergy state also compares form strings without going through the registry. */
     public static String canonicalFormId(String id) {
-        return switch (id) {
-            case "changed_synergy:form_latex_muntjac" -> "changed_synergy:form_latex_muntjac/male";
-            case "changed_synergy:form_latex_muntjac_female" -> "changed_synergy:form_latex_muntjac/female";
-            case "changed_synergy:form_white_latex_wolf_partial" ->
-                    "changed_synergy:form_pure_white_latex_wolf_partial";
-            default -> id;
-        };
+        return net.parkabird.changedsynergy.block.TrappedPillowTagRules.canonicalFormId(id);
     }
 
     public static void remapOldForms(MissingMappingsEvent event) {

@@ -17,8 +17,24 @@ final class StructureStorageOwnership {
     private record Store(BlockPos pos, String block, boolean privateStore, boolean publicStore) {}
     private record Resident(Vec3 pos, String type) {}
     private record Layout(BlockPos size, List<Store> stores, List<Resident> residents) {}
+    private record Placement(Layout layout, BlockPos origin, Rotation rotation) {}
     private static final Map<StructureTemplate, Layout> LAYOUTS = new WeakHashMap<>();
     private StructureStorageOwnership() {}
+
+    @javax.annotation.Nullable
+    private static Placement resolvePlacement(ChangedEntity mob, ServerLevel level, CompoundTag data) {
+        if (!data.getBoolean("Resolved")) return null;
+        var id = ResourceLocation.tryParse(data.getString("Template"));
+        if (id == null) return null;
+        if (id.getNamespace().equals("minecraft")) id = ResourceLocation.fromNamespaceAndPath("changed_synergy", id.getPath());
+        var template = resolveTemplate(level, id);
+        if (template == null) return null;
+        var layout = LAYOUTS.computeIfAbsent(template, StructureStorageOwnership::read);
+        if (!data.contains("PlacementOrigin") && !recoverPlacement(mob, data, layout)) return null;
+        var origin = BlockPos.of(data.getLong("PlacementOrigin"));
+        var rotation = Rotation.values()[Math.floorMod(data.getInt("PlacementRotation"), 4)];
+        return new Placement(layout, origin, rotation);
+    }
 
     static boolean owns(ChangedEntity mob, BlockPos pos) {
         if (!(mob.level() instanceof ServerLevel level) || !level.hasChunkAt(pos)) return false;
@@ -26,21 +42,16 @@ final class StructureStorageOwnership {
         if (be == null) return false;
         var data = mob.getPersistentData().getCompound(StructureResidentGoal.DATA);
         if (be.getPersistentData().getBoolean(MARKER) && !CampTemplateCatalog.usesAuthoredStorageLayout(data.getString("Template"))) return true;
-        var id = ResourceLocation.tryParse(data.getString("Template"));
-        if (id == null || !data.getBoolean("Resolved")) return false;
-        if (id.getNamespace().equals("minecraft")) id = ResourceLocation.fromNamespaceAndPath("changed_synergy", id.getPath());
-        var template = resolveTemplate(level, id);
-        if (template == null) return false;
-        var layout = LAYOUTS.computeIfAbsent(template, StructureStorageOwnership::read);
-        if (!data.contains("PlacementOrigin") && !recoverPlacement(mob, data, layout)) return false;
-        var origin = BlockPos.of(data.getLong("PlacementOrigin"));
-        var rotation = Rotation.values()[Math.floorMod(data.getInt("PlacementRotation"), 4)];
+        var placement = resolvePlacement(mob, level, data);
+        if (placement == null) return false;
+        var origin = placement.origin();
+        var rotation = placement.rotation();
         var oldExtra=switch(data.getString("Template")){case "oasis"->new BlockPos(10,3,17);case "muddy_campsite"->new BlockPos(6,5,8);default->null;};
         if(oldExtra!=null&&StructureTemplate.transform(oldExtra,Mirror.NONE,rotation,BlockPos.ZERO).offset(origin).equals(pos)){
             // Retire the old added reserve without deleting a player's stored items or the chest itself.
             be.getPersistentData().remove(NaturalCampService.PUBLIC_STORAGE);be.getPersistentData().remove(MARKER);level.blockEntityChanged(pos);return false;
         }
-        for (var store : layout.stores()) {
+        for (var store : placement.layout().stores()) {
             var placed = StructureTemplate.transform(store.pos(), Mirror.NONE, rotation, BlockPos.ZERO).offset(origin);
             if (!placed.equals(pos) || !BuiltInRegistries.BLOCK.getKey(be.getBlockState().getBlock()).toString().equals(store.block())) continue;
             if (store.privateStore() || store.publicStore()) {
@@ -66,15 +77,20 @@ final class StructureStorageOwnership {
 
     static List<BlockPos> publicPositions(ChangedEntity mob){
         if(!(mob.level() instanceof ServerLevel level))return List.of();
-        var data=mob.getPersistentData().getCompound(StructureResidentGoal.DATA);
-        if(!data.getBoolean("Resolved"))return List.of();
-        var id=ResourceLocation.tryParse(data.getString("Template"));if(id==null)return List.of();
-        if(id.getNamespace().equals("minecraft"))id=ResourceLocation.fromNamespaceAndPath("changed_synergy",id.getPath());
-        var template=resolveTemplate(level,id);if(template==null)return List.of();
-        var layout=LAYOUTS.computeIfAbsent(template,StructureStorageOwnership::read);
-        if(!data.contains("PlacementOrigin")&&!recoverPlacement(mob,data,layout))return List.of();
-        var origin=BlockPos.of(data.getLong("PlacementOrigin"));var rotation=Rotation.values()[Math.floorMod(data.getInt("PlacementRotation"),4)];
-        return layout.stores().stream().filter(Store::publicStore).map(s->StructureTemplate.transform(s.pos(),Mirror.NONE,rotation,BlockPos.ZERO).offset(origin)).toList();
+        var placement=resolvePlacement(mob,level,mob.getPersistentData().getCompound(StructureResidentGoal.DATA));
+        if(placement==null)return List.of();
+        return placement.layout().stores().stream().filter(Store::publicStore).map(s->StructureTemplate.transform(s.pos(),Mirror.NONE,placement.rotation(),BlockPos.ZERO).offset(placement.origin())).toList();
+    }
+
+    static List<BlockPos> transformLocalPositions(ChangedEntity mob, List<BlockPos> locals) {
+        if (locals.isEmpty() || !(mob.level() instanceof ServerLevel level)) return List.of();
+        var placement = resolvePlacement(mob, level, mob.getPersistentData().getCompound(StructureResidentGoal.DATA));
+        if (placement == null) return List.of();
+        var transformed = new ArrayList<BlockPos>(locals.size());
+        for (var local : locals) {
+            transformed.add(StructureTemplate.transform(local, Mirror.NONE, placement.rotation(), BlockPos.ZERO).offset(placement.origin()));
+        }
+        return transformed;
     }
 
     private static StructureTemplate resolveTemplate(ServerLevel level, ResourceLocation id) {

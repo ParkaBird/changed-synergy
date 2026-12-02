@@ -13,11 +13,22 @@ import net.minecraft.util.Mth;
 public final class MuntjacEarsAnimator<T extends ChangedEntity, M extends AdvancedHumanoidModel<T>>
         extends HumanoidAnimator.Animator<T, M> {
     private final ModelPart left, right;
+    private final boolean yawOnly;
     private final Map<T, TurnResponse> turns = new WeakHashMap<>();
 
     public MuntjacEarsAnimator(ModelPart left, ModelPart right) {
+        this(left, right, false);
+    }
+
+    public MuntjacEarsAnimator(ModelPart left, ModelPart right, boolean yawOnly) {
         this.left = left;
         this.right = right;
+        this.yawOnly = yawOnly;
+    }
+
+    public static <T extends ChangedEntity, M extends AdvancedHumanoidModel<T>> MuntjacEarsAnimator<T, M> yawOnly(
+            ModelPart left, ModelPart right) {
+        return new MuntjacEarsAnimator<>(left, right, true);
     }
 
     @Override public HumanoidAnimator.AnimateStage preferredStage() {
@@ -32,19 +43,26 @@ public final class MuntjacEarsAnimator<T extends ChangedEntity, M extends Advanc
         // World head yaw also catches a head-only turn while the body stays still.
         float turn = turns.computeIfAbsent(entity, ignored -> new TurnResponse())
                 .sample(entity.tickCount, entity.yHeadRot, partial);
-        poseEars(left, right, vertical, forwards, turn);
+        poseEars(left, right, vertical, forwards, turn, yawOnly);
     }
 
     static void poseEars(ModelPart left, ModelPart right, float vertical, float forwards, float turn) {
+        poseEars(left, right, vertical, forwards, turn, false);
+    }
+
+    static void poseEars(ModelPart left, ModelPart right, float vertical, float forwards, float turn, boolean yawOnly) {
         left.resetPose();
         right.resetPose();
-        float pitch = Mth.clamp(-vertical * 0.16F + forwards * 0.05F, -0.10472F, 0.10472F);
         float yaw = Mth.clamp(turn * 0.40F, -0.08727F, 0.08727F);
+        left.yRot += yaw;
+        right.yRot += yaw;
+        if (yawOnly) {
+            return;
+        }
+        float pitch = Mth.clamp(-vertical * 0.16F + forwards * 0.05F, -0.10472F, 0.10472F);
         float roll = Mth.clamp(vertical * 0.05F, -0.03491F, 0.03491F);
         left.xRot += pitch;
         right.xRot += pitch;
-        left.yRot += yaw;
-        right.yRot += yaw;
         left.zRot += roll;
         right.zRot -= roll;
     }

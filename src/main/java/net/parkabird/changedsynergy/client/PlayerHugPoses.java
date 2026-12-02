@@ -54,6 +54,15 @@ public final class PlayerHugPoses {
                 .filter(grab -> grab.grabbedEntity == target || PlayerHugService.escapePlayer(grab) == target).orElse(null);
     }
 
+    /** True for both player-initiated friendly hugs and NPC play/social friendly hugs (not combat/transfur holds). */
+    public static boolean usesFriendlyHugPose(GrabEntityAbilityInstance grab) {
+        if (grab == null || grab.grabbedEntity == null || grab.suited) return false;
+        if (PlayerHugService.active(grab)) return true;
+        LivingEntity holder = grab.entity == null ? null : grab.entity.getEntity();
+        return holder != null && net.parkabird.changedsynergy.network.FriendlySocialHugState.isPlayHug(
+                holder.getId(), grab.grabbedEntity.getId());
+    }
+
     /** Called after native torso + offset + roll, before the held entity's direct render. */
     public static void position(PoseStack pose, LivingEntity holder, GrabEntityAbilityInstance grab, float partial) {
         LivingEntity held = grab.grabbedEntity;
@@ -102,7 +111,7 @@ public final class PlayerHugPoses {
     public static void animate(ChangedEntity creature, AdvancedHumanoidModel<?> model, float age) {
         var entity = physical(creature);
         var holding = AbstractAbility.getAbilityInstance(entity, ChangedAbilities.GRAB_ENTITY_ABILITY.get());
-        if (holding != null && PlayerHugService.active(holding) && holding.grabbedEntity != null
+        if (holding != null && usesFriendlyHugPose(holding)
                 && !net.parkabird.changedsynergy.ai.EagleOwlTraits.airborne(entity)) {
             float blend = Mth.clamp((holding.ticksGrabbed + age - creature.tickCount) / 8F, 0, 1);
             Shape heldShape = shape(holding.grabbedEntity);
@@ -153,7 +162,7 @@ public final class PlayerHugPoses {
             }
         }
         var grab = heldBy(entity);
-        if (grab == null || !PlayerHugService.active(grab)) return;
+        if (grab == null || !usesFriendlyHugPose(grab)) return;
         float blend = Mth.clamp((grab.ticksGrabbed + age - creature.tickCount) / 8F, 0, 1);
         float partial = age - creature.tickCount;
         float bodyYaw = Mth.rotLerp(partial, creature.yBodyRotO, creature.yBodyRot);
@@ -206,7 +215,7 @@ public final class PlayerHugPoses {
     }
     public static void animateFish(ChangedEntity creature, net.ltxprogrammer.changed.client.renderer.model.SharkModel<?> model, float age) {
         var grab = heldBy(physical(creature));
-        boolean held = grab != null && PlayerHugService.active(grab);
+        boolean held = usesFriendlyHugPose(grab);
         float blend = held ? Mth.clamp((grab.ticksGrabbed + age - creature.tickCount) / 8F, 0, 1) : 0;
         var tail = model.getAbdomen().getChild("LowerAbdomen").getChild("Tail");
         // A relaxed curl keeps the full-sized upright fish's fin above the ground.

@@ -492,6 +492,8 @@ public final class NpcDialogue {
                 return "dialogue.changed_synergy.native." + HunterFaction.of(speaker).id() + ".greeting." + index;
         }
         String cueName = cue.name().toLowerCase(Locale.ROOT);
+        if (cue == Cue.VOLUNTARY_PERMANENT_COMPLETE) return "dialogue.changed_synergy.voluntary_permanent_complete." + index;
+        if (cue == Cue.TAKEOVER_ATONEMENT_ACCEPTED) return "dialogue.changed_synergy.takeover_atonement_accepted." + index;
         if (cue == Cue.TAKEOVER_SURRENDER) return "dialogue.changed_synergy.surrender.start." + index;
         if (cueName.startsWith("takeover_surrender_")) return "dialogue.changed_synergy.surrender."
                 + cueName.substring("takeover_surrender_".length()) + "." + index;
@@ -1445,6 +1447,7 @@ public final class NpcDialogue {
         TAKEOVER_SURRENDER_PUNITIVE(Emote.CONFUSED, 1.0, true, 2, true),
         TAKEOVER_SURRENDER_FAREWELL(Emote.NERVOUS, 1.0, true, 2, true),
         TAKEOVER_SURRENDER_PUNITIVE_FAREWELL(Emote.PAUSE, 1.0, true, 2, true),
+        TAKEOVER_ATONEMENT_ACCEPTED(Emote.PAUSE, 1.0, true, 2, true),
         TAKEOVER_PROACTIVE_START(Emote.CASUAL, 1.0, true, 3, true),
         TAKEOVER_REACTIVE_START(Emote.DENY, 1.0, true, 3, true),
         TAKEOVER_PROACTIVE_AMBIENT(Emote.CASUAL, 1.0, true, 3, true),
@@ -1538,6 +1541,7 @@ public final class NpcDialogue {
         VOLUNTARY_BOND_COMPLETE(Emote.HEART, 1.0, true, 2, true),
         VOLUNTARY_TRANSFUR_CONFIRM(Emote.CONFUSED, 1.0, true, 2, true),
         VOLUNTARY_TRANSFUR_COMPLETE(Emote.HEART, 1.0, true, 2, true),
+        VOLUNTARY_PERMANENT_COMPLETE(Emote.HEART, 1.0, true, 2, true),
         TAKEOVER_TOTEM_REVERSED(Emote.ANGRY, 1.0, true, 2, true),
         REPUTATION_HOSTILE(Emote.ANGRY, 1.2, false, 2),
         REPUTATION_DISTRUSTED(Emote.DENY, 1.1, false, 2),

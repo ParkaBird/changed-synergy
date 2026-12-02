@@ -122,6 +122,9 @@ public final class CampDialogue extends SimpleJsonResourceReloadListener {
             var old=CampLifeData.get(player.server).camps.get(CampMembershipService.membership(player).getString("HomeKey"));String home=old==null?"previous":switch(old.getString("Template")){case "forest_treehouse"->"weaver";case "hyena_hideout"->"matriarch";case "observatory"->"archivist";case "desert_refuge"->"pathfinder";case "lush_cabin"->"cavern";case "point_prometheus"->"supervisor";case "burrow"->"burrow";case "the_shoal"->"shoal";default->"previous";};
             args=List.of(Component.translatable(PREFIX+"home."+home));
         }
+        if(args.isEmpty()&&key.startsWith("npc.changed_synergy.stiger_tailor.")){
+            args=StigerTailorService.dialogueArguments(key,choice,npc,player);
+        }
         var result=new ListTag();for(var arg:args)result.add(StringTag.valueOf(Component.Serializer.toJson(arg)));return result;
     }
 }

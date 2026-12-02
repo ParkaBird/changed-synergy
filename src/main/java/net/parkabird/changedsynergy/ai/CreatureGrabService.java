@@ -63,7 +63,8 @@ public final class CreatureGrabService {
                 || carrier.getUnderlyingPlayer() != null || TrueTransfurCompat.isInstinctBody(carrier)) return false;
         return grab.entity.getLevel().isClientSide()
                 ? FriendlySocialHugState.isActive(carrier.getId(), grab.grabbedEntity.getId())
-                : LatexSocialMemory.isFriendlyArmHoldActive(carrier, grab.grabbedEntity);
+                : LatexSocialMemory.isFriendlyArmHoldActive(carrier, grab.grabbedEntity)
+                        || net.parkabird.changedsynergy.npc.StigerTailorService.isActiveHold(grab);
     }
 
     public static GrabEntityAbilityInstance ensureAbility(ChangedEntity creature) {
@@ -94,12 +95,17 @@ public final class CreatureGrabService {
         }
         if (!(event.getEntity() instanceof ServerPlayer observer)
                 || !(event.getTarget() instanceof ChangedEntity carrier)
-                || carrier.getUnderlyingPlayer() != null || TrueTransfurCompat.isInstinctBody(carrier)
-                || !(LatexSocialMemory.hasFriendlySocialHug(carrier)
-                    || InvoluntaryTransfurNegotiation.hasReleaseHold(carrier)
-                    || LatexSocialMemory.hasOrganicEvacuation(carrier))) return;
+                || carrier.getUnderlyingPlayer() != null || TrueTransfurCompat.isInstinctBody(carrier)) return;
         var grab = ability(carrier);
-        if (grab == null || grab.grabbedEntity == null || !isScriptedHold(grab)) return;
+        if (grab == null || grab.grabbedEntity == null) return;
+        if (net.parkabird.changedsynergy.npc.StigerTailorService.isActiveHold(carrier, grab.grabbedEntity)) {
+            net.parkabird.changedsynergy.npc.StigerTailorService.syncTrackingHold(carrier, observer);
+            return;
+        }
+        if (!(LatexSocialMemory.hasFriendlySocialHug(carrier)
+                || InvoluntaryTransfurNegotiation.hasReleaseHold(carrier)
+                || LatexSocialMemory.hasOrganicEvacuation(carrier))
+                || !isScriptedHold(grab)) return;
         int duration = LatexSocialMemory.hasFriendlySocialHug(carrier)
                 ? (int)Math.max(1L, LatexSocialMemory.friendlySocialHugUntil(carrier) - carrier.level().getGameTime()) : 200;
         ChangedSynergyNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> observer),
@@ -401,6 +407,15 @@ public final class CreatureGrabService {
                 ChangedAddonCompat.configureFriendlyGrab(ability, false);
             LatexSocialMemory.endFriendlySocialHug(mob);
             cooldown(mob, ability, 30);
+            return;
+        }
+
+        // Check probabilistic escalation 1 tick before natural expiry so GrabQteSyncMixin does not release first.
+        long remaining = LatexSocialMemory.friendlySocialHugUntil(mob) - mob.level().getGameTime();
+        if (remaining <= 1L && TakeoverService.canPlayHugEscalate(mob, player)
+                && mob.getRandom().nextDouble() < TakeoverService.playHugTakeoverChance(mob)) {
+            LatexSocialMemory.endFriendlySocialHug(mob);
+            TakeoverService.commitPlayHugTakeoverOrRelease(mob, player, ability);
             return;
         }
 

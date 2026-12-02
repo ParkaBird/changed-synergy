@@ -29,7 +29,10 @@ public final class GrabEscapeService {
         if (player == null || !player.isAlive() || player.isRemoved() || player.isSpectator()
                 || !carrier.isAlive() || carrier.isRemoved() || player.level() != carrier.level()
                 || grab.suited && grab.grabbedHasControl || TakeoverService.active(player)
-                || carrier.getPersistentData().getBoolean("SynergyTakeoverClient")) return;
+                || carrier.getPersistentData().getBoolean("SynergyTakeoverClient")
+                || (carrier.level().isClientSide()
+                        ? net.parkabird.changedsynergy.network.FriendlySocialHugState.isLocked(carrier.getId(), player.getId())
+                        : net.parkabird.changedsynergy.npc.StigerTailorService.isLockedHold(grab))) return;
         if (!grab.suited) grab.grabbedHasControl = false;
         if (player instanceof LivingEntityDataExtension extension) {
             var linked = extension.getGrabbedBy();

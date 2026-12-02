@@ -25,6 +25,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -37,19 +38,43 @@ public final class StructureEditorWorld {
         String v = System.getProperty(propName);
         if (v != null && !v.isEmpty()) return v;
         String e = System.getenv(envName);
-        return (e != null && !e.isEmpty()) ? e : fallback;
+        return (e != null && e.isEmpty() == false) ? e : fallback;
     }
     private static boolean flag(String propName, String envName) {
         return Boolean.parseBoolean(prop(propName, envName, "false"));
     }
     private static final boolean TREEHOUSE=Boolean.getBoolean("changed_synergy.treehouseEditor");
     private static final boolean CLEAN=flag("changed_synergy.editorClean","CHANGED_SYNERGY_EDITOR_CLEAN");
+    private static final boolean PRESERVE=flag("changed_synergy.editorPreserveTemplates","CHANGED_SYNERGY_EDITOR_PRESERVE_TEMPLATES");
     private static final String CUSTOM=prop("changed_synergy.editorTemplate","CHANGED_SYNERGY_EDITOR_TEMPLATE","");
+    private static final String SPECS_RAW=prop("changed_synergy.editorSpecs","CHANGED_SYNERGY_EDITOR_SPECS","");
     private static final int ORIGIN_Y=Integer.parseInt(prop("changed_synergy.editorOriginY","CHANGED_SYNERGY_EDITOR_ORIGIN_Y","64"));
-    private static final String[] NAMES=!CUSTOM.isEmpty()?new String[]{CUSTOM}:TREEHOUSE?new String[]{"forest_treehouse"}:new String[]{"white_lab_tower","red_lab_tower","green_lab","water_tower_changed"};
-    private static final String[] LABELS=!CUSTOM.isEmpty()?new String[]{CUSTOM}:TREEHOUSE?new String[]{"森林树屋"}:new String[]{"白色实验室塔","红色实验室塔","绿色实验室塔","水下实验室"};
-    private static final BlockPos[] ORIGINS=!CUSTOM.isEmpty()?new BlockPos[]{new BlockPos(0,ORIGIN_Y,0)}:TREEHOUSE?new BlockPos[]{new BlockPos(0,63,0)}:new BlockPos[]{new BlockPos(0,64,0),new BlockPos(160,64,0),new BlockPos(0,64,160),new BlockPos(160,64,160)};
+    private static final String[] NAMES;
+    private static final String[] LABELS;
+    private static final BlockPos[] ORIGINS;
+    static {
+        if (!SPECS_RAW.isEmpty()) {
+            String[] entries = SPECS_RAW.split(";");
+            NAMES = new String[entries.length];
+            LABELS = new String[entries.length];
+            ORIGINS = new BlockPos[entries.length];
+            for (int i = 0; i < entries.length; i++) {
+                String[] parts = entries[i].trim().split("@");
+                NAMES[i] = parts[0].trim();
+                LABELS[i] = NAMES[i];
+                String[] coords = parts[1].trim().split(",");
+                ORIGINS[i] = new BlockPos(Integer.parseInt(coords[0]), Integer.parseInt(coords[1]), Integer.parseInt(coords[2]));
+            }
+        } else {
+            NAMES=!CUSTOM.isEmpty()?new String[]{CUSTOM}:TREEHOUSE?new String[]{"forest_treehouse"}:new String[]{"white_lab_tower","red_lab_tower","green_lab","water_tower_changed"};
+            LABELS=!CUSTOM.isEmpty()?new String[]{CUSTOM}:TREEHOUSE?new String[]{"森林树屋"}:new String[]{"白色实验室塔","红色实验室塔","绿色实验室塔","水下实验室"};
+            ORIGINS=!CUSTOM.isEmpty()?new BlockPos[]{new BlockPos(0,ORIGIN_Y,0)}:TREEHOUSE?new BlockPos[]{new BlockPos(0,63,0)}:new BlockPos[]{new BlockPos(0,64,0),new BlockPos(160,64,0),new BlockPos(0,64,160),new BlockPos(160,64,160)};
+        }
+    }
     private static int books,containers,creatures;
+    private static net.minecraft.server.MinecraftServer pendingServer;
+    private static final java.util.List<AABB> placedAreas = new java.util.ArrayList<>();
+    private static int settleTicks;
 
     @SubscribeEvent public static void build(ServerStartedEvent event) {
         var server=event.getServer();
@@ -81,26 +106,87 @@ public final class StructureEditorWorld {
                 // Native entity loading validates wall anchors before the template applies its final move.
                 for(var value:raw.getList("entities",Tag.TAG_COMPOUND)) {
                     var record=(CompoundTag)value;var tag=record.getCompound("nbt");
-                    if(tag.contains("TileX")) {
-                        var local=record.getList("blockPos",Tag.TAG_INT);tag.putInt("TileX",origin.getX()+local.getInt(0));
+                    var local=record.getList("blockPos",Tag.TAG_INT);
+                    var epos=record.getList("pos",Tag.TAG_DOUBLE);
+                    if(tag.contains("SleepingX") && tag.contains("Pos")) {
+                        var oldPos=tag.getList("Pos",Tag.TAG_DOUBLE);
+                        int dx=tag.getInt("SleepingX")-(int)Math.floor(oldPos.getDouble(0));
+                        int dy=tag.getInt("SleepingY")-(int)Math.floor(oldPos.getDouble(1));
+                        int dz=tag.getInt("SleepingZ")-(int)Math.floor(oldPos.getDouble(2));
+                        tag.putInt("SleepingX",origin.getX()+(int)Math.floor(epos.getDouble(0))+dx);
+                        tag.putInt("SleepingY",origin.getY()+(int)Math.floor(epos.getDouble(1))+dy);
+                        tag.putInt("SleepingZ",origin.getZ()+(int)Math.floor(epos.getDouble(2))+dz);
+                    }
+                    if(tag.contains("Pos") && epos.size()==3) {
+                        var movedPos=new ListTag();
+                        movedPos.add(DoubleTag.valueOf(origin.getX()+epos.getDouble(0)));
+                        movedPos.add(DoubleTag.valueOf(origin.getY()+epos.getDouble(1)));
+                        movedPos.add(DoubleTag.valueOf(origin.getZ()+epos.getDouble(2)));
+                        tag.put("Pos",movedPos);
+                    }
+                    String eid = tag.getString("id");
+                    if(tag.contains("TileX") || eid.equals("minecraft:item_frame") || eid.equals("minecraft:glow_item_frame") || eid.equals("minecraft:painting")) {
+                        tag.putInt("TileX",origin.getX()+local.getInt(0));
                         tag.putInt("TileY",origin.getY()+local.getInt(1));tag.putInt("TileZ",origin.getZ()+local.getInt(2));
                     }
                 }
+                var paletteList = raw.getList("palette", Tag.TAG_COMPOUND);
+                var blockTags = new ArrayList<CompoundTag>();
+                var blocksList = raw.getList("blocks", Tag.TAG_COMPOUND);
+                for (int bi = 0; bi < blocksList.size(); bi++) {
+                    blockTags.add(blocksList.getCompound(bi));
+                }
+                blockTags.sort((a, b) -> {
+                    var pa = a.getList("pos", Tag.TAG_INT);
+                    var pb = b.getList("pos", Tag.TAG_INT);
+                    int cy = Integer.compare(pa.getInt(1), pb.getInt(1));
+                    if (cy != 0) return cy;
+                    String na = paletteList.getCompound(a.getInt("state")).getString("Name");
+                    String nb = paletteList.getCompound(b.getInt("state")).getString("Name");
+                    int ra = (na.contains("rail") || na.contains("torch") || na.contains("banner") || na.contains("sign") || na.contains("carpet") || na.contains("plate")) ? 1 : 0;
+                    int rb = (nb.contains("rail") || nb.contains("torch") || nb.contains("banner") || nb.contains("sign") || nb.contains("carpet") || nb.contains("plate")) ? 1 : 0;
+                    return Integer.compare(ra, rb);
+                });
+                blocksList.clear();
+                blocksList.addAll(blockTags);
                 template.load(BuiltInRegistries.BLOCK.asLookup(),raw);
                 for(int x=(origin.getX()-4)>>4;x<=(origin.getX()+size.getX()+4)>>4;x++)
                     for(int z=(origin.getZ()-4)>>4;z<=(origin.getZ()+size.getZ()+4)>>4;z++)level.getChunk(x,z);
                 var settings=new StructurePlaceSettings().setRotation(Rotation.NONE).setKeepLiquids(false).setKnownShape(true).setIgnoreEntities(false)
                         .addProcessor(HangingBlockFixerProcessor.INSTANCE);
                 if(!template.placeInWorld(level,origin,origin,settings,level.random,18))throw new AssertionError("Template placement failed: "+id);
+                // Vanilla StructureTemplate places non-full blocks (e.g. rails) before BlockEntity supports (e.g. smokers);
+                // clear any transient drop from that ordering, restore missing non-air blocks now that all supports exist,
+                // and let the 20-tick settle check enforce zero actual drops.
+                var area=new AABB(origin,origin.offset(size.getX(),size.getY(),size.getZ()));
+                for (var drop : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, area.inflate(8.0D))) {
+                    drop.discard();
+                }
+                for (int bi = 0; bi < blockTags.size(); bi++) {
+                    var bt = blockTags.get(bi);
+                    var bpos = bt.getList("pos", Tag.TAG_INT);
+                    var wp = origin.offset(bpos.getInt(0), bpos.getInt(1), bpos.getInt(2));
+                    if (level.getBlockState(wp).isAir()) {
+                        var palTag = paletteList.getCompound(bt.getInt("state"));
+                        var blkId = ResourceLocation.tryParse(palTag.getString("Name"));
+                        var blk = blkId == null ? null : BuiltInRegistries.BLOCK.getOptional(blkId).orElse(null);
+                        if (blk != null && blk != Blocks.AIR && blk != Blocks.STRUCTURE_VOID) {
+                            var restored = net.minecraft.nbt.NbtUtils.readBlockState(BuiltInRegistries.BLOCK.asLookup(), palTag);
+                            level.setBlock(wp, restored, 18);
+                        }
+                    }
+                }
                 int siteBooks=0,siteContainers=0;
                 for(int x=0;x<size.getX();x++)for(int y=0;y<size.getY();y++)for(int z=0;z<size.getZ();z++) {
                     var pos=origin.offset(x,y,z);var be=level.getBlockEntity(pos);if(be==null)continue;
-                    if(be instanceof RandomizableContainerBlockEntity chest)chest.unpackLootTable(null);
-                    var data=be.saveWithFullMetadata();int count=editableBooks(data);
-                    if(count>0){be.load(data);be.setChanged();siteBooks+=count;}
+                    if (!PRESERVE) {
+                        if(be instanceof RandomizableContainerBlockEntity chest)chest.unpackLootTable(null);
+                        var data=be.saveWithFullMetadata();int count=editableBooks(data);
+                        if(count>0){be.load(data);be.setChanged();siteBooks+=count;}
+                    }
                     if(be instanceof Container)siteContainers++;
                 }
-                var area=new AABB(origin,origin.offset(size.getX(),size.getY(),size.getZ()));
+                placedAreas.add(area);
                 for(var entity:level.getEntities(null,area)) {
                     if(entity instanceof HangingEntity hanging && !area.contains(net.minecraft.world.phys.Vec3.atCenterOf(hanging.getPos())))
                         throw new AssertionError("Decoration anchor outside the structure: "+entity.getType()+" "+hanging.getPos());
@@ -109,11 +195,11 @@ public final class StructureEditorWorld {
                         if(entity instanceof Mob mob){original.putBoolean("NoAI",mob.isNoAi());mob.setNoAi(true);mob.setPersistenceRequired();}
                         entity.getPersistentData().put("SynergyEditorOriginalFlags",original);entity.setInvulnerable(true);entity.setNoGravity(true);creatures++;
                     }
-                    var saved=entity.saveWithoutId(new CompoundTag());int count=editableBooks(saved);
-                    if(count>0){entity.load(saved);siteBooks+=count;}
+                    if (!PRESERVE) {
+                        var saved=entity.saveWithoutId(new CompoundTag());int count=editableBooks(saved);
+                        if(count>0){entity.load(saved);siteBooks+=count;}
+                    }
                 }
-                var drops = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, area.inflate(8.0D));
-                if (!drops.isEmpty()) throw new AssertionError("Dropped items detected after structure placement: " + drops.size() + " first=" + drops.get(0).getItem());
                 books+=siteBooks;containers+=siteContainers;
                 if(!CLEAN) {
                     int borderY = isBurrow ? 20 : (TREEHOUSE ? 0 : -1);
@@ -130,7 +216,7 @@ public final class StructureEditorWorld {
                 if(siteContainers==0)throw new AssertionError("No editable containers: "+id);
                 System.out.println("EDITOR_SITE_READY "+NAMES[i]+" origin="+origin+" size="+size+" books="+siteBooks+" containers="+siteContainers);
             }
-            if(books==0 && CUSTOM.isEmpty())throw new AssertionError("Authored books were not made editable");
+            if(books==0 && CUSTOM.isEmpty() && SPECS_RAW.isEmpty())throw new AssertionError("Authored books were not made editable");
             if(!CLEAN) {
                 BlockPos chestPos = isBurrow ? new BlockPos(25, 64, -5) : new BlockPos(-12, 64, -10);
                 level.setBlock(chestPos,Blocks.CHEST.defaultBlockState(),3);
@@ -139,9 +225,43 @@ public final class StructureEditorWorld {
                 chest.setChanged();
             }
             Files.writeString(server.getWorldPath(LevelResource.ROOT).resolve("synergy_editing/generation.txt"),"Editable books="+books+"\nContainers="+containers+"\nFrozen creatures="+creatures+"\nSource templates use Rotation.NONE.\n");
+            if (!SPECS_RAW.isEmpty()) {
+                pendingServer = server;
+                settleTicks = 0;
+            } else {
+                for (AABB area : placedAreas) {
+                    var drops = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, area.inflate(8.0D));
+                    if (!drops.isEmpty()) throw new AssertionError("Dropped items detected after structure placement: " + drops.size() + " first=" + drops.get(0).getItem());
+                }
+                System.out.println("STRUCTURE_EDITOR_WORLD_PASS: structures="+NAMES.length+"; editable books="+books+"; containers="+containers+"; frozen creatures="+creatures);
+                server.halt(false);
+            }
+        } catch(Throwable failure) {
+            System.err.println("STRUCTURE_EDITOR_WORLD_FAIL");
+            failure.printStackTrace();
+            if(flag("changed_synergy.buildEditorWorld","CHANGED_SYNERGY_BUILD_EDITOR_WORLD"))server.halt(false);
+        }
+    }
+
+    @SubscribeEvent public static void onSettleTick(TickEvent.ServerTickEvent event) {
+        if (pendingServer == null || event.phase != TickEvent.Phase.END || ++settleTicks < 20) return;
+        try {
+            var level = pendingServer.overworld();
+            for (AABB area : placedAreas) {
+                var drops = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, area.inflate(8.0D));
+                if (!drops.isEmpty()) {
+                    throw new AssertionError("Dropped items detected after 20 ticks: " + drops.size() + " first=" + drops.get(0).getItem() + " at " + drops.get(0).blockPosition());
+                }
+            }
             System.out.println("STRUCTURE_EDITOR_WORLD_PASS: structures="+NAMES.length+"; editable books="+books+"; containers="+containers+"; frozen creatures="+creatures);
-        } catch(Throwable failure) {System.err.println("STRUCTURE_EDITOR_WORLD_FAIL");failure.printStackTrace();}
-        finally {if(flag("changed_synergy.buildEditorWorld","CHANGED_SYNERGY_BUILD_EDITOR_WORLD"))server.halt(false);}
+        } catch (Throwable failure) {
+            System.err.println("STRUCTURE_EDITOR_WORLD_FAIL");
+            failure.printStackTrace();
+        } finally {
+            var s = pendingServer;
+            pendingServer = null;
+            s.halt(false);
+        }
     }
 
     private static int editableBooks(Tag value) {

@@ -671,7 +671,9 @@ public final class BondedSuitService {
         TransfurVariantInstance<?> current = ProcessTransfur.getPlayerTransfurVariant(owner);
         boolean temporarySuit = current != null && current.isTemporaryFromSuit();
         boolean revertedSuit = temporarySuit && !TrueTransfurCompat.blocksReversal(owner);
-        if (temporarySuit && !owner.onGround()) {
+        boolean grounded = owner.onGround()
+                || (owner.getVehicle() != null && owner.getVehicle().onGround());
+        if (temporarySuit && !grounded) {
             owner.displayClientMessage(Component.translatable(
                     "message.changed_synergy.suit.airborne_release_blocked"), true);
             return false;
@@ -807,6 +809,58 @@ public final class BondedSuitService {
         if (bondedSuit) {
             NpcDialogue.trigger(pet, owner, Cue.BOND_RELEASE_REVERTED);
         }
+        return true;
+    }
+
+    /** Administrative command separation bypasses ground checks, matching takeover release. */
+    public static boolean forceSeparateByCommand(ServerPlayer owner) {
+        if (owner == null) return false;
+        ChangedEntity pet = getWrappingPet(owner);
+        if (pet == null) {
+            return false;
+        }
+        if (isNativeOwnerSuit(pet, owner)) {
+            if (!separateNativeOwnerSuit(pet, owner)) {
+                return false;
+            }
+        } else if (isSuitingOwner(pet, owner)) {
+            GrabEntityAbilityInstance ability = ability(pet);
+            if (ability == null || ability.grabbedEntity != owner) {
+                return false;
+            }
+            UUID revivalToken = BondedRevivalService.token(pet);
+            if (revivalToken != null) ProcessTransfur.setPlayerTransfurProgress(owner, 0.0F);
+            BondedSuitDimensionTransfer.cancelRestoration(owner);
+            pet.getPersistentData().remove(DROWNING_SUIT);
+            pet.getPersistentData().remove(TRANSFUR_SUIT);
+            clearTransfurRescueRequest(pet);
+            ability.releaseEntity(false);
+            ChangedAddonCompat.configureFriendlyGrab(ability, false);
+            LatexSocialMemory.endFriendlySuit(pet, owner);
+            clearFriendlySuitCarrierPhysics(pet);
+            Changed.PACKET_HANDLER.send(
+                    PacketDistributor.TRACKING_ENTITY.with(() -> pet),
+                    new GrabEntityPacket(pet, owner, GrabType.RELEASE));
+            ChangedAddonCompat.syncFriendlySuitControl(pet, owner, false);
+            clearTemporarySuitVariant(pet, owner);
+            syncOwnerSuitState(pet, owner, false);
+            ChangedSounds.broadcastSound(pet, ChangedSounds.LATEX_UNSUIT_ENTITY, 1.0F, 1.0F);
+            if (revivalToken != null) {
+                suppressPostRevivalRescue(owner);
+                BondedRevivalService.complete(pet, owner, revivalToken);
+            } else {
+                BondedPetSettings.clearFavor(pet);
+                LatexSocialMemory.delayEmergencyRescue(pet, MANUAL_RELEASE_COOLDOWN);
+                LatexSocialEvents.calmTowards(pet, owner);
+            }
+        } else {
+            return false;
+        }
+        TrueTransfurCompat.clearTemporarySuit(owner);
+        owner.refreshDimensions();
+        Changed.PACKET_HANDLER.send(
+                PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> owner),
+                SyncTransfurPacket.Builder.of(owner));
         return true;
     }
 
@@ -1103,7 +1157,7 @@ public final class BondedSuitService {
                 !pet.getPersistentData().getBoolean(DROWNING_SUIT)
                         || !owner.isUnderWater();
         return heldTicks >= MINIMUM_EMERGENCY_SUIT_TICKS
-                && owner.onGround()
+                && (owner.onGround() || (owner.getVehicle() != null && owner.getVehicle().onGround()))
                 && owner.getHealth()
                         >= owner.getMaxHealth() * EMERGENCY_RELEASE_HEALTH
                 && transfurSafe

@@ -50,6 +50,11 @@ public final class FriendlySocialHugState {
         return entry != null && entry.locked() && isActive(grabberId, grabbedId);
     }
 
+    public static boolean isPlayHug(int grabberId, int grabbedId) {
+        Entry entry = ACTIVE.get(grabberId);
+        return entry != null && !entry.locked() && isActive(grabberId, grabbedId);
+    }
+
     private record Entry(int grabbedId, long expiresAtNanos, boolean locked) {
     }
 }

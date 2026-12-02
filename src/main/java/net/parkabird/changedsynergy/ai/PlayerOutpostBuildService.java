@@ -262,7 +262,7 @@ public final class PlayerOutpostBuildService {
             case STORAGE -> isStorageBlock(block);
             case BED -> block instanceof BedBlock || block instanceof PerchBlock;
             case REST -> block.defaultBlockState().is(BlockTags.WOOL_CARPETS)
-                    || block instanceof Pillow
+                    || net.parkabird.changedsynergy.block.TrappedPillowBlock.isSafePillow(block)
                     || block instanceof OfficeChair
                     || block instanceof BarStool
                     || block instanceof CardboardBoxTall;

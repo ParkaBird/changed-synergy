@@ -11,6 +11,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -22,11 +23,14 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FallingBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.TemplateStructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
@@ -346,6 +350,50 @@ public final class ResearchLabStructure extends Structure {
     }
     public boolean hasClearing() { return clearingRadius > 0; }
 
+    private static boolean isTreeBlock(BlockState state) {
+        return state.is(BlockTags.LOGS)
+                || state.is(BlockTags.LEAVES)
+                || state.is(Blocks.VINE)
+                || state.is(Blocks.BEE_NEST);
+    }
+
+    public static boolean blocksTreePlacement(WorldGenLevel level, BlockPos origin) {
+        if (!(level instanceof WorldGenRegion)
+                || !level.hasChunk(origin.getX() >> 4, origin.getZ() >> 4)) return false;
+        var chunk = level.getChunk(origin);
+        for (var entry : chunk.getAllStarts().entrySet()) {
+            if (entry.getKey() instanceof ResearchLabStructure && containsTreeOrigin(entry.getValue(), origin)) {
+                return true;
+            }
+        }
+        for (var entry : chunk.getAllReferences().entrySet()) {
+            if (!(entry.getKey() instanceof ResearchLabStructure)) continue;
+            for (long packed : entry.getValue()) {
+                int sx = ChunkPos.getX(packed);
+                int sz = ChunkPos.getZ(packed);
+                if (!level.hasChunk(sx, sz)) continue;
+                var startChunk = level.getChunk(sx, sz, ChunkStatus.STRUCTURE_STARTS, false);
+                if (startChunk != null && containsTreeOrigin(startChunk.getStartForStructure(entry.getKey()), origin)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean containsTreeOrigin(StructureStart start, BlockPos origin) {
+        if (start == null || !start.isValid()) return false;
+        for (var piece : start.getPieces()) {
+            var box = piece.getBoundingBox();
+            if (origin.getX() >= box.minX() && origin.getX() <= box.maxX()
+                    && origin.getZ() >= box.minZ() && origin.getZ() <= box.maxZ()
+                    && origin.getY() >= box.minY() - 2 && origin.getY() <= box.maxY() + 8) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static final class Piece extends TemplateStructurePiece {
         private final boolean ocean;
         private final int clearingRadius;
@@ -428,11 +476,21 @@ public final class ResearchLabStructure extends Structure {
                     || templateName.equals("changed_synergy:the_shoal_fd");
         }
 
+        private static final BlockIgnoreProcessor PRESERVE_TREES_IN_AIR = new BlockIgnoreProcessor(java.util.List.of()) {
+            @Override
+            public StructureTemplate.StructureBlockInfo processBlock(LevelReader level, BlockPos origin, BlockPos pivot,
+                    StructureTemplate.StructureBlockInfo original, StructureTemplate.StructureBlockInfo placed, StructurePlaceSettings settings) {
+                if (placed.state().isAir() && isTreeBlock(level.getBlockState(placed.pos()))) return null;
+                return placed;
+            }
+        };
+
         private static StructurePlaceSettings settings(Rotation rotation) {
             return new StructurePlaceSettings().setRotation(rotation).setMirror(Mirror.NONE)
                     .setKeepLiquids(false).setKnownShape(true).setIgnoreEntities(false)
                     .addProcessor(BlockIgnoreProcessor.STRUCTURE_BLOCK)
                     .addProcessor(HangingBlockFixerProcessor.INSTANCE)
+                    .addProcessor(PRESERVE_TREES_IN_AIR)
                     .addProcessor(FIX_WORLD_ENTITY_COORDS);
         }
 
@@ -531,8 +589,11 @@ public final class ResearchLabStructure extends Structure {
                     for (int y = ground + 1; y <= boundingBox.maxY() + 8; y++) {
                         var pos = new BlockPos(x, y, z);
                         if (placed && inside && y <= boundingBox.maxY()) continue;
-                        if (clip.isInside(pos) && !level.getBlockState(pos).isAir())
-                            level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_CLIENTS);
+                        if (clip.isInside(pos)) {
+                            var current = level.getBlockState(pos);
+                            if (!current.isAir() && !isTreeBlock(current))
+                                level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_CLIENTS);
+                        }
                     }
                     var top = new BlockPos(x, ground, z);
                     if (clip.isInside(top) && !(placed && inside)) {
@@ -541,7 +602,7 @@ public final class ResearchLabStructure extends Structure {
                                 : placeSnow ? Blocks.GRASS_BLOCK.defaultBlockState().setValue(net.minecraft.world.level.block.SnowyDirtBlock.SNOWY, true)
                                 : Blocks.GRASS_BLOCK.defaultBlockState();
                         level.setBlock(top, topState, 2);
-                        if (placeSnow) {
+                        if (placeSnow && level.getBlockState(top.above()).isAir()) {
                             level.setBlock(top.above(), Blocks.SNOW.defaultBlockState(), 2);
                         }
                     }

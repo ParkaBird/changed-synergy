@@ -216,9 +216,10 @@ public final class PlayerOutpostRestGoal extends Goal {
         if (state.is(net.minecraft.tags.BlockTags.WOOL_CARPETS)) return CreatureRestPlaces.carpetFree(mob,level,pos);
         if (state.getBlock() instanceof BedBlock)
             return level.dimensionType().bedWorks() && !state.getValue(BedBlock.OCCUPIED);
-        if (state.getBlock() instanceof Pillow)
-            return !state.getValue(Pillow.OCCUPIED) && level.getBlockEntity(pos) instanceof PillowBlockEntity pillow
-                    && pillow.getSeatedEntity() == null;
+        if (net.parkabird.changedsynergy.block.TrappedPillowBlock.isSafePillow(state.getBlock()))
+            return !state.getValue(Pillow.OCCUPIED)
+                    && net.parkabird.changedsynergy.block.TrappedPillowBlock.isSafePillowEntity(level.getBlockEntity(pos))
+                    && ((PillowBlockEntity) level.getBlockEntity(pos)).getSeatedEntity() == null;
         if (isChairSeat(state))
             return level.getBlockEntity(pos) instanceof ChairBlockEntity chair && chair.getSeatedEntity() == null;
         return state.getBlock() instanceof CardboardBoxTall
@@ -240,7 +241,8 @@ public final class PlayerOutpostRestGoal extends Goal {
     }
 
     public static boolean isRestPoint(BlockState state) {
-        return state.is(net.minecraft.tags.BlockTags.WOOL_CARPETS) || state.getBlock() instanceof Pillow
+        return state.is(net.minecraft.tags.BlockTags.WOOL_CARPETS)
+                || net.parkabird.changedsynergy.block.TrappedPillowBlock.isSafePillow(state.getBlock())
                 || state.getBlock() instanceof OfficeChair || state.getBlock() instanceof BarStool
                 || state.getBlock() instanceof CardboardBoxTall;
     }
@@ -254,7 +256,8 @@ public final class PlayerOutpostRestGoal extends Goal {
         if (level.getBlockState(pos).is(net.minecraft.tags.BlockTags.WOOL_CARPETS))
             return CreatureRestPlaces.carpetFree(mob,level,pos) && CreatureRestPlaces.sitOnGround(mob,level,pos);
         var entity = level.getBlockEntity(pos);
-        return entity instanceof PillowBlockEntity pillow && pillow.sitEntity(mob)
+        return (net.parkabird.changedsynergy.block.TrappedPillowBlock.isSafePillowEntity(entity)
+                    && ((PillowBlockEntity) entity).sitEntity(mob))
                 || entity instanceof ChairBlockEntity chair && chair.sitEntity(mob)
                 || level.getBlockState(pos).getBlock() instanceof CardboardBoxTall
                     && level.getBlockEntity(pos.above()) instanceof CardboardBoxTallBlockEntity box && box.hideEntity(mob);

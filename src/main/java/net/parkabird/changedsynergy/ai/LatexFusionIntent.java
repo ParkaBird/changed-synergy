@@ -131,6 +131,23 @@ public final class LatexFusionIntent {
                         .findAny().isPresent();
     }
 
+    public static boolean mayInitiateMobFusion(
+            ChangedEntity source,
+            ChangedEntity target) {
+        return source != target
+                && source.isAlive()
+                && target.isAlive()
+                && source.getUnderlyingPlayer() == null
+                && target.getUnderlyingPlayer() == null
+                && !net.parkabird.changedsynergy.compat.TrueTransfurCompat.isInstinctBody(source)
+                && !net.parkabird.changedsynergy.compat.TrueTransfurCompat.isInstinctBody(target)
+                && mayUseBodyForFusion(source)
+                && mayUseBodyForFusion(target)
+                && !net.parkabird.changedsynergy.npc.StoryNpcService.keepsIdentityOnDeath(source)
+                && !net.parkabird.changedsynergy.npc.StoryNpcService.keepsIdentityOnDeath(target)
+                && hasNativeRecipe(source.getSelfVariant(), target.getSelfVariant());
+    }
+
     private static boolean mayUseBodyForFusion(ChangedEntity source) {
         // A bonded/native pet is an identity the player relies on. Never let a
         // spontaneous fusion consume it or silently replace that relationship.

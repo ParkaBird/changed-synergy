@@ -25,13 +25,19 @@ public final class NaturalCampService {
     /** Shared by residents; player access is independently controlled by private storage. */
     public static final String PUBLIC_STORAGE = "ChangedSynergyPublicStorage";
     public static boolean smallCamp(String template){return CampTemplateCatalog.isSmallCamp(template);}
-    public static boolean smallCamp(ChangedEntity mob){return smallCamp(mob.getPersistentData().getCompound(StructureResidentGoal.DATA).getString("Template"));}
+    public static boolean smallCamp(ChangedEntity mob){return !isStandaloneStoryNpc(mob)&&smallCamp(mob.getPersistentData().getCompound(StructureResidentGoal.DATA).getString("Template"));}
+    public static boolean isStandaloneStoryNpc(ChangedEntity mob){
+        var profile=net.parkabird.changedsynergy.npc.StoryNpcService.profile(mob);
+        return profile!=null&&!profile.chief();
+    }
     public record Sites(List<BlockPos> storage, List<BlockPos> fires,List<BlockPos> beds, long expires) {}
     private static final Map<ServerLevel, Map<BlockPos, Sites>> SITES = new WeakHashMap<>();
     private NaturalCampService() {}
 
     public static boolean member(ChangedEntity mob) {
-        return mob.getUnderlyingPlayer() == null && mob.getPersistentData().getCompound(StructureResidentGoal.DATA).getBoolean("Camp");
+        return mob.getUnderlyingPlayer() == null
+                && !isStandaloneStoryNpc(mob)
+                && mob.getPersistentData().getCompound(StructureResidentGoal.DATA).getBoolean("Camp");
     }
     public static AABB bounds(ChangedEntity mob) {
         var data=mob.getPersistentData().getCompound(StructureResidentGoal.DATA);
@@ -56,6 +62,13 @@ public final class NaturalCampService {
     /** Daytime idle stroll / comfort stay inside this wider disk once returned. */
     public static final double STATION_IDLE_H=12.0D;
     public static final double STATION_IDLE_V=3.5D;
+    /** Standalone story NPCs (e.g. Lab Researcher, Stiger Tailor) keep a tighter radius around their home anchor. */
+    public static final double STANDALONE_NPC_IDLE_H=5.0D;
+    public static final double STANDALONE_NPC_IDLE_V=2.5D;
+    public static double stationIdleHorizontal(ChangedEntity mob){return isStandaloneStoryNpc(mob)?STANDALONE_NPC_IDLE_H:STATION_IDLE_H;}
+    public static double stationIdleVertical(ChangedEntity mob){return isStandaloneStoryNpc(mob)?STANDALONE_NPC_IDLE_V:STATION_IDLE_V;}
+    public static double stationReturnHorizontal(ChangedEntity mob){return isStandaloneStoryNpc(mob)?6.0D:13.0D;}
+    public static double stationStopHorizontal(ChangedEntity mob){return isStandaloneStoryNpc(mob)?2.5D:5.5D;}
     public static Vec3 homeAnchor(ChangedEntity mob) {
         var data=mob.getPersistentData().getCompound(StructureResidentGoal.DATA);
         return new Vec3(data.getDouble("HomeX"),data.getDouble("HomeY"),data.getDouble("HomeZ"));
@@ -72,7 +85,7 @@ public final class NaturalCampService {
     }
     /** Comfort props stay inside the same idle-station disk used by BoundedStroll. */
     public static boolean allowsComfortSite(ChangedEntity mob, BlockPos cursor, boolean emergencyHeal) {
-        return emergencyHeal||withinStation(mob,Vec3.atCenterOf(cursor),STATION_IDLE_H,STATION_IDLE_V);
+        return emergencyHeal||withinStation(mob,Vec3.atCenterOf(cursor),stationIdleHorizontal(mob),stationIdleVertical(mob));
     }
     public static boolean restsHere(ChangedEntity mob){return member(mob)||laboratoryResident(mob);}
     public static AABB restBounds(ChangedEntity mob){

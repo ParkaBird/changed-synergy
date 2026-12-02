@@ -1,7 +1,9 @@
 package net.parkabird.changedsynergy.init;
 
+import javax.annotation.Nullable;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
+import net.minecraftforge.fml.ModList;
 
 /**
  * Runtime switches for Synergy features.
@@ -43,6 +45,11 @@ public final class ChangedSynergyGameRules {
             enabledByDefault("changedSynergyGrabQteEnhancements", GameRules.Category.PLAYER);
     public static final GameRules.Key<GameRules.BooleanValue> NO_CIVILIZATION_MODE =
             disabledByDefault("changedSynergyNoCivilizationMode", GameRules.Category.MISC);
+    @Nullable
+    public static final GameRules.Key<GameRules.BooleanValue> PERMANENT_TRANSFUR_RISK =
+            ModList.get() != null && ModList.get().isLoaded("true_transfur")
+                    ? disabledByDefault("changedSynergyPermanentTransfurRisk", GameRules.Category.PLAYER)
+                    : null;
 
     private ChangedSynergyGameRules() {
     }
@@ -81,6 +88,12 @@ public final class ChangedSynergyGameRules {
 
     public static boolean noCivilizationMode(Level level) {
         return level != null && level.getGameRules().getBoolean(NO_CIVILIZATION_MODE);
+    }
+
+    /** TrueTransfur-only rule enabling random & low-reputation permanent transfur. */
+    public static boolean permanentTransfurRisk(Level level) {
+        return PERMANENT_TRANSFUR_RISK != null && level != null
+                && level.getGameRules().getBoolean(PERMANENT_TRANSFUR_RISK);
     }
 
     /** Social contact remains available when either relationship system is active. */

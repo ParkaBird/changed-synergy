@@ -1,5 +1,6 @@
 package net.parkabird.changedsynergy.init;
 
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -7,6 +8,7 @@ import net.minecraftforge.registries.RegistryObject;
 import net.parkabird.changedsynergy.ChangedSynergyMod;
 import net.parkabird.changedsynergy.block.DarkLatexMaskBlockEntity;
 import net.parkabird.changedsynergy.block.SurveillanceCameraBlockEntity;
+import net.parkabird.changedsynergy.block.TrappedPillowBlockEntity;
 
 public final class ChangedSynergyBlockEntities {
     public static final DeferredRegister<BlockEntityType<?>> REGISTRY =
@@ -24,6 +26,15 @@ public final class ChangedSynergyBlockEntities {
                     () -> BlockEntityType.Builder.of(
                             DarkLatexMaskBlockEntity::new,
                             ChangedSynergyBlocks.DARK_LATEX_MASK.get()
+                    ).build(null));
+
+    public static final RegistryObject<BlockEntityType<TrappedPillowBlockEntity>> TRAPPED_PILLOW =
+            REGISTRY.register("trapped_pillow",
+                    () -> BlockEntityType.Builder.of(
+                            TrappedPillowBlockEntity::new,
+                            ChangedSynergyBlocks.TRAPPED_PILLOWS.values().stream()
+                                    .map(RegistryObject::get)
+                                    .toArray(Block[]::new)
                     ).build(null));
 
     private ChangedSynergyBlockEntities() {}

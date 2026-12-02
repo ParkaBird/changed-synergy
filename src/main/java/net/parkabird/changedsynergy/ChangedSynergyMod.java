@@ -73,6 +73,9 @@ public final class ChangedSynergyMod {
         event.enqueueWork(() -> net.ltxprogrammer.changed.init.ChangedTransfurVariants.Gendered.registerPair(
                 ChangedSynergyTransfurVariants.LATEX_MUNTJAC, ChangedSynergyTransfurVariants.LATEX_MUNTJAC_FEMALE));
         event.enqueueWork(() -> net.ltxprogrammer.changed.init.ChangedTransfurVariants.Gendered.registerPair(
+                ChangedSynergyTransfurVariants.LATEX_CERVINE_FUSION_TAUR,
+                ChangedSynergyTransfurVariants.LATEX_CERVINE_FUSION_TAUR_FEMALE));
+        event.enqueueWork(() -> net.ltxprogrammer.changed.init.ChangedTransfurVariants.Gendered.registerPair(
                 ChangedSynergyTransfurVariants.LATEX_SPOTTED_HYENA_MALE, ChangedSynergyTransfurVariants.LATEX_SPOTTED_HYENA_FEMALE));
         event.enqueueWork(() -> net.ltxprogrammer.changed.init.ChangedTransfurVariants.Gendered.registerPair(
                 ChangedSynergyTransfurVariants.LATEX_MANUL, ChangedSynergyTransfurVariants.LATEX_MANUL_FEMALE));

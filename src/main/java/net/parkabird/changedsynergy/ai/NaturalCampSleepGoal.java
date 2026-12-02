@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -60,12 +61,35 @@ public final class NaturalCampSleepGoal extends Goal {
             return false;
         }
         CreatureComfortGoal.endSeatedActivity(mob);
+        Set<BlockPos> chiefBeds = CampBedDesignation.chiefBeds(mob, level);
+        boolean chief = CampBedDesignation.isChiefOwner(mob);
         List<BlockPos> candidates = NaturalCampService.sites(mob).beds().stream()
                 .filter(p -> PlayerOutpostRestGoal.free(mob, level, p))
                 .sorted(Comparator.<BlockPos>comparingInt(p -> level.getBlockState(p).getBlock()
                                 instanceof net.parkabird.changedsynergy.block.PerchBlock ? 0 : 1)
                         .thenComparingDouble(p -> mob.distanceToSqr(Vec3.atCenterOf(p))))
                 .toList();
+        List<BlockPos> primary;
+        List<BlockPos> fallback;
+        if (chiefBeds.isEmpty()) {
+            primary = candidates;
+            fallback = List.of();
+        } else if (chief) {
+            primary = candidates.stream().filter(chiefBeds::contains).toList();
+            fallback = candidates.stream().filter(p -> !chiefBeds.contains(p)).toList();
+        } else {
+            primary = candidates.stream().filter(p -> !chiefBeds.contains(p)).toList();
+            fallback = candidates.stream().filter(chiefBeds::contains).toList();
+        }
+        if (selectBed(level, primary) || selectBed(level, fallback)) {
+            return true;
+        }
+        nextCheck = level.getGameTime() + 40;
+        return false;
+    }
+
+    private boolean selectBed(ServerLevel level, List<BlockPos> candidates) {
+        if (candidates.isEmpty()) return false;
         for (BlockPos pos : candidates) {
             if (closeEnoughToLieDown(pos)) {
                 bed = pos;
@@ -91,7 +115,6 @@ public final class NaturalCampSleepGoal extends Goal {
                 return true;
             }
         }
-        nextCheck = level.getGameTime() + 40;
         return false;
     }
 

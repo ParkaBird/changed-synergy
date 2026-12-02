@@ -39,6 +39,14 @@ public record OpenAbsorptionNegotiationPacket() {
                 || !InvoluntaryTransfurNegotiation.hasAbsorptionClaim(player)) {
             return;
         }
+        if (InvoluntaryTransfurNegotiation.isReleaseQueued(player)) {
+            InvoluntaryTransfurNegotiation.warnQueuedReleaseStatus(player);
+            return;
+        }
+        if (InvoluntaryTransfurNegotiation.isInstantRelease(player)) {
+            InvoluntaryTransfurNegotiation.triggerInstantRelease(player);
+            return;
+        }
         long cooldown = InvoluntaryTransfurNegotiation
                 .negotiationCooldownTicks(player);
         if (cooldown > 0L) {

@@ -15,21 +15,27 @@
           "parts": [
             {
               "text": "npc.changed_synergy.aec_chief.root.0.0",
-              "effect": "impact",
               "emotion": "surprised",
-              "pause": 180,
-              "speed": 1.02,
-              "intensity": 0.9,
-              "beat": false
+              "effect": "impact",
+              "speed": 1,
+              "intensity": 0.72,
+              "pause": 140
             },
             {
               "text": "npc.changed_synergy.aec_chief.root.0.1",
-              "effect": "none",
-              "emotion": "calm",
-              "pause": 0,
+              "emotion": "curious",
+              "effect": "pulse",
               "speed": 1,
-              "intensity": 0.0,
-              "beat": false
+              "intensity": 0.55,
+              "pause": 120
+            },
+            {
+              "text": "npc.changed_synergy.aec_chief.root.0.2",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             }
           ]
         },
@@ -39,12 +45,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.aec_chief.root.1.0",
-              "effect": "whisper",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.aec_chief.root.1.1",
               "emotion": "curious",
-              "pause": 140,
-              "speed": 0.95,
-              "intensity": 0.65,
-              "beat": false
+              "effect": "whisper",
+              "speed": 0.96,
+              "intensity": 0.6,
+              "pause": 120
             }
           ]
         },
@@ -54,21 +67,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.aec_chief.root.2.0",
-              "effect": "wave",
               "emotion": "happy",
-              "pause": 150,
-              "speed": 1.02,
-              "intensity": 0.78,
-              "beat": false
+              "effect": "wave",
+              "speed": 1,
+              "intensity": 0.65,
+              "pause": 100
             },
             {
               "text": "npc.changed_synergy.aec_chief.root.2.1",
-              "effect": "none",
               "emotion": "calm",
-              "pause": 0,
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.0,
-              "beat": false
+              "intensity": 0,
+              "pause": 0
             }
           ]
         },
@@ -78,12 +89,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.aec_chief.root.3.0",
+              "emotion": "curious",
               "effect": "whisper",
-              "emotion": "whisper",
-              "pause": 150,
-              "speed": 0.92,
-              "intensity": 0.72,
-              "beat": false
+              "speed": 0.95,
+              "intensity": 0.6,
+              "pause": 120
+            },
+            {
+              "text": "npc.changed_synergy.aec_chief.root.3.1",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             }
           ]
         }
@@ -147,21 +165,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.aec_chief.return.0.0",
-              "effect": "wave",
               "emotion": "happy",
-              "pause": 140,
+              "effect": "wave",
               "speed": 1,
-              "intensity": 0.72,
-              "beat": false
+              "intensity": 0.65,
+              "pause": 110
             },
             {
               "text": "npc.changed_synergy.aec_chief.return.0.1",
-              "effect": "none",
               "emotion": "calm",
-              "pause": 0,
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.0,
-              "beat": false
+              "intensity": 0,
+              "pause": 0
             }
           ]
         },
@@ -210,12 +226,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.aec_chief.return.3.0",
-              "effect": "wobble",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.aec_chief.return.3.1",
               "emotion": "shy",
-              "pause": 0,
-              "speed": 0.95,
-              "intensity": 0.68,
-              "beat": false
+              "effect": "wobble",
+              "speed": 0.96,
+              "intensity": 0.55,
+              "pause": 0
             }
           ]
         }
@@ -279,30 +302,27 @@
           "parts": [
             {
               "text": "npc.changed_synergy.aec_chief.facility.0.0",
-              "effect": "pulse",
               "emotion": "calm",
-              "pause": 140,
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.55,
-              "beat": false
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.aec_chief.facility.0.1",
-              "effect": "none",
-              "emotion": "calm",
-              "pause": 120,
-              "speed": 1,
-              "intensity": 0.0,
-              "beat": false
+              "emotion": "shy",
+              "effect": "wobble",
+              "speed": 0.96,
+              "intensity": 0.7,
+              "pause": 120
             },
             {
               "text": "npc.changed_synergy.aec_chief.facility.0.2",
-              "effect": "wobble",
-              "emotion": "shy",
-              "pause": 160,
-              "speed": 0.96,
-              "intensity": 0.78,
-              "beat": true
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             }
           ]
         },
@@ -357,37 +377,27 @@
           "parts": [
             {
               "text": "npc.changed_synergy.aec_chief.aec.0.0",
-              "effect": "emphasis",
-              "emotion": "excited",
-              "pause": 150,
-              "speed": 1.06,
-              "intensity": 0.85,
-              "beat": false
+              "emotion": "sad",
+              "effect": "droop",
+              "speed": 0.96,
+              "intensity": 0.55,
+              "pause": 120
             },
             {
               "text": "npc.changed_synergy.aec_chief.aec.0.1",
-              "effect": "none",
-              "emotion": "calm",
-              "pause": 120,
-              "speed": 1,
-              "intensity": 0.0,
-              "beat": false
+              "emotion": "excited",
+              "effect": "emphasis",
+              "speed": 1.04,
+              "intensity": 0.75,
+              "pause": 130
             },
             {
               "text": "npc.changed_synergy.aec_chief.aec.0.2",
-              "emotion": "happy",
-              "effect": "pulse",
-              "pause": 150,
-              "speed": 1.0,
-              "intensity": 0.65
-            },
-            {
-              "text": "npc.changed_synergy.aec_chief.aec.0.3",
-              "emotion": "fearful",
-              "effect": "whisper",
-              "pause": 180,
-              "speed": 0.88,
-              "intensity": 0.85
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             }
           ]
         },
@@ -997,21 +1007,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.aec_chief.notes.0.0",
+              "emotion": "calm",
               "effect": "none",
-              "emotion": "determined",
-              "pause": 120,
               "speed": 1,
-              "intensity": 0.0,
-              "beat": false
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.aec_chief.notes.0.1",
-              "effect": "wobble",
               "emotion": "shy",
-              "pause": 140,
-              "speed": 1.04,
-              "intensity": 0.75,
-              "beat": false
+              "effect": "wobble",
+              "speed": 1,
+              "intensity": 0.65,
+              "pause": 120
             }
           ]
         }
@@ -1051,21 +1059,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.aec_chief.enrol.0.0",
-              "effect": "pulse",
-              "emotion": "happy",
-              "pause": 140,
+              "emotion": "calm",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.6,
-              "beat": false
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.aec_chief.enrol.0.1",
-              "effect": "none",
-              "emotion": "calm",
-              "pause": 0,
+              "emotion": "curious",
+              "effect": "pulse",
               "speed": 1,
-              "intensity": 0.0,
-              "beat": true
+              "intensity": 0.6,
+              "pause": 120
             }
           ]
         },
@@ -1128,37 +1134,35 @@
           "parts": [
             {
               "text": "npc.changed_synergy.aec_chief.explain_form.0.0",
-              "effect": "pulse",
-              "emotion": "determined",
-              "pause": 140,
+              "emotion": "calm",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.68,
-              "beat": false
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.aec_chief.explain_form.0.1",
               "emotion": "determined",
               "effect": "emphasis",
-              "pause": 140,
               "speed": 1.02,
-              "intensity": 0.85
+              "intensity": 0.75,
+              "pause": 120
             },
             {
               "text": "npc.changed_synergy.aec_chief.explain_form.0.2",
               "emotion": "calm",
               "effect": "none",
-              "pause": 0,
-              "speed": 1.0,
-              "intensity": 0.0
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.aec_chief.explain_form.0.3",
               "emotion": "curious",
               "effect": "wave",
-              "pause": 150,
-              "speed": 1.0,
-              "intensity": 0.68,
-              "beat": true
+              "speed": 1,
+              "intensity": 0.6,
+              "pause": 120
             }
           ]
         }
@@ -1200,26 +1204,17 @@
               "text": "npc.changed_synergy.aec_chief.confirm_permanent.0.0",
               "emotion": "determined",
               "effect": "emphasis",
-              "pause": 150,
               "speed": 0.96,
-              "intensity": 0.85
+              "intensity": 0.75,
+              "pause": 140
             },
             {
               "text": "npc.changed_synergy.aec_chief.confirm_permanent.0.1",
-              "emotion": "determined",
-              "effect": "pulse",
-              "pause": 170,
-              "speed": 0.92,
-              "intensity": 0.8
-            },
-            {
-              "text": "npc.changed_synergy.aec_chief.confirm_permanent.0.2",
               "emotion": "calm",
               "effect": "none",
-              "pause": 0,
-              "speed": 0.96,
-              "intensity": 0.0,
-              "beat": true
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             }
           ]
         }
@@ -1251,21 +1246,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.aec_chief.welcome_human.0.0",
-              "effect": "bounce",
               "emotion": "excited",
-              "pause": 160,
-              "speed": 1.05,
-              "intensity": 0.85,
-              "beat": false
+              "effect": "bounce",
+              "speed": 1.04,
+              "intensity": 0.75,
+              "pause": 140
             },
             {
               "text": "npc.changed_synergy.aec_chief.welcome_human.0.1",
-              "effect": "none",
               "emotion": "calm",
-              "pause": 0,
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.0,
-              "beat": false
+              "intensity": 0,
+              "pause": 0
             }
           ]
         }
@@ -1327,21 +1320,27 @@
           "parts": [
             {
               "text": "npc.changed_synergy.aec_chief.welcome_copy.0.0",
-              "effect": "none",
               "emotion": "calm",
-              "pause": 120,
-              "speed": 0.94,
-              "intensity": 0.0,
-              "beat": false
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.aec_chief.welcome_copy.0.1",
-              "effect": "wave",
               "emotion": "happy",
-              "pause": 140,
+              "effect": "wave",
               "speed": 1,
-              "intensity": 0.72,
-              "beat": false
+              "intensity": 0.65,
+              "pause": 120
+            },
+            {
+              "text": "npc.changed_synergy.aec_chief.welcome_copy.0.2",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             }
           ]
         },
@@ -1351,12 +1350,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.aec_chief.welcome_copy.1.0",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.aec_chief.welcome_copy.1.1",
+              "emotion": "shy",
               "effect": "wobble",
-              "emotion": "happy",
-              "pause": 140,
-              "speed": 1.04,
-              "intensity": 0.75,
-              "beat": false
+              "speed": 1,
+              "intensity": 0.7,
+              "pause": 130
             }
           ]
         }
@@ -1435,17 +1441,17 @@
               "text": "npc.changed_synergy.aec_chief.membership.0.0",
               "emotion": "calm",
               "effect": "none",
-              "pause": 0,
-              "speed": 1.0,
-              "intensity": 0.0
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.aec_chief.membership.0.1",
               "emotion": "happy",
               "effect": "pulse",
-              "pause": 140,
-              "speed": 0.98,
-              "intensity": 0.65
+              "speed": 1,
+              "intensity": 0.6,
+              "pause": 110
             }
           ]
         }
@@ -1557,12 +1563,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.aec_chief.goodbye.0.0",
-              "effect": "wave",
               "emotion": "determined",
-              "pause": 140,
+              "effect": "wave",
               "speed": 1,
-              "intensity": 0.68,
-              "beat": false
+              "intensity": 0.6,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.aec_chief.goodbye.0.1",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             }
           ]
         }
@@ -1586,21 +1599,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.aec_chief.resident_library.0.0",
-              "effect": "impact",
               "emotion": "surprised",
-              "pause": 150,
-              "speed": 1.06,
-              "intensity": 0.84,
-              "beat": false
+              "effect": "impact",
+              "speed": 1.04,
+              "intensity": 0.75,
+              "pause": 120
             },
             {
               "text": "npc.changed_synergy.aec_chief.resident_library.0.1",
-              "effect": "none",
               "emotion": "calm",
-              "pause": 0,
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.0,
-              "beat": false
+              "intensity": 0,
+              "pause": 0
             }
           ]
         },
@@ -1655,36 +1666,35 @@
           "parts": [
             {
               "text": "npc.changed_synergy.aec_chief.resident_library_0.0.0",
-              "effect": "float",
-              "emotion": "dreamy",
-              "pause": 150,
-              "speed": 0.94,
-              "intensity": 0.78,
-              "beat": false
+              "emotion": "happy",
+              "effect": "pulse",
+              "speed": 1.02,
+              "intensity": 0.65,
+              "pause": 110
             },
             {
               "text": "npc.changed_synergy.aec_chief.resident_library_0.0.1",
               "emotion": "calm",
               "effect": "none",
-              "pause": 0,
-              "speed": 0.96,
-              "intensity": 0.0
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.aec_chief.resident_library_0.0.2",
               "emotion": "determined",
-              "effect": "pulse",
-              "pause": 160,
-              "speed": 0.94,
-              "intensity": 0.82
+              "effect": "float",
+              "speed": 0.96,
+              "intensity": 0.7,
+              "pause": 140
             },
             {
               "text": "npc.changed_synergy.aec_chief.resident_library_0.0.3",
-              "emotion": "dreamy",
-              "effect": "float",
-              "pause": 150,
-              "speed": 0.95,
-              "intensity": 0.68
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             }
           ]
         }
@@ -1716,21 +1726,35 @@
           "parts": [
             {
               "text": "npc.changed_synergy.aec_chief.resident_library_1.0.0",
-              "effect": "wobble",
-              "emotion": "excited",
-              "pause": 150,
-              "speed": 1.08,
-              "intensity": 0.82,
-              "beat": false
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.aec_chief.resident_library_1.0.1",
-              "effect": "pulse",
-              "emotion": "happy",
-              "pause": 120,
+              "emotion": "excited",
+              "effect": "wobble",
+              "speed": 1.05,
+              "intensity": 0.75,
+              "pause": 130
+            },
+            {
+              "text": "npc.changed_synergy.aec_chief.resident_library_1.0.2",
+              "emotion": "calm",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.6,
-              "beat": false
+              "intensity": 0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.aec_chief.resident_library_1.0.3",
+              "emotion": "determined",
+              "effect": "emphasis",
+              "speed": 1.02,
+              "intensity": 0.7,
+              "pause": 100
             }
           ]
         }
@@ -1762,21 +1786,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.aec_chief.resident_kitchen.0.0",
-              "effect": "wave",
               "emotion": "happy",
-              "pause": 140,
-              "speed": 1.04,
-              "intensity": 0.75,
-              "beat": false
+              "effect": "wave",
+              "speed": 1.02,
+              "intensity": 0.65,
+              "pause": 100
             },
             {
               "text": "npc.changed_synergy.aec_chief.resident_kitchen.0.1",
-              "effect": "none",
               "emotion": "calm",
-              "pause": 0,
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.0,
-              "beat": false
+              "intensity": 0,
+              "pause": 0
             }
           ]
         },
@@ -1786,12 +1808,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.aec_chief.resident_kitchen.1.0",
-              "effect": "wobble",
-              "emotion": "shy",
-              "pause": 0,
-              "speed": 0.96,
-              "intensity": 0.7,
-              "beat": false
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.aec_chief.resident_kitchen.1.1",
+              "emotion": "happy",
+              "effect": "float",
+              "speed": 0.98,
+              "intensity": 0.55,
+              "pause": 0
             }
           ]
         }
@@ -1831,21 +1860,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.aec_chief.resident_kitchen_0.0.0",
-              "effect": "droop",
               "emotion": "curious",
-              "pause": 140,
+              "effect": "droop",
               "speed": 0.96,
-              "intensity": 0.6,
-              "beat": false
+              "intensity": 0.55,
+              "pause": 110
             },
             {
               "text": "npc.changed_synergy.aec_chief.resident_kitchen_0.0.1",
-              "effect": "emphasis",
-              "emotion": "determined",
-              "pause": 120,
+              "emotion": "calm",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.68,
-              "beat": false
+              "intensity": 0,
+              "pause": 0
             }
           ]
         }
@@ -1877,21 +1904,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.aec_chief.resident_kitchen_1.0.0",
-              "effect": "emphasis",
               "emotion": "angry",
-              "pause": 150,
+              "effect": "emphasis",
               "speed": 1.04,
-              "intensity": 0.82,
-              "beat": false
+              "intensity": 0.78,
+              "pause": 130
             },
             {
               "text": "npc.changed_synergy.aec_chief.resident_kitchen_1.0.1",
-              "effect": "pulse",
-              "emotion": "happy",
-              "pause": 120,
+              "emotion": "calm",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.58,
-              "beat": false
+              "intensity": 0,
+              "pause": 0
             }
           ]
         }
@@ -1923,21 +1948,27 @@
           "parts": [
             {
               "text": "npc.changed_synergy.aec_chief.resident_hearth.0.0",
-              "effect": "bounce",
-              "emotion": "happy",
-              "pause": 140,
-              "speed": 1.03,
-              "intensity": 0.78,
-              "beat": false
+              "emotion": "dreamy",
+              "effect": "float",
+              "speed": 0.94,
+              "intensity": 0.65,
+              "pause": 120
             },
             {
               "text": "npc.changed_synergy.aec_chief.resident_hearth.0.1",
-              "effect": "float",
-              "emotion": "dreamy",
-              "pause": 130,
-              "speed": 0.95,
-              "intensity": 0.65,
-              "beat": false
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.aec_chief.resident_hearth.0.2",
+              "emotion": "happy",
+              "effect": "bounce",
+              "speed": 1.02,
+              "intensity": 0.68,
+              "pause": 110
             }
           ]
         },
@@ -2053,21 +2084,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.aec_chief.resident_hearth_1.0.0",
-              "effect": "emphasis",
               "emotion": "calm",
-              "pause": 140,
+              "effect": "emphasis",
               "speed": 1,
-              "intensity": 0.65,
-              "beat": false
+              "intensity": 0.6,
+              "pause": 110
             },
             {
               "text": "npc.changed_synergy.aec_chief.resident_hearth_1.0.1",
-              "effect": "none",
               "emotion": "calm",
-              "pause": 0,
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.0,
-              "beat": false
+              "intensity": 0,
+              "pause": 0
             }
           ]
         }
@@ -2099,21 +2128,27 @@
           "parts": [
             {
               "text": "npc.changed_synergy.aec_chief.resident_generators.0.0",
-              "effect": "emphasis",
-              "emotion": "surprised",
-              "pause": 140,
-              "speed": 1.04,
-              "intensity": 0.75,
-              "beat": false
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.aec_chief.resident_generators.0.1",
+              "emotion": "angry",
+              "effect": "shake",
+              "speed": 1.05,
+              "intensity": 0.8,
+              "pause": 140
+            },
+            {
+              "text": "npc.changed_synergy.aec_chief.resident_generators.0.2",
+              "emotion": "angry",
               "effect": "none",
-              "emotion": "calm",
-              "pause": 0,
               "speed": 1,
-              "intensity": 0.0,
-              "beat": false
+              "intensity": 0,
+              "pause": 0
             }
           ]
         },
@@ -2123,12 +2158,27 @@
           "parts": [
             {
               "text": "npc.changed_synergy.aec_chief.resident_generators.1.0",
-              "effect": "shake",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.aec_chief.resident_generators.1.1",
               "emotion": "angry",
-              "pause": 160,
-              "speed": 1.08,
-              "intensity": 0.85,
-              "beat": false
+              "effect": "shake",
+              "speed": 1.06,
+              "intensity": 0.78,
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.aec_chief.resident_generators.1.2",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             }
           ]
         }
@@ -2168,21 +2218,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.aec_chief.resident_generators_0.0.0",
-              "effect": "pulse",
-              "emotion": "determined",
-              "pause": 140,
+              "emotion": "calm",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.65,
-              "beat": false
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.aec_chief.resident_generators_0.0.1",
-              "effect": "wobble",
               "emotion": "shy",
-              "pause": 120,
-              "speed": 1.02,
-              "intensity": 0.72,
-              "beat": false
+              "effect": "wobble",
+              "speed": 1,
+              "intensity": 0.65,
+              "pause": 110
             }
           ]
         }
@@ -2214,21 +2262,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.aec_chief.resident_generators_1.0.0",
-              "effect": "pulse",
               "emotion": "happy",
-              "pause": 140,
+              "effect": "pulse",
               "speed": 1,
-              "intensity": 0.65,
-              "beat": false
+              "intensity": 0.6,
+              "pause": 100
             },
             {
               "text": "npc.changed_synergy.aec_chief.resident_generators_1.0.1",
-              "effect": "emphasis",
-              "emotion": "determined",
-              "pause": 120,
+              "emotion": "calm",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.6,
-              "beat": false
+              "intensity": 0,
+              "pause": 0
             }
           ]
         }
@@ -2329,21 +2375,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.aec_chief.resident_laser_0.0.0",
-              "effect": "pulse",
-              "emotion": "curious",
-              "pause": 150,
-              "speed": 0.96,
-              "intensity": 0.65,
-              "beat": false
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.aec_chief.resident_laser_0.0.1",
-              "effect": "float",
               "emotion": "dreamy",
-              "pause": 150,
-              "speed": 0.93,
-              "intensity": 0.78,
-              "beat": false
+              "effect": "float",
+              "speed": 0.95,
+              "intensity": 0.68,
+              "pause": 130
             }
           ]
         }
@@ -2375,21 +2419,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.aec_chief.resident_laser_1.0.0",
-              "effect": "none",
               "emotion": "calm",
-              "pause": 130,
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.0,
-              "beat": false
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.aec_chief.resident_laser_1.0.1",
-              "effect": "float",
               "emotion": "happy",
-              "pause": 130,
+              "effect": "float",
               "speed": 1,
-              "intensity": 0.65,
-              "beat": false
+              "intensity": 0.6,
+              "pause": 110
             }
           ]
         }
@@ -2421,21 +2463,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.aec_chief.resident_quarters.0.0",
-              "effect": "tremble",
               "emotion": "fearful",
-              "pause": 160,
-              "speed": 0.94,
-              "intensity": 0.86,
-              "beat": false
+              "effect": "tremble",
+              "speed": 0.95,
+              "intensity": 0.8,
+              "pause": 140
             },
             {
               "text": "npc.changed_synergy.aec_chief.resident_quarters.0.1",
-              "effect": "none",
               "emotion": "calm",
-              "pause": 0,
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.0,
-              "beat": false
+              "intensity": 0,
+              "pause": 0
             }
           ]
         },
@@ -2445,19 +2485,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.aec_chief.resident_quarters.1.0",
-              "emotion": "fearful",
-              "effect": "tremble",
-              "pause": 130,
-              "speed": 0.96,
-              "intensity": 0.72
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.aec_chief.resident_quarters.1.1",
               "emotion": "angry",
               "effect": "shake",
-              "pause": 160,
-              "speed": 1.06,
-              "intensity": 0.85
+              "speed": 1.04,
+              "intensity": 0.78,
+              "pause": 140
             }
           ]
         }
@@ -2497,21 +2537,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.aec_chief.resident_quarters_0.0.0",
-              "effect": "impact",
               "emotion": "surprised",
-              "pause": 150,
+              "effect": "impact",
               "speed": 1,
-              "intensity": 0.75,
-              "beat": false
+              "intensity": 0.7,
+              "pause": 120
             },
             {
               "text": "npc.changed_synergy.aec_chief.resident_quarters_0.0.1",
-              "effect": "pulse",
-              "emotion": "determined",
-              "pause": 120,
+              "emotion": "calm",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.6,
-              "beat": false
+              "intensity": 0,
+              "pause": 0
             }
           ]
         }

@@ -1,14 +1,20 @@
 package net.parkabird.changedsynergy.init;
 
+import java.util.EnumMap;
+import net.ltxprogrammer.changed.init.ChangedTabs;
+import net.minecraft.Util;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.Block;
 import net.minecraftforge.registries.*;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.parkabird.changedsynergy.block.DarkLatexMaskBlock;
 import net.parkabird.changedsynergy.block.PerchBlock;
 import net.parkabird.changedsynergy.block.SurveillanceCameraBlock;
+import net.parkabird.changedsynergy.block.TrappedPillowBlock;
+import net.parkabird.changedsynergy.block.TrappedPillowData;
 
 @Mod.EventBusSubscriber(modid="changed_synergy",bus=Mod.EventBusSubscriber.Bus.MOD)
 public final class ChangedSynergyBlocks {
@@ -19,5 +25,32 @@ public final class ChangedSynergyBlocks {
             REGISTRY.register("surveillance_camera", SurveillanceCameraBlock::new);
     public static final RegistryObject<DarkLatexMaskBlock> DARK_LATEX_MASK =
             REGISTRY.register("dark_latex_mask", DarkLatexMaskBlock::new);
-    @SubscribeEvent public static void creative(BuildCreativeModeTabContentsEvent e){if(e.getTabKey()==CreativeModeTabs.FUNCTIONAL_BLOCKS){e.accept(ChangedSynergyItems.EAGLE_OWL_PERCH_STAND);e.accept(ChangedSynergyItems.EAGLE_OWL_PERCH_RAIL);e.accept(ChangedSynergyItems.SURVEILLANCE_CAMERA);}}
+    public static final EnumMap<DyeColor, RegistryObject<TrappedPillowBlock>> TRAPPED_PILLOWS = Util.make(
+            new EnumMap<>(DyeColor.class),
+            map -> {
+                for (DyeColor color : DyeColor.values()) {
+                    map.put(color, REGISTRY.register(
+                            color.getSerializedName() + "_trapped_pillow",
+                            () -> new TrappedPillowBlock(color)));
+                }
+            });
+
+    @SubscribeEvent
+    public static void creative(BuildCreativeModeTabContentsEvent e) {
+        if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
+            e.accept(ChangedSynergyItems.EAGLE_OWL_PERCH_STAND);
+            e.accept(ChangedSynergyItems.EAGLE_OWL_PERCH_RAIL);
+            e.accept(ChangedSynergyItems.SURVEILLANCE_CAMERA);
+            for (DyeColor color : DyeColor.values()) {
+                e.accept(TrappedPillowData.createDefaultCreativeStack(
+                        ChangedSynergyItems.TRAPPED_PILLOWS.get(color).get()));
+            }
+        }
+        if (e.getTabKey().location().equals(ChangedTabs.TAB_CHANGED_BLOCKS.getId())) {
+            for (DyeColor color : DyeColor.values()) {
+                e.accept(TrappedPillowData.createDefaultCreativeStack(
+                        ChangedSynergyItems.TRAPPED_PILLOWS.get(color).get()));
+            }
+        }
+    }
 }

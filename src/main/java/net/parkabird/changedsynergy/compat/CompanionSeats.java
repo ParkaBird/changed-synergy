@@ -142,19 +142,26 @@ public final class CompanionSeats {
         var state = level.getBlockState(pos);
         if (state.getBlock() instanceof OfficeChair && state.hasProperty(OfficeChair.HALF)
                 && state.getValue(OfficeChair.HALF) == DoubleBlockHalf.UPPER) pos = pos.below();
-        return level.getBlockEntity(pos) instanceof ChairBlockEntity || level.getBlockEntity(pos) instanceof PillowBlockEntity ? pos.immutable() : null;
+        var be = level.getBlockEntity(pos);
+        return be instanceof ChairBlockEntity
+                || net.parkabird.changedsynergy.block.TrappedPillowBlock.isSafePillowEntity(be)
+                ? pos.immutable() : null;
     }
 
     public static boolean blockAvailable(Level level, BlockPos pos) {
         if (!level.hasChunkAt(pos)) return false;
-        if (level.getBlockEntity(pos) instanceof ChairBlockEntity chair) return chair.getSeatedEntity() == null;
-        return level.getBlockEntity(pos) instanceof PillowBlockEntity pillow && pillow.getSeatedEntity() == null
+        var be = level.getBlockEntity(pos);
+        if (be instanceof ChairBlockEntity chair) return chair.getSeatedEntity() == null;
+        return net.parkabird.changedsynergy.block.TrappedPillowBlock.isSafePillowEntity(be)
+                && ((PillowBlockEntity) be).getSeatedEntity() == null
                 && !level.getBlockState(pos).getValue(Pillow.OCCUPIED);
     }
 
     public static boolean boardBlock(ChangedEntity mob, BlockPos pos) {
         if (!blockAvailable(mob.level(), pos) || mob.getBbWidth() > 1.4F) return false;
-        if (mob.level().getBlockEntity(pos) instanceof ChairBlockEntity chair) return chair.sitEntity(mob) && mob.isPassenger();
-        return mob.level().getBlockEntity(pos) instanceof PillowBlockEntity pillow && pillow.sitEntity(mob) && mob.isPassenger();
+        var be = mob.level().getBlockEntity(pos);
+        if (be instanceof ChairBlockEntity chair) return chair.sitEntity(mob) && mob.isPassenger();
+        return net.parkabird.changedsynergy.block.TrappedPillowBlock.isSafePillowEntity(be)
+                && ((PillowBlockEntity) be).sitEntity(mob) && mob.isPassenger();
     }
 }

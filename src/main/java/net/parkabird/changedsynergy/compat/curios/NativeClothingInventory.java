@@ -19,7 +19,7 @@ import top.theillusivec4.curios.common.inventory.CurioStacksHandler;
 /** Changed's API reads the real Curios stacks. Only pre-Curios save migration waits locally. */
 public final class NativeClothingInventory extends AbstractMap<AccessorySlotType,ItemStack> {
     public static final String MIRROR="ChangedSynergyCuriosBacked";
-    private static final String PENDING="ChangedSynergyPendingClothing";
+    public static final String PENDING="ChangedSynergyPendingClothing";
     private static final Map<AccessorySlotType,String> SLOT_IDENTIFIERS=new ConcurrentHashMap<>();
     private final LivingEntity owner;
     private final Set<AccessorySlotType> keys=new LinkedHashSet<>();
@@ -86,6 +86,7 @@ public final class NativeClothingInventory extends AbstractMap<AccessorySlotType
             }
             reconciledInventory=inventory;
             dirty=false;
+            syncOwnerMarker();
         } finally {reconciling=false;}
     }
     @Override public boolean containsKey(Object key){return keys.contains(key);}
@@ -100,6 +101,7 @@ public final class NativeClothingInventory extends AbstractMap<AccessorySlotType
         var previous=get(type);keys.add(type);var handler=handler(type);
         if(handler!=null&&handler.getSlots()>0){pending.remove(type);handler.getStacks().setStackInSlot(0,stack);}
         else pending.put(type,stack);
+        syncOwnerMarker();
         return previous;
     }
     @Override public ItemStack remove(Object key) {
@@ -107,9 +109,10 @@ public final class NativeClothingInventory extends AbstractMap<AccessorySlotType
         dirty=true;
         keys.remove(type);pending.remove(type);var handler=handler(type);
         if(handler!=null&&handler.getSlots()>0)handler.getStacks().setStackInSlot(0,ItemStack.EMPTY);
+        syncOwnerMarker();
         return previous;
     }
-    @Override public void clear(){dirty=true;for(var key:List.copyOf(keys))remove(key);}
+    @Override public void clear(){dirty=true;for(var key:List.copyOf(keys))remove(key);syncOwnerMarker();}
     @Override public Set<Entry<AccessorySlotType,ItemStack>> entrySet() {
         return new AbstractSet<>() {
             @Override public int size(){return keys.size();}
@@ -119,23 +122,33 @@ public final class NativeClothingInventory extends AbstractMap<AccessorySlotType
                     private AccessorySlotType current;
                     public boolean hasNext(){return iterator.hasNext();}
                     public Entry<AccessorySlotType,ItemStack> next(){current=iterator.next();return new SimpleEntry<>(current,get(current));}
-                    public void remove(){var type=current;var handler=handler(type);if(handler!=null&&handler.getSlots()>0)handler.getStacks().setStackInSlot(0,ItemStack.EMPTY);pending.remove(type);iterator.remove();}
+                    public void remove(){var type=current;dirty=true;var handler=handler(type);if(handler!=null&&handler.getSlots()>0)handler.getStacks().setStackInSlot(0,ItemStack.EMPTY);pending.remove(type);iterator.remove();syncOwnerMarker();}
                 };
             }
         };
     }
     public void load(CompoundTag tag) {
         dirty=true;
-        var legacy=tag.getBoolean(MIRROR)?tag.getCompound(PENDING):tag;
+        var ownerData=owner.getPersistentData();
+        boolean curiosBacked=tag.getBoolean(MIRROR)||ownerData.getBoolean(MIRROR);
+        CompoundTag legacy=tag.getBoolean(MIRROR)?tag.getCompound(PENDING):curiosBacked?ownerData.getCompound(PENDING):tag;
         for(String key:legacy.getAllKeys()) {
             var id=ResourceLocation.tryParse(key);if(id==null)continue;
             var type=ChangedRegistry.ACCESSORY_SLOTS.get().getValue(id);
             if(type!=null){keys.add(type);pending.put(type,ItemStack.of(legacy.getCompound(key)));}
         }
+        syncOwnerMarker();
     }
     public void markSave(CompoundTag tag) {
-        tag.putBoolean(MIRROR,true);
+        tag.remove(MIRROR);
+        tag.remove(PENDING);
+        syncOwnerMarker();
+    }
+    private void syncOwnerMarker() {
+        var ownerData=owner.getPersistentData();
+        ownerData.putBoolean(MIRROR,true);
         var waiting=new CompoundTag();pending.forEach((type,item)->{if(!item.isEmpty())waiting.put(ChangedRegistry.ACCESSORY_SLOTS.getKey(type).toString(),item.save(new CompoundTag()));});
-        if(!waiting.isEmpty())tag.put(PENDING,waiting);
+        if(!waiting.isEmpty())ownerData.put(PENDING,waiting);
+        else ownerData.remove(PENDING);
     }
 }

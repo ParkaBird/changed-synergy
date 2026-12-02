@@ -80,10 +80,12 @@ public final class SocialInteractionScreen
     private final LivingEntity absorptionPreviewEntity;
     private static List<Action> npcActions(List<Action> entries,SocialInteractionMenu menu) {
         boolean fixed=menu.getProgression().getBoolean("StoryNpc");
+        boolean standalone=menu.getProgression().getBoolean("StandaloneNpc");
         boolean chief=menu.getRole() == net.parkabird.changedsynergy.ai.CreatureLifeMemory.GroupRole.CHIEF;
-        if(!fixed&&!menu.getProgression().getBoolean("CampDialogue")&&!chief)return List.copyOf(entries);
+        if(!fixed&&!standalone&&!menu.getProgression().getBoolean("CampDialogue")&&!chief)return List.copyOf(entries);
         return entries.stream()
-                .filter(a->!chief||!a.command().equals("social_play"))
+                .filter(a->!(chief||standalone)||!a.command().equals("social_play"))
+                .filter(a->!standalone||!java.util.Set.of("social_seat","social_cancel_seat","social_disembark").contains(a.command()))
                 .filter(a->!fixed||!java.util.Set.of("social_follow","social_native_bond","social_voluntary_transfur","social_friendly_transfur","social_inventory").contains(a.command()))
                 .filter(a->!menu.getProgression().getBoolean("NoNpcDialogue")||!a.command().equals("social_talk"))
                 .map(a->a.command().equals("social_talk")?new Action("npc_dialogue",a.texture(),a.textureSize()):a).toList();
@@ -316,19 +318,28 @@ public final class SocialInteractionScreen
             }
             return hints;
         }
-        if ("social_friendly_transfur".equals(action.command())) return List.of(
-                Component.translatable("menu.changed_synergy.social.social_friendly_transfur"),
-                Component.translatable("menu.changed_synergy.social.social_friendly_transfur_hint"));
+        if ("social_friendly_transfur".equals(action.command())) {
+            List<Component> hints = new ArrayList<>();
+            hints.add(Component.translatable("menu.changed_synergy.social.social_friendly_transfur"));
+            hints.add(Component.translatable("menu.changed_synergy.social.social_friendly_transfur_hint"));
+            if (menu.getProgression().getBoolean("CanPermanentTransfur")) {
+                hints.add(Component.translatable("menu.changed_synergy.social.permanent_transfur_right_click_hint"));
+            }
+            return hints;
+        }
         if ("social_withdraw_token".equals(action.command())) return List.of(
                 Component.translatable("menu.changed_synergy.social.social_withdraw_token"),
                 Component.translatable("menu.changed_synergy.social.social_withdraw_token_hint"));
         if ("social_voluntary_transfur".equals(action.command())) {
-            return List.of(
-                    Component.translatable(
-                            "menu.changed_synergy.social.social_voluntary_transfur"),
-                    Component.translatable(voluntaryConfirmationArmed
-                            ? "menu.changed_synergy.social.social_voluntary_transfur_confirm"
-                            : "menu.changed_synergy.social.social_voluntary_transfur_hint"));
+            List<Component> hints = new ArrayList<>();
+            hints.add(Component.translatable("menu.changed_synergy.social.social_voluntary_transfur"));
+            hints.add(Component.translatable(voluntaryConfirmationArmed
+                    ? "menu.changed_synergy.social.social_voluntary_transfur_confirm"
+                    : "menu.changed_synergy.social.social_voluntary_transfur_hint"));
+            if (menu.getProgression().getBoolean("CanPermanentTransfur")) {
+                hints.add(Component.translatable("menu.changed_synergy.social.permanent_transfur_right_click_hint"));
+            }
+            return hints;
         }
         if ("social_native_bond".equals(action.command())) {
             return List.of(Component.translatable("menu.changed_synergy.social.social_native_bond"),
@@ -750,6 +761,75 @@ public final class SocialInteractionScreen
         graphics.blit(icon, 0, 0, 0.0F, 0.0F,
                 sourceSize, sourceSize, sourceSize, sourceSize);
         graphics.pose().popPose();
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 1 && !menu.isPlayerMode() && !menu.isNegotiationMode()
+                && menu.getProgression().getBoolean("CanPermanentTransfur")) {
+            Optional<Integer> section = getSectionAt((int) mouseX, (int) mouseY);
+            if (section.isPresent()) {
+                int index = section.get();
+                if (index >= 0 && index < actions.size()) {
+                    String command = actions.get(index).command();
+                    if ("social_voluntary_transfur".equals(command)
+                            || "social_friendly_transfur".equals(command)) {
+                        Minecraft minecraft = Minecraft.getInstance();
+                        minecraft.getSoundManager().play(
+                                SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                        Component creatureName = menu.getCreature() != null
+                                ? menu.getCreature().getDisplayName()
+                                : Component.translatable("menu.changed_synergy.social.permanent_transfur_fallback_name");
+                        minecraft.setScreen(new PermanentTransfurConfirmation(this, creatureName));
+                        return true;
+                    }
+                }
+            }
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    private void confirmPermanentTransfur() {
+        CompoundTag payload = new CompoundTag();
+        payload.putString("command", "social_permanent_transfur");
+        menu.setDirty(payload);
+    }
+
+    private static final class PermanentTransfurConfirmation extends net.minecraft.client.gui.screens.ConfirmScreen {
+        private final SocialInteractionScreen parent;
+
+        PermanentTransfurConfirmation(SocialInteractionScreen parent, Component creatureName) {
+            super(accepted -> {
+                Minecraft minecraft = Minecraft.getInstance();
+                if (accepted) {
+                    parent.confirmPermanentTransfur();
+                    minecraft.setScreen(null);
+                } else {
+                    minecraft.setScreen(parent);
+                }
+            },
+            Component.translatable("screen.changed_synergy.social.permanent_transfur_title"),
+            Component.translatable("screen.changed_synergy.social.permanent_transfur_body", creatureName),
+            Component.translatable("screen.changed_synergy.social.permanent_transfur_accept"),
+            Component.translatable("screen.changed_synergy.social.permanent_transfur_cancel"));
+            this.parent = parent;
+            setDelay(10);
+        }
+
+        @Override
+        public boolean isPauseScreen() {
+            return false;
+        }
+
+        @Override
+        public boolean shouldCloseOnEsc() {
+            return true;
+        }
+
+        @Override
+        public void onClose() {
+            Minecraft.getInstance().setScreen(parent);
+        }
     }
 
     @Override

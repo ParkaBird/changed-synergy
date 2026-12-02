@@ -19,25 +19,16 @@
               "text": "npc.changed_synergy.manul_chief.root.0.0",
               "emotion": "calm",
               "effect": "droop",
-              "speed": 1,
-              "intensity": 0.65,
+              "speed": 0.96,
+              "intensity": 0.6,
               "pause": 140
             },
             {
               "text": "npc.changed_synergy.manul_chief.root.0.1",
-              "emotion": "determined",
-              "effect": "emphasis",
-              "speed": 1,
-              "intensity": 0.8,
-              "pause": 150,
-              "beat": true
-            },
-            {
-              "text": "npc.changed_synergy.manul_chief.root.0.2",
               "emotion": "calm",
-              "effect": "wave",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.55,
+              "intensity": 0,
               "pause": 0
             }
           ]
@@ -48,11 +39,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.manul_chief.root.1.0",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.manul_chief.root.1.1",
               "emotion": "curious",
               "effect": "whisper",
-              "speed": 1,
-              "intensity": 0.65,
-              "pause": 0
+              "speed": 0.96,
+              "intensity": 0.6,
+              "pause": 100
             }
           ]
         },
@@ -64,18 +63,17 @@
               "text": "npc.changed_synergy.manul_chief.root.2.0",
               "emotion": "whisper",
               "effect": "whisper",
-              "speed": 1,
+              "speed": 0.96,
               "intensity": 0.65,
-              "pause": 140
+              "pause": 130
             },
             {
               "text": "npc.changed_synergy.manul_chief.root.2.1",
               "emotion": "calm",
-              "effect": "wave",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.65,
-              "pause": 150,
-              "beat": true
+              "intensity": 0,
+              "pause": 0
             }
           ]
         },
@@ -87,8 +85,16 @@
               "text": "npc.changed_synergy.manul_chief.root.3.0",
               "emotion": "calm",
               "effect": "float",
+              "speed": 0.98,
+              "intensity": 0.55,
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.manul_chief.root.3.1",
+              "emotion": "calm",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.6,
+              "intensity": 0,
               "pause": 0
             }
           ]
@@ -165,11 +171,27 @@
           "parts": [
             {
               "text": "npc.changed_synergy.manul_chief.return.0.0",
-              "emotion": "happy",
-              "effect": "wave",
+              "emotion": "calm",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.7,
-              "pause": 140
+              "intensity": 0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.manul_chief.return.0.1",
+              "emotion": "happy",
+              "effect": "pulse",
+              "speed": 1,
+              "intensity": 0.6,
+              "pause": 110
+            },
+            {
+              "text": "npc.changed_synergy.manul_chief.return.0.2",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             }
           ]
         },
@@ -179,11 +201,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.manul_chief.return.1.0",
-              "emotion": "happy",
-              "effect": "whisper",
+              "emotion": "calm",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.6,
+              "intensity": 0,
               "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.manul_chief.return.1.1",
+              "emotion": "sad",
+              "effect": "droop",
+              "speed": 0.94,
+              "intensity": 0.65,
+              "pause": 140
             }
           ]
         }
@@ -260,10 +290,10 @@
             {
               "text": "npc.changed_synergy.manul_chief.about.0.0",
               "emotion": "calm",
-              "effect": "emphasis",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.65,
-              "pause": 120
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.manul_chief.about.0.1",
@@ -271,16 +301,7 @@
               "effect": "wave",
               "speed": 1,
               "intensity": 0.55,
-              "pause": 0
-            },
-            {
-              "text": "npc.changed_synergy.manul_chief.about.0.2",
-              "emotion": "calm",
-              "effect": "emphasis",
-              "speed": 1,
-              "intensity": 0.75,
-              "pause": 150,
-              "beat": true
+              "pause": 100
             }
           ]
         },
@@ -290,11 +311,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.manul_chief.about.1.0",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.manul_chief.about.1.1",
               "emotion": "curious",
               "effect": "droop",
-              "speed": 1,
-              "intensity": 0.65,
-              "pause": 0
+              "speed": 0.96,
+              "intensity": 0.6,
+              "pause": 100
             }
           ]
         }
@@ -334,33 +363,24 @@
               "emotion": "surprised",
               "effect": "impact",
               "speed": 1,
-              "intensity": 0.8,
-              "pause": 120
+              "intensity": 0.7,
+              "pause": 110
             },
             {
               "text": "npc.changed_synergy.manul_chief.gray_fox.0.1",
-              "emotion": "happy",
-              "effect": "wobble",
+              "emotion": "calm",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.7,
-              "pause": 120,
-              "beat": true
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.manul_chief.gray_fox.0.2",
               "emotion": "sad",
-              "effect": "droop",
-              "speed": 1,
-              "intensity": 0.75,
-              "pause": 180
-            },
-            {
-              "text": "npc.changed_synergy.manul_chief.gray_fox.0.3",
-              "emotion": "happy",
               "effect": "whisper",
-              "speed": 1,
+              "speed": 0.94,
               "intensity": 0.65,
-              "pause": 140
+              "pause": 150
             }
           ]
         },
@@ -370,11 +390,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.manul_chief.gray_fox.1.0",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.manul_chief.gray_fox.1.1",
               "emotion": "shy",
               "effect": "whisper",
               "speed": 1,
-              "intensity": 0.7,
-              "pause": 0
+              "intensity": 0.68,
+              "pause": 110
             }
           ]
         }
@@ -405,36 +433,26 @@
             {
               "text": "npc.changed_synergy.manul_chief.home.0.0",
               "emotion": "calm",
-              "effect": "wave",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.6,
-              "pause": 120
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.manul_chief.home.0.1",
-              "emotion": "calm",
-              "effect": "none",
-              "speed": 1,
-              "intensity": 0.2,
-              "pause": 0,
-              "beat": true
-            },
-            {
-              "text": "npc.changed_synergy.manul_chief.home.0.2",
               "emotion": "curious",
               "effect": "emphasis",
               "speed": 1,
-              "intensity": 0.75,
-              "pause": 140
+              "intensity": 0.65,
+              "pause": 110
             },
             {
-              "text": "npc.changed_synergy.manul_chief.home.0.3",
-              "emotion": "determined",
-              "effect": "emphasis",
+              "text": "npc.changed_synergy.manul_chief.home.0.2",
+              "emotion": "calm",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.8,
-              "pause": 150,
-              "beat": true
+              "intensity": 0,
+              "pause": 0
             }
           ]
         },
@@ -444,11 +462,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.manul_chief.home.1.0",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.manul_chief.home.1.1",
               "emotion": "curious",
               "effect": "wobble",
-              "speed": 1,
-              "intensity": 0.75,
-              "pause": 0
+              "speed": 0.98,
+              "intensity": 0.65,
+              "pause": 100
             }
           ]
         }
@@ -478,35 +504,18 @@
           "parts": [
             {
               "text": "npc.changed_synergy.manul_chief.past.0.0",
-              "emotion": "whisper",
-              "effect": "whisper",
-              "speed": 1,
-              "intensity": 0.7,
-              "pause": 160
-            },
-            {
-              "text": "npc.changed_synergy.manul_chief.past.0.1",
               "emotion": "calm",
               "effect": "none",
               "speed": 1,
-              "intensity": 0.2,
+              "intensity": 0,
               "pause": 0
             },
             {
-              "text": "npc.changed_synergy.manul_chief.past.0.2",
+              "text": "npc.changed_synergy.manul_chief.past.0.1",
               "emotion": "sad",
-              "effect": "droop",
-              "speed": 1,
-              "intensity": 0.75,
-              "pause": 180,
-              "beat": true
-            },
-            {
-              "text": "npc.changed_synergy.manul_chief.past.0.3",
-              "emotion": "determined",
-              "effect": "emphasis",
-              "speed": 1,
-              "intensity": 0.85,
+              "effect": "whisper",
+              "speed": 0.94,
+              "intensity": 0.7,
               "pause": 160
             }
           ]
@@ -517,11 +526,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.manul_chief.past.1.0",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.manul_chief.past.1.1",
               "emotion": "happy",
               "effect": "float",
-              "speed": 1,
-              "intensity": 0.65,
-              "pause": 0
+              "speed": 0.96,
+              "intensity": 0.62,
+              "pause": 120
             }
           ]
         }
@@ -553,26 +570,25 @@
               "text": "npc.changed_synergy.manul_chief.clue_terminal.0.0",
               "emotion": "surprised",
               "effect": "impact",
-              "speed": 1,
-              "intensity": 0.75,
-              "pause": 140
+              "speed": 1.02,
+              "intensity": 0.78,
+              "pause": 150
             },
             {
               "text": "npc.changed_synergy.manul_chief.clue_terminal.0.1",
-              "emotion": "calm",
+              "emotion": "shy",
               "effect": "wobble",
-              "speed": 1,
+              "speed": 0.96,
               "intensity": 0.6,
-              "pause": 120,
-              "beat": true
+              "pause": 110
             },
             {
               "text": "npc.changed_synergy.manul_chief.clue_terminal.0.2",
               "emotion": "calm",
-              "effect": "emphasis",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.7,
-              "pause": 140
+              "intensity": 0,
+              "pause": 0
             }
           ]
         }
@@ -605,17 +621,16 @@
               "emotion": "happy",
               "effect": "wobble",
               "speed": 1,
-              "intensity": 0.7,
-              "pause": 120
+              "intensity": 0.6,
+              "pause": 110
             },
             {
               "text": "npc.changed_synergy.manul_chief.clue_rules.0.1",
               "emotion": "calm",
-              "effect": "emphasis",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.7,
-              "pause": 140,
-              "beat": true
+              "intensity": 0,
+              "pause": 0
             }
           ]
         }
@@ -646,19 +661,18 @@
             {
               "text": "npc.changed_synergy.manul_chief.enrol.0.0",
               "emotion": "calm",
-              "effect": "wave",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.65,
-              "pause": 120
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.manul_chief.enrol.0.1",
               "emotion": "determined",
               "effect": "emphasis",
               "speed": 1,
-              "intensity": 0.8,
-              "pause": 150,
-              "beat": true
+              "intensity": 0.7,
+              "pause": 130
             }
           ]
         },
@@ -669,19 +683,18 @@
             {
               "text": "npc.changed_synergy.manul_chief.enrol.1.0",
               "emotion": "calm",
-              "effect": "float",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.6,
-              "pause": 120
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.manul_chief.enrol.1.1",
               "emotion": "happy",
               "effect": "wave",
               "speed": 1,
-              "intensity": 0.75,
-              "pause": 150,
-              "beat": true
+              "intensity": 0.65,
+              "pause": 120
             }
           ]
         },
@@ -740,36 +753,26 @@
             {
               "text": "npc.changed_synergy.manul_chief.explain_form.0.0",
               "emotion": "calm",
-              "effect": "emphasis",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.7,
-              "pause": 130
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.manul_chief.explain_form.0.1",
-              "emotion": "calm",
-              "effect": "pulse",
-              "speed": 1,
-              "intensity": 0.65,
-              "pause": 120,
-              "beat": true
+              "emotion": "happy",
+              "effect": "float",
+              "speed": 0.98,
+              "intensity": 0.6,
+              "pause": 120
             },
             {
               "text": "npc.changed_synergy.manul_chief.explain_form.0.2",
-              "emotion": "curious",
-              "effect": "wave",
+              "emotion": "calm",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.65,
-              "pause": 130
-            },
-            {
-              "text": "npc.changed_synergy.manul_chief.explain_form.0.3",
-              "emotion": "determined",
-              "effect": "emphasis",
-              "speed": 1,
-              "intensity": 0.8,
-              "pause": 150,
-              "beat": true
+              "intensity": 0,
+              "pause": 0
             }
           ]
         }
@@ -815,18 +818,25 @@
               "text": "npc.changed_synergy.manul_chief.confirm_permanent.0.0",
               "emotion": "determined",
               "effect": "pulse",
-              "speed": 1,
-              "intensity": 0.85,
-              "pause": 170
+              "speed": 0.96,
+              "intensity": 0.72,
+              "pause": 140
             },
             {
               "text": "npc.changed_synergy.manul_chief.confirm_permanent.0.1",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.manul_chief.confirm_permanent.0.2",
               "emotion": "determined",
               "effect": "emphasis",
-              "speed": 1,
-              "intensity": 0.8,
-              "pause": 150,
-              "beat": true
+              "speed": 0.98,
+              "intensity": 0.72,
+              "pause": 130
             }
           ]
         }
@@ -859,8 +869,16 @@
               "emotion": "happy",
               "effect": "wave",
               "speed": 1,
-              "intensity": 0.75,
-              "pause": 150
+              "intensity": 0.65,
+              "pause": 110
+            },
+            {
+              "text": "npc.changed_synergy.manul_chief.welcome_human.0.1",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             }
           ]
         },
@@ -904,11 +922,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.manul_chief.welcome_latex.0.0",
-              "emotion": "happy",
-              "effect": "float",
+              "emotion": "calm",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.7,
-              "pause": 150
+              "intensity": 0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.manul_chief.welcome_latex.0.1",
+              "emotion": "determined",
+              "effect": "emphasis",
+              "speed": 1,
+              "intensity": 0.72,
+              "pause": 120
             }
           ]
         }
@@ -938,20 +964,35 @@
           "parts": [
             {
               "text": "npc.changed_synergy.manul_chief.welcome_copy.0.0",
-              "emotion": "happy",
-              "effect": "bounce",
+              "emotion": "calm",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.75,
-              "pause": 140
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.manul_chief.welcome_copy.0.1",
-              "emotion": "happy",
-              "effect": "wave",
+              "emotion": "shy",
+              "effect": "bounce",
+              "speed": 1.04,
+              "intensity": 0.72,
+              "pause": 130
+            },
+            {
+              "text": "npc.changed_synergy.manul_chief.welcome_copy.0.2",
+              "emotion": "surprised",
+              "effect": "impact",
               "speed": 1,
-              "intensity": 0.75,
-              "pause": 150,
-              "beat": true
+              "intensity": 0.7,
+              "pause": 120
+            },
+            {
+              "text": "npc.changed_synergy.manul_chief.welcome_copy.0.3",
+              "emotion": "happy",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             }
           ]
         },
@@ -995,20 +1036,35 @@
           "parts": [
             {
               "text": "npc.changed_synergy.manul_chief.welcome_permanent.0.0",
-              "emotion": "happy",
-              "effect": "bounce",
+              "emotion": "calm",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.75,
-              "pause": 140
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.manul_chief.welcome_permanent.0.1",
-              "emotion": "happy",
-              "effect": "wave",
+              "emotion": "shy",
+              "effect": "bounce",
+              "speed": 1.04,
+              "intensity": 0.72,
+              "pause": 130
+            },
+            {
+              "text": "npc.changed_synergy.manul_chief.welcome_permanent.0.2",
+              "emotion": "surprised",
+              "effect": "impact",
               "speed": 1,
-              "intensity": 0.75,
-              "pause": 150,
-              "beat": true
+              "intensity": 0.7,
+              "pause": 120
+            },
+            {
+              "text": "npc.changed_synergy.manul_chief.welcome_permanent.0.3",
+              "emotion": "happy",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             }
           ]
         },
@@ -1155,10 +1211,10 @@
             {
               "text": "npc.changed_synergy.manul_chief.goodbye.0.0",
               "emotion": "calm",
-              "effect": "wave",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.5,
-              "pause": 100
+              "intensity": 0,
+              "pause": 0
             }
           ]
         }

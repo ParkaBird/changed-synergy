@@ -35,6 +35,7 @@ import net.parkabird.changedsynergy.entity.LatexManul;
 import net.parkabird.changedsynergy.entity.LatexManulFemale;
 import net.parkabird.changedsynergy.entity.LatexMuntjac;
 import net.parkabird.changedsynergy.entity.LatexMuntjacFemale;
+import net.parkabird.changedsynergy.entity.LatexCervineFusionTaur;
 import net.parkabird.changedsynergy.entity.LatexSpottedHyena;
 import net.parkabird.changedsynergy.entity.LatexSpidtaur;
 import net.parkabird.changedsynergy.entity.WhiteLatexWolfPartial;
@@ -80,6 +81,18 @@ public final class ChangedSynergyEntities {
                     .<LatexMuntjacFemale>of(LatexMuntjacFemale::new, MobCategory.MONSTER)
                     .sized(0.7F, 1.93F).clientTrackingRange(10)
                     .build(ChangedSynergyMod.MOD_ID + ":latex_muntjac_female"));
+
+    public static final RegistryObject<EntityType<LatexCervineFusionTaur>> LATEX_CERVINE_FUSION_TAUR =
+            REGISTRY.register("latex_cervine_fusion_taur", () -> EntityType.Builder
+                    .<LatexCervineFusionTaur>of(LatexCervineFusionTaur::male, MobCategory.MONSTER)
+                    .sized(1.1F, 2.0F).clientTrackingRange(10)
+                    .build(ChangedSynergyMod.MOD_ID + ":latex_cervine_fusion_taur"));
+
+    public static final RegistryObject<EntityType<LatexCervineFusionTaur>> LATEX_CERVINE_FUSION_TAUR_FEMALE =
+            REGISTRY.register("latex_cervine_fusion_taur_female", () -> EntityType.Builder
+                    .<LatexCervineFusionTaur>of(LatexCervineFusionTaur::female, MobCategory.MONSTER)
+                    .sized(1.1F, 2.0F).clientTrackingRange(10)
+                    .build(ChangedSynergyMod.MOD_ID + ":latex_cervine_fusion_taur_female"));
 
     public static final RegistryObject<EntityType<LatexSpottedHyena>> LATEX_SPOTTED_HYENA_MALE =
             REGISTRY.register("latex_spotted_hyena_male", () -> EntityType.Builder
@@ -175,6 +188,8 @@ public final class ChangedSynergyEntities {
         event.put(LATEX_SWORDFISH.get(), ChangedEntity.createLatexAttributes().build());
         event.put(LATEX_MUNTJAC.get(), ChangedEntity.createLatexAttributes().build());
         event.put(LATEX_MUNTJAC_FEMALE.get(), ChangedEntity.createLatexAttributes().build());
+        event.put(LATEX_CERVINE_FUSION_TAUR.get(), ChangedEntity.createLatexAttributes().build());
+        event.put(LATEX_CERVINE_FUSION_TAUR_FEMALE.get(), ChangedEntity.createLatexAttributes().build());
         event.put(LATEX_SPOTTED_HYENA_MALE.get(), ChangedEntity.createLatexAttributes().build());
         event.put(LATEX_SPOTTED_HYENA_FEMALE.get(), ChangedEntity.createLatexAttributes().build());
         event.put(LATEX_SPIDTAUR.get(), ChangedEntity.createLatexAttributes().build());
@@ -210,6 +225,12 @@ public final class ChangedSynergyEntities {
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, ChangedEntity::checkEntitySpawnRules,
                 SpawnPlacementRegisterEvent.Operation.REPLACE);
         event.register(LATEX_MUNTJAC.get(), SpawnPlacements.Type.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, ChangedEntity::checkEntitySpawnRules,
+                SpawnPlacementRegisterEvent.Operation.REPLACE);
+        event.register(LATEX_CERVINE_FUSION_TAUR.get(), SpawnPlacements.Type.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, ChangedEntity::checkEntitySpawnRules,
+                SpawnPlacementRegisterEvent.Operation.REPLACE);
+        event.register(LATEX_CERVINE_FUSION_TAUR_FEMALE.get(), SpawnPlacements.Type.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, ChangedEntity::checkEntitySpawnRules,
                 SpawnPlacementRegisterEvent.Operation.REPLACE);
         event.register(LATEX_SWORDFISH.get(), SpawnPlacements.Type.IN_WATER,
@@ -256,6 +277,10 @@ public final class ChangedSynergyEntities {
         event.enqueueWork(() -> ChangedEntities.registerEntityColor(
                 LATEX_MUNTJAC_FEMALE.getId(), 0xB78A5D, 0xE6D4B4));
         event.enqueueWork(() -> ChangedEntities.registerEntityColor(
+                LATEX_CERVINE_FUSION_TAUR.getId(), 0xC4A178, 0xEDE0C2));
+        event.enqueueWork(() -> ChangedEntities.registerEntityColor(
+                LATEX_CERVINE_FUSION_TAUR_FEMALE.getId(), 0xC4A178, 0xEDE0C2));
+        event.enqueueWork(() -> ChangedEntities.registerEntityColor(
                 LATEX_SPOTTED_HYENA_MALE.getId(), 0xB18B58, 0x3D302A));
         event.enqueueWork(() -> ChangedEntities.registerEntityColor(
                 LATEX_SPOTTED_HYENA_FEMALE.getId(), 0xB18B58, 0x3D302A));
@@ -285,6 +310,8 @@ public final class ChangedSynergyEntities {
             event.accept(ChangedSynergyItems.LATEX_SWORDFISH_SPAWN_EGG);
             event.accept(ChangedSynergyItems.LATEX_MUNTJAC_SPAWN_EGG);
             event.accept(ChangedSynergyItems.LATEX_MUNTJAC_FEMALE_SPAWN_EGG);
+            event.accept(ChangedSynergyItems.LATEX_CERVINE_FUSION_TAUR_SPAWN_EGG);
+            event.accept(ChangedSynergyItems.LATEX_CERVINE_FUSION_TAUR_FEMALE_SPAWN_EGG);
             event.accept(ChangedSynergyItems.LATEX_SPOTTED_HYENA_MALE_SPAWN_EGG);
             event.accept(ChangedSynergyItems.LATEX_SPOTTED_HYENA_FEMALE_SPAWN_EGG);
             event.accept(ChangedSynergyItems.LATEX_SPIDTAUR_SPAWN_EGG);
@@ -313,6 +340,8 @@ public final class ChangedSynergyEntities {
                     ChangedSynergyTransfurVariants.LATEX_SWORDFISH.getId(),
                     ChangedSynergyTransfurVariants.LATEX_MUNTJAC.getId(),
                     ChangedSynergyTransfurVariants.LATEX_MUNTJAC_FEMALE.getId(),
+                    ChangedSynergyTransfurVariants.LATEX_CERVINE_FUSION_TAUR.getId(),
+                    ChangedSynergyTransfurVariants.LATEX_CERVINE_FUSION_TAUR_FEMALE.getId(),
                     ChangedSynergyTransfurVariants.LATEX_SPOTTED_HYENA_MALE.getId(),
                     ChangedSynergyTransfurVariants.LATEX_SPOTTED_HYENA_FEMALE.getId(),
                     ChangedSynergyTransfurVariants.LATEX_SPIDTAUR.getId(),

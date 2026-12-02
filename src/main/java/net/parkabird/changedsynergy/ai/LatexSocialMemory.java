@@ -1445,13 +1445,20 @@ public final class LatexSocialMemory {
     public static void settleAfterNegotiatedRelease(
             ChangedEntity mob,
             ServerPlayer player) {
+        settleConflictAfterCommandRelease(mob, player);
+        CreaturePersonality.setFamiliarity(mob, player,
+                Math.max(0, CreaturePersonality.familiarity(mob, player)));
+        CreaturePersonality.establishRelationship(mob, player);
+    }
+
+    /** Clears combat hostility and recent betrayal flags without creating free friendship. */
+    public static void settleConflictAfterCommandRelease(
+            ChangedEntity mob,
+            ServerPlayer player) {
         settleCurrentConflict(mob, player);
         TakeoverConflictMemory.clear(mob, player);
         child(mob, PAT_TRUCE_BETRAYALS).remove(player.getStringUUID());
         child(mob, RELATIONSHIP_BETRAYALS).remove(player.getStringUUID());
-        CreaturePersonality.setFamiliarity(mob, player,
-                Math.max(0, CreaturePersonality.familiarity(mob, player)));
-        CreaturePersonality.establishRelationship(mob, player);
     }
 
     private static void settleCurrentConflict(

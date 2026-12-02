@@ -18,17 +18,24 @@
               "emotion": "surprised",
               "effect": "impact",
               "speed": 1,
-              "intensity": 0.85,
-              "pause": 130
+              "intensity": 0.8,
+              "pause": 120
             },
             {
               "text": "npc.changed_synergy.shoal_chief.root.0.1",
               "emotion": "happy",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.shoal_chief.root.0.2",
+              "emotion": "happy",
               "effect": "bounce",
               "speed": 1,
-              "intensity": 0.75,
-              "pause": 140,
-              "beat": true
+              "intensity": 0.7,
+              "pause": 100
             }
           ]
         },
@@ -55,17 +62,24 @@
               "emotion": "happy",
               "effect": "wave",
               "speed": 1,
-              "intensity": 0.7,
-              "pause": 130
+              "intensity": 0.65,
+              "pause": 100
             },
             {
               "text": "npc.changed_synergy.shoal_chief.root.2.1",
               "emotion": "happy",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.shoal_chief.root.2.2",
+              "emotion": "happy",
               "effect": "bounce",
               "speed": 1,
-              "intensity": 0.75,
-              "pause": 140,
-              "beat": true
+              "intensity": 0.7,
+              "pause": 100
             }
           ]
         },
@@ -78,7 +92,15 @@
               "emotion": "curious",
               "effect": "whisper",
               "speed": 1,
-              "intensity": 0.65,
+              "intensity": 0.6,
+              "pause": 80
+            },
+            {
+              "text": "npc.changed_synergy.shoal_chief.root.3.1",
+              "emotion": "curious",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
               "pause": 0
             }
           ]
@@ -159,7 +181,15 @@
               "effect": "bounce",
               "speed": 1,
               "intensity": 0.7,
-              "pause": 140
+              "pause": 110
+            },
+            {
+              "text": "npc.changed_synergy.shoal_chief.return.0.1",
+              "emotion": "happy",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             }
           ]
         },
@@ -169,10 +199,18 @@
           "parts": [
             {
               "text": "npc.changed_synergy.shoal_chief.return.1.0",
-              "emotion": "whisper",
+              "emotion": "happy",
               "effect": "whisper",
               "speed": 1,
               "intensity": 0.6,
+              "pause": 80
+            },
+            {
+              "text": "npc.changed_synergy.shoal_chief.return.1.1",
+              "emotion": "happy",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
               "pause": 0
             }
           ]
@@ -323,17 +361,32 @@
               "emotion": "happy",
               "effect": "bounce",
               "speed": 1,
-              "intensity": 0.7,
-              "pause": 130
+              "intensity": 0.65,
+              "pause": 90
             },
             {
               "text": "npc.changed_synergy.shoal_chief.containers.0.1",
               "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.shoal_chief.containers.0.2",
+              "emotion": "happy",
               "effect": "emphasis",
               "speed": 1,
-              "intensity": 0.7,
-              "pause": 140,
-              "beat": true
+              "intensity": 0.65,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.shoal_chief.containers.0.3",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             }
           ]
         },
@@ -401,10 +454,18 @@
             {
               "text": "npc.changed_synergy.shoal_chief.swordfish.1.0",
               "emotion": "curious",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.shoal_chief.swordfish.1.1",
+              "emotion": "shy",
               "effect": "whisper",
               "speed": 1,
-              "intensity": 0.65,
-              "pause": 0
+              "intensity": 0.6,
+              "pause": 110
             }
           ]
         }
@@ -442,19 +503,34 @@
             {
               "text": "npc.changed_synergy.shoal_chief.home.0.0",
               "emotion": "happy",
-              "effect": "float",
+              "effect": "bounce",
               "speed": 1,
-              "intensity": 0.7,
-              "pause": 130
+              "intensity": 0.65,
+              "pause": 90
             },
             {
               "text": "npc.changed_synergy.shoal_chief.home.0.1",
               "emotion": "calm",
-              "effect": "wave",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.shoal_chief.home.0.2",
+              "emotion": "happy",
+              "effect": "float",
               "speed": 1,
               "intensity": 0.65,
-              "pause": 140,
-              "beat": true
+              "pause": 120
+            },
+            {
+              "text": "npc.changed_synergy.shoal_chief.home.0.3",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             }
           ]
         },
@@ -565,17 +641,24 @@
               "emotion": "calm",
               "effect": "droop",
               "speed": 1,
-              "intensity": 0.65,
-              "pause": 130
+              "intensity": 0.6,
+              "pause": 120
             },
             {
               "text": "npc.changed_synergy.shoal_chief.diving_suit.0.1",
               "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.shoal_chief.diving_suit.0.2",
+              "emotion": "calm",
               "effect": "emphasis",
               "speed": 1,
-              "intensity": 0.7,
-              "pause": 150,
-              "beat": true
+              "intensity": 0.65,
+              "pause": 140
             }
           ]
         },
@@ -622,17 +705,24 @@
               "emotion": "surprised",
               "effect": "impact",
               "speed": 1,
-              "intensity": 0.8,
-              "pause": 130
+              "intensity": 0.75,
+              "pause": 110
             },
             {
               "text": "npc.changed_synergy.shoal_chief.clue_disc.0.1",
               "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.shoal_chief.clue_disc.0.2",
+              "emotion": "happy",
               "effect": "wave",
               "speed": 1,
-              "intensity": 0.7,
-              "pause": 150,
-              "beat": true
+              "intensity": 0.6,
+              "pause": 130
             }
           ]
         }
@@ -665,17 +755,32 @@
               "emotion": "happy",
               "effect": "bounce",
               "speed": 1,
-              "intensity": 0.75,
-              "pause": 130
+              "intensity": 0.7,
+              "pause": 100
             },
             {
               "text": "npc.changed_synergy.shoal_chief.clue_manifest.0.1",
               "emotion": "determined",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.shoal_chief.clue_manifest.0.2",
+              "emotion": "determined",
               "effect": "emphasis",
               "speed": 1,
-              "intensity": 0.75,
-              "pause": 140,
-              "beat": true
+              "intensity": 0.7,
+              "pause": 110
+            },
+            {
+              "text": "npc.changed_synergy.shoal_chief.clue_manifest.0.3",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             }
           ]
         }
@@ -706,10 +811,10 @@
             {
               "text": "npc.changed_synergy.shoal_chief.enrol.0.0",
               "emotion": "calm",
-              "effect": "wave",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.65,
-              "pause": 130
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.shoal_chief.enrol.0.1",
@@ -717,8 +822,7 @@
               "effect": "bounce",
               "speed": 1,
               "intensity": 0.75,
-              "pause": 140,
-              "beat": true
+              "pause": 120
             }
           ]
         },
@@ -729,19 +833,26 @@
             {
               "text": "npc.changed_synergy.shoal_chief.enrol.1.0",
               "emotion": "happy",
-              "effect": "bounce",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.7,
-              "pause": 130
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.shoal_chief.enrol.1.1",
-              "emotion": "calm",
-              "effect": "emphasis",
+              "emotion": "happy",
+              "effect": "bounce",
               "speed": 1,
               "intensity": 0.7,
-              "pause": 140,
-              "beat": true
+              "pause": 110
+            },
+            {
+              "text": "npc.changed_synergy.shoal_chief.enrol.1.2",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             }
           ]
         },
@@ -800,27 +911,42 @@
             {
               "text": "npc.changed_synergy.shoal_chief.explain_form.0.0",
               "emotion": "happy",
-              "effect": "emphasis",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.75,
-              "pause": 130
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.shoal_chief.explain_form.0.1",
-              "emotion": "curious",
-              "effect": "wave",
+              "emotion": "excited",
+              "effect": "emphasis",
               "speed": 1,
-              "intensity": 0.65,
-              "pause": 120
+              "intensity": 0.7,
+              "pause": 110
             },
             {
               "text": "npc.changed_synergy.shoal_chief.explain_form.0.2",
               "emotion": "calm",
-              "effect": "emphasis",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.7,
-              "pause": 150,
-              "beat": true
+              "intensity": 0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.shoal_chief.explain_form.0.3",
+              "emotion": "calm",
+              "effect": "wave",
+              "speed": 1,
+              "intensity": 0.6,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.shoal_chief.explain_form.0.4",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             }
           ]
         }
@@ -968,7 +1094,23 @@
               "effect": "bounce",
               "speed": 1,
               "intensity": 0.75,
-              "pause": 150
+              "pause": 110
+            },
+            {
+              "text": "npc.changed_synergy.shoal_chief.welcome_latex.0.1",
+              "emotion": "happy",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.shoal_chief.welcome_latex.0.2",
+              "emotion": "excited",
+              "effect": "wave",
+              "speed": 1,
+              "intensity": 0.7,
+              "pause": 100
             }
           ]
         }
@@ -1022,9 +1164,17 @@
             {
               "text": "npc.changed_synergy.shoal_chief.welcome_copy.1.0",
               "emotion": "happy",
-              "effect": "whisper",
+              "effect": "bounce",
               "speed": 1,
               "intensity": 0.65,
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.shoal_chief.welcome_copy.1.1",
+              "emotion": "happy",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
               "pause": 0
             }
           ]
@@ -1079,9 +1229,17 @@
             {
               "text": "npc.changed_synergy.shoal_chief.welcome_permanent.1.0",
               "emotion": "happy",
-              "effect": "whisper",
+              "effect": "bounce",
               "speed": 1,
               "intensity": 0.65,
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.shoal_chief.welcome_permanent.1.1",
+              "emotion": "happy",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
               "pause": 0
             }
           ]
@@ -1112,11 +1270,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.shoal_chief.membership.0.0",
-              "emotion": "calm",
+              "emotion": "happy",
               "effect": "wave",
               "speed": 1,
               "intensity": 0.65,
-              "pause": 130
+              "pause": 110
+            },
+            {
+              "text": "npc.changed_synergy.shoal_chief.membership.0.1",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             }
           ]
         }
@@ -1258,8 +1424,16 @@
               "emotion": "calm",
               "effect": "wave",
               "speed": 1,
-              "intensity": 0.65,
-              "pause": 130
+              "intensity": 0.6,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.shoal_chief.resident_fishing.0.1",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             }
           ]
         },
@@ -1304,10 +1478,18 @@
             {
               "text": "npc.changed_synergy.shoal_chief.resident_fishing_0.0.0",
               "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.shoal_chief.resident_fishing_0.0.1",
+              "emotion": "happy",
               "effect": "emphasis",
               "speed": 1,
-              "intensity": 0.7,
-              "pause": 140
+              "intensity": 0.65,
+              "pause": 110
             }
           ]
         }
@@ -1340,8 +1522,16 @@
               "emotion": "calm",
               "effect": "wave",
               "speed": 1,
-              "intensity": 0.65,
-              "pause": 130
+              "intensity": 0.55,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.shoal_chief.resident_dorm.0.1",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             }
           ]
         },
@@ -1351,10 +1541,18 @@
           "parts": [
             {
               "text": "npc.changed_synergy.shoal_chief.resident_dorm.1.0",
-              "emotion": "curious",
-              "effect": "whisper",
+              "emotion": "dreamy",
+              "effect": "droop",
               "speed": 1,
-              "intensity": 0.65,
+              "intensity": 0.6,
+              "pause": 120
+            },
+            {
+              "text": "npc.changed_synergy.shoal_chief.resident_dorm.1.1",
+              "emotion": "dreamy",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
               "pause": 0
             }
           ]
@@ -1386,10 +1584,18 @@
             {
               "text": "npc.changed_synergy.shoal_chief.resident_dorm_0.0.0",
               "emotion": "calm",
-              "effect": "emphasis",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.shoal_chief.resident_dorm_0.0.1",
+              "emotion": "fearful",
+              "effect": "tremble",
               "speed": 1,
               "intensity": 0.7,
-              "pause": 140
+              "pause": 130
             }
           ]
         }
@@ -1420,10 +1626,26 @@
             {
               "text": "npc.changed_synergy.shoal_chief.resident_storage.0.0",
               "emotion": "calm",
-              "effect": "wave",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.65,
-              "pause": 130
+              "intensity": 0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.shoal_chief.resident_storage.0.1",
+              "emotion": "angry",
+              "effect": "shout",
+              "speed": 1,
+              "intensity": 0.85,
+              "pause": 150
+            },
+            {
+              "text": "npc.changed_synergy.shoal_chief.resident_storage.0.2",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             }
           ]
         },
@@ -1434,10 +1656,18 @@
             {
               "text": "npc.changed_synergy.shoal_chief.resident_storage.1.0",
               "emotion": "curious",
-              "effect": "whisper",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.65,
+              "intensity": 0,
               "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.shoal_chief.resident_storage.1.1",
+              "emotion": "angry",
+              "effect": "shake",
+              "speed": 1,
+              "intensity": 0.8,
+              "pause": 120
             }
           ]
         }
@@ -1501,11 +1731,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.shoal_chief.resident_workshop.0.0",
-              "emotion": "calm",
-              "effect": "wave",
+              "emotion": "surprised",
+              "effect": "impact",
               "speed": 1,
-              "intensity": 0.65,
-              "pause": 130
+              "intensity": 0.75,
+              "pause": 110
+            },
+            {
+              "text": "npc.changed_synergy.shoal_chief.resident_workshop.0.1",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             }
           ]
         },
@@ -1515,11 +1753,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.shoal_chief.resident_workshop.1.0",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.shoal_chief.resident_workshop.1.1",
               "emotion": "curious",
               "effect": "whisper",
               "speed": 1,
-              "intensity": 0.65,
-              "pause": 0
+              "intensity": 0.6,
+              "pause": 100
             }
           ]
         }
@@ -1552,8 +1798,24 @@
               "emotion": "calm",
               "effect": "emphasis",
               "speed": 1,
-              "intensity": 0.7,
-              "pause": 140
+              "intensity": 0.65,
+              "pause": 130
+            },
+            {
+              "text": "npc.changed_synergy.shoal_chief.resident_workshop_0.0.1",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.shoal_chief.resident_workshop_0.0.2",
+              "emotion": "dreamy",
+              "effect": "float",
+              "speed": 1,
+              "intensity": 0.65,
+              "pause": 130
             }
           ]
         }

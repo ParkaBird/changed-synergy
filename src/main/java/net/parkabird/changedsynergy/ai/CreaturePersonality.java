@@ -1221,6 +1221,9 @@ public final class CreaturePersonality {
     }
 
     private static CompoundTag memories(ChangedEntity mob) {
+        if (mob.getServer() != null && net.parkabird.changedsynergy.npc.StigerTailorService.isStigerTailor(mob)) {
+            return net.parkabird.changedsynergy.npc.StigerTailorService.sharedPersonalityMemories(mob.getServer(), mob);
+        }
         CompoundTag personality = data(mob);
         if (!personality.contains(MEMORIES, Tag.TAG_COMPOUND)) {
             personality.put(MEMORIES, new CompoundTag());

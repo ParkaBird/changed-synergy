@@ -24,4 +24,16 @@ public final class CuriosClothingIntegration {
         if(!AccessorySlots.getForEntity(event.getSlotContext().entity())
                 .map(slots->slots.hasSlot(type)&&slots.isItemAllowedWithOthers(type,event.getStack())).orElse(false))event.setResult(Event.Result.DENY);
     }
+
+    @SubscribeEvent
+    public static void clonePlayer(net.minecraftforge.event.entity.player.PlayerEvent.Clone event) {
+        var oldData = event.getOriginal().getPersistentData();
+        var newData = event.getEntity().getPersistentData();
+        if (oldData.getBoolean(NativeClothingInventory.MIRROR)) {
+            newData.putBoolean(NativeClothingInventory.MIRROR, true);
+        }
+        if (oldData.contains(NativeClothingInventory.PENDING, net.minecraft.nbt.Tag.TAG_COMPOUND)) {
+            newData.put(NativeClothingInventory.PENDING, oldData.getCompound(NativeClothingInventory.PENDING).copy());
+        }
+    }
 }

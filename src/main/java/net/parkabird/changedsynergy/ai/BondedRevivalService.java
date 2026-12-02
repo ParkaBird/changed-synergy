@@ -5,7 +5,9 @@ import static net.parkabird.changedsynergy.init.ChangedSynergyTransfurVariants.c
 import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Consumer;
 import javax.annotation.Nullable;
+import net.ltxprogrammer.changed.ability.IAbstractChangedEntity;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
 import net.ltxprogrammer.changed.init.ChangedEntities;
 import net.ltxprogrammer.changed.init.ChangedItems;
@@ -18,6 +20,7 @@ import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -34,7 +37,7 @@ import net.parkabird.changedsynergy.init.ChangedSynergyItems;
 /** Saved bonded identities for material-based revival and the operator recall command. */
 public final class BondedRevivalService {
     public static final String REVIVAL_ENTITY_TOKEN = "ChangedSynergyRevivalToken";
-    private static final String MASK_ROOT = "ChangedSynergyBondRevival";
+    public static final String MASK_ROOT = "ChangedSynergyBondRevival";
     private static final String TOKEN = "Token";
     private static final String OWNER = "Owner";
     private static final String BOND_NAME = "BondName";
@@ -121,6 +124,28 @@ public final class BondedRevivalService {
         return root != null && root.hasUUID(TOKEN);
     }
 
+    @Nullable
+    public static CompoundTag copyRevivalRoot(ItemStack stack) {
+        CompoundTag root = maskData(stack);
+        return root != null && root.hasUUID(TOKEN) ? root.copy() : null;
+    }
+
+    public static boolean isRevivalActive(@Nullable MinecraftServer server, @Nullable CompoundTag root) {
+        if (server == null || root == null || !root.hasUUID(TOKEN)) {
+            return false;
+        }
+        CompoundTag record = BondedRevivalData.get(server).record(root.getUUID(TOKEN));
+        if (record == null) {
+            return false;
+        }
+        String state = record.getString("State");
+        return STATE_BROKEN.equals(state) || STATE_REPAIRED.equals(state);
+    }
+
+    public static boolean isRevivalActive(@Nullable MinecraftServer server, ItemStack stack) {
+        return isRevivalActive(server, maskData(stack));
+    }
+
     public static boolean isRevivalMask(ItemStack stack) {
         return hasRevivalToken(stack)
                 && (stack.is(ChangedSynergyItems.BROKEN_DARK_LATEX_MASK.get())
@@ -188,7 +213,7 @@ public final class BondedRevivalService {
         }
         UUID token = pending.getUUID(TOKEN);
         var current = ProcessTransfur.getPlayerTransfurVariant(player);
-        if (current == null || !pending.getString(FORM).equals(
+        if (current == null || !canonicalFormId(pending.getString(FORM)).equals(
                 current.getParent().getFormId().toString())) {
             return;
         }
@@ -317,9 +342,9 @@ public final class BondedRevivalService {
         boolean reusable = STATE_BROKEN.equals(record.getString("State"))
                 || STATE_REPAIRED.equals(record.getString("State"));
         if (!reusable) {
+            // Already revived: keep the normal same-species transfur without duplicating the bond.
             player.sendSystemMessage(Component.translatable(
                     "message.changed_synergy.revival.mask_spent", name));
-            failAfterConsumedMask(player, record, token, null, false, false);
             return;
         }
         if (!player.getUUID().equals(record.getUUID("Owner"))) {
@@ -352,29 +377,14 @@ public final class BondedRevivalService {
         UUID newEntityId = UUID.randomUUID();
         data.putUuid(token, "NewEntity", newEntityId);
         record.putUUID("NewEntity", newEntityId);
-        CompoundTag snapshot = record.getCompound("Snapshot").copy();
-        // Older revival records may still contain the inventory that was
-        // already dropped on death. Never recreate those items on the new body.
-        sanitizeSnapshot(snapshot);
-        snapshot.putUUID("UUID", newEntityId);
-        Entity created = EntityType.create(snapshot, player.serverLevel()).orElse(null);
-        if (!(created instanceof ChangedEntity revived)) {
+        ChangedEntity revived = instantiateRevivedEntity(
+                record, player.serverLevel(), newEntityId,
+                player.getX(), player.getY(), player.getZ(),
+                player.getYRot(), 0.0F, player.getYHeadRot(), true);
+        if (revived == null) {
             failAfterConsumedMask(player, record, token, null, true, true);
             return;
         }
-
-        revived.setUUID(newEntityId);
-        revived.setPos(player.getX(), player.getY(), player.getZ());
-        revived.setYRot(player.getYRot());
-        revived.setYHeadRot(player.getYHeadRot());
-        revived.setHealth(revived.getMaxHealth());
-        revived.removeAllEffects();
-        revived.setSecondsOnFire(0);
-        revived.setDeltaMovement(Vec3.ZERO);
-        revived.setTarget(null);
-        revived.getNavigation().stop();
-        revived.setPersistenceRequired();
-        revived.setInvulnerable(true);
         revived.getPersistentData().putUUID(REVIVAL_ENTITY_TOKEN, token);
         applyMemoryDamage(revived);
         if (!player.serverLevel().addFreshEntity(revived)) {
@@ -410,7 +420,7 @@ public final class BondedRevivalService {
                 || !revived.getUUID().equals(record.getUUID("NewEntity"))) {
             return;
         }
-        finishReconstruction(revived, owner, token, record);
+        finishReconstruction(revived, owner.server, token, record);
         CreaturePersonality.setFamiliarity(
                 revived,
                 owner,
@@ -436,33 +446,20 @@ public final class BondedRevivalService {
             if (!data.transition(token, prior, STATE_REBUILDING)) return null;
             ChangedEntity revived = null;
             try {
-                CompoundTag snapshot = record.getCompound("Snapshot").copy();
-                sanitizeSnapshot(snapshot);
-                snapshot.putUUID("UUID", UUID.randomUUID());
-                Entity created = EntityType.create(snapshot, owner.serverLevel()).orElse(null);
-                if (!(created instanceof ChangedEntity changed)) {
+                revived = instantiateRevivedEntity(
+                        record, owner.serverLevel(), UUID.randomUUID(),
+                        owner.getX(), owner.getY(), owner.getZ(),
+                        owner.getYRot(), 0.0F, owner.getYHeadRot(), false);
+                if (revived == null) {
                     data.setState(token, prior);
                     return null;
-                }
-                revived = changed;
-                revived.moveTo(owner.getX(), owner.getY(), owner.getZ(), owner.getYRot(), 0);
-                revived.setHealth(revived.getMaxHealth());
-                revived.removeAllEffects();
-                revived.setSecondsOnFire(0);
-                revived.setDeltaMovement(Vec3.ZERO);
-                revived.setTarget(null);
-                revived.setInvulnerable(false);
-                revived.setPersistenceRequired();
-                for (UUID playerId : storedBonds(record)) {
-                    ServerPlayer player = owner.server.getPlayerList().getPlayer(playerId);
-                    if (player != null) LatexSocialMemory.endFriendlySuit(revived, player);
                 }
                 if (!owner.serverLevel().addFreshEntity(revived)) {
                     data.setState(token, prior);
                     return null;
                 }
                 data.putUuid(token, "NewEntity", revived.getUUID());
-                finishReconstruction(revived, owner, token, record);
+                finishReconstruction(revived, owner.server, token, record);
                 return revived;
             } catch (RuntimeException failure) {
                 if (revived != null) revived.discard();
@@ -474,16 +471,147 @@ public final class BondedRevivalService {
         return null;
     }
 
-    private static void finishReconstruction(ChangedEntity revived, ServerPlayer owner, UUID token, CompoundTag record) {
-        BondedRevivalData data = BondedRevivalData.get(owner.server);
+    /**
+     * Unified post-transfur handler for stasis chambers, placed syringes, and worn masks.
+     * - Owner player: enters the standard bonded reconstruction wrap (if not yet revived).
+     * - Non-owner player: keeps normal same-species transfur without consuming the record.
+     * - Non-player humanoid: replaces the freshly spawned latex creature with the revived
+     *   bonded creature (if not yet revived), or leaves it as a normal creature if already revived.
+     */
+    public static void onMediaTransfurCompleted(
+            @Nullable IAbstractChangedEntity result,
+            @Nullable CompoundTag revivalRoot,
+            @Nullable Consumer<ChangedEntity> onReplaced) {
+        if (result == null || revivalRoot == null || !revivalRoot.hasUUID(TOKEN)) {
+            return;
+        }
+        UUID token = revivalRoot.getUUID(TOKEN);
+        Entity entity = result.getEntity();
+        if (entity instanceof ServerPlayer player) {
+            if (!isRevivalActive(player.server, revivalRoot)) {
+                player.sendSystemMessage(Component.translatable(
+                        "message.changed_synergy.revival.mask_spent",
+                        revivalRoot.getString(BOND_NAME)));
+                return;
+            }
+            if (!revivalRoot.hasUUID(OWNER) || !player.getUUID().equals(revivalRoot.getUUID(OWNER))) {
+                return;
+            }
+            player.server.execute(() -> beginReconstruction(player, token));
+            return;
+        }
+        if (entity instanceof ChangedEntity freshEntity
+                && freshEntity.level() instanceof ServerLevel level) {
+            completeHumanoidRevival(freshEntity, level, token, onReplaced);
+        }
+    }
+
+    private static void completeHumanoidRevival(
+            ChangedEntity freshEntity,
+            ServerLevel level,
+            UUID token,
+            @Nullable Consumer<ChangedEntity> onReplaced) {
+        MinecraftServer server = level.getServer();
+        BondedRevivalData data = BondedRevivalData.get(server);
+        CompoundTag record = data.record(token);
+        if (record == null || !record.hasUUID("Owner")) {
+            return;
+        }
+        String state = record.getString("State");
+        if (!STATE_BROKEN.equals(state) && !STATE_REPAIRED.equals(state)) {
+            // Already revived: leave freshEntity as a normal same-species creature.
+            return;
+        }
+        if (!data.transitionFromEither(token, STATE_BROKEN, STATE_REPAIRED, STATE_REBUILDING)) {
+            return;
+        }
+
+        UUID newEntityId = UUID.randomUUID();
+        ChangedEntity revived = instantiateRevivedEntity(
+                record, level, newEntityId,
+                freshEntity.getX(), freshEntity.getY(), freshEntity.getZ(),
+                freshEntity.getYRot(), freshEntity.getXRot(), freshEntity.getYHeadRot(), false);
+        if (revived == null) {
+            data.setState(token, state);
+            return;
+        }
+        applyMemoryDamage(revived);
+        if (!level.addFreshEntity(revived)) {
+            data.setState(token, state);
+            return;
+        }
+
+        data.putUuid(token, "NewEntity", newEntityId);
+        record.putUUID("NewEntity", newEntityId);
+        finishReconstruction(revived, server, token, record);
+
+        UUID ownerId = record.getUUID("Owner");
+        ServerPlayer onlineOwner = server.getPlayerList().getPlayer(ownerId);
+        if (onlineOwner != null) {
+            CreaturePersonality.setFamiliarity(
+                    revived,
+                    onlineOwner,
+                    Math.max(36, CreaturePersonality.familiarity(revived, onlineOwner) + 20));
+            onlineOwner.sendSystemMessage(Component.translatable(
+                    "message.changed_synergy.revival.complete",
+                    record.getString("BondName")));
+            SynergyAdvancements.grant(onlineOwner, SynergyAdvancements.BONDED_REVIVAL);
+        }
+
+        if (!freshEntity.isRemoved()) {
+            freshEntity.discard();
+        }
+        net.ltxprogrammer.changed.init.ChangedSounds.broadcastSound(
+                revived,
+                revived.getSelfVariant() != null
+                        ? revived.getSelfVariant().sound
+                        : net.ltxprogrammer.changed.init.ChangedSounds.TRANSFUR_BY_LATEX.getId(),
+                1.0F, 1.0F);
+        if (onReplaced != null) {
+            onReplaced.accept(revived);
+        }
+    }
+
+    @Nullable
+    private static ChangedEntity instantiateRevivedEntity(
+            CompoundTag record,
+            ServerLevel level,
+            UUID newEntityId,
+            double x, double y, double z,
+            float yRot, float xRot, float yHeadRot,
+            boolean invulnerable) {
+        CompoundTag snapshot = record.getCompound("Snapshot").copy();
+        // Older revival records may still contain dropped inventory or stale suit state.
+        sanitizeSnapshot(snapshot);
+        snapshot.putUUID("UUID", newEntityId);
+        Entity created = EntityType.create(snapshot, level).orElse(null);
+        if (!(created instanceof ChangedEntity revived)) {
+            return null;
+        }
+        revived.setUUID(newEntityId);
+        revived.moveTo(x, y, z, yRot, xRot);
+        revived.setYHeadRot(yHeadRot);
+        revived.setHealth(revived.getMaxHealth());
+        revived.removeAllEffects();
+        revived.setSecondsOnFire(0);
+        revived.setDeltaMovement(Vec3.ZERO);
+        revived.setTarget(null);
+        revived.getNavigation().stop();
+        revived.setPersistenceRequired();
+        revived.setInvulnerable(invulnerable);
+        return revived;
+    }
+
+    private static void finishReconstruction(ChangedEntity revived, MinecraftServer server, UUID token, CompoundTag record) {
+        BondedRevivalData data = BondedRevivalData.get(server);
         data.setState(token, STATE_COMPLETE);
         revived.getPersistentData().remove(REVIVAL_ENTITY_TOKEN);
         revived.setInvulnerable(false);
 
         UUID oldEntity = record.getUUID("OldEntity");
-        CreatureMorphAliasData.get(owner.server).record(oldEntity, revived.getUUID());
+        CreatureMorphAliasData.get(server).record(oldEntity, revived.getUUID());
         for (UUID playerId : storedBonds(record)) {
-            ServerPlayer bondedPlayer = owner.server.getPlayerList().getPlayer(playerId);
+            ServerPlayer bondedPlayer = server.getPlayerList().getPlayer(playerId);
             if (bondedPlayer != null) {
                 LatexSocialMemory.restorePlayerBondReference(
                         bondedPlayer, oldEntity, revived);
@@ -597,11 +725,8 @@ public final class BondedRevivalService {
             vessel.getOrCreateTag().put(MASK_ROOT, root);
             return vessel;
         }
-        CompoundTag root = new CompoundTag();
-        root.putUUID(TOKEN, token);
-        root.putUUID(OWNER, record.getUUID("Owner"));
-        root.putString(BOND_NAME, record.getString("BondName"));
-        root.putString(FORM, record.getString("Form"));
+        CompoundTag root = revivalRoot(token, record.getUUID("Owner"),
+                record.getString("BondName"), record.getString("Form"));
         ItemStack broken = new ItemStack(ChangedSynergyItems.BROKEN_DARK_LATEX_MASK.get());
         broken.getOrCreateTag().put(MASK_ROOT, root);
         return repairMask(broken);
@@ -678,7 +803,7 @@ public final class BondedRevivalService {
         return null;
     }
 
-    private static void sanitizeSnapshot(CompoundTag snapshot) {
+    static void sanitizeSnapshot(CompoundTag snapshot) {
         for (String key : new String[]{
                 "UUID", "Pos", "Motion", "Rotation", "Health", "HurtTime",
                 "HurtByTimestamp", "DeathTime", "Fire", "Air", "OnGround",
@@ -694,15 +819,21 @@ public final class BondedRevivalService {
             else snapshot.remove(key);
         }
         if (snapshot.contains("ForgeData", Tag.TAG_COMPOUND)) {
-            snapshot.getCompound("ForgeData").remove("ChangedSynergyCarriedResource");
-            snapshot.getCompound("ForgeData").remove("ChangedSynergyBondedInventory");
+            CompoundTag forgeData = snapshot.getCompound("ForgeData");
+            forgeData.remove("ChangedSynergyCarriedResource");
+            forgeData.remove("ChangedSynergyBondedInventory");
+            // A creature that died while friendly-suiting its owner must never respawn
+            // with stale FriendlySuit state across any revival path (including offline owners).
+            if (forgeData.contains("ChangedSynergySocial", Tag.TAG_COMPOUND)) {
+                forgeData.getCompound("ChangedSynergySocial").remove("FriendlySuit");
+            }
             // Camp cargo drops at death; reviving the identity must not recreate that inventory or seat.
             for (String key : new String[]{"ChangedSynergyPlayerOutpostCargo", "ChangedSynergyPlayerOutpostWorkBag",
                     "ChangedSynergyPlayerOutpostWorkOutput", "ChangedSynergyPlayerOutpostFarmBatch", "ChangedSynergyPlayerOutpostHaulBatch", "ChangedSynergyPlayerOutpostOwner",
                     "ChangedSynergyPlayerOutpostResting", "ChangedSynergyOutpostMealSeat", "ChangedSynergyOutpostMealPlace",
                     "ChangedSynergyCampMealFood", "ChangedSynergyCampMealOffhand",
                     "ChangedSynergyCampMealUsing", "ChangedSynergyCampMealFinished", "ChangedSynergyCompanionMeal"}) {
-                snapshot.getCompound("ForgeData").remove(key);
+                forgeData.remove(key);
             }
         }
     }

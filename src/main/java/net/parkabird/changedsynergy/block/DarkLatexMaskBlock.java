@@ -3,15 +3,19 @@ package net.parkabird.changedsynergy.block;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.ltxprogrammer.changed.init.ChangedItems;
+import net.ltxprogrammer.changed.init.ChangedTags;
 import net.ltxprogrammer.changed.item.DarkLatexMask;
 import net.ltxprogrammer.changed.process.ProcessTransfur;
+import net.ltxprogrammer.changed.util.LevelUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -138,6 +142,42 @@ public final class DarkLatexMaskBlock extends Block implements EntityBlock {
             return List.of(maskEntity.getMaskStack());
         }
         return List.of(new ItemStack(ChangedItems.DARK_LATEX_MASK.get()));
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+        if (level.isClientSide || !(entity instanceof LivingEntity living) || !living.isAlive()) {
+            return;
+        }
+        if (living.isShiftKeyDown()) {
+            return;
+        }
+        if (living instanceof Player player) {
+            if (player.isCreative() || player.isSpectator() || ProcessTransfur.isPlayerTransfurred(player)) {
+                return;
+            }
+        } else if (!living.getType().is(ChangedTags.EntityTypes.HUMANOIDS)) {
+            return;
+        }
+        if (!living.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) {
+            return;
+        }
+        if (!LevelUtil.isTouchingBlockCollision(level, pos, state, living)) {
+            return;
+        }
+        ItemStack maskStack = storedStack(level, pos);
+        if (maskStack.isEmpty() || !(maskStack.getItem() instanceof DarkLatexMask maskItem)) {
+            return;
+        }
+        if (!maskItem.allowedToWear(maskStack, living, EquipmentSlot.HEAD)) {
+            return;
+        }
+        living.setItemSlot(EquipmentSlot.HEAD, maskStack.copyWithCount(1));
+        level.playSound(null, pos, SoundEvents.ARMOR_EQUIP_GENERIC,
+                living instanceof Player ? SoundSource.PLAYERS : SoundSource.NEUTRAL, 1.0F, 1.0F);
+        level.removeBlock(pos, false);
+        level.gameEvent(living, GameEvent.EQUIP, pos);
     }
 
     @Override

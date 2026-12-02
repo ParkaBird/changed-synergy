@@ -146,7 +146,7 @@ public abstract class GrabQteSyncMixin extends AbstractAbilityInstance
         boolean timedHug = LatexSocialMemory.isFriendlySocialHugTarget(mob, grabbedEntity);
         boolean expired = timedHug && !LatexSocialMemory.isFriendlySocialHugActive(mob, grabbedEntity);
         boolean ordinaryHug = !LatexSocialMemory.isFriendlyArmHoldTarget(mob, grabbedEntity) || timedHug;
-        if (expired || ordinaryHug && changedSynergy$friendlyHoldTicks >= 200) {
+        if (expired || ordinaryHug && !net.parkabird.changedsynergy.npc.StigerTailorService.isActiveHold((GrabEntityAbilityInstance)(Object)this) && changedSynergy$friendlyHoldTicks >= 200) {
             ((GrabEntityAbilityInstance)(Object)this).releaseEntity(false);
             callback.cancel();
         }
@@ -220,6 +220,7 @@ public abstract class GrabQteSyncMixin extends AbstractAbilityInstance
             return FriendlySocialHugState.isActive(mob.getId(), grabbedEntity.getId());
         }
         return LatexSocialMemory.isFriendlyArmHoldActive(mob, grabbedEntity)
+                || net.parkabird.changedsynergy.npc.StigerTailorService.isActiveHold((GrabEntityAbilityInstance)(Object)this)
                 || grabbedEntity instanceof ServerPlayer player
                         && LatexSocialMemory.isFriendlySuitActive(mob, player);
     }
@@ -232,7 +233,8 @@ public abstract class GrabQteSyncMixin extends AbstractAbilityInstance
                 && grabbedEntity == held && !suited
                 && (entity.getLevel().isClientSide()
                         ? FriendlySocialHugState.isLocked(creature.getId(), held.getId())
-                        : SharedRestGoal.isCarryTarget(creature, held));
+                        : (SharedRestGoal.isCarryTarget(creature, held)
+                                || net.parkabird.changedsynergy.npc.StigerTailorService.isLockedHold((GrabEntityAbilityInstance)(Object)this)));
         if (restCarry) {
             held.setDeltaMovement(carrier.getDeltaMovement());
             held.setPos(carrier.getX(), carrier.getY(), carrier.getZ());
@@ -347,7 +349,11 @@ public abstract class GrabQteSyncMixin extends AbstractAbilityInstance
             callback.setReturnValue(false);
             return;
         }
-        if (!entity.getLevel().isClientSide()
+        boolean stigerHold = !entity.getLevel().isClientSide()
+                && entity.getEntity() instanceof ChangedEntity stigerMob
+                && net.parkabird.changedsynergy.npc.StigerTailorService.isActiveHold(stigerMob, target);
+        if (!stigerHold
+                && !entity.getLevel().isClientSide()
                 && GrabEscapeStunService.isEscapeProtected(target)) {
             callback.setReturnValue(false);
             return;
@@ -358,7 +364,8 @@ public abstract class GrabQteSyncMixin extends AbstractAbilityInstance
             callback.setReturnValue(false);
             return;
         }
-        if (!entity.getLevel().isClientSide()
+        if (!stigerHold
+                && !entity.getLevel().isClientSide()
                 && entity.getEntity() instanceof ChangedEntity mob
                 && GrabEscapeStunService.isStunned(mob)) {
             callback.setReturnValue(false);
@@ -372,7 +379,8 @@ public abstract class GrabQteSyncMixin extends AbstractAbilityInstance
             callback.setReturnValue(false);
             return;
         }
-        if (!entity.getLevel().isClientSide()
+        if (!stigerHold
+                && !entity.getLevel().isClientSide()
                 && entity.getEntity() instanceof ChangedEntity mob
                 && target instanceof ServerPlayer player
                 && LatexSocialMemory.isSocialLatex(mob)

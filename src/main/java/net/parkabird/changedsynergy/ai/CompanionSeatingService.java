@@ -77,6 +77,7 @@ public final class CompanionSeatingService {
                 .map(home -> !home.owner.equals(owner.getUUID())).orElse(true)) return false;
         if (!mob.isAlive() || mob.isNoAi()
                 || mob.getUnderlyingPlayer() != null || TrueTransfurCompat.isInstinctBody(mob)
+                || NaturalCampService.isStandaloneStoryNpc(mob)
                 || !CreatureSocialProfile.allowsPersonalRelationship(mob)
                 || mob.level() != owner.level() || !owner.isAlive() || owner.isSpectator()
                 || LatexSocialMemory.isProvoked(mob, owner)

@@ -403,6 +403,7 @@ public final class TakeoverClientState {
                 || !current.sessionId().equals(screenSession)) return false;
         if (action == TakeoverActionPacket.SURRENDER && !current.surrenderAllowed()) return false;
         if (action == TakeoverActionPacket.CONFIRM_SURRENDER && !current.surrenderAllowed()) return false;
+        if (action == TakeoverActionPacket.ATONE && !current.atonementAllowed()) return false;
         if (action != TakeoverActionPacket.REQUEST_CONTROL
                 && action != TakeoverActionPacket.START_STRUGGLE
                 && action != TakeoverActionPacket.CONFIRM_STRUGGLE
@@ -410,6 +411,7 @@ public final class TakeoverClientState {
                 && action != TakeoverActionPacket.SURRENDER
                 && action != TakeoverActionPacket.CONFIRM_SURRENDER
                 && action != TakeoverActionPacket.CANCEL_SURRENDER
+                && action != TakeoverActionPacket.ATONE
                 && action != TakeoverActionPacket.RETURN_CONTROL) return false;
         // Do not duplicate phase, cooldown, safety or one-use checks on the
         // client. A packet can arrive between drawing and clicking the wheel;

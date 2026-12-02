@@ -29,6 +29,7 @@ public final class TakeoverScreen extends AbstractRadialScreen<TakeoverScreen.Ta
     private static final Action NEGOTIATE = icon(TakeoverActionPacket.NEGOTIATE, "idea");
     private static final Action RETURN = icon(TakeoverActionPacket.RETURN_CONTROL, "pause");
     private static final Action SURRENDER = icon(TakeoverActionPacket.SURRENDER, "sleepy");
+    private static final Action ATONE = icon(TakeoverActionPacket.ATONE, "heart");
     private final UUID session;
     private List<Action> actions;
     private boolean escapeConfirmationPending;
@@ -56,6 +57,7 @@ public final class TakeoverScreen extends AbstractRadialScreen<TakeoverScreen.Ta
                     && ServerConfigClient.value(net.parkabird.changedsynergy.ChangedSynergyConfig.COMMON.takeoverEscape)) result.add(ESCAPE);
         }
         if ((state.kind() == TakeoverStatePacket.NORMAL || state.kind() == TakeoverStatePacket.INSTINCT) && state.negotiationEnabled()) result.add(NEGOTIATE);
+        if (state.kind() == TakeoverStatePacket.NORMAL && state.atonementAllowed()) result.add(ATONE);
         if (state.kind() == TakeoverStatePacket.NORMAL && state.surrenderAllowed()) result.add(SURRENDER);
         return List.copyOf(result);
     }
@@ -131,8 +133,18 @@ public final class TakeoverScreen extends AbstractRadialScreen<TakeoverScreen.Ta
                     TakeoverClientState.text(TakeoverClientState.current().negotiationUsed()
                             ? "negotiation_used" : "negotiation_hint"));
         }
-        if (action == TakeoverActionPacket.SURRENDER)
-            return List.of(TakeoverClientState.text("surrender"), TakeoverClientState.text("surrender_hint"));
+        if (action == TakeoverActionPacket.ATONE) {
+            TakeoverStatePacket state = TakeoverClientState.current();
+            boolean ready = state.atonementCurrent() >= state.atonementRequired();
+            return List.of(TakeoverClientState.text("atone"),
+                    TakeoverClientState.text(ready ? "atone_ready" : "atone_hint",
+                            state.atonementCurrent(), state.atonementRequired()));
+        }
+        if (action == TakeoverActionPacket.SURRENDER) {
+            boolean pursuit = TakeoverClientState.current().pursuitConfinement();
+            return List.of(TakeoverClientState.text(pursuit ? "surrender_pursuit" : "surrender"),
+                    TakeoverClientState.text(pursuit ? "surrender_pursuit_hint" : "surrender_hint"));
+        }
         return List.of(TakeoverClientState.text("return"));
     }
 
@@ -203,8 +215,13 @@ public final class TakeoverScreen extends AbstractRadialScreen<TakeoverScreen.Ta
                 if (confirmed && valid) TakeoverClientState.request(TakeoverActionPacket.SURRENDER, parent.session);
                 else TakeoverClientState.request(TakeoverActionPacket.CANCEL_SURRENDER, parent.session);
                 Minecraft.getInstance().setScreen(!confirmed && valid ? parent : null);
-            }, TakeoverClientState.text("surrender_confirm_title"), TakeoverClientState.text("surrender_confirm_warning"),
-                    TakeoverClientState.text("surrender_confirm"), Component.translatable("gui.cancel"));
+            }, TakeoverClientState.text(TakeoverClientState.current().pursuitConfinement()
+                            ? "surrender_pursuit_confirm_title" : "surrender_confirm_title"),
+                    TakeoverClientState.text(TakeoverClientState.current().pursuitConfinement()
+                            ? "surrender_pursuit_confirm_warning" : "surrender_confirm_warning"),
+                    TakeoverClientState.text(TakeoverClientState.current().pursuitConfinement()
+                            ? "surrender_pursuit_confirm" : "surrender_confirm"),
+                    Component.translatable("gui.cancel"));
             this.parent = parent;
         }
 

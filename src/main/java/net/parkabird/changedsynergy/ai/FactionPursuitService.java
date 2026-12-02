@@ -48,6 +48,46 @@ public final class FactionPursuitService {
                 && squad.getLong("Until") > mob.level().getGameTime();
     }
 
+    /** True when the player is at minimum faction reputation or actively hunted by this carrier's squad. */
+    public static boolean isMinimumReputationCapture(ChangedEntity carrier, ServerPlayer player) {
+        return carrier != null && player != null
+                && (FactionReputation.score(carrier, player) <= -100
+                        || isPursuing(carrier, player));
+    }
+
+    public static void clearWarrant(ServerPlayer player, String group) {
+        if (player == null || group == null || group.isEmpty()) return;
+        var root = PlayerPersistentData.get(player);
+        if (!root.contains(WARRANTS)) return;
+        var warrants = root.getCompound(WARRANTS);
+        warrants.remove(group);
+    }
+
+    /**
+     * Ends a minimum-reputation pursuit loop by resetting the faction to Neutral,
+     * clearing the warrant, granting hostility grace, and standing down nearby pursuers.
+     */
+    public static void resolvePursuitToNeutral(ChangedEntity source, ServerPlayer player) {
+        if (source == null || player == null) return;
+        String group = FactionReputation.groupId(source);
+        FactionReputation.set(source, player, 0);
+        clearWarrant(player, group);
+        FactionHostilityGrace.begin(source, player);
+        if (player.level() instanceof ServerLevel level) {
+            for (ChangedEntity mob : level.getEntitiesOfClass(ChangedEntity.class,
+                    player.getBoundingBox().inflate(96.0D),
+                    creature -> creature.isAlive() && isPursuer(creature)
+                            && group.equals(FactionReputation.groupId(creature)))) {
+                LatexSocialEvents.calmTowards(mob, player);
+                HuntMemory.clear(mob);
+                mob.getNavigation().stop();
+            }
+        }
+        player.sendSystemMessage(Component.translatable(
+                "message.changed_synergy.pursuit.resolved_neutral",
+                Component.translatable(FactionReputation.displayTranslationKey(source))));
+    }
+
     private static boolean eligible(ChangedEntity mob) {
         return !NaturalCampService.member(mob)&&LatexSocialMemory.isSocialLatex(mob) && CreatureSocialProfile.allowsSynergySystems(mob)
                 && !CreatureSocialProfile.isJuvenile(mob) && !CreatureSocialProfile.isPermanentlyExcluded(mob)

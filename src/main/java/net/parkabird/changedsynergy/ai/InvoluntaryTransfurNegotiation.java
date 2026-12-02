@@ -83,6 +83,7 @@ public final class InvoluntaryTransfurNegotiation {
     private static final String NEXT_ATTEMPT = "NextAttempt";
     private static final String OPENED = "Opened";
     private static final String FORGIVEN = "Forgiven";
+    private static final String NEGOTIATION_DISABLED = "NegotiationDisabled";
     private static final String RESPAWN_NOTICE = "RespawnNotice";
     private static final String CAPTURE_PENDING = "CapturePending";
     private static final String CAPTURE_ID = "CaptureId";
@@ -105,6 +106,11 @@ public final class InvoluntaryTransfurNegotiation {
             "ExternalReleaseCheckAt";
     private static final String FORM_RESTORE_PENDING = "FormRestorePending";
     private static final String RELEASE_WHEN_SAFE = "ReleaseWhenSafe";
+    private static final String RELEASE_ATTEMPTS = "ReleaseAttempts";
+    private static final String INSTANT_RELEASE = "InstantRelease";
+    private static final String STORY_NPC_KEY = "StoryNpcKey";
+    private static final String LAST_BLOCK_REASON = "LastReleaseBlockReason";
+    private static final String LAST_BLOCK_NOTICE_AT = "LastReleaseBlockNoticeAt";
     private static final String CLAIMED_PLAYER = "ClaimedPlayer";
     private static final String RELEASE_PLAYER = "Player";
     private static final String RELEASE_REVERSE_AT = "ReverseAt";
@@ -353,7 +359,13 @@ public final class InvoluntaryTransfurNegotiation {
             appendClaimRetirement(event, player);
             return;
         }
-        if (!eligibleSource(source, player)) {
+        boolean canNegotiate = eligibleSource(source, player);
+        if (!canNegotiate
+                && (mode != Mode.ABSORPTION
+                        || !source.isAlive()
+                        || net.parkabird.changedsynergy.npc.StoryNpcService.keepsIdentityOnDeath(source)
+                        || VoluntaryBondTransfurService.isCompleting(source, player)
+                        || isVoluntaryCompanion(source, player))) {
             if (existingPlayerData(player) != null) {
                 appendClaimRetirement(event, player);
             }
@@ -388,7 +400,8 @@ public final class InvoluntaryTransfurNegotiation {
                     specialCompletion,
                     whiteKnightSplit,
                     darkYufengSplit,
-                    sourceWasRelated);
+                    sourceWasRelated,
+                    !canNegotiate);
         }
 
         event.appendTransfurListener(result -> completeCapture(
@@ -404,7 +417,8 @@ public final class InvoluntaryTransfurNegotiation {
                 false,
                 whiteKnightSplit,
                 darkYufengSplit,
-                sourceWasRelated));
+                sourceWasRelated,
+                !canNegotiate));
     }
 
     public static boolean eligibleSource(
@@ -424,9 +438,9 @@ public final class InvoluntaryTransfurNegotiation {
     }
 
     /**
-     * Changed resolves the native white-knight/white-wolf recipe through its
-     * fusion event rather than the ordinary assimilation decision event.
-     * Record that absorption here so a later release restores both originals.
+     * Changed resolves the native white-knight/white-wolf and other fusion recipes
+     * through its fusion event. Record every real creature fusion so /untf can
+     * cleanly separate both sides even when negotiation rules are disabled.
      */
     public static void completeFusionCapture(
             ChangedEntity source,
@@ -435,13 +449,16 @@ public final class InvoluntaryTransfurNegotiation {
             @Nullable TransfurVariant<?> targetVariant) {
         ResourceLocation originalPlayerForm = targetVariant == null
                 ? null : targetVariant.getFormId();
-        if (!TransfurConsciousness.isKept(player)
-                || !LatexFusionIntent.mayCapture(source, targetVariant)
-                || LatexSocialMemory.isOrganic(source)
+        if (!source.isAlive()
+                || net.parkabird.changedsynergy.npc.StoryNpcService.keepsIdentityOnDeath(source)
                 || VoluntaryBondTransfurService.isCompleting(source, player)
-                || isVoluntaryCompanion(source, player)) {
+                || !LatexFusionIntent.hasNativeRecipe(source.getSelfVariant(), targetVariant)) {
             return;
         }
+        boolean negotiationDisabled = !TransfurConsciousness.isKept(player)
+                || !LatexFusionIntent.mayCapture(source, targetVariant)
+                || LatexSocialMemory.isOrganic(source)
+                || isVoluntaryCompanion(source, player);
         ResourceLocation originalType = ForgeRegistries.ENTITY_TYPES
                 .getKey(source.getType());
         boolean specialCompletion = isIncompleteSpecial(originalType);
@@ -467,7 +484,8 @@ public final class InvoluntaryTransfurNegotiation {
                 true,
                 whiteKnightSplit,
                 isChangedType(originalType, "dark_latex_yufeng"),
-                sourceWasRelated);
+                sourceWasRelated,
+                negotiationDisabled);
         FactionHostilityGrace.beginGlobal(currentPlayerEntity(player));
     }
 
@@ -527,22 +545,41 @@ public final class InvoluntaryTransfurNegotiation {
                 Mode.ASSIMILATION, reason,
                 ForgeRegistries.ENTITY_TYPES.getKey(source.getType()),
                 null, false, false, false, false,
-                hasPriorRelationship(source, player));
+                hasPriorRelationship(source, player), false);
     }
 
     public static boolean canNegotiateAbsorption(ServerPlayer player) {
-        if (!ordinaryReversalEnabled() || TakeoverService.active(player)
-                || TrueTransfurCompat.blocksReversal(player)) return false;
+        if (!ordinaryReversalEnabled() || TakeoverService.active(player)) return false;
         CompoundTag data = existingPlayerData(player);
         refreshFailureCooldown(player, data);
+        if (data == null
+                || data.getBoolean(NEGOTIATION_FAILED)
+                || data.getBoolean(FORGIVEN)
+                || data.getBoolean(NEGOTIATION_DISABLED)
+                || data.getBoolean(RELEASE_WHEN_SAFE)
+                || !isAbsorptionClaim(data)) {
+            return false;
+        }
+        if (!AbsorptionClaimRules.hasPriorForm(data) && TrueTransfurCompat.blocksReversal(player)) {
+            return false;
+        }
         return player.isAlive()
                 && !player.isSpectator()
-                && ProcessTransfur.isPlayerTransfurred(player)
-                && data != null
-                && !data.getBoolean(NEGOTIATION_FAILED)
-                && !data.getBoolean(FORGIVEN)
-                && !data.getBoolean(RELEASE_WHEN_SAFE)
-                && isAbsorptionClaim(data);
+                && ProcessTransfur.isPlayerTransfurred(player);
+    }
+
+    public static boolean isReleaseQueued(ServerPlayer player) {
+        return !TakeoverService.active(player)
+                && AbsorptionClaimRules.isReleaseQueued(existingPlayerData(player));
+    }
+
+    public static boolean hasNegotiationWheelEntry(ServerPlayer player) {
+        if (TakeoverService.active(player)) return false;
+        CompoundTag data = existingPlayerData(player);
+        return AbsorptionClaimRules.hasNegotiationEntry(
+                data,
+                ordinaryReversalEnabled(),
+                TrueTransfurCompat.blocksReversal(player));
     }
 
     public static boolean requiresGroundedRelease(ServerPlayer player) {
@@ -555,7 +592,43 @@ public final class InvoluntaryTransfurNegotiation {
     }
 
     public static boolean canReleaseAtCurrentPosition(ServerPlayer player) {
-        return !requiresGroundedRelease(player) || player.onGround();
+        CompoundTag data = existingPlayerData(player);
+        return !requiresGroundedRelease(player)
+                || isReleasePositionSupported(player, data);
+    }
+
+    private static boolean isReleasePositionSupported(
+            ServerPlayer player,
+            @Nullable CompoundTag data) {
+        if (player.onGround()
+                || (player.getVehicle() != null && player.getVehicle().onGround())) {
+            return true;
+        }
+        boolean temporarySuit = ProcessTransfur.getPlayerTransfurVariantSafe(player)
+                .map(instance -> instance.isTemporaryFromSuit())
+                .orElse(false);
+        if (temporarySuit || !player.isInWaterOrBubble()
+                || player.isInLava() || player.isFallFlying()) {
+            return false;
+        }
+        boolean aquaticForm = ProcessTransfur.getPlayerTransfurVariantSafe(player)
+                .map(instance -> HunterFaction.isAquatic(instance.getChangedEntity()))
+                .orElse(false);
+        if (aquaticForm) {
+            return true;
+        }
+        if (data == null) {
+            return false;
+        }
+        ChangedEntity profile = createFoodProfile(player, data);
+        if (profile == null) {
+            return false;
+        }
+        try {
+            return HunterFaction.isAquatic(profile);
+        } finally {
+            profile.discard();
+        }
     }
 
     public static void warnAirborneRelease(ServerPlayer player) {
@@ -566,8 +639,9 @@ public final class InvoluntaryTransfurNegotiation {
     }
 
     private static ReleaseBlockReason absorptionReleaseBlock(
-            ServerPlayer player) {
-        if (!player.onGround()) {
+            ServerPlayer player,
+            @Nullable CompoundTag data) {
+        if (!isReleasePositionSupported(player, data)) {
             return ReleaseBlockReason.AIRBORNE;
         }
         boolean hostileNearby = !player.serverLevel().getEntitiesOfClass(
@@ -575,10 +649,45 @@ public final class InvoluntaryTransfurNegotiation {
                 player.getBoundingBox().inflate(8.0D, 5.0D, 8.0D),
                 mob -> mob.isAlive()
                         && mob instanceof Enemy
-                        && !(mob instanceof ChangedEntity)).isEmpty();
+                        && !(mob instanceof ChangedEntity)
+                        && (mob.getTarget() == player || mob.hasLineOfSight(player)))
+                .isEmpty();
         return hostileNearby
                 ? ReleaseBlockReason.HOSTILES
                 : ReleaseBlockReason.NONE;
+    }
+
+    public static void warnQueuedReleaseStatus(ServerPlayer player) {
+        CompoundTag data = existingPlayerData(player);
+        ReleaseBlockReason block = absorptionReleaseBlock(player, data);
+        if (block != ReleaseBlockReason.NONE) {
+            warnBlockedAbsorptionRelease(player, block);
+        } else {
+            player.displayClientMessage(Component.translatable(
+                    "message.changed_synergy.negotiation.no_release_space"),
+                    true);
+        }
+    }
+
+    private static void warnThrottledReleaseBlock(
+            ServerPlayer player,
+            CompoundTag data,
+            String reasonKey,
+            long now,
+            @Nullable ReleaseBlockReason block) {
+        String previous = data.getString(LAST_BLOCK_REASON);
+        long nextNotice = data.getLong(LAST_BLOCK_NOTICE_AT);
+        if (!reasonKey.equals(previous) || now >= nextNotice) {
+            data.putString(LAST_BLOCK_REASON, reasonKey);
+            data.putLong(LAST_BLOCK_NOTICE_AT, now + 100L);
+            if (block != null && block != ReleaseBlockReason.NONE) {
+                warnBlockedAbsorptionRelease(player, block);
+            } else {
+                player.displayClientMessage(Component.translatable(
+                        "message.changed_synergy.negotiation.no_release_space"),
+                        true);
+            }
+        }
     }
 
     private static void warnBlockedAbsorptionRelease(
@@ -623,6 +732,7 @@ public final class InvoluntaryTransfurNegotiation {
         if (TakeoverService.active(player)) return Optional.empty();
         CompoundTag data = existingPlayerData(player);
         if (data == null || data.getBoolean(FORGIVEN)
+                || data.getBoolean(NEGOTIATION_DISABLED)
                 || data.getBoolean(CAPTURE_PENDING)
                 || !data.hasUUID(SOURCE_UUID)) {
             return Optional.empty();
@@ -646,8 +756,7 @@ public final class InvoluntaryTransfurNegotiation {
             if (!(created instanceof ChangedEntity original) || !data.contains(SOURCE_SNAPSHOT, Tag.TAG_COMPOUND)) return false;
             var snapshot = data.getCompound(SOURCE_SNAPSHOT).copy();
             if (data.getBoolean(SPECIAL_COMPLETION)) snapshot.remove("Attributes");
-            original.load(snapshot);
-            original.setUUID(data.getUUID(SOURCE_UUID));
+            loadSourceSnapshot(original, snapshot, data.getUUID(SOURCE_UUID));
             original.setPos(player.position());
             recipient = original;
         }
@@ -834,11 +943,13 @@ public final class InvoluntaryTransfurNegotiation {
         data.putInt(ATTEMPTS, before.attempts() + 1);
 
         if (data.getInt(PROGRESS) >= before.required()) {
-            ReleaseBlockReason block = absorptionReleaseBlock(player);
+            ReleaseBlockReason block = absorptionReleaseBlock(player, data);
             if (block != ReleaseBlockReason.NONE) {
                 if (approach == Approach.FOOD_BRIBE) {
                     consumeFoodBribeSlot(player, foodBribeSlot);
                 }
+                data.putString(LAST_BLOCK_REASON, block.name());
+                data.putLong(LAST_BLOCK_NOTICE_AT, now + 100L);
                 queueReleaseWhenSafe(player, data, now);
                 warnBlockedAbsorptionRelease(player, block);
                 return;
@@ -849,6 +960,8 @@ public final class InvoluntaryTransfurNegotiation {
                     if (approach == Approach.FOOD_BRIBE) {
                         consumeFoodBribeSlot(player, foodBribeSlot);
                     }
+                    live.putString(LAST_BLOCK_REASON, "NO_SPACE");
+                    live.putLong(LAST_BLOCK_NOTICE_AT, now + 100L);
                     queueReleaseWhenSafe(player, live, now);
                 }
             } else if (approach == Approach.FOOD_BRIBE) {
@@ -980,6 +1093,15 @@ public final class InvoluntaryTransfurNegotiation {
     public static boolean beginRiteReleaseHold(
             ChangedEntity npc,
             ServerPlayer player) {
+        if (npc == null || player == null
+                || !npc.isAlive() || npc.isRemoved()
+                || !player.isAlive() || player.isSpectator()
+                || npc.level() != player.level()
+                || player.distanceToSqr(npc) > 64.0D
+                || hasReleaseHold(npc)
+                || isReleaseParticipant(player)) {
+            return false;
+        }
         long now = npc.level().getGameTime();
         CompoundTag release = new CompoundTag();
         release.putUUID(RELEASE_PLAYER, player.getUUID());
@@ -1228,24 +1350,14 @@ public final class InvoluntaryTransfurNegotiation {
             boolean playDialogue) {
         boolean bondedReversal = release.getBoolean(RELEASE_BONDED);
         boolean riteReversal = release.getBoolean(RELEASE_RITE);
-        if (riteReversal) {
+        if (riteReversal || bondedReversal) {
             if (!release.getBoolean(RELEASE_REVERSED)) {
                 applyPlayerReversal(player, false);
             }
             source.getPersistentData().remove(RELEASE_ROOT);
-            net.parkabird.changedsynergy.npc.NpcRites.clearReversibleForm(player);
-            LatexSocialMemory.clearHostilityToward(source, player);
-            abandonClaim(player);
-            if (playDialogue && source.level() == player.level()) {
-                NpcDialogue.trigger(source, player, Cue.BOND_REVERSE_COMPLETE);
+            if (riteReversal) {
+                net.parkabird.changedsynergy.npc.NpcRites.clearReversibleForm(player);
             }
-            return;
-        }
-        if (bondedReversal) {
-            if (!release.getBoolean(RELEASE_REVERSED)) {
-                applyPlayerReversal(player, false);
-            }
-            source.getPersistentData().remove(RELEASE_ROOT);
             LatexSocialMemory.clearHostilityToward(source, player);
             abandonClaim(player);
             if (playDialogue && source.level() == player.level()) {
@@ -1637,7 +1749,7 @@ public final class InvoluntaryTransfurNegotiation {
         if (!data.getBoolean(EXTERNAL_RELEASE_PENDING)) {
             if (isAbsorptionClaim(data)
                     && !ProcessTransfur.isPlayerTransfurred(player)) {
-                if (!player.onGround()) {
+                if (!isReleasePositionSupported(player, data)) {
                     restoreCapturedResultForm(player, data);
                     warnAirborneRelease(player);
                     return;
@@ -1660,7 +1772,7 @@ public final class InvoluntaryTransfurNegotiation {
             }
             return;
         }
-        ReleaseBlockReason block = absorptionReleaseBlock(player);
+        ReleaseBlockReason block = absorptionReleaseBlock(player, data);
         if (block != ReleaseBlockReason.NONE) {
             restoreCapturedResultForm(player, data);
             data.putBoolean(EXTERNAL_RELEASE_PENDING, false);
@@ -1670,17 +1782,24 @@ public final class InvoluntaryTransfurNegotiation {
             warnBlockedAbsorptionRelease(player, block);
             return;
         }
+        long now = player.level().getGameTime();
+        if (data.getLong(NEXT_ATTEMPT) > now) {
+            return;
+        }
+        int attempts = data.getInt(RELEASE_ATTEMPTS);
+        data.putInt(RELEASE_ATTEMPTS, attempts + 1);
         CompoundTag claim = data.copy();
-        ChangedEntity released = createReleasedAbsorber(player, claim);
+        ChangedEntity released = createReleasedAbsorber(player, claim, false, attempts);
         if (released == null) {
+            data.putLong(NEXT_ATTEMPT, now + 20L);
+            warnThrottledReleaseBlock(player, data, "NO_SPACE", now, null);
             return;
         }
         LatexSocialMemory.settleAfterNegotiatedRelease(released, player);
         FactionHostilityGrace.begin(released, player);
         LatexSocialEvents.clearPendingCombatReactions(released, player);
         LatexSocialEvents.calmTowards(released, player);
-        if (claim.getBoolean(FUSION_SPLIT)
-                || claim.getBoolean(WHITE_KNIGHT_SPLIT)) {
+        if (AbsorptionClaimRules.hasPriorForm(claim)) {
             restoreOriginalPlayerForm(player, claim);
         }
         if (claim.getBoolean(FUSION_SPLIT)) {
@@ -1692,13 +1811,115 @@ public final class InvoluntaryTransfurNegotiation {
 
     public static boolean hasAbsorptionClaim(ServerPlayer player) {
         CompoundTag data = existingPlayerData(player);
-        return !TakeoverService.active(player) && isAbsorptionClaim(data);
+        return !TakeoverService.active(player) && AbsorptionClaimRules.hasReleasableClaim(data);
     }
 
     /** An external separator restores the swallowed individual without negotiation rewards. */
     public static boolean separateAbsorption(ServerPlayer player) {
         if (!hasAbsorptionClaim(player) || !ProcessTransfur.isPlayerTransfurred(player)) return false;
-        return completeAbsorptionRelease(player, existingPlayerData(player).copy(), true, false);
+        return completeAbsorptionRelease(player, existingPlayerData(player).copy(), true, false, false);
+    }
+
+    /** Starts a player-controlled absorption whose negotiation entry releases immediately. */
+    public static boolean beginInstantReleaseAbsorption(ChangedEntity source, ServerPlayer player) {
+        if (source == null || !source.isAlive() || source.getSelfVariant() == null
+                || player == null || !player.isAlive() || TakeoverService.active(player)) {
+            return false;
+        }
+        ResourceLocation originalPlayerForm = currentForm(player);
+        ResourceLocation originalType = ForgeRegistries.ENTITY_TYPES.getKey(source.getType());
+        var variant = source.getSelfVariant();
+        String npcKey = net.parkabird.changedsynergy.npc.StoryNpcService.key(source);
+
+        CompoundTag data = new CompoundTag();
+        captureSourceState(data, source, false);
+        data.putUUID(SOURCE_UUID, source.getUUID());
+        data.putString(SOURCE_DIMENSION, source.level().dimension().location().toString());
+        rememberSource(data, source);
+        putLocation(data, ORIGINAL_SOURCE_TYPE, originalType);
+        putLocation(data, ORIGINAL_PLAYER_FORM, originalPlayerForm);
+        putLocation(data, RESULT_PLAYER_FORM, variant.getFormId());
+        data.putString(MODE, Mode.ABSORPTION.name());
+        data.putString(REASON, Reason.COMPANION_SEEKING.name());
+        data.putInt(REQUIRED, 1);
+        data.putInt(PROGRESS, 1);
+        data.putInt(ATTEMPTS, 0);
+        data.putInt(USED_APPROACHES, 0);
+        data.putBoolean(NEGOTIATION_FAILED, false);
+        data.putBoolean(NEGOTIATION_DISABLED, false);
+        data.putBoolean(EXTERNAL_RELEASE_PENDING, false);
+        data.putBoolean(RELEASE_WHEN_SAFE, false);
+        data.putBoolean(OPENED, false);
+        data.putBoolean(CAPTURE_PENDING, false);
+        data.putBoolean(INSTANT_RELEASE, true);
+        clearPreviousClaim(player);
+        player.getPersistentData().remove(CSP_EXPOSURE);
+        if (!npcKey.isEmpty()) {
+            data.putString(STORY_NPC_KEY, npcKey);
+        }
+        PlayerPersistentData.get(player).put(PLAYER_ROOT, data);
+
+        var ctx = net.ltxprogrammer.changed.entity.TransfurContext.npcLatexHazard(source, TransfurCause.GRAB_ABSORB);
+        var instance = ProcessTransfur.setPlayerTransfurVariant(player, variant, ctx, 1.0F);
+        if (instance == null) {
+            clearPlayerData(player);
+            return false;
+        }
+        instance.willSurviveTransfur = true;
+        instance.setTemporaryForSuit(false);
+        net.ltxprogrammer.changed.Changed.PACKET_HANDLER.send(
+                PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> player),
+                net.ltxprogrammer.changed.network.packet.SyncTransfurPacket.Builder.of(player));
+        ChangedSounds.broadcastSound(player, variant.sound, 1.0F, 1.0F);
+        if (!npcKey.isEmpty() && player.server != null) {
+            var npcStore = net.parkabird.changedsynergy.npc.StoryNpcData.get(player.server);
+            var npcRecord = npcStore.records.get(npcKey);
+            if (npcRecord != null) {
+                npcRecord.putUUID("AbsorbedBy", player.getUUID());
+                npcStore.setDirty();
+            }
+        }
+        source.discard();
+        syncAbsorptionState(player, true);
+        return true;
+    }
+
+    public static boolean isInstantRelease(ServerPlayer player) {
+        CompoundTag data = existingPlayerData(player);
+        return hasAbsorptionClaim(player) && data != null && data.getBoolean(INSTANT_RELEASE);
+    }
+
+    public static boolean triggerInstantRelease(ServerPlayer player) {
+        if (!isInstantRelease(player)) {
+            return false;
+        }
+        CompoundTag data = existingPlayerData(player);
+        if (!completeAbsorptionRelease(player, data.copy(), true, true, false)) {
+            queueReleaseWhenSafe(player, data, player.level().getGameTime());
+            return false;
+        }
+        player.displayClientMessage(Component.translatable(
+                "message.changed_synergy.stiger.instant_release"), false);
+        return true;
+    }
+
+    public static boolean holdsStoryNpcKey(MinecraftServer server, String storyNpcKey) {
+        if (server == null || storyNpcKey == null || storyNpcKey.isEmpty()) {
+            return false;
+        }
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            CompoundTag data = existingPlayerData(player);
+            if (data != null && storyNpcKey.equals(data.getString(STORY_NPC_KEY)) && hasAbsorptionClaim(player)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Administrative /untf and /untransfur release aligned with takeover & bonded wrap separation. */
+    public static boolean forceReleaseByCommand(ServerPlayer player) {
+        if (!hasAbsorptionClaim(player) || !ProcessTransfur.isPlayerTransfurred(player)) return false;
+        return completeAbsorptionRelease(player, existingPlayerData(player).copy(), false, false, true);
     }
 
     private static void completeCapture(
@@ -1714,7 +1935,8 @@ public final class InvoluntaryTransfurNegotiation {
             boolean fusionSplit,
             boolean whiteKnightSplit,
             boolean darkYufengSplit,
-            boolean sourceWasRelated) {
+            boolean sourceWasRelated,
+            boolean negotiationDisabled) {
         ServerPlayer recipient = currentPlayerEntity(player);
         CompoundTag data = existingPlayerData(recipient);
         // A callback belongs to one attempt, including across PlayerEvent.Clone.
@@ -1760,6 +1982,7 @@ public final class InvoluntaryTransfurNegotiation {
         data.putInt(ATTEMPTS, 0);
         data.putInt(USED_APPROACHES, 0);
         data.putBoolean(NEGOTIATION_FAILED, false);
+        data.putBoolean(NEGOTIATION_DISABLED, negotiationDisabled);
         data.remove(NEGOTIATION_RETRY_AT);
         data.putBoolean(EXTERNAL_RELEASE_PENDING, false);
         data.putBoolean(RELEASE_WHEN_SAFE, false);
@@ -1790,6 +2013,48 @@ public final class InvoluntaryTransfurNegotiation {
             source.setPersistenceRequired();
         }
 
+        // TrueTransfur permanent-risk gamerule: low-reputation / pursuit captures always become
+        // permanent, and other involuntary transfurs roll the configured risk chance.
+        if (recipient.isAlive()
+                && net.parkabird.changedsynergy.init.ChangedSynergyGameRules.permanentTransfurRisk(recipient.level())
+                && net.parkabird.changedsynergy.compat.PermanentTransfurService.supportsPermanent()
+                && !TrueTransfurCompat.isPermanentPlayer(recipient)
+                && !net.parkabird.changedsynergy.origin.NativeOriginService.isNative(recipient)) {
+            boolean lowRep = FactionReputation.score(source, recipient) <= -100
+                    || FactionPursuitService.isPursuing(source, recipient);
+            boolean triggered = lowRep
+                    || recipient.getRandom().nextDouble() < ChangedSynergyConfig.COMMON.permanentTransfurRiskChance.get();
+            if (triggered) {
+                TransfurVariant<?> permanentVariant = result != null && result.getSelfVariant() != null
+                        ? result.getSelfVariant()
+                        : null;
+                if (permanentVariant == null) {
+                    var activeVariant = ProcessTransfur.getPlayerTransfurVariant(recipient);
+                    permanentVariant = activeVariant != null ? activeVariant.getParent() : source.getSelfVariant();
+                }
+                if (permanentVariant != null
+                        && net.parkabird.changedsynergy.compat.PermanentTransfurService.applyPermanentTransfur(
+                                recipient,
+                                permanentVariant,
+                                source,
+                                mode == Mode.ABSORPTION ? TransfurCause.GRAB_ABSORB : TransfurCause.GRAB_REPLICATE,
+                                true)) {
+                    source.getPersistentData().remove(SOURCE_ROOT);
+                    if (lowRep) {
+                        FactionPursuitService.resolvePursuitToNeutral(source, recipient);
+                        recipient.displayClientMessage(Component.translatable(
+                                "message.changed_synergy.permanent_risk.low_reputation",
+                                source.getDisplayName()), false);
+                    } else {
+                        recipient.displayClientMessage(Component.translatable(
+                                "message.changed_synergy.permanent_risk.triggered",
+                                source.getDisplayName()), false);
+                    }
+                    return;
+                }
+            }
+        }
+
         // Negotiation always settles combat. Balanced growth still requires a deliberate gift.
         if (mode == Mode.ASSIMILATION) {
             LatexSocialEvents.clearPendingCombatReactions(source, recipient);
@@ -1805,7 +2070,8 @@ public final class InvoluntaryTransfurNegotiation {
             }
         }
 
-        if (playerCanAct) {
+        if (playerCanAct && !negotiationDisabled
+                && (mode != Mode.ABSORPTION || ordinaryReversalEnabled())) {
             recipient.sendSystemMessage(Component.translatable(
                     mode == Mode.ABSORPTION
                             ? "message.changed_synergy.negotiation.absorption_available"
@@ -1827,7 +2093,8 @@ public final class InvoluntaryTransfurNegotiation {
             boolean specialCompletion,
             boolean whiteKnightSplit,
             boolean darkYufengSplit,
-            boolean sourceWasRelated) {
+            boolean sourceWasRelated,
+            boolean negotiationDisabled) {
         CompoundTag data = playerData(player);
         captureSourceState(data, source, specialCompletion);
         data.putUUID(SOURCE_UUID, source.getUUID());
@@ -1842,6 +2109,7 @@ public final class InvoluntaryTransfurNegotiation {
         data.putBoolean(WHITE_KNIGHT_SPLIT, whiteKnightSplit);
         data.putBoolean(DARK_YUFENG_SPLIT, darkYufengSplit);
         data.putBoolean(SOURCE_WAS_RELATED, sourceWasRelated);
+        data.putBoolean(NEGOTIATION_DISABLED, negotiationDisabled);
         data.putInt(REQUIRED, requiredProgress(
                 source, player, Mode.ABSORPTION, reason));
         data.putInt(PROGRESS, specialCompletion
@@ -1873,21 +2141,39 @@ public final class InvoluntaryTransfurNegotiation {
             ServerPlayer player,
             CompoundTag claim,
             boolean notifyNoSpace) {
-        return completeAbsorptionRelease(player, claim, notifyNoSpace, true);
+        return completeAbsorptionRelease(player, claim, notifyNoSpace, true, false);
     }
 
     private static boolean completeAbsorptionRelease(
             ServerPlayer player,
             CompoundTag claim,
             boolean notifyNoSpace,
-            boolean negotiated) {
-        if (TrueTransfurCompat.blocksReversal(player)) return false;
-        ReleaseBlockReason block = absorptionReleaseBlock(player);
-        if (block != ReleaseBlockReason.NONE) {
-            warnBlockedAbsorptionRelease(player, block);
-            return false;
+            boolean negotiated,
+            boolean commandRelease) {
+        return completeAbsorptionRelease(
+                player, claim, notifyNoSpace, negotiated, commandRelease, 0);
+    }
+
+    private static boolean completeAbsorptionRelease(
+            ServerPlayer player,
+            CompoundTag claim,
+            boolean notifyNoSpace,
+            boolean negotiated,
+            boolean commandRelease,
+            int releaseAttempts) {
+        boolean priorForm = AbsorptionClaimRules.hasPriorForm(claim);
+        if (commandRelease) {
+            if (!priorForm && isPermanentOriginPlayer(player)) return false;
+        } else {
+            if (!priorForm && TrueTransfurCompat.blocksReversal(player)) return false;
+            ReleaseBlockReason block = absorptionReleaseBlock(player, claim);
+            if (block != ReleaseBlockReason.NONE) {
+                warnBlockedAbsorptionRelease(player, block);
+                return false;
+            }
         }
-        ChangedEntity released = createReleasedAbsorber(player, claim);
+        ChangedEntity released = createReleasedAbsorber(
+                player, claim, commandRelease, releaseAttempts);
         if (released == null) {
             if (notifyNoSpace) {
                 player.displayClientMessage(Component.translatable(
@@ -1901,10 +2187,17 @@ public final class InvoluntaryTransfurNegotiation {
         if (live != null) {
             live.putBoolean(ABSORPTION_RELEASING, true);
         }
-        releasePlayerFromAbsorption(player, claim);
+        releasePlayerFromAbsorption(player, claim, commandRelease);
 
-        LatexSocialMemory.settleAfterNegotiatedRelease(released, player);
+        if (commandRelease || !negotiated) {
+            LatexSocialMemory.settleConflictAfterCommandRelease(released, player);
+        } else {
+            LatexSocialMemory.settleAfterNegotiatedRelease(released, player);
+        }
         FactionHostilityGrace.begin(released, player);
+        if (commandRelease) {
+            FactionHostilityGrace.beginGlobal(player);
+        }
         LatexSocialEvents.clearPendingCombatReactions(released, player);
         LatexSocialEvents.calmTowards(released, player);
         if (negotiated) CreaturePersonality.establishRelationship(released, player);
@@ -1916,7 +2209,7 @@ public final class InvoluntaryTransfurNegotiation {
                         CreaturePersonality.familiarity(released, player)));
         }
         released.setPersistenceRequired();
-        if (claim.getBoolean(FUSION_SPLIT)) {
+        if (claim.getBoolean(FUSION_SPLIT) || claim.getBoolean(WHITE_KNIGHT_SPLIT)) {
             LatexFusionIntent.beginReleaseCooldown(released, player);
         }
 
@@ -1942,6 +2235,9 @@ public final class InvoluntaryTransfurNegotiation {
                             .FUSION_SEPARATION);
         }
         clearPlayerData(player);
+        if (!priorForm && commandRelease) {
+            MergedPlayerIdentity.clear(player);
+        }
         if (negotiated) NpcDialogue.trigger(released, player, cue);
         return true;
     }
@@ -1951,6 +2247,7 @@ public final class InvoluntaryTransfurNegotiation {
             CompoundTag data,
             long now) {
         data.putBoolean(RELEASE_WHEN_SAFE, true);
+        data.putInt(RELEASE_ATTEMPTS, 0);
         data.putLong(NEXT_ATTEMPT, now + 10L);
         player.closeContainer();
         syncAbsorptionState(player, false);
@@ -1959,7 +2256,8 @@ public final class InvoluntaryTransfurNegotiation {
     private static void tickQueuedRelease(
             ServerPlayer player,
             CompoundTag data) {
-        if (TrueTransfurCompat.blocksReversal(player)) {
+        if (AbsorptionClaimRules.canCancelQueuedReleaseForReversalBlock(
+                data, TrueTransfurCompat.blocksReversal(player))) {
             data.putBoolean(RELEASE_WHEN_SAFE, false);
             syncAbsorptionState(player, false);
             return;
@@ -1969,20 +2267,27 @@ public final class InvoluntaryTransfurNegotiation {
             return;
         }
         data.putLong(NEXT_ATTEMPT, now + 10L);
-        if (absorptionReleaseBlock(player) != ReleaseBlockReason.NONE) {
+        ReleaseBlockReason block = absorptionReleaseBlock(player, data);
+        if (block != ReleaseBlockReason.NONE) {
+            warnThrottledReleaseBlock(player, data, block.name(), now, block);
             return;
         }
-        if (!completeAbsorptionRelease(player, data.copy(), false)) {
+        int attempts = data.getInt(RELEASE_ATTEMPTS);
+        data.putInt(RELEASE_ATTEMPTS, attempts + 1);
+        if (!completeAbsorptionRelease(player, data.copy(), false, true, false, attempts)) {
             // A clear floor can still lack room for the restored creature's
-            // full body. Keep the agreement queued while the player relocates.
+            // full body. Keep the agreement queued while escalating fallback range.
             data.putLong(NEXT_ATTEMPT, now + 20L);
+            warnThrottledReleaseBlock(player, data, "NO_SPACE", now, null);
         }
     }
 
     @Nullable
     private static ChangedEntity createReleasedAbsorber(
             ServerPlayer player,
-            CompoundTag claim) {
+            CompoundTag claim,
+            boolean allowCommandFallback,
+            int releaseAttempts) {
         boolean completedBody = claim.getBoolean(SPECIAL_COMPLETION);
         ResourceLocation typeId = completedBody
                 ? null : readLocation(claim, ORIGINAL_SOURCE_TYPE);
@@ -2000,9 +2305,10 @@ public final class InvoluntaryTransfurNegotiation {
 
         if ((!completedBody || claim.getBoolean(FORGIVEN))
                 && claim.contains(SOURCE_SNAPSHOT, Tag.TAG_COMPOUND)) {
-            UUID freshId = released.getUUID();
-            released.load(claim.getCompound(SOURCE_SNAPSHOT).copy());
-            released.setUUID(freshId);
+            loadSourceSnapshot(
+                    released,
+                    claim.getCompound(SOURCE_SNAPSHOT).copy(),
+                    released.getUUID());
         }
         if (claim.contains(SOURCE_APPEARANCE, Tag.TAG_COMPOUND)) {
             released.getBasicPlayerInfo().load(
@@ -2010,10 +2316,15 @@ public final class InvoluntaryTransfurNegotiation {
         }
 
         // Loading appearance/alpha scale can change dimensions after construction.
-        // Validate the restored body's real bounds, not its constructor-sized box.
+        // Anchor near the player before refreshing dimensions and finding landing space.
+        released.setPos(player.position());
         released.refreshDimensions();
-        Optional<Vec3> safe = BondedTeleportSafety.findSafeLanding(
-                player.serverLevel(), released, player);
+        Optional<Vec3> safe = BondedTeleportSafety.findSafeReleaseLanding(
+                player.serverLevel(),
+                released,
+                player,
+                allowCommandFallback,
+                releaseAttempts);
         if (safe.isEmpty()) {
             released.discard();
             return null;
@@ -2029,9 +2340,28 @@ public final class InvoluntaryTransfurNegotiation {
         CreatureIdentity.ensure(released);
         CreatureLifeMemory.ensure(released);
         CreatureCommunityData.bind(released);
+        String storyNpcKey = claim.getString(STORY_NPC_KEY);
+        CompoundTag npcRecord = null;
+        if (!storyNpcKey.isEmpty()) {
+            var npcStore = net.parkabird.changedsynergy.npc.StoryNpcData.get(player.server);
+            npcRecord = npcStore.records.get(storyNpcKey);
+            if (npcRecord != null) {
+                var npcTag = released.getPersistentData().getCompound(net.parkabird.changedsynergy.npc.StoryNpcService.DATA);
+                npcTag.putInt("Generation", npcRecord.getInt("Generation"));
+                npcTag.putString("Key", storyNpcKey);
+                released.getPersistentData().put(net.parkabird.changedsynergy.npc.StoryNpcService.DATA, npcTag);
+            }
+        }
         if (!player.serverLevel().addFreshEntity(released)) {
             released.discard();
             return null;
+        }
+        if (npcRecord != null) {
+            npcRecord.putUUID("Actor", released.getUUID());
+            npcRecord.putLong("Due", 0L);
+            npcRecord.putBoolean("ConfirmedGone", false);
+            npcRecord.remove("AbsorbedBy");
+            net.parkabird.changedsynergy.npc.StoryNpcData.get(player.server).setDirty();
         }
         if (claim.hasUUID(SOURCE_UUID)) {
             UUID previousId = claim.getUUID(SOURCE_UUID);
@@ -2048,7 +2378,8 @@ public final class InvoluntaryTransfurNegotiation {
 
     private static void releasePlayerFromAbsorption(
             ServerPlayer player,
-            CompoundTag claim) {
+            CompoundTag claim,
+            boolean commandRelease) {
         ProcessTransfur.getPlayerTransfurVariantSafe(player).ifPresent(instance -> {
             if (player.level() instanceof ServerLevel level) {
                 ChangedEntity appearance = instance.getChangedEntity();
@@ -2060,14 +2391,43 @@ public final class InvoluntaryTransfurNegotiation {
                         28, 0.25D, 0.45D, 0.25D, 0.0D);
             }
         });
-        if (claim.getBoolean(FUSION_SPLIT)
-                || claim.getBoolean(WHITE_KNIGHT_SPLIT)) {
+        if (AbsorptionClaimRules.hasPriorForm(claim)) {
             restoreOriginalPlayerForm(player, claim);
         } else if (ProcessTransfur.isPlayerTransfurred(player)) {
-            TrueTransfurCompat.removeOrKeepForm(player);
+            if (commandRelease) {
+                // CommandTransfur sits on the active stack, bypassing lethal reversal checks safely.
+                ProcessTransfur.removePlayerTransfurVariant(player);
+            } else {
+                TrueTransfurCompat.removeOrKeepForm(player);
+            }
         }
         ProcessTransfur.setPlayerTransfurProgress(player, 0.0F);
+        player.refreshDimensions();
         playReverseTransfurSound(player);
+    }
+
+    private static void loadSourceSnapshot(
+            ChangedEntity entity,
+            CompoundTag snapshot,
+            UUID targetUuid) {
+        stripTransientSnapshotTags(snapshot);
+        entity.load(snapshot);
+        entity.setUUID(targetUuid);
+        entity.stopSleeping();
+        entity.getPersistentData().remove("SynergyPursuitSquad");
+    }
+
+    private static void stripTransientSnapshotTags(CompoundTag snapshot) {
+        for (String volatileKey : new String[] {
+                "UUID", "UUIDMost", "UUIDLeast", "Pos", "Motion",
+                "Rotation", "FallDistance", "Fire", "Air", "OnGround",
+                "PortalCooldown", "Passengers", "Leash", "DeathTime",
+                "SleepingX", "SleepingY", "SleepingZ"}) {
+            snapshot.remove(volatileKey);
+        }
+        if (snapshot.contains("ForgeData", Tag.TAG_COMPOUND)) {
+            snapshot.getCompound("ForgeData").remove("SynergyPursuitSquad");
+        }
     }
 
     private static void captureSourceState(
@@ -2089,12 +2449,7 @@ public final class InvoluntaryTransfurNegotiation {
 
         CompoundTag snapshot = new CompoundTag();
         source.saveWithoutId(snapshot);
-        for (String volatileKey : new String[] {
-                "UUID", "UUIDMost", "UUIDLeast", "Pos", "Motion",
-                "Rotation", "FallDistance", "Fire", "Air", "OnGround",
-                "PortalCooldown", "Passengers", "Leash", "DeathTime"}) {
-            snapshot.remove(volatileKey);
-        }
+        stripTransientSnapshotTags(snapshot);
         data.put(SOURCE_SNAPSHOT, snapshot);
     }
 
@@ -2859,6 +3214,19 @@ public final class InvoluntaryTransfurNegotiation {
     }
 
     private static void clearPlayerData(ServerPlayer player) {
+        CompoundTag existing = existingPlayerData(player);
+        if (existing != null && player.server != null) {
+            String storyNpcKey = existing.getString(STORY_NPC_KEY);
+            if (!storyNpcKey.isEmpty()) {
+                var npcStore = net.parkabird.changedsynergy.npc.StoryNpcData.get(player.server);
+                var npcRecord = npcStore.records.get(storyNpcKey);
+                if (npcRecord != null && npcRecord.hasUUID("AbsorbedBy")
+                        && player.getUUID().equals(npcRecord.getUUID("AbsorbedBy"))) {
+                    npcRecord.remove("AbsorbedBy");
+                    npcStore.setDirty();
+                }
+            }
+        }
         PlayerPersistentData.get(player).remove(PLAYER_ROOT);
         syncAbsorptionState(player, false);
     }
@@ -2869,6 +3237,12 @@ public final class InvoluntaryTransfurNegotiation {
                 && !data.getBoolean(CAPTURE_PENDING)
                 && !data.getBoolean(EXTERNAL_RELEASE_PENDING)
                 && Mode.ABSORPTION.name().equals(data.getString(MODE));
+    }
+
+    private static boolean isPermanentOriginPlayer(ServerPlayer player) {
+        return net.parkabird.changedsynergy.npc.NpcRites.permanent(player)
+                || (net.parkabird.changedsynergy.origin.NativeOriginService.isNative(player)
+                        && net.parkabird.changedsynergy.origin.NativeOriginService.enabled(player));
     }
 
     private static void beginFailureCooldown(CompoundTag data, long now) {
@@ -2903,10 +3277,15 @@ public final class InvoluntaryTransfurNegotiation {
             ServerPlayer player,
             boolean active) {
         if (player.connection == null) return;
+        CompoundTag data = existingPlayerData(player);
+        boolean eligible = active && (data == null
+                || AbsorptionClaimRules.hasNegotiationEntry(
+                        data,
+                        ordinaryReversalEnabled(),
+                        TrueTransfurCompat.blocksReversal(player)));
         ChangedSynergyNetwork.CHANNEL.send(
                 PacketDistributor.PLAYER.with(() -> player),
-                new AbsorptionNegotiationStatePacket(active && (existingPlayerData(player) == null
-                        || !existingPlayerData(player).getBoolean(FORGIVEN))));
+                new AbsorptionNegotiationStatePacket(eligible));
     }
 
     @Nullable

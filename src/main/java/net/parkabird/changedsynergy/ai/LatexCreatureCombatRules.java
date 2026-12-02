@@ -101,6 +101,9 @@ public final class LatexCreatureCombatRules {
             return false;
         }
         if (isFriendlyPlayerBodyPair(changed, target)) return true;
+        if (LatexFusionIntent.mayInitiateMobFusion(changed, target)) {
+            return false;
+        }
         if (areCompatriots(changed, target)) {
             return true;
         }

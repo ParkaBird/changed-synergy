@@ -27,7 +27,8 @@ public final class SocialMayDropGrabbedEntityGoal extends MayDropGrabbedEntityGo
                         || net.parkabird.changedsynergy.ai.PlayfulFriendTransfurGoal.active(mob, player)
                         || BondedSuitService.isNativeOwnerSuit(mob, player)
                         || LatexSocialMemory.isSecondaryGrabActive(mob, player)
-                        || LatexSocialMemory.isFriendlyArmHoldTarget(mob, player))) {
+                        || LatexSocialMemory.isFriendlyArmHoldTarget(mob, player)
+                        || net.parkabird.changedsynergy.npc.StigerTailorService.isActiveHold(ability))) {
             return false;
         }
         return super.canUse();

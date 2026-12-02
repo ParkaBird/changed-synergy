@@ -87,8 +87,12 @@ public abstract class TakeoverGrabMixin implements net.parkabird.changedsynergy.
 
     @Inject(method = "handleEscape()V", at = @At("HEAD"), cancellable = true, require = 1)
     private void changedSynergy$blockNativeEscape(CallbackInfo callback) {
-        if (changedSynergy$takeoverLocked()) {
-            GrabEntityAbilityInstance grab = (GrabEntityAbilityInstance)(Object)this;
+        GrabEntityAbilityInstance grab = (GrabEntityAbilityInstance)(Object)this;
+        boolean lockedStiger = grab.entity.getLevel().isClientSide()
+                ? grab.grabbedEntity != null && net.parkabird.changedsynergy.network.FriendlySocialHugState.isLocked(
+                        grab.entity.getEntity().getId(), grab.grabbedEntity.getId())
+                : net.parkabird.changedsynergy.npc.StigerTailorService.isLockedHold(grab);
+        if (changedSynergy$takeoverLocked() || lockedStiger) {
             grab.currentEscapeKey = null;
             grab.lastEscapeKey = null;
             grab.ticksUnpressed = 0;

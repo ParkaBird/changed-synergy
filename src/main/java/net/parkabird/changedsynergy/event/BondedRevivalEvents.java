@@ -137,6 +137,9 @@ public final class BondedRevivalEvents {
                 || !BondedRevivalService.hasRevivalToken(worn)) {
             return;
         }
+        if (!BondedRevivalService.isRevivalActive(player.server, worn)) {
+            return;
+        }
         String name = BondedRevivalService.bondName(worn);
         if (!BondedRevivalService.belongsTo(worn, player)) {
             player.setItemSlot(
@@ -200,6 +203,27 @@ public final class BondedRevivalEvents {
         if (event.entity.getEntity() instanceof ServerPlayer player) {
             BondedRevivalService.onMaskTransfurCompleted(player);
             BondedRevivalService.onVesselTransfurCompleted(player);
+        }
+    }
+
+    /**
+     * Clears a worn DarkLatexMask before Changed's replaceEntity copies or drops
+     * the old humanoid's equipment, ensuring the mask is consumed instead of dropped.
+     */
+    @SubscribeEvent
+    public static void onReplaceEntity(TransfurEvents.ReplaceEntityEvent event) {
+        if (event.entityToReplace == null
+                || event.originalCauseOfReplacement != null
+                || event.transfurVariant == null) {
+            return;
+        }
+        ItemStack worn = event.entityToReplace.getItemBySlot(
+                net.minecraft.world.entity.EquipmentSlot.HEAD);
+        if (worn.getItem() instanceof net.ltxprogrammer.changed.item.DarkLatexMask
+                && event.transfurVariant == net.ltxprogrammer.changed.item.Syringe.getVariant(worn)) {
+            event.entityToReplace.setItemSlot(
+                    net.minecraft.world.entity.EquipmentSlot.HEAD,
+                    ItemStack.EMPTY);
         }
     }
 }

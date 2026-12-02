@@ -26,6 +26,11 @@ public final class RevivalGrabAbilityClient {
     }
 
     public static void register(int entityId) {
+        var level = Minecraft.getInstance().level;
+        if (level != null && level.getEntity(entityId) instanceof ChangedEntity creature) {
+            BondedSuitService.ensureGrabAbility(creature);
+            return;
+        }
         PENDING.putIfAbsent(entityId, new Pending(-1, 100));
     }
 

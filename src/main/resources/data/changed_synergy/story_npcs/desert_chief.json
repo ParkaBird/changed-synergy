@@ -15,21 +15,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.desert_chief.root.0.0",
-              "effect": "impact",
               "emotion": "surprised",
-              "pause": 170,
-              "speed": 1.05,
-              "intensity": 0.92,
-              "beat": false
+              "effect": "impact",
+              "speed": 1.04,
+              "intensity": 0.78,
+              "pause": 140
             },
             {
               "text": "npc.changed_synergy.desert_chief.root.0.1",
-              "effect": "none",
               "emotion": "calm",
-              "pause": 0,
-              "speed": 1.0,
-              "intensity": 0.0,
-              "beat": false
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             }
           ]
         },
@@ -69,21 +67,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.desert_chief.root.2.0",
-              "effect": "wave",
               "emotion": "happy",
-              "pause": 150,
-              "speed": 1.0,
-              "intensity": 0.72,
-              "beat": false
+              "effect": "wave",
+              "speed": 1,
+              "intensity": 0.68,
+              "pause": 130
             },
             {
               "text": "npc.changed_synergy.desert_chief.root.2.1",
-              "effect": "none",
               "emotion": "calm",
-              "pause": 0,
-              "speed": 1.0,
-              "intensity": 0.0,
-              "beat": false
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             }
           ]
         },
@@ -93,21 +89,27 @@
           "parts": [
             {
               "text": "npc.changed_synergy.desert_chief.root.3.0",
-              "effect": "whisper",
               "emotion": "curious",
-              "pause": 140,
-              "speed": 0.95,
-              "intensity": 0.65,
-              "beat": false
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.desert_chief.root.3.1",
+              "emotion": "angry",
+              "effect": "shake",
+              "speed": 1.05,
+              "intensity": 0.82,
+              "pause": 120
+            },
+            {
+              "text": "npc.changed_synergy.desert_chief.root.3.2",
+              "emotion": "angry",
               "effect": "none",
-              "emotion": "whisper",
-              "pause": 0,
-              "speed": 0.96,
-              "intensity": 0.0,
-              "beat": false
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             }
           ]
         }
@@ -174,30 +176,27 @@
           "parts": [
             {
               "text": "npc.changed_synergy.desert_chief.about.0.0",
-              "effect": "none",
               "emotion": "calm",
-              "pause": 0,
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.0,
-              "beat": false
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.desert_chief.about.0.1",
-              "effect": "wobble",
               "emotion": "shy",
-              "pause": 150,
-              "speed": 0.95,
-              "intensity": 0.78,
-              "beat": false
+              "effect": "wobble",
+              "speed": 0.96,
+              "intensity": 0.72,
+              "pause": 130
             },
             {
               "text": "npc.changed_synergy.desert_chief.about.0.2",
-              "effect": "none",
               "emotion": "calm",
-              "pause": 0,
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.0,
-              "beat": false
+              "intensity": 0,
+              "pause": 0
             }
           ]
         },
@@ -207,21 +206,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.desert_chief.about.1.0",
+              "emotion": "sad",
               "effect": "none",
-              "emotion": "curious",
-              "pause": 0,
-              "speed": 0.96,
-              "intensity": 0.0,
-              "beat": false
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.desert_chief.about.1.1",
-              "effect": "wave",
-              "emotion": "whisper",
-              "pause": 150,
-              "speed": 0.94,
-              "intensity": 0.75,
-              "beat": false
+              "emotion": "angry",
+              "effect": "wobble",
+              "speed": 1.02,
+              "intensity": 0.72,
+              "pause": 130
             }
           ]
         }
@@ -253,30 +250,27 @@
           "parts": [
             {
               "text": "npc.changed_synergy.desert_chief.home.0.0",
-              "effect": "none",
               "emotion": "happy",
-              "pause": 0,
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.0,
-              "beat": false
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.desert_chief.home.0.1",
-              "effect": "bounce",
               "emotion": "excited",
-              "pause": 150,
-              "speed": 1.05,
-              "intensity": 0.85,
-              "beat": false
+              "effect": "bounce",
+              "speed": 1.04,
+              "intensity": 0.78,
+              "pause": 140
             },
             {
               "text": "npc.changed_synergy.desert_chief.home.0.2",
-              "effect": "none",
               "emotion": "happy",
-              "pause": 0,
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.0,
-              "beat": false
+              "intensity": 0,
+              "pause": 0
             }
           ]
         },
@@ -286,21 +280,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.desert_chief.home.1.0",
-              "effect": "emphasis",
               "emotion": "surprised",
-              "pause": 150,
+              "effect": "emphasis",
               "speed": 1.02,
-              "intensity": 0.75,
-              "beat": false
+              "intensity": 0.72,
+              "pause": 130
             },
             {
               "text": "npc.changed_synergy.desert_chief.home.1.1",
-              "effect": "wobble",
               "emotion": "shy",
-              "pause": 150,
-              "speed": 0.96,
-              "intensity": 0.8,
-              "beat": false
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             }
           ]
         }
@@ -340,21 +332,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.desert_chief.quarters.0.0",
-              "effect": "emphasis",
               "emotion": "calm",
-              "pause": 140,
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.6,
-              "beat": false
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.desert_chief.quarters.0.1",
-              "effect": "none",
-              "emotion": "calm",
-              "pause": 0,
-              "speed": 1,
-              "intensity": 0.0,
-              "beat": true
+              "emotion": "determined",
+              "effect": "emphasis",
+              "speed": 0.96,
+              "intensity": 0.68,
+              "pause": 120
             }
           ]
         },
@@ -364,21 +354,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.desert_chief.quarters.1.0",
-              "effect": "whisper",
               "emotion": "shy",
-              "pause": 160,
-              "speed": 0.92,
-              "intensity": 0.68,
-              "beat": false
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.desert_chief.quarters.1.1",
-              "effect": "wobble",
               "emotion": "shy",
-              "pause": 160,
-              "speed": 1.08,
-              "intensity": 0.85,
-              "beat": false
+              "effect": "wobble",
+              "speed": 1.04,
+              "intensity": 0.75,
+              "pause": 140
             }
           ]
         }
@@ -410,21 +398,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.desert_chief.records.0.0",
-              "effect": "droop",
               "emotion": "sad",
-              "pause": 160,
-              "speed": 0.92,
-              "intensity": 0.7,
-              "beat": false
+              "effect": "droop",
+              "speed": 0.94,
+              "intensity": 0.65,
+              "pause": 140
             },
             {
               "text": "npc.changed_synergy.desert_chief.records.0.1",
-              "effect": "none",
               "emotion": "calm",
-              "pause": 0,
-              "speed": 0.96,
-              "intensity": 0.0,
-              "beat": false
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             }
           ]
         },
@@ -434,21 +420,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.desert_chief.records.1.0",
-              "effect": "tremble",
               "emotion": "fearful",
-              "pause": 190,
-              "speed": 0.94,
-              "intensity": 0.88,
-              "beat": false
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.desert_chief.records.1.1",
-              "effect": "bounce",
-              "emotion": "happy",
-              "pause": 140,
-              "speed": 1.04,
-              "intensity": 0.78,
-              "beat": false
+              "emotion": "fearful",
+              "effect": "tremble",
+              "speed": 0.96,
+              "intensity": 0.8,
+              "pause": 150
             }
           ]
         }
@@ -488,21 +472,27 @@
           "parts": [
             {
               "text": "npc.changed_synergy.desert_chief.clipboards.0.0",
-              "effect": "droop",
               "emotion": "calm",
-              "pause": 150,
-              "speed": 0.94,
-              "intensity": 0.62,
-              "beat": false
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.desert_chief.clipboards.0.1",
-              "effect": "none",
+              "emotion": "curious",
+              "effect": "wobble",
+              "speed": 0.95,
+              "intensity": 0.62,
+              "pause": 140
+            },
+            {
+              "text": "npc.changed_synergy.desert_chief.clipboards.0.2",
               "emotion": "calm",
-              "pause": 0,
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.0,
-              "beat": false
+              "intensity": 0,
+              "pause": 0
             }
           ]
         }
@@ -534,21 +524,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.desert_chief.enrol.0.0",
+              "emotion": "calm",
               "effect": "none",
-              "emotion": "happy",
-              "pause": 0,
               "speed": 1,
-              "intensity": 0.0,
-              "beat": false
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.desert_chief.enrol.0.1",
-              "effect": "bounce",
               "emotion": "happy",
-              "pause": 150,
+              "effect": "bounce",
               "speed": 1.03,
-              "intensity": 0.8,
-              "beat": false
+              "intensity": 0.72,
+              "pause": 130
             }
           ]
         },
@@ -558,30 +546,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.desert_chief.enrol.1.0",
-              "effect": "none",
-              "emotion": "calm",
-              "pause": 0,
+              "emotion": "curious",
+              "effect": "pulse",
               "speed": 1,
-              "intensity": 0.0,
-              "beat": true
+              "intensity": 0.65,
+              "pause": 120
             },
             {
               "text": "npc.changed_synergy.desert_chief.enrol.1.1",
-              "effect": "emphasis",
-              "emotion": "determined",
-              "pause": 160,
-              "speed": 0.95,
-              "intensity": 0.85,
-              "beat": false
-            },
-            {
-              "text": "npc.changed_synergy.desert_chief.enrol.1.2",
-              "effect": "none",
               "emotion": "calm",
-              "pause": 0,
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.0,
-              "beat": false
+              "intensity": 0,
+              "pause": 0
             }
           ]
         },
@@ -655,51 +632,41 @@
               "text": "npc.changed_synergy.desert_chief.explain_form.0.0",
               "emotion": "calm",
               "effect": "none",
-              "pause": 0,
-              "speed": 0.98,
-              "intensity": 0.0
-            },
-            {
-              "text": "npc.changed_synergy.desert_chief.explain_form.0.5",
-              "emotion": "excited",
-              "effect": "bounce",
-              "pause": 170,
-              "speed": 1.08,
-              "intensity": 0.82
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.desert_chief.explain_form.0.1",
-              "emotion": "curious",
-              "effect": "emphasis",
-              "pause": 140,
-              "speed": 1.0,
-              "intensity": 0.75,
-              "beat": true
+              "emotion": "excited",
+              "effect": "bounce",
+              "speed": 1.05,
+              "intensity": 0.78,
+              "pause": 140
             },
             {
               "text": "npc.changed_synergy.desert_chief.explain_form.0.2",
               "emotion": "calm",
               "effect": "none",
-              "pause": 0,
-              "speed": 1.0,
-              "intensity": 0.0
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.desert_chief.explain_form.0.3",
               "emotion": "determined",
               "effect": "emphasis",
-              "pause": 150,
-              "speed": 0.96,
-              "intensity": 0.82,
-              "beat": true
+              "speed": 0.98,
+              "intensity": 0.7,
+              "pause": 120
             },
             {
               "text": "npc.changed_synergy.desert_chief.explain_form.0.4",
-              "emotion": "happy",
-              "effect": "pulse",
-              "pause": 130,
-              "speed": 1.0,
-              "intensity": 0.65
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             }
           ]
         }
@@ -747,66 +714,43 @@
           "parts": [
             {
               "text": "npc.changed_synergy.desert_chief.confirm_permanent.0.0",
-              "effect": "none",
               "emotion": "determined",
-              "pause": 0,
-              "speed": 0.95,
-              "intensity": 0.0,
-              "beat": false
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.desert_chief.confirm_permanent.0.1",
-              "effect": "pulse",
               "emotion": "determined",
-              "pause": 180,
-              "speed": 0.9,
-              "intensity": 0.85,
-              "beat": false
+              "effect": "pulse",
+              "speed": 0.92,
+              "intensity": 0.78,
+              "pause": 150
             },
             {
               "text": "npc.changed_synergy.desert_chief.confirm_permanent.0.2",
-              "effect": "none",
               "emotion": "determined",
-              "pause": 0,
-              "speed": 0.95,
-              "intensity": 0.0,
-              "beat": false
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.desert_chief.confirm_permanent.0.3",
+              "emotion": "determined",
               "effect": "emphasis",
-              "emotion": "calm",
-              "pause": 120,
-              "speed": 1,
-              "intensity": 0.65,
-              "beat": true
+              "speed": 0.94,
+              "intensity": 0.72,
+              "pause": 120
             },
             {
               "text": "npc.changed_synergy.desert_chief.confirm_permanent.0.4",
-              "effect": "none",
-              "emotion": "determined",
-              "pause": 0,
-              "speed": 0.95,
-              "intensity": 0.0,
-              "beat": false
-            },
-            {
-              "text": "npc.changed_synergy.desert_chief.confirm_permanent.0.5",
-              "effect": "pulse",
               "emotion": "calm",
-              "pause": 120,
-              "speed": 1,
-              "intensity": 0.6,
-              "beat": true
-            },
-            {
-              "text": "npc.changed_synergy.desert_chief.confirm_permanent.0.6",
               "effect": "none",
-              "emotion": "determined",
-              "pause": 0,
               "speed": 1,
-              "intensity": 0.0,
-              "beat": false
+              "intensity": 0,
+              "pause": 0
             }
           ]
         }
@@ -838,30 +782,27 @@
           "parts": [
             {
               "text": "npc.changed_synergy.desert_chief.welcome_human.0.0",
-              "effect": "none",
               "emotion": "happy",
-              "pause": 0,
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.0,
-              "beat": false
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.desert_chief.welcome_human.0.1",
-              "effect": "bounce",
               "emotion": "excited",
-              "pause": 160,
-              "speed": 1.05,
-              "intensity": 0.85,
-              "beat": false
+              "effect": "bounce",
+              "speed": 1.04,
+              "intensity": 0.78,
+              "pause": 140
             },
             {
               "text": "npc.changed_synergy.desert_chief.welcome_human.0.2",
-              "effect": "none",
               "emotion": "happy",
-              "pause": 0,
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.0,
-              "beat": false
+              "intensity": 0,
+              "pause": 0
             }
           ]
         },
@@ -972,30 +913,27 @@
           "parts": [
             {
               "text": "npc.changed_synergy.desert_chief.welcome_copy.0.0",
-              "effect": "none",
               "emotion": "calm",
-              "pause": 0,
-              "speed": 0.94,
-              "intensity": 0.0,
-              "beat": false
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.desert_chief.welcome_copy.0.1",
-              "effect": "float",
               "emotion": "dreamy",
-              "pause": 170,
+              "effect": "float",
               "speed": 0.94,
-              "intensity": 0.82,
-              "beat": false
+              "intensity": 0.72,
+              "pause": 140
             },
             {
               "text": "npc.changed_synergy.desert_chief.welcome_copy.0.2",
-              "effect": "none",
               "emotion": "calm",
-              "pause": 0,
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.0,
-              "beat": false
+              "intensity": 0,
+              "pause": 0
             }
           ]
         },
@@ -1005,27 +943,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.desert_chief.welcome_copy.1.0",
-              "emotion": "excited",
-              "effect": "impact",
-              "pause": 170,
-              "speed": 1.1,
-              "intensity": 0.92
+              "emotion": "fearful",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.desert_chief.welcome_copy.1.1",
-              "emotion": "happy",
-              "effect": "bounce",
-              "pause": 140,
-              "speed": 1.06,
-              "intensity": 0.8
-            },
-            {
-              "text": "npc.changed_synergy.desert_chief.welcome_copy.1.2",
               "emotion": "fearful",
-              "effect": "shake",
-              "pause": 160,
-              "speed": 1.08,
-              "intensity": 0.8
+              "effect": "tremble",
+              "speed": 1.04,
+              "intensity": 0.72,
+              "pause": 120
             }
           ]
         }
@@ -1057,30 +987,27 @@
           "parts": [
             {
               "text": "npc.changed_synergy.desert_chief.welcome_permanent.0.0",
-              "effect": "none",
               "emotion": "calm",
-              "pause": 0,
-              "speed": 0.94,
-              "intensity": 0.0,
-              "beat": false
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.desert_chief.welcome_permanent.0.1",
-              "effect": "float",
               "emotion": "dreamy",
-              "pause": 170,
+              "effect": "float",
               "speed": 0.94,
-              "intensity": 0.82,
-              "beat": false
+              "intensity": 0.72,
+              "pause": 140
             },
             {
               "text": "npc.changed_synergy.desert_chief.welcome_permanent.0.2",
-              "effect": "none",
               "emotion": "calm",
-              "pause": 0,
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.0,
-              "beat": false
+              "intensity": 0,
+              "pause": 0
             }
           ]
         },
@@ -1090,27 +1017,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.desert_chief.welcome_permanent.1.0",
-              "emotion": "excited",
-              "effect": "impact",
-              "pause": 170,
-              "speed": 1.1,
-              "intensity": 0.92
+              "emotion": "fearful",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.desert_chief.welcome_permanent.1.1",
-              "emotion": "happy",
-              "effect": "bounce",
-              "pause": 140,
-              "speed": 1.06,
-              "intensity": 0.8
-            },
-            {
-              "text": "npc.changed_synergy.desert_chief.welcome_permanent.1.2",
               "emotion": "fearful",
-              "effect": "shake",
-              "pause": 160,
-              "speed": 1.08,
-              "intensity": 0.8
+              "effect": "tremble",
+              "speed": 1.04,
+              "intensity": 0.72,
+              "pause": 120
             }
           ]
         }
@@ -1142,21 +1061,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.desert_chief.membership.0.0",
-              "effect": "none",
               "emotion": "calm",
-              "pause": 0,
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.0,
-              "beat": false
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.desert_chief.membership.0.1",
-              "effect": "pulse",
               "emotion": "happy",
-              "pause": 150,
+              "effect": "pulse",
               "speed": 0.96,
-              "intensity": 0.75,
-              "beat": false
+              "intensity": 0.7,
+              "pause": 140
             }
           ]
         }
@@ -1234,21 +1151,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.desert_chief.left.0.0",
-              "effect": "none",
               "emotion": "calm",
-              "pause": 0,
-              "speed": 0.96,
-              "intensity": 0.0,
-              "beat": false
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.desert_chief.left.0.1",
-              "effect": "droop",
               "emotion": "sad",
-              "pause": 180,
-              "speed": 0.9,
-              "intensity": 0.78,
-              "beat": false
+              "effect": "droop",
+              "speed": 0.92,
+              "intensity": 0.72,
+              "pause": 160
             }
           ]
         }
@@ -1280,19 +1195,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.desert_chief.goodbye.0.0",
-              "emotion": "calm",
-              "effect": "emphasis",
-              "pause": 140,
-              "speed": 1.0,
-              "intensity": 0.6
+              "emotion": "happy",
+              "effect": "wave",
+              "speed": 1.02,
+              "intensity": 0.68,
+              "pause": 120
             },
             {
               "text": "npc.changed_synergy.desert_chief.goodbye.0.1",
-              "emotion": "happy",
-              "effect": "wave",
-              "pause": 130,
-              "speed": 1.02,
-              "intensity": 0.65
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             }
           ]
         }
@@ -1316,21 +1231,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.desert_chief.return.0.0",
-              "effect": "impact",
               "emotion": "surprised",
-              "pause": 170,
-              "speed": 1.05,
-              "intensity": 0.92,
-              "beat": false
+              "effect": "pulse",
+              "speed": 1.03,
+              "intensity": 0.72,
+              "pause": 130
             },
             {
               "text": "npc.changed_synergy.desert_chief.return.0.1",
+              "emotion": "happy",
               "effect": "none",
-              "emotion": "calm",
-              "pause": 0,
-              "speed": 1.0,
-              "intensity": 0.0,
-              "beat": false
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             }
           ]
         },
@@ -1340,27 +1253,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.desert_chief.return.1.0",
-              "emotion": "surprised",
-              "effect": "emphasis",
-              "pause": 150,
-              "speed": 1.08,
-              "intensity": 0.8
+              "emotion": "excited",
+              "effect": "bounce",
+              "speed": 1.06,
+              "intensity": 0.78,
+              "pause": 110
             },
             {
               "text": "npc.changed_synergy.desert_chief.return.1.1",
-              "emotion": "curious",
+              "emotion": "happy",
               "effect": "none",
-              "pause": 0,
-              "speed": 1.0,
-              "intensity": 0.0
-            },
-            {
-              "text": "npc.changed_synergy.desert_chief.return.1.2",
-              "emotion": "fearful",
-              "effect": "tremble",
-              "pause": 160,
-              "speed": 1.08,
-              "intensity": 0.85
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             }
           ]
         },
@@ -1370,21 +1275,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.desert_chief.return.2.0",
-              "effect": "wave",
               "emotion": "happy",
-              "pause": 150,
-              "speed": 1.0,
-              "intensity": 0.72,
-              "beat": false
+              "effect": "wave",
+              "speed": 1,
+              "intensity": 0.68,
+              "pause": 120
             },
             {
               "text": "npc.changed_synergy.desert_chief.return.2.1",
-              "effect": "none",
               "emotion": "calm",
-              "pause": 0,
-              "speed": 1.0,
-              "intensity": 0.0,
-              "beat": false
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             }
           ]
         },
@@ -1394,21 +1297,27 @@
           "parts": [
             {
               "text": "npc.changed_synergy.desert_chief.return.3.0",
-              "effect": "whisper",
-              "emotion": "curious",
-              "pause": 140,
-              "speed": 0.95,
-              "intensity": 0.65,
-              "beat": false
+              "emotion": "angry",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.desert_chief.return.3.1",
+              "emotion": "angry",
+              "effect": "shake",
+              "speed": 1.05,
+              "intensity": 0.8,
+              "pause": 110
+            },
+            {
+              "text": "npc.changed_synergy.desert_chief.return.3.2",
+              "emotion": "angry",
               "effect": "none",
-              "emotion": "whisper",
-              "pause": 0,
-              "speed": 0.96,
-              "intensity": 0.0,
-              "beat": false
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             }
           ]
         }
@@ -1475,21 +1384,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.desert_chief.resident_dorm_0.0.0",
-              "effect": "pulse",
-              "emotion": "happy",
-              "pause": 140,
+              "emotion": "calm",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.65,
-              "beat": false
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.desert_chief.resident_dorm_0.0.1",
-              "effect": "none",
-              "emotion": "calm",
-              "pause": 0,
-              "speed": 1,
-              "intensity": 0.0,
-              "beat": false
+              "emotion": "determined",
+              "effect": "emphasis",
+              "speed": 0.98,
+              "intensity": 0.62,
+              "pause": 120
             }
           ]
         }
@@ -1521,21 +1428,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.desert_chief.resident_dorm_1.0.0",
-              "effect": "emphasis",
               "emotion": "determined",
-              "pause": 140,
-              "speed": 1,
-              "intensity": 0.7,
-              "beat": false
+              "effect": "emphasis",
+              "speed": 0.98,
+              "intensity": 0.72,
+              "pause": 130
             },
             {
               "text": "npc.changed_synergy.desert_chief.resident_dorm_1.0.1",
-              "effect": "none",
               "emotion": "calm",
-              "pause": 0,
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.0,
-              "beat": false
+              "intensity": 0,
+              "pause": 0
             }
           ]
         }
@@ -1567,21 +1472,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.desert_chief.resident_dorm.0.0",
-              "effect": "whisper",
               "emotion": "whisper",
-              "pause": 180,
-              "speed": 0.88,
-              "intensity": 0.78,
-              "beat": false
+              "effect": "whisper",
+              "speed": 0.9,
+              "intensity": 0.75,
+              "pause": 150
             },
             {
               "text": "npc.changed_synergy.desert_chief.resident_dorm.0.1",
-              "effect": "none",
               "emotion": "whisper",
-              "pause": 0,
-              "speed": 0.95,
-              "intensity": 0.0,
-              "beat": false
+              "effect": "none",
+              "speed": 0.96,
+              "intensity": 0,
+              "pause": 0
             }
           ]
         },
@@ -1636,21 +1539,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.desert_chief.resident_study_2.0.0",
-              "effect": "pulse",
               "emotion": "happy",
-              "pause": 140,
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.65,
-              "beat": false
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.desert_chief.resident_study_2.0.1",
-              "effect": "emphasis",
               "emotion": "determined",
-              "pause": 120,
-              "speed": 0.96,
-              "intensity": 0.55,
-              "beat": false
+              "effect": "emphasis",
+              "speed": 0.98,
+              "intensity": 0.62,
+              "pause": 120
             }
           ]
         }
@@ -1728,21 +1629,27 @@
           "parts": [
             {
               "text": "npc.changed_synergy.desert_chief.resident_study.0.0",
-              "effect": "wave",
-              "emotion": "happy",
-              "pause": 140,
-              "speed": 1,
-              "intensity": 0.72,
-              "beat": false
+              "emotion": "curious",
+              "effect": "none",
+              "speed": 0.95,
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.desert_chief.resident_study.0.1",
-              "effect": "none",
+              "emotion": "surprised",
+              "effect": "impact",
+              "speed": 1.05,
+              "intensity": 0.72,
+              "pause": 130
+            },
+            {
+              "text": "npc.changed_synergy.desert_chief.resident_study.0.2",
               "emotion": "calm",
-              "pause": 0,
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.0,
-              "beat": false
+              "intensity": 0,
+              "pause": 0
             }
           ]
         },
@@ -1898,21 +1805,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.desert_chief.resident_garden.0.0",
-              "effect": "emphasis",
-              "emotion": "surprised",
-              "pause": 150,
-              "speed": 1.05,
-              "intensity": 0.75,
-              "beat": false
+              "emotion": "happy",
+              "effect": "wave",
+              "speed": 1,
+              "intensity": 0.65,
+              "pause": 120
             },
             {
               "text": "npc.changed_synergy.desert_chief.resident_garden.0.1",
-              "effect": "none",
               "emotion": "calm",
-              "pause": 0,
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.0,
-              "beat": false
+              "intensity": 0,
+              "pause": 0
             }
           ]
         },
@@ -1976,21 +1881,27 @@
           "parts": [
             {
               "text": "npc.changed_synergy.desert_chief.resident_lab_6.0.0",
-              "effect": "droop",
-              "emotion": "sad",
-              "pause": 150,
-              "speed": 0.93,
-              "intensity": 0.65,
-              "beat": false
+              "emotion": "fearful",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.desert_chief.resident_lab_6.0.1",
-              "effect": "none",
-              "emotion": "calm",
-              "pause": 0,
-              "speed": 0.95,
-              "intensity": 0.0,
-              "beat": false
+              "emotion": "surprised",
+              "effect": "emphasis",
+              "speed": 1.03,
+              "intensity": 0.72,
+              "pause": 140
+            },
+            {
+              "text": "npc.changed_synergy.desert_chief.resident_lab_6.0.2",
+              "emotion": "sad",
+              "effect": "droop",
+              "speed": 0.94,
+              "intensity": 0.62,
+              "pause": 120
             }
           ]
         }
@@ -2022,21 +1933,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.desert_chief.resident_lab.0.0",
-              "effect": "impact",
               "emotion": "surprised",
-              "pause": 170,
+              "effect": "shout",
               "speed": 1.08,
-              "intensity": 0.92,
-              "beat": false
+              "intensity": 0.85,
+              "pause": 150
             },
             {
               "text": "npc.changed_synergy.desert_chief.resident_lab.0.1",
-              "effect": "none",
               "emotion": "fearful",
-              "pause": 0,
-              "speed": 0.96,
-              "intensity": 0.0,
-              "beat": false
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             }
           ]
         },
@@ -2092,21 +2001,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.desert_chief.resident_corridor_7.0.0",
-              "effect": "wobble",
               "emotion": "shy",
-              "pause": 150,
+              "effect": "wobble",
               "speed": 1.02,
-              "intensity": 0.75,
-              "beat": false
+              "intensity": 0.68,
+              "pause": 130
             },
             {
               "text": "npc.changed_synergy.desert_chief.resident_corridor_7.0.1",
+              "emotion": "calm",
               "effect": "none",
-              "emotion": "shy",
-              "pause": 0,
               "speed": 1,
-              "intensity": 0.0,
-              "beat": false
+              "intensity": 0,
+              "pause": 0
             }
           ]
         }
@@ -2138,21 +2045,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.desert_chief.resident_corridor.0.0",
-              "effect": "emphasis",
               "emotion": "determined",
-              "pause": 150,
-              "speed": 1,
-              "intensity": 0.75,
-              "beat": false
+              "effect": "emphasis",
+              "speed": 1.02,
+              "intensity": 0.72,
+              "pause": 130
             },
             {
               "text": "npc.changed_synergy.desert_chief.resident_corridor.0.1",
+              "emotion": "calm",
               "effect": "none",
-              "emotion": "determined",
-              "pause": 0,
               "speed": 1,
-              "intensity": 0.0,
-              "beat": false
+              "intensity": 0,
+              "pause": 0
             }
           ]
         },

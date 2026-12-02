@@ -24,6 +24,7 @@ public final class MuntjacJumpService {
     private static boolean chargedJumper(Object body) {
         return body instanceof LatexMuntjac
                 || body instanceof LatexMuntjacFemale
+                || body instanceof LatexCervineFusionTaur
                 || body instanceof LatexJerboa
                 || body instanceof LatexSpidtaur;
     }
@@ -86,11 +87,7 @@ public final class MuntjacJumpService {
     @SubscribeEvent public static void tick(TickEvent.PlayerTickEvent event) {
         if (event.phase == TickEvent.Phase.END && state(event.player).bound() && refresh(event.player)) {
             var state = state(event.player);
-            if (state.holding() && !event.player.isShiftKeyDown() && !event.player.isCrouching()) {
-                state.cancel(false);
-            } else {
-                state.tick(event.player.tickCount, event.player.onGround());
-            }
+            state.tick(event.player.tickCount, event.player.onGround());
             state.trackFlight(event.player.getY(), event.player.onGround());
         }
     }

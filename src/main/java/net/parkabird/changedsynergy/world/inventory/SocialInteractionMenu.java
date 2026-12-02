@@ -312,6 +312,7 @@ public final class SocialInteractionMenu extends AbstractContainerMenu
     private static CompoundTag progression(ChangedEntity creature, ServerPlayer player) {
         CompoundTag data = new CompoundTag();
         data.putBoolean("StoryNpc",net.parkabird.changedsynergy.npc.StoryNpcService.isNpc(creature));
+        data.putBoolean("StandaloneNpc",net.parkabird.changedsynergy.ai.NaturalCampService.isStandaloneStoryNpc(creature));
         data.putBoolean("NoNpcDialogue",net.parkabird.changedsynergy.npc.StoryNpcService.isNpc(creature)&&!net.parkabird.changedsynergy.npc.NpcConversations.canOpen(creature));
         data.putBoolean("CampDialogue",net.parkabird.changedsynergy.npc.CampLifeService.mainCamp(creature));
         data.putBoolean("LocalCamp",net.parkabird.changedsynergy.ai.NaturalCampService.member(creature));
@@ -328,6 +329,7 @@ public final class SocialInteractionMenu extends AbstractContainerMenu
         data.putBoolean("ReservedElsewhere", BondTokenService.reservedElsewhere(creature, player));
         data.putBoolean("Recognized", CreaturePersonality.recognizesBond(creature, player));
         data.putBoolean("CanFriendlyTransfur", VoluntaryBondTransfurService.canOfferFriendly(creature, player));
+        data.putBoolean("CanPermanentTransfur", VoluntaryBondTransfurService.canOfferPermanent(creature, player));
         data.putString("SeatAction", net.parkabird.changedsynergy.ai.CompanionSeatingService.action(creature, player));
         return data;
     }
@@ -655,6 +657,11 @@ public final class SocialInteractionMenu extends AbstractContainerMenu
             VoluntaryBondTransfurService.select(creature, origin, true);
             return;
         }
+        if (!negotiation && "social_permanent_transfur".equals(command)) {
+            VoluntaryBondTransfurService.executePermanent(creature, origin);
+            origin.closeContainer();
+            return;
+        }
         if (!negotiation && "social_withdraw_token".equals(command)) {
             BondTokenService.withdraw(origin, creature.getUUID());
             origin.closeContainer();
@@ -907,7 +914,10 @@ public final class SocialInteractionMenu extends AbstractContainerMenu
     }
 
     private void playTogether(ServerPlayer origin) {
-        if (creature != null && (CreatureLifeMemory.role(creature) == CreatureLifeMemory.GroupRole.CHIEF || getRole() == CreatureLifeMemory.GroupRole.CHIEF || net.parkabird.changedsynergy.npc.CampDialogue.chief(creature))) return;
+        if (creature != null && (CreatureLifeMemory.role(creature) == CreatureLifeMemory.GroupRole.CHIEF
+                || getRole() == CreatureLifeMemory.GroupRole.CHIEF
+                || net.parkabird.changedsynergy.npc.CampDialogue.chief(creature)
+                || net.parkabird.changedsynergy.ai.NaturalCampService.isStandaloneStoryNpc(creature))) return;
         if (!bonded && !CreaturePersonality.hasTrustedRelationship(creature, origin)) return;
         long remaining = CreaturePersonality.playCooldownRemaining(
                 creature,

@@ -20,17 +20,32 @@
               "emotion": "excited",
               "effect": "impact",
               "speed": 1,
-              "intensity": 0.85,
-              "pause": 110
+              "intensity": 0.75,
+              "pause": 100
             },
             {
               "text": "npc.changed_synergy.gray_fox_chief.root.0.1",
               "emotion": "happy",
-              "effect": "wave",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.75,
-              "pause": 150,
-              "beat": true
+              "intensity": 0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.gray_fox_chief.root.0.2",
+              "emotion": "happy",
+              "effect": "wobble",
+              "speed": 1,
+              "intensity": 0.6,
+              "pause": 110
+            },
+            {
+              "text": "npc.changed_synergy.gray_fox_chief.root.0.3",
+              "emotion": "happy",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             }
           ]
         },
@@ -174,7 +189,15 @@
               "emotion": "shy",
               "effect": "wobble",
               "speed": 1,
-              "intensity": 0.75,
+              "intensity": 0.6,
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.gray_fox_chief.return.1.1",
+              "emotion": "shy",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
               "pause": 0
             }
           ]
@@ -252,19 +275,26 @@
             {
               "text": "npc.changed_synergy.gray_fox_chief.about.0.0",
               "emotion": "calm",
-              "effect": "wave",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.65,
-              "pause": 120
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.gray_fox_chief.about.0.1",
               "emotion": "happy",
               "effect": "float",
               "speed": 1,
-              "intensity": 0.75,
-              "pause": 150,
-              "beat": true
+              "intensity": 0.65,
+              "pause": 120
+            },
+            {
+              "text": "npc.changed_synergy.gray_fox_chief.about.0.2",
+              "emotion": "happy",
+              "effect": "bounce",
+              "speed": 1,
+              "intensity": 0.7,
+              "pause": 100
             }
           ]
         },
@@ -318,17 +348,24 @@
               "emotion": "happy",
               "effect": "bounce",
               "speed": 1,
-              "intensity": 0.85,
-              "pause": 130
+              "intensity": 0.7,
+              "pause": 90
             },
             {
               "text": "npc.changed_synergy.gray_fox_chief.manul.0.1",
               "emotion": "happy",
-              "effect": "wave",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.75,
-              "pause": 140,
-              "beat": true
+              "intensity": 0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.gray_fox_chief.manul.0.2",
+              "emotion": "calm",
+              "effect": "whisper",
+              "speed": 1,
+              "intensity": 0.6,
+              "pause": 140
             }
           ]
         },
@@ -339,9 +376,25 @@
             {
               "text": "npc.changed_synergy.gray_fox_chief.manul.1.0",
               "emotion": "happy",
-              "effect": "whisper",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.75,
+              "intensity": 0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.gray_fox_chief.manul.1.1",
+              "emotion": "happy",
+              "effect": "bounce",
+              "speed": 1,
+              "intensity": 0.7,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.gray_fox_chief.manul.1.2",
+              "emotion": "happy",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
               "pause": 0
             }
           ]
@@ -373,28 +426,42 @@
             {
               "text": "npc.changed_synergy.gray_fox_chief.home.0.0",
               "emotion": "calm",
-              "effect": "wave",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.6,
-              "pause": 110
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.gray_fox_chief.home.0.1",
               "emotion": "happy",
               "effect": "float",
               "speed": 1,
-              "intensity": 0.65,
-              "pause": 120,
-              "beat": true
+              "intensity": 0.6,
+              "pause": 110
             },
             {
               "text": "npc.changed_synergy.gray_fox_chief.home.0.2",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.gray_fox_chief.home.0.3",
               "emotion": "curious",
               "effect": "emphasis",
               "speed": 1,
-              "intensity": 0.8,
-              "pause": 150,
-              "beat": true
+              "intensity": 0.65,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.gray_fox_chief.home.0.4",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             }
           ]
         },
@@ -439,28 +506,26 @@
             {
               "text": "npc.changed_synergy.gray_fox_chief.past.0.0",
               "emotion": "calm",
-              "effect": "whisper",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.75,
-              "pause": 200
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.gray_fox_chief.past.0.1",
-              "emotion": "sad",
-              "effect": "droop",
+              "emotion": "determined",
+              "effect": "impact",
               "speed": 1,
               "intensity": 0.75,
-              "pause": 180,
-              "beat": true
+              "pause": 120
             },
             {
               "text": "npc.changed_synergy.gray_fox_chief.past.0.2",
-              "emotion": "happy",
-              "effect": "float",
+              "emotion": "determined",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.75,
-              "pause": 160,
-              "beat": true
+              "intensity": 0,
+              "pause": 0
             }
           ]
         },
@@ -507,17 +572,32 @@
               "emotion": "curious",
               "effect": "impact",
               "speed": 1,
-              "intensity": 0.75,
-              "pause": 140
+              "intensity": 0.65,
+              "pause": 110
             },
             {
               "text": "npc.changed_synergy.gray_fox_chief.clue_terminal.0.1",
-              "emotion": "happy",
-              "effect": "float",
+              "emotion": "calm",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.75,
-              "pause": 140,
-              "beat": true
+              "intensity": 0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.gray_fox_chief.clue_terminal.0.2",
+              "emotion": "calm",
+              "effect": "whisper",
+              "speed": 1,
+              "intensity": 0.6,
+              "pause": 130
+            },
+            {
+              "text": "npc.changed_synergy.gray_fox_chief.clue_terminal.0.3",
+              "emotion": "happy",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             }
           ]
         }
@@ -550,17 +630,32 @@
               "emotion": "happy",
               "effect": "impact",
               "speed": 1,
-              "intensity": 0.8,
-              "pause": 130
+              "intensity": 0.75,
+              "pause": 110
             },
             {
               "text": "npc.changed_synergy.gray_fox_chief.clue_rules.0.1",
               "emotion": "happy",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.gray_fox_chief.clue_rules.0.2",
+              "emotion": "happy",
               "effect": "wobble",
               "speed": 1,
-              "intensity": 0.75,
-              "pause": 130,
-              "beat": true
+              "intensity": 0.65,
+              "pause": 110
+            },
+            {
+              "text": "npc.changed_synergy.gray_fox_chief.clue_rules.0.3",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             }
           ]
         }
@@ -593,8 +688,24 @@
               "emotion": "happy",
               "effect": "bounce",
               "speed": 1,
-              "intensity": 0.85,
-              "pause": 140
+              "intensity": 0.7,
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.gray_fox_chief.enrol.0.1",
+              "emotion": "happy",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.gray_fox_chief.enrol.0.2",
+              "emotion": "happy",
+              "effect": "float",
+              "speed": 1,
+              "intensity": 0.7,
+              "pause": 120
             }
           ]
         },
@@ -605,19 +716,26 @@
             {
               "text": "npc.changed_synergy.gray_fox_chief.enrol.1.0",
               "emotion": "calm",
-              "effect": "float",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.6,
-              "pause": 110
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.gray_fox_chief.enrol.1.1",
               "emotion": "happy",
               "effect": "wave",
               "speed": 1,
-              "intensity": 0.8,
-              "pause": 140,
-              "beat": true
+              "intensity": 0.65,
+              "pause": 110
+            },
+            {
+              "text": "npc.changed_synergy.gray_fox_chief.enrol.1.2",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             }
           ]
         },
@@ -675,29 +793,43 @@
           "parts": [
             {
               "text": "npc.changed_synergy.gray_fox_chief.explain_form.0.0",
-              "emotion": "determined",
-              "effect": "emphasis",
+              "emotion": "calm",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.75,
-              "pause": 120
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.gray_fox_chief.explain_form.0.1",
-              "emotion": "happy",
-              "effect": "float",
+              "emotion": "determined",
+              "effect": "emphasis",
               "speed": 1,
               "intensity": 0.7,
-              "pause": 120,
-              "beat": true
+              "pause": 110
             },
             {
               "text": "npc.changed_synergy.gray_fox_chief.explain_form.0.2",
               "emotion": "happy",
-              "effect": "wave",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.8,
-              "pause": 140,
-              "beat": true
+              "intensity": 0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.gray_fox_chief.explain_form.0.3",
+              "emotion": "happy",
+              "effect": "float",
+              "speed": 1,
+              "intensity": 0.65,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.gray_fox_chief.explain_form.0.4",
+              "emotion": "happy",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             }
           ]
         }
@@ -741,20 +873,35 @@
           "parts": [
             {
               "text": "npc.changed_synergy.gray_fox_chief.confirm_permanent.0.0",
-              "emotion": "determined",
-              "effect": "pulse",
+              "emotion": "surprised",
+              "effect": "impact",
               "speed": 1,
-              "intensity": 0.85,
-              "pause": 170
+              "intensity": 0.75,
+              "pause": 100
             },
             {
               "text": "npc.changed_synergy.gray_fox_chief.confirm_permanent.0.1",
-              "emotion": "calm",
-              "effect": "emphasis",
+              "emotion": "determined",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.8,
-              "pause": 150,
-              "beat": true
+              "intensity": 0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.gray_fox_chief.confirm_permanent.0.2",
+              "emotion": "determined",
+              "effect": "pulse",
+              "speed": 1,
+              "intensity": 0.75,
+              "pause": 140
+            },
+            {
+              "text": "npc.changed_synergy.gray_fox_chief.confirm_permanent.0.3",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             }
           ]
         }
@@ -835,8 +982,16 @@
               "emotion": "happy",
               "effect": "bounce",
               "speed": 1,
-              "intensity": 0.85,
-              "pause": 140
+              "intensity": 0.75,
+              "pause": 120
+            },
+            {
+              "text": "npc.changed_synergy.gray_fox_chief.welcome_latex.0.1",
+              "emotion": "happy",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             }
           ]
         }
@@ -869,17 +1024,24 @@
               "emotion": "excited",
               "effect": "bounce",
               "speed": 1,
-              "intensity": 0.85,
-              "pause": 130
+              "intensity": 0.75,
+              "pause": 100
             },
             {
               "text": "npc.changed_synergy.gray_fox_chief.welcome_copy.0.1",
               "emotion": "happy",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.gray_fox_chief.welcome_copy.0.2",
+              "emotion": "happy",
               "effect": "float",
               "speed": 1,
-              "intensity": 0.8,
-              "pause": 140,
-              "beat": true
+              "intensity": 0.7,
+              "pause": 120
             }
           ]
         },
@@ -926,17 +1088,24 @@
               "emotion": "excited",
               "effect": "bounce",
               "speed": 1,
-              "intensity": 0.85,
-              "pause": 130
+              "intensity": 0.75,
+              "pause": 100
             },
             {
               "text": "npc.changed_synergy.gray_fox_chief.welcome_permanent.0.1",
               "emotion": "happy",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.gray_fox_chief.welcome_permanent.0.2",
+              "emotion": "happy",
               "effect": "float",
               "speed": 1,
-              "intensity": 0.8,
-              "pause": 140,
-              "beat": true
+              "intensity": 0.7,
+              "pause": 120
             }
           ]
         },
@@ -980,20 +1149,19 @@
           "parts": [
             {
               "text": "npc.changed_synergy.gray_fox_chief.membership.0.0",
-              "emotion": "calm",
+              "emotion": "happy",
               "effect": "float",
               "speed": 1,
               "intensity": 0.65,
-              "pause": 120
+              "pause": 110
             },
             {
               "text": "npc.changed_synergy.gray_fox_chief.membership.0.1",
-              "emotion": "happy",
-              "effect": "emphasis",
+              "emotion": "calm",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.7,
-              "pause": 140,
-              "beat": true
+              "intensity": 0,
+              "pause": 0
             }
           ]
         }
@@ -1026,8 +1194,16 @@
               "emotion": "sad",
               "effect": "droop",
               "speed": 1,
-              "intensity": 0.75,
-              "pause": 160
+              "intensity": 0.65,
+              "pause": 130
+            },
+            {
+              "text": "npc.changed_synergy.gray_fox_chief.confirm_leave.0.1",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             }
           ]
         }
@@ -1060,8 +1236,16 @@
               "emotion": "happy",
               "effect": "wave",
               "speed": 1,
-              "intensity": 0.7,
-              "pause": 140
+              "intensity": 0.65,
+              "pause": 110
+            },
+            {
+              "text": "npc.changed_synergy.gray_fox_chief.left.0.1",
+              "emotion": "happy",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             }
           ]
         }
@@ -1170,16 +1354,15 @@
               "effect": "emphasis",
               "speed": 1,
               "intensity": 0.65,
-              "pause": 120
+              "pause": 110
             },
             {
               "text": "npc.changed_synergy.gray_fox_chief.resident_upstairs_0.0.1",
               "emotion": "calm",
-              "effect": "float",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.65,
-              "pause": 140,
-              "beat": true
+              "intensity": 0,
+              "pause": 0
             }
           ]
         }
@@ -1213,16 +1396,15 @@
               "effect": "emphasis",
               "speed": 1,
               "intensity": 0.65,
-              "pause": 120
+              "pause": 100
             },
             {
               "text": "npc.changed_synergy.gray_fox_chief.resident_farm.0.1",
               "emotion": "curious",
-              "effect": "wave",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.7,
-              "pause": 140,
-              "beat": true
+              "intensity": 0,
+              "pause": 0
             }
           ]
         },
@@ -1270,16 +1452,15 @@
               "effect": "wobble",
               "speed": 1,
               "intensity": 0.65,
-              "pause": 120
+              "pause": 100
             },
             {
               "text": "npc.changed_synergy.gray_fox_chief.resident_farm_0.0.1",
               "emotion": "happy",
-              "effect": "wave",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.7,
-              "pause": 140,
-              "beat": true
+              "intensity": 0,
+              "pause": 0
             }
           ]
         }
@@ -1313,16 +1494,15 @@
               "effect": "impact",
               "speed": 1,
               "intensity": 0.75,
-              "pause": 120
+              "pause": 110
             },
             {
               "text": "npc.changed_synergy.gray_fox_chief.resident_pond.0.1",
               "emotion": "curious",
-              "effect": "wobble",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.7,
-              "pause": 140,
-              "beat": true
+              "intensity": 0,
+              "pause": 0
             }
           ]
         },
@@ -1367,19 +1547,26 @@
             {
               "text": "npc.changed_synergy.gray_fox_chief.resident_pond_0.0.0",
               "emotion": "happy",
-              "effect": "bounce",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.75,
-              "pause": 120
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.gray_fox_chief.resident_pond_0.0.1",
               "emotion": "excited",
               "effect": "wave",
               "speed": 1,
-              "intensity": 0.8,
-              "pause": 140,
-              "beat": true
+              "intensity": 0.7,
+              "pause": 110
+            },
+            {
+              "text": "npc.changed_synergy.gray_fox_chief.resident_pond_0.0.2",
+              "emotion": "happy",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             }
           ]
         }
@@ -1413,16 +1600,15 @@
               "effect": "impact",
               "speed": 1,
               "intensity": 0.7,
-              "pause": 120
+              "pause": 100
             },
             {
               "text": "npc.changed_synergy.gray_fox_chief.resident_workshop.0.1",
               "emotion": "calm",
-              "effect": "emphasis",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.7,
-              "pause": 140,
-              "beat": true
+              "intensity": 0,
+              "pause": 0
             }
           ]
         },
@@ -1469,17 +1655,16 @@
               "emotion": "calm",
               "effect": "pulse",
               "speed": 1,
-              "intensity": 0.65,
-              "pause": 120
+              "intensity": 0.6,
+              "pause": 100
             },
             {
               "text": "npc.changed_synergy.gray_fox_chief.resident_workshop_0.0.1",
               "emotion": "happy",
-              "effect": "wave",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.7,
-              "pause": 140,
-              "beat": true
+              "intensity": 0,
+              "pause": 0
             }
           ]
         }
@@ -1512,8 +1697,16 @@
               "emotion": "shy",
               "effect": "whisper",
               "speed": 1,
-              "intensity": 0.75,
-              "pause": 140
+              "intensity": 0.65,
+              "pause": 110
+            },
+            {
+              "text": "npc.changed_synergy.gray_fox_chief.resident_library.0.1",
+              "emotion": "shy",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
             }
           ]
         },
@@ -1558,19 +1751,18 @@
             {
               "text": "npc.changed_synergy.gray_fox_chief.resident_library_0.0.0",
               "emotion": "calm",
-              "effect": "float",
+              "effect": "none",
               "speed": 1,
-              "intensity": 0.65,
-              "pause": 130
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.gray_fox_chief.resident_library_0.0.1",
               "emotion": "happy",
               "effect": "whisper",
               "speed": 1,
-              "intensity": 0.7,
-              "pause": 140,
-              "beat": true
+              "intensity": 0.6,
+              "pause": 120
             }
           ]
         }
@@ -1603,17 +1795,24 @@
               "emotion": "shy",
               "effect": "wobble",
               "speed": 1,
-              "intensity": 0.75,
-              "pause": 120
+              "intensity": 0.65,
+              "pause": 100
             },
             {
               "text": "npc.changed_synergy.gray_fox_chief.resident_dorm.0.1",
               "emotion": "shy",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.gray_fox_chief.resident_dorm.0.2",
+              "emotion": "shy",
               "effect": "whisper",
               "speed": 1,
-              "intensity": 0.7,
-              "pause": 140,
-              "beat": true
+              "intensity": 0.6,
+              "pause": 110
             }
           ]
         },
@@ -1660,17 +1859,32 @@
               "emotion": "calm",
               "effect": "none",
               "speed": 1,
-              "intensity": 0.25,
-              "pause": 110
+              "intensity": 0,
+              "pause": 0
             },
             {
               "text": "npc.changed_synergy.gray_fox_chief.resident_dorm_0.0.1",
               "emotion": "shy",
+              "effect": "impact",
+              "speed": 1,
+              "intensity": 0.65,
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.gray_fox_chief.resident_dorm_0.0.2",
+              "emotion": "shy",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.gray_fox_chief.resident_dorm_0.0.3",
+              "emotion": "shy",
               "effect": "whisper",
               "speed": 1,
-              "intensity": 0.75,
-              "pause": 140,
-              "beat": true
+              "intensity": 0.7,
+              "pause": 130
             }
           ]
         }

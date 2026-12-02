@@ -23,7 +23,11 @@ public final class TakeoverSafety {
                 new AABB(position, position).inflate(8.0, 5.0, 8.0), mob ->
                         mob != carrier && mob.isAlive()
                         && (mob.getTarget() == player
-                        || mob instanceof Enemy && !(mob instanceof ChangedEntity))).isEmpty();
+                        || (carrier != null && mob.getTarget() == carrier)
+                        || (mob instanceof Enemy && !(mob instanceof ChangedEntity)
+                                && (carrier instanceof net.minecraft.world.entity.LivingEntity living
+                                        ? living.hasLineOfSight(mob)
+                                        : player.hasLineOfSight(mob))))).isEmpty();
     }
 
     public static Optional<Vec3> find(ServerPlayer player, Vec3 anchor,

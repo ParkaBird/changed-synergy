@@ -90,6 +90,12 @@ public final class NativeOriginService {
         Identity identity = identity(server);
         return identity != null && identity.state.equals("native");
     }
+    public static void syncPolicy(net.minecraft.server.MinecraftServer server) {
+        if (server == null) return;
+        lastPolicy = policy(server);
+        ChangedSynergyNetwork.CHANNEL.send(PacketDistributor.ALL.noArg(), lastPolicy);
+    }
+
     /** Register a chosen native body in place; rituals do not relocate the player. */
     public static void adoptNativeBody(ServerPlayer player, TransfurVariant<?> form) {
         var entry = NativeOriginCatalog.describe(player.level().registryAccess(), form);

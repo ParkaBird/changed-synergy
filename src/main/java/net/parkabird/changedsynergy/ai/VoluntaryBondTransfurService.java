@@ -48,6 +48,68 @@ public final class VoluntaryBondTransfurService {
         return canTransfur(creature, player) && !canOffer(creature, player);
     }
 
+    /** High-friendship voluntary permanent transfur under TrueTransfur rules. */
+    public static boolean canOfferPermanent(ChangedEntity creature, ServerPlayer player) {
+        return canTransfur(creature, player)
+                && net.parkabird.changedsynergy.compat.PermanentTransfurService.supportsPermanent()
+                && !net.parkabird.changedsynergy.compat.TrueTransfurCompat.isPermanentPlayer(player)
+                && !net.parkabird.changedsynergy.origin.NativeOriginService.isNative(player)
+                && CreaturePersonality.relationshipTier(creature, player) == CreaturePersonality.RelationshipTier.CLOSE;
+    }
+
+    public static boolean executePermanent(ChangedEntity creature, ServerPlayer player) {
+        if (!canOfferPermanent(creature, player)) {
+            player.displayClientMessage(Component.translatable(
+                    "message.changed_synergy.social.permanent_transfur_unavailable"), true);
+            return false;
+        }
+        TransfurVariant<?> sourceVariant = creature.getSelfVariant();
+        if (sourceVariant == null) {
+            return false;
+        }
+        clearConfirmation(player);
+        CompoundTag inProgress = new CompoundTag();
+        inProgress.putUUID(TARGET, creature.getUUID());
+        player.getPersistentData().put(IN_PROGRESS, inProgress);
+        try {
+            if (!net.parkabird.changedsynergy.compat.PermanentTransfurService.applyPermanentTransfur(
+                    player, sourceVariant, creature, TransfurCause.GRAB_REPLICATE, false)) {
+                player.displayClientMessage(Component.translatable(
+                        "message.changed_synergy.social.voluntary_transfur_failed"), true);
+                return false;
+            }
+            net.parkabird.changedsynergy.advancement.SynergyAdvancements.grant(player,
+                    net.parkabird.changedsynergy.advancement.SynergyAdvancements.VOLUNTARY_TRANSFUR);
+            CreaturePersonality.rewardVoluntaryTransfur(creature, player);
+            LatexSocialEvents.calmTowards(creature, player);
+            creature.getNavigation().stop();
+            creature.getLookControl().setLookAt(player, 30.0F, 30.0F);
+            if (LatexSocialMemory.isOrganic(creature)) {
+                ChangedSounds.broadcastSound(
+                        player, ChangedSounds.TRANSFUR_BY_NOT_LATEX, 1.0F, 1.0F);
+            } else {
+                ChangedSounds.broadcastSound(
+                        player, sourceVariant.sound, 1.0F, 1.0F);
+            }
+            if (creature.level() instanceof ServerLevel level) {
+                level.sendParticles(
+                        ParticleTypes.HEART,
+                        creature.getX(),
+                        creature.getY(0.78D),
+                        creature.getZ(),
+                        9, 0.35D, 0.3D, 0.35D, 0.02D);
+            }
+            NpcDialogue.trigger(creature, player, Cue.VOLUNTARY_PERMANENT_COMPLETE);
+            player.displayClientMessage(Component.translatable(
+                    "message.changed_synergy.social.permanent_transfur_complete",
+                    creature.getDisplayName()), false);
+            player.closeContainer();
+            return true;
+        } finally {
+            player.getPersistentData().remove(IN_PROGRESS);
+        }
+    }
+
     private static boolean canTransfur(ChangedEntity creature, ServerPlayer player) {
         return !net.parkabird.changedsynergy.npc.StoryNpcService.isNpc(creature) && player.isAlive() && !player.isSpectator()
                 && !net.parkabird.changedsynergy.origin.NativeOriginService.pending(player)

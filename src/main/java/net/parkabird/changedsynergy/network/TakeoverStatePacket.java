@@ -13,7 +13,9 @@ public record TakeoverStatePacket(UUID sessionId, int kind, int phase, int carri
         int borrowCooldownTicks, boolean escapeUsed, boolean negotiationUsed,
         boolean negotiationEnabled, int outcome, int expectedKey,
         int sequence, int progress, int qteLength, float fade, String carrierName,
-        boolean surrenderAllowed, int carrierColor) {
+        boolean surrenderAllowed, int carrierColor,
+        boolean pursuitConfinement, boolean atonementAllowed,
+        int atonementCurrent, int atonementRequired) {
     public static final int NORMAL = 0, EXOSKELETON = 1, INSTINCT = 2;
     public static final int CONTROLLED = 0, BORROWED = 1, STRUGGLE = 2,
             SLEEPING = 3, RESERVED = 4, RELEASING = 5, FINISHED = 6;
@@ -40,13 +42,18 @@ public record TakeoverStatePacket(UUID sessionId, int kind, int phase, int carri
         b.writeUtf(p.carrierName, 4096);
         b.writeBoolean(p.surrenderAllowed);
         b.writeInt(p.carrierColor);
+        b.writeBoolean(p.pursuitConfinement);
+        b.writeBoolean(p.atonementAllowed);
+        b.writeVarInt(p.atonementCurrent);
+        b.writeVarInt(p.atonementRequired);
     }
 
     public static TakeoverStatePacket decode(FriendlyByteBuf b) {
         return new TakeoverStatePacket(b.readUUID(), b.readVarInt(), b.readVarInt(),
                 b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(),
                 b.readVarInt(), b.readBoolean(), b.readBoolean(), b.readBoolean(), b.readVarInt(),
-                b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readFloat(), b.readUtf(4096), b.readBoolean(), b.readInt());
+                b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readFloat(), b.readUtf(4096), b.readBoolean(), b.readInt(),
+                b.readBoolean(), b.readBoolean(), b.readVarInt(), b.readVarInt());
     }
 
     public static void handle(TakeoverStatePacket p, Supplier<NetworkEvent.Context> supplier) {

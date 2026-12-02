@@ -6,14 +6,12 @@ import net.ltxprogrammer.changed.init.ChangedGameRules;
 import net.ltxprogrammer.changed.process.ProcessTransfur;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
 import net.parkabird.changedsynergy.ai.*;
+import net.parkabird.changedsynergy.compat.PermanentTransfurService;
 import net.parkabird.changedsynergy.compat.TrueTransfurCompat;
-import net.parkabird.changedsynergy.compat.SurvivalProtocolCompat;
 import net.parkabird.changedsynergy.origin.NativeOriginService;
 
 /** Reversible rites retain human identity; permanent consent adopts a native body. */
@@ -23,7 +21,7 @@ public final class NpcRites {
     public static boolean reversible(ServerPlayer player){return !data(player).getString("ReversibleForm").isEmpty();}
     public static void clearReversibleForm(ServerPlayer player) {
         data(player).remove("ReversibleForm");
-        backend(player, false);
+        PermanentTransfurService.setTrueTransfurBackend(player, false);
         CampMembershipData.get(player.server).setDirty();
     }
     public static void revertReversibleForm(ServerPlayer player) {
@@ -47,49 +45,26 @@ public final class NpcRites {
                 &&!TrueTransfurCompat.isInstinctShell(player)&&!permanent(player)&&npc.getSelfVariant()!=null;
     }
     public static boolean supportsPermanent() {
-        if(!TrueTransfurCompat.supportsNativeOrigin())return false;
-        try{Class.forName("com.lugert.true_transfur.transfur.TransfurData").getMethod("setTransfurred",boolean.class);
-            Class.forName("com.lugert.true_transfur.transfur.TransfurController").getMethod("setControlMode",ServerPlayer.class,Class.forName("com.lugert.true_transfur.transfur.ControlMode"));
-            Class.forName("com.lugert.true_transfur.transfur.TransfurCapabilities").getField("TRANSFUR_DATA");return true;
-        }catch(ReflectiveOperationException|LinkageError e){return false;}
-    }
-    @SuppressWarnings({"unchecked","rawtypes"}) private static boolean backend(ServerPlayer player,boolean enabled) {
-        if(!ModList.get().isLoaded("true_transfur"))return !enabled;
-        try {
-            var cap=(Capability)Class.forName("com.lugert.true_transfur.transfur.TransfurCapabilities").getField("TRANSFUR_DATA").get(null);
-            Object state=player.getCapability(cap).resolve().orElse(null);if(state==null)return false;
-            state.getClass().getMethod("setTransfurred",boolean.class).invoke(state,enabled);
-            if(enabled) {
-                Class mode=Class.forName("com.lugert.true_transfur.transfur.ControlMode");
-                Class<?> controller=Class.forName("com.lugert.true_transfur.transfur.TransfurController");
-                controller.getMethod("setControlMode",ServerPlayer.class,mode).invoke(null,player,Enum.valueOf(mode,"PLAYER"));
-                if(!controller.getMethod("getControlMode",ServerPlayer.class).invoke(null,player).toString().equals("PLAYER"))return false;
-            }
-            return Boolean.valueOf(enabled).equals(state.getClass().getMethod("isTransfurred").invoke(state));
-        }catch(ReflectiveOperationException|LinkageError e){return false;}
+        return PermanentTransfurService.supportsPermanent();
     }
     public static boolean apply(ChangedEntity npc,ServerPlayer player,boolean irreversible) {
         if(!canCopy(npc,player)||irreversible&&!supportsPermanent())return false;
+        if(irreversible) {
+            if(!PermanentTransfurService.applyPermanentTransfur(player,npc.getSelfVariant(),npc,TransfurCause.GRAB_REPLICATE,false))return false;
+            CreaturePersonality.rewardVoluntaryTransfur(npc,player);
+            net.parkabird.changedsynergy.advancement.SynergyAdvancements.grant(player,net.parkabird.changedsynergy.advancement.SynergyAdvancements.VOLUNTARY_TRANSFUR);
+            ChangedSounds.broadcastSound(player,npc.getSelfVariant().sound,1F,1F);
+            return true;
+        }
         var store=CampMembershipData.get(player.server);var previous=data(player).copy();String form=npc.getSelfVariant().getFormId().toString();
-        var origins=net.parkabird.changedsynergy.origin.NativeOriginData.get(player.server);
-        var previousIdentity=NativeOriginService.identity(player);
         try {
             var context=TransfurContext.npcLatexHazard(npc,TransfurCause.GRAB_REPLICATE);
             float progress=player.level().getGameRules().getBoolean(ChangedGameRules.RULE_DO_TRANSFUR_ANIMATION)?0F:1F;
-            if(irreversible) {
-                data(player).remove("ReversibleForm");
-                NativeOriginService.adoptNativeBody(player,npc.getSelfVariant());
-                if(!SurvivalProtocolCompat.changeOrigin(player,form,()->
-                        TrueTransfurCompat.initializePersistentBody(player,npc.getSelfVariant(),context,progress)
-                                &&backend(player,true)&&TrueTransfurCompat.isPermanentPlayer(player)))
-                    throw new IllegalStateException("Permanent ritual was rejected");
-            }else {
-                data(player).putString("ReversibleForm",form);
-                var instance=ProcessTransfur.setPlayerTransfurVariant(player,npc.getSelfVariant(),context,progress);
-                if(instance==null||instance.getParent()!=npc.getSelfVariant())throw new IllegalStateException("Ritual form was rejected");
-                instance.willSurviveTransfur=true;instance.setTemporaryForSuit(false);
-                if(!backend(player,false))throw new IllegalStateException("TT did not accept reversal permission");
-            }
+            data(player).putString("ReversibleForm",form);
+            var instance=ProcessTransfur.setPlayerTransfurVariant(player,npc.getSelfVariant(),context,progress);
+            if(instance==null||instance.getParent()!=npc.getSelfVariant())throw new IllegalStateException("Ritual form was rejected");
+            instance.willSurviveTransfur=true;instance.setTemporaryForSuit(false);
+            if(!PermanentTransfurService.setTrueTransfurBackend(player,false))throw new IllegalStateException("TT did not accept reversal permission");
             InvoluntaryTransfurNegotiation.abandonForVoluntaryBond(player);
             CreaturePersonality.rewardVoluntaryTransfur(npc,player);
             net.parkabird.changedsynergy.advancement.SynergyAdvancements.grant(player,net.parkabird.changedsynergy.advancement.SynergyAdvancements.VOLUNTARY_TRANSFUR);
@@ -98,11 +73,7 @@ public final class NpcRites {
             return true;
         }catch(RuntimeException e) {
             net.parkabird.changedsynergy.ChangedSynergyMod.LOGGER.warn("NPC ritual rolled back for {}",player.getUUID(),e);
-            // Suppress TT's reversal hook while rolling a failed, uncommitted ritual back.
-            if(previousIdentity==null)origins.players.remove(player.getUUID());
-            else origins.players.put(player.getUUID(),previousIdentity);
-            origins.setDirty();
-            data(player).remove("PermanentForm");data(player).putString("ReversibleForm",form);backend(player,false);
+            data(player).remove("PermanentForm");data(player).putString("ReversibleForm",form);PermanentTransfurService.setTrueTransfurBackend(player,false);
             ProcessTransfur.removePlayerTransfurVariant(player);store.players.put(player.getUUID(),previous);store.setDirty();return false;
         }
     }
@@ -110,7 +81,7 @@ public final class NpcRites {
         if(event.phase!=TickEvent.Phase.END||!(event.player instanceof ServerPlayer player)||player.tickCount%20!=0)return;
         var data=data(player);var form=ProcessTransfur.getPlayerTransfurVariant(player);
         if(!data.getString("ReversibleForm").isEmpty()&&(form==null||!form.isTemporaryFromSuit()&&!form.getParent().getFormId().toString().equals(data.getString("ReversibleForm")))) {
-            if(form==null)backend(player,false);data.remove("ReversibleForm");CampMembershipData.get(player.server).setDirty();
+            if(form==null)PermanentTransfurService.setTrueTransfurBackend(player,false);data.remove("ReversibleForm");CampMembershipData.get(player.server).setDirty();
         }
         migratePermanent(player);
     }

@@ -186,6 +186,16 @@ public final class TransfurVisualEvents {
         LAST_PROGRESS.clear();
     }
 
+    /** Explicitly aligns partial transfur goo overlay color with a scripted creature's primary color. */
+    public static void applyVisual(ServerPlayer player, ChangedEntity source, TransfurVariant<?> variant) {
+        if (player == null || variant == null || variant.getColors() == null || variant.getColors().getFirst() == null) {
+            return;
+        }
+        int color = variant.getColors().getFirst().toInt();
+        boolean organic = source != null && LatexSocialMemory.isOrganic(source);
+        activate(player, color, organic);
+    }
+
     private static void activate(ServerPlayer player, int color, boolean organic) {
         UUID id = player.getUUID();
         VisualStyle style = new VisualStyle(color, organic);

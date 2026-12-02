@@ -53,7 +53,56 @@ public final class BondedTeleportSafety {
         return findSafeLanding(level, creature, body);
     }
 
+    /**
+     * Locates a safe separation spot for releasing an absorbed creature beside
+     * the player. Unlike companion teleports, this checks radius 1 and
+     * progressively widens to collision-shape surfaces and emergency fallback so
+     * valid slabs, paths, snowy ground, or Instinct transitions never deadlock.
+     */
+    public static Optional<Vec3> findSafeReleaseLanding(
+            ServerLevel level,
+            ChangedEntity creature,
+            ServerPlayer owner,
+            boolean allowCommandFallback,
+            int attempts) {
+        if (!owner.isAlive() || owner.isRemoved() || owner.level() != level) {
+            return Optional.empty();
+        }
+        LivingEntity body = net.parkabird.changedsynergy.compat.TrueTransfurCompat.interactionBody(owner);
+        LivingEntity anchor = body != null && body.isAlive() && !body.isRemoved()
+                && body.level() == level
+                && !(body == owner && net.parkabird.changedsynergy.compat.TrueTransfurCompat.isInstinctShell(owner))
+                ? body : owner;
+        Optional<Vec3> safe = findSafeLanding(level, creature, anchor, 1, MAX_HORIZONTAL_RADIUS);
+        double width = Math.max(0.6D, creature.getBbWidth());
+        double height = Math.max(1.8D, creature.getBbHeight());
+        if (safe.isEmpty()) {
+            safe = TakeoverSafety.find(owner, anchor.position(), anchor, 12, false, width, height);
+        }
+        if (safe.isEmpty() && (allowCommandFallback || attempts >= 4)) {
+            safe = TakeoverSafety.findSurface(owner, anchor.position(), anchor, 24, false, width, height)
+                    .or(() -> TakeoverSafety.findEmergency(owner, anchor.position(), anchor, width, height));
+        }
+        if (safe.isEmpty() && (allowCommandFallback || attempts >= 8)) {
+            safe = findSafeLandingNear(level, creature, anchor.blockPosition(), 0, 6, 4)
+                    .or(() -> TakeoverSafety.findEmergency(owner, anchor.position(), null, width, height));
+        }
+        if (safe.isEmpty() && allowCommandFallback) {
+            safe = Optional.of(anchor.position());
+        }
+        return safe;
+    }
+
     private static Optional<Vec3> findSafeLanding(ServerLevel level, ChangedEntity creature, LivingEntity owner) {
+        return findSafeLanding(level, creature, owner, MIN_HORIZONTAL_RADIUS, MAX_HORIZONTAL_RADIUS);
+    }
+
+    private static Optional<Vec3> findSafeLanding(
+            ServerLevel level,
+            ChangedEntity creature,
+            LivingEntity owner,
+            int minimumRadius,
+            int maximumRadius) {
         int ownerY = owner.blockPosition().getY();
         int entityBlocksHigh = Math.max(1, (int)Math.ceil(creature.getBbHeight()));
         int minimumY = level.getMinBuildHeight() + 1;
@@ -64,12 +113,12 @@ public final class BondedTeleportSafety {
             return Optional.empty();
         }
 
-        for (int radius = MIN_HORIZONTAL_RADIUS;
-                radius <= MAX_HORIZONTAL_RADIUS;
+        for (int radius = Math.max(0, minimumRadius);
+                radius <= Math.max(minimumRadius, maximumRadius);
                 radius++) {
             for (int dx = -radius; dx <= radius; dx++) {
                 for (int dz = -radius; dz <= radius; dz++) {
-                    if (Math.max(Math.abs(dx), Math.abs(dz)) != radius) {
+                    if (radius > 0 && Math.max(Math.abs(dx), Math.abs(dz)) != radius) {
                         continue;
                     }
                     Optional<Vec3> landing = findInColumn(

@@ -58,7 +58,7 @@ public abstract class HeldCreaturePositionMixin {
         if (held == null || ability.suited) return;
         if(holder instanceof net.parkabird.changedsynergy.entity.LatexEagleOwl owl
                 && net.parkabird.changedsynergy.client.EagleOwlCarryClient.position(pose,owl,ability,partialTicks))return;
-        if (net.parkabird.changedsynergy.ai.PlayerHugService.active(ability)) {
+        if (net.parkabird.changedsynergy.client.PlayerHugPoses.usesFriendlyHugPose(ability)) {
             net.parkabird.changedsynergy.client.PlayerHugPoses.position(pose, holder, ability, partialTicks);
             return;
         }

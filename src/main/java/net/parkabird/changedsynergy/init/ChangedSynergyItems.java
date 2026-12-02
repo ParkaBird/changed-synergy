@@ -1,11 +1,15 @@
 package net.parkabird.changedsynergy.init;
 
+import java.util.EnumMap;
+import net.minecraft.Util;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 import net.minecraftforge.common.ForgeSpawnEggItem;
 import net.parkabird.changedsynergy.ChangedSynergyMod;
+import net.parkabird.changedsynergy.block.TrappedPillowBlockItem;
 import net.parkabird.changedsynergy.item.BrokenDarkLatexMaskItem;
 import net.parkabird.changedsynergy.item.RepairedDarkLatexMaskItem;
 import net.parkabird.changedsynergy.item.HyenaTrailclothItem;
@@ -54,6 +58,14 @@ public final class ChangedSynergyItems {
             "latex_muntjac_female_spawn_egg", () -> new ForgeSpawnEggItem(
                     ChangedSynergyEntities.LATEX_MUNTJAC_FEMALE, 0xB78A5D, 0xE6D4B4, new Item.Properties()));
 
+    public static final RegistryObject<Item> LATEX_CERVINE_FUSION_TAUR_SPAWN_EGG = REGISTRY.register(
+            "latex_cervine_fusion_taur_spawn_egg", () -> new ForgeSpawnEggItem(
+                    ChangedSynergyEntities.LATEX_CERVINE_FUSION_TAUR, 0xC4A178, 0xEDE0C2, new Item.Properties()));
+
+    public static final RegistryObject<Item> LATEX_CERVINE_FUSION_TAUR_FEMALE_SPAWN_EGG = REGISTRY.register(
+            "latex_cervine_fusion_taur_female_spawn_egg", () -> new ForgeSpawnEggItem(
+                    ChangedSynergyEntities.LATEX_CERVINE_FUSION_TAUR_FEMALE, 0xC4A178, 0xEDE0C2, new Item.Properties()));
+
     public static final RegistryObject<Item> LATEX_SPOTTED_HYENA_MALE_SPAWN_EGG = REGISTRY.register(
             "latex_spotted_hyena_male_spawn_egg", () -> new ForgeSpawnEggItem(
                     ChangedSynergyEntities.LATEX_SPOTTED_HYENA_MALE, 0xB18B58, 0x3D302A, new Item.Properties()));
@@ -99,6 +111,18 @@ public final class ChangedSynergyItems {
     public static final RegistryObject<Item> REPAIRED_DARK_LATEX_MASK = REGISTRY.register(
             "repaired_dark_latex_mask",
             RepairedDarkLatexMaskItem::new);
+
+    public static final EnumMap<DyeColor, RegistryObject<TrappedPillowBlockItem>> TRAPPED_PILLOWS = Util.make(
+            new EnumMap<>(DyeColor.class),
+            map -> {
+                for (DyeColor color : DyeColor.values()) {
+                    map.put(color, REGISTRY.register(
+                            color.getSerializedName() + "_trapped_pillow",
+                            () -> new TrappedPillowBlockItem(
+                                    ChangedSynergyBlocks.TRAPPED_PILLOWS.get(color).get(),
+                                    new Item.Properties())));
+                }
+            });
 
     private ChangedSynergyItems() {
     }
