@@ -170,7 +170,7 @@ public final class TrappedPillowBlockEntity extends PillowBlockEntity {
             Level level, BlockPos pos, BlockState state, TrappedPillowBlockEntity entity) {
         RandomSource random = level.random;
         boolean seated = entity.getSeatedEntity() != null;
-        if (random.nextInt(seated ? 6 : 14) != 0) {
+        if (random.nextInt(seated ? 10 : 24) != 0) {
             return;
         }
         Color3 color = entity.getPrimaryLatexColor();
