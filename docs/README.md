@@ -9,6 +9,7 @@ These guides describe the default 1.1.5 (`1.1.5-Beta.3`) rules. A server can cha
 | Guide | Start here when you want to… |
 | --- | --- |
 | [Social guide](SOCIAL_GUIDE.md) · [中文](SOCIAL_GUIDE.zh-CN.md) | Meet creatures, give gifts, make friends, form bonds or interact with players |
+| [Community life and membership](CAMP_MEMBERSHIP_GUIDE.md) · [中文](CAMP_MEMBERSHIP_GUIDE.zh-CN.md) | Explore main communities, build local trust, share supplies or choose a household ritual |
 | [Wheel controls and motion](UI_CONTROLS.md) | Tap or hold the ability wheel, switch wheels and reduce interface motion |
 | [Player camps and travelling crews](PLAYER_CAMP_GUIDE.md) | Establish a camp, link facilities, assign work, share meals or travel with workers |
 | [伙伴乘坐](COMPANION_SEATING.md) | 指定座位、召集跟随伙伴上车及安全下座 |

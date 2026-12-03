@@ -1,10 +1,10 @@
 # Camp Community and Membership Guide
 
-For **Changed: Synergy 1.1.5-Beta.2-pre.3**. This guide brings together the community gameplay developed throughout Beta.2. Server settings can affect which features are available.
+For **Changed: Synergy 1.1.5-Beta.3**. This guide brings together the community gameplay through 1.1.5-Beta.3. Server settings can affect which features are available.
 
 ## Your first visit
 
-1. Find a Forest Treehouse, Hyena's Hideout or Observatory and choose **Dialogue** with its Chief.
+1. Find one of the eight main communities (such as a Forest Treehouse, Hyena's Hideout, Observatory, Desert Refuge, Point Prometheus, Lush Cabin, The Burrow or The Shoal) and choose **Dialogue** with its Chief.
 2. Hear about the household and ask to stay. You can remain human.
 3. Open the relationship roster and meet the residents marked as campmates.
 4. Ask how things are going. Hold supplies in your main hand and offer them through dialogue.
@@ -22,21 +22,26 @@ There is no daily attendance requirement or penalty for declining requests, expl
 | Wild creature outpost or smaller camp | Keeps its own routines, trading and storage rules; formal admission is not necessarily available |
 | Regional faction | Wider reputation and diplomatic relations, recorded separately from a household's local trust |
 
-Formal community admission currently covers **Forest Treehouses, Hyena's Hideouts and Observatories**. Joining one treehouse makes you part of that household, rather than every forest creature's campmate. Small hyena camps and laboratories do not provide this same admission system.
+Formal community admission currently covers **Forest Treehouses, Hyena's Hideouts, Observatories, Desert Refuges, Point Prometheus, Lush Cabins, The Burrow and The Shoal**. Joining one settlement makes you part of that specific household, rather than every regional creature's campmate. Smaller hyena camps, desert oases, muddy campsites, the deep-cave Spidtaur Hut and ordinary laboratories do not provide this same admission system.
 
 ## Find the household and its Chief
 
-| Community | Biomes | Chief and starting location | Local-trust outfit reward |
+| Community | Biomes | Chief and species | Local-trust outfit reward |
 | --- | --- | --- | --- |
-| Forest Treehouse | Forest | Weaver, the Silk Moth in the canopy | Ranger Outfit |
-| Hyena's Hideout | Savanna | Matriarch, in the orange-bed room | Trailcloth Outfit |
-| Observatory | Snowy Slopes and Grove | Archivist, in the bedroom with the lectern and book | Aviator Outfit |
+| Forest Treehouse | Forest | Weaver (Latex Silk Moth in the canopy) | Ranger Outfit |
+| Hyena's Hideout | Savanna | Matriarch (Latex Spotted Hyena in the orange-bed room) | Trailcloth Outfit |
+| Observatory | Snowy Slopes and Grove | Archivist (Latex Eagle Owl in the bedroom with the lectern and book) | Aviator Outfit |
+| Desert Refuge | Desert (subterranean beneath surface ruins) | Pathfinder (Latex Jerboa) | Wayfarer Outfit |
+| Point Prometheus | Snowy Plains | Supervisor (Latex Grizzly) | Field Coat |
+| Lush Cabin | Lush Caves | Caretaker (Latex Spidtaur) | Cave Miner Outfit |
+| The Burrow | Snowy Plains, Snowy Taiga and Grove | Steward (Latex Manul) and Lookout (Latex Gray Fox) | Burrow Shawl |
+| The Shoal | Oceans | The Scavenger (Latex Swordfish) | Wetsuit |
 
-All three are rare landmarks. Explorer maps can appear in selected related loot chests. Forest watchtowers can provide leads; tropical hyena camps can point toward a hideout, and mountain-related chests can hold observatory maps. A map is not guaranteed in every chest.
+All eight main communities are rare landmarks. **Explorer maps** for every main household can appear in selected biome-related loot chests and forest watchtowers (with Lush Cabin maps also appearing in lush-cave dungeons/mineshafts, and Shoal maps in shipwrecks and ocean ruins). **Point Prometheus**, **Lush Cabin**, **The Burrow** and **The Shoal** also provide optional **Farmer's Delight** structure variants with clean vanilla/Changed replacements when Farmer's Delight is not installed.
 
-The green laboratory's Researcher also has individual conversations about his experiences, experiments and everyday mishaps. He is not a Chief and does not recruit members.
+Elsewhere, the green laboratory's **Researcher** shares stories about his experiments, and the deep-cave **Spidtaur Hut** is home to the **Tailor** (`latex_stiger`) Story NPC and a Stiger-trapped black pillow—offering world-shared familiarity across huts, tailored clothing commissions (including Cave Miner Outfits and Field Coats), friendly hugs, player-controlled suit routes, and optional fatal absorption routes with Hardcore two-stage confirmations. Neither is a community Chief who recruits household members.
 
-The Weaver is calm and polite, the Matriarch protective and polite, and the Archivist curious and polite. Their books, notes and clipboards add context to their stories. The third, more detailed background topic unlocks after the first two topics are completed.
+All household Chiefs speak human language, keep stationary while conversing with you, and share their journals, notes and surroundings across branching conversations. In **The Burrow**, either Chief (**Steward** or **Lookout**) handles community affairs for that household.
 
 ## Conversation controls
 
@@ -59,7 +64,7 @@ You can apply with **local trust of 0 or higher**, no current hostility and a Ch
 
 A reversible ritual does not change wilderness transformation rules or make an already-permanent body reversible. You still need an available, permitted reversal method. Existing transformation, wrapping, takeover or a native body can make ritual options unavailable; joining as you are remains an option.
 
-**Permanent rituals require TrueTransfur.** The Chief explains the consequences and asks for a second confirmation. Success plays the normal transformation sound. Ordinary reversal, including `/untf` and `/untransfur`, is intercepted before removal; you do not turn human and then snap back. Leaving the community does not remove the native body.
+**Reversible rituals and Chief reversal:** A Chief can reverse a borrowed **reversible camp rite** directly through conversation with a brief holding-reversal sequence. Leaving the household or losing membership (`−40 local trust`) also automatically reverts any borrowed reversible camp transformation. **Permanent rituals require TrueTransfur.** The Chief explains the consequences and asks for a second confirmation. Success plays the normal transformation sound. Ordinary reversal, including `/untf` and `/untransfur`, is intercepted before removal; you do not turn human and then snap back. Leaving the community does not remove the native body.
 
 To become human again, use an authorized **Native Origin re-selection**. An administrator can open the archive with `/changedsynergy origin choose <player>`, subject to the existing permission and enabled Native Origins gamerule. Confirming human safely removes the native body; cancelling preserves it. Camp membership, local trust, relationships and reward history remain. `/changedsynergy origin` shows your current identity. Ordinary admission needs no administrator command.
 
@@ -76,7 +81,7 @@ Admission rewards top up the highest allowance already earned in that household.
 
 Joining introduces the authored residents and adds **one affection point per individual**, once. Unloaded residents receive the introduction later when they load and you are online. The roster marks current campmates separately from bonds; both badges appear when both relationships apply.
 
-Ordinary residents can be campmates, friends and bonded companions at the same time. An explicit following order takes priority; once home and free to act, they can resume community routines. Fixed Chiefs retain affection interactions but cannot become bonded followers or have their bodies taken over.
+Fixed story NPCs also remain protected from involuntary fusion or assimilation that would erase them, and are excluded from peer/player playful games. Built-in ordinary residents can return after three to five minutes if lost without duplicating equipment or drops (unless already recruited as a bonded companion or player-outpost member).
 
 ## Public supplies, private belongings and story media
 
@@ -154,7 +159,7 @@ At **−15 local trust**, member privileges are suspended until neutrality retur
 
 | Situation | What to check |
 | --- | --- |
-| No admission reply | Is this one of the three Chiefs? Are they in combat, hostile, or is your local trust below 0? |
+| No admission reply | Is this one of the household Chiefs? Are they in combat, hostile, or is your local trust below 0? |
 | No permanent ritual | Is a supported TT backend installed? Are you already transformed, native, wrapped or under takeover? |
 | Want to become human | Use authorized Native Origin re-selection; ordinary untf cannot remove native identity |
 | Hand-in fails | Main-hand item and full quantity, request completion, and space in the public chest or recipient's inventory |

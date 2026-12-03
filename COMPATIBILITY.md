@@ -25,11 +25,12 @@ Synergy runs on both client and server. Every connecting player must use the sam
 
 ## Optional integrations
 
-- 3D Skin Layers 1.11.4 renders the retained player skin layers on Latex Human,
-  Partial Dark Latex Wolf and Addon Plus's Partial Snow Leopard. Both classic
-  and slim skins are supported; partial sleeves and thighs retain their original
-  latex boundaries. The integration is client-only and follows the skin-layer
-  mod's visibility and distance settings.
+- 3D Skin Layers 1.11.4 renders the retained player skin layers (including
+  first-person arm synchronization) on Latex Human, Partial Dark Latex Wolf,
+  Partial Pure White Latex Wolf and Addon Plus's Partial Snow Leopard. Both
+  classic and slim skins are supported; partial sleeves and thighs retain their
+  original latex boundaries. The integration is client-only and follows the
+  skin-layer mod's visibility and distance settings.
 
 - Changed: Survive Protocol retains its ordinary infection and settled-form rules.
   Authorized Synergy takeovers use native progress and temporary suits, so infection
@@ -43,7 +44,10 @@ Synergy runs on both client and server. Every connecting player must use the sam
   2.0.0 requires Mixin Args on both sides. See
   [the integration guide](docs/TRUETRANSFUR_INSTINCT_COMPAT.md) for its scope.
 - Farmer's Delight crops can be harvested and replanted by camp farmers,
-  including vine tomatoes and aquatic rice. The mod remains optional.
+  including vine tomatoes and aquatic rice, and optional Farmer's Delight
+  structure variants are provided for Point Prometheus, Lush Cabin, The Burrow
+  and The Shoal (with clean vanilla/Changed replacements when absent). The mod
+  remains optional.
 - Changed Addon Plus adds diet, petting, grab and other compatibility hooks.
   Its golden orange works as an enhanced orange gift and negotiation offering.
   Companion wrapping and rescue use Changed's native ability and do not require Addon.
@@ -64,7 +68,13 @@ Synergy runs on both client and server. Every connecting player must use the sam
   through its normal pet checks. Their existing Synergy owner is used by
   collars, pet beds, recall and owner-alliance checks; strangers are not
   treated as tame. Domestication Innovation remains optional and is not bundled.
-- TACZ and Superb Warfare gunshots can alert creatures. These mods remain optional.
+- TACZ and Superb Warfare gunshots can alert creatures, and creatures resume
+  direct pursuit instead of strafing sideways when a firearm-wielding player is
+  reloading or aiming away. These mods remain optional.
+- FTB Ranks (and other mods formatting `PlayerEvent.NameFormat` /
+  `TabListNameFormat`) preserve rank prefixes, suffixes, colors and click/hover
+  styles alongside Synergy roleplay, merged identity and TrueTransfur
+  nicknames.
 - Better Combat 1.9.0 no longer treats the hidden creature providing a
   friendly wrapping as an attack target. This prevents its combat targeting
   from intercepting block mining while the player is wrapped.

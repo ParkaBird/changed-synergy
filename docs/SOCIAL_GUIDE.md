@@ -4,7 +4,7 @@
 
 **Play together** retains its existing hypnosis-practice and random friendly-hug outcomes. Its ordinary response can instead invite you to a chase on land or in water with an aquatic friend: crouch to be the chaser or jump to be the runner within ten seconds. Your friend confirms the opposite role. The runner starts immediately. Both participants see a three-second countdown until the chaser starts, giving the runner three seconds of head start. The countdown is followed by a distance bar: closer participants fill the bar, and the remaining chase time is shown separately. The chase lasts fifteen seconds by default. Player chasers must wait for their own GO: moving toward the runner early or trying to tag them voids the round. Quickly press crouch three times to leave. The role-selection crouch is not part of the exit sequence. Both hold and toggle crouch work normally.
 
-For a player chaser, approaching the runner is not enough: get close and right-click them to confirm the catch. NPC chasers catch by reaching their playmate. A suitable creature can finish with a harmless two-second hug and the normal grab sound. Human players do not pick up NPCs. If nobody is caught, the chaser looks embarrassed and the runner can offer a pat. When you are the successful runner, comforting your friend is voluntary. Games do not cause transfur, damage or escape stun, and do not award extra affection repeatedly during one interaction.
+For a player chaser, approaching the runner is not enough: get close and right-click them to confirm the catch. NPC chasers catch by reaching their playmate. A suitable creature can finish with a harmless two-second upright friendly hug and the normal grab sound. Non-organic latexes also have a chance to playfully escalate a friendly or caught chase-game hug into a friendly takeover (guaranteed immediate release on request). Human players do not pick up NPCs. If nobody is caught, the chaser looks embarrassed and the runner can offer a pat. When you are the successful runner, comforting your friend is voluntary. Games do not cause damage or escape stun, and do not award extra affection repeatedly during one interaction.
 
 Idle NPCs can also pat each other and play with nearby non-hostile creatures, with personalities affecting how often they volunteer. Recent playmates are preferred and future games tend to exchange roles. Work, combat, rescue and owner commands take priority; following companions only play while their owner stays nearby. Unsuitable bodies use touch and other short feedback instead of an unsafe grab. Aquatic creatures are never forced onto land.
 
@@ -16,7 +16,7 @@ Successful transfur negotiation establishes an initial acquaintance: after resto
 
 [中文版](SOCIAL_GUIDE.zh-CN.md)
 
-These rules describe the default settings in Changed: Synergy 1.1.4. Servers can change relationship growth, bond requirements and other interaction settings. The configuration screen has **Server Settings**, **World Rules** and **Client Visuals** tabs. On multiplayer servers, gameplay values are shown read-only; operators use `/changedsynergy config` to change them and can edit world rules in their own tab. See the [settings guide](SETTINGS_GUIDE.md) for the current categories and dependencies.
+These rules describe the default settings in Changed: Synergy 1.1.5-Beta.3. Servers can change relationship growth, bond requirements and other interaction settings. The configuration screen has **Server Settings**, **World Rules** and **Client Visuals** tabs. On multiplayer servers, gameplay values are shown read-only; operators use `/changedsynergy config` to change them and can edit world rules in their own tab. See the [settings guide](SETTINGS_GUIDE.md) for the current categories and dependencies.
 
 Spectator mode keeps Changed's ability wheel available but does not open Synergy's relationship wheel. Escape closes the wheel, including during an interrupted switch.
 
@@ -34,7 +34,7 @@ Once a stranger is calm enough to interact, use its social wheel for **Talk**, *
 
 Without telepathy, many reactions are species-based sounds. Ordinary conversation and repeated encounters still matter to dialogue and memories, but do not award affection.
 
-Partial Dark Latex Wolves, Partial Snow Leopards and Latex Humans can speak directly, without a Translator or unlocked telepathy. This also applies to their native-player role speech. Hypno Cats provide temporary understanding only to the player they are currently hypnotizing, including friendly practice and its result dialogue. Outside that interaction, the usual telepathy and Translator rules apply; nearby bystanders do not gain temporary understanding.
+Partial Dark Latex Wolves, Partial Pure White Latex Wolves, Partial Snow Leopards and Latex Humans can speak directly, without a Translator or unlocked telepathy. This also applies to their native-player role speech. Hypno Cats provide temporary understanding only to the player they are currently hypnotizing, including friendly practice and its result dialogue. Outside that interaction, the usual telepathy and Translator rules apply; nearby bystanders do not gain temporary understanding.
 
 ## Become acquainted
 
@@ -167,9 +167,11 @@ wrapping does not count as forced transfur. Addon Plus's latex totem also protec
 
 | Encounter | Outcome |
 | --- | --- |
-| Bonded kin confinement, a personality-led friendly takeover, or confinement following aggression at neutral/friendly standing | The countdown releases you. A failed escape can make you sleep before release; friendly takeover can include orange compensation. |
+| Bonded kin confinement, a personality-led friendly takeover, or confinement following aggression at neutral/friendly standing | The countdown releases you (and direct surrender grants +12 affection). A failed escape can make you sleep before release; friendly takeover can include orange compensation. |
 | Aggression at **Distrusted** standing | A direct takeover can permanently transform you into the carrier. |
-| Aggression at **Hostile** standing | Punitive takeover can end in unconscious death. |
+| Aggression at **Hostile** standing | Punitive takeover can end in unconscious death. Minimum-reputation pursuit takeovers also offer an **Atonement Tribute** (`ATONE`) option to settle the pursuit with 256 points of valuable items. |
+
+Where supported and enabled, involuntary takeovers can also offer an optional **permanent transfur** confirmation choice, and servers running TrueTransfur can enable `changedSynergyPermanentTransfurRisk` (`false` by default) to govern permanent-transfur risk on involuntary transfurs.
 
 If you carry an Addon Plus latex totem when a fatal punitive takeover reaches its final outcome, it protects your consciousness and lets you keep the carrier's body. The original carrier is absorbed into that outcome rather than duplicated. This exception does not turn ordinary confinement into a body claim.
 
@@ -241,7 +243,7 @@ Server owners can disable **Enable Telepathy** under Dialogue. This pauses new u
 
 The negotiation panel describes the current transfur encounter. The creature's first-contact thought describes your original meeting and can differ after a later conflict. A successful negotiation ends that individual conflict without erasing faction history.
 
-Successful transfur negotiation introduces you to the creature once you have been restored. This starts an acquaintance, not a bond or an automatic friendship. Bonded-companion death notifications include the dimension and coordinates where the companion died; if you were offline, the recorded location is shown when you return. Latex samples left by bonded companions also show the companion's species after their name.
+Successful transfur negotiation introduces you to the creature once you have been restored. This starts an acquaintance, not a bond or an automatic friendship. Bonded-companion death notifications include the dimension and coordinates where the companion died; if you were offline, the recorded location is shown when you return. Latex samples left by bonded companions also show the companion's species after their name. Supported bonded companions can also be revived through repaired Dark Latex Mask blocks/wearers, identity-bearing samples processed in the Latex Infuser, Stasis Chambers, and dropped or placed syringes.
 
 ## Social advancements
 
@@ -267,6 +269,6 @@ Bonded creatures and established, non-hostile friends can eat food stored in the
 
 ## Player friendly hugs
 
-Right-click the existing Grab option in the ability wheel to toggle Friendly hug. Select and activate it as usual; holding the ability key again releases the target. Humans, humanoid monsters, latex creatures and transformed players can be held. Left and right mouse buttons cannot damage, transfur, absorb or wrap the held target. Captured players retain the native escape QTE. Escape gives two seconds to step away before another friendly hug, without a combat ceasefire. Unknown and hostile creatures retain their resistance and hostility; this interaction grants no affection.
+Right-click the existing Grab option in the ability wheel to toggle Friendly hug. Select and activate it as usual; holding the ability key again releases the target. Humans, humanoid monsters, latex creatures and transformed players can be held. Left and right mouse buttons cannot damage, transfur, absorb or wrap the held target. Captured players retain the native escape QTE. Escape gives two seconds to step away before another friendly hug, without a combat ceasefire. Creatures gently hugged or carefully put down by a player in friendly-hug mode respond with voiced, relationship-aware dialogue and emotes. Unknown and hostile creatures retain their resistance and hostility; this interaction grants no affection.
 
 Pups use either a chest carry or support under their forelegs, chosen once per hold. Small feral snow leopards use the upright carry, Milk Puddings are supported from below, Feral Sharks are held upright with their side facing outward, and Headless Knights are carried upright with support under the forelegs and their hindquarters hanging down. Feral Sharks cannot initiate grabbing. Other forms require their existing grab ability. External attacks interrupt a friendly hug. Server settings: `RELATIONSHIPS.PlayerFriendlyHugs` and `RELATIONSHIPS.PlayerFriendlyHugPlayers`; both default to `true`, and player targets also respect Changed’s player-grab permission.

@@ -1,6 +1,6 @@
 # Player Camps: Setup, Work and Shared Meals
 
-This guide covers player camps in **Changed: Synergy 1.1.4**. All camp commands begin with `/changedsynergy outpost`. Use `/changedsynergy outpost help` for clickable help, or `/changedsynergy outpost` to open camp management. Commands and the menu manage your own camp. New invitations require a trusted adult creature at **Close friendship (28 affection)**. Existing eligible members can remain in camp after a bond is ended. See [the social guide](SOCIAL_GUIDE.md) for friendship, gift cooldowns and bonds.
+This guide covers player camps in **Changed: Synergy 1.1.5-Beta.3**. All camp commands begin with `/changedsynergy outpost`. Use `/changedsynergy outpost help` for clickable help, or `/changedsynergy outpost` to open camp management. Commands and the menu manage your own camp. New invitations require a trusted adult creature at **Close friendship (28 affection)**. Existing eligible members can remain in camp after a bond is ended. See [the social guide](SOCIAL_GUIDE.md) for friendship, gift cooldowns and bonds.
 
 ## Getting Started
 
@@ -141,7 +141,7 @@ Set a hunting area with `hunt corner1` and `hunt corner2`, or remove it with `hu
 | `cook` | Walk to storage, fetch ingredients and cook up to four items at a time on the linked campfire. Collect finished food and return it to storage. |
 | `haul` | Collect loose items in its pickup area, including equipment and player-thrown items, then deliver batches to storage. |
 
-The roster and main/backup work buttons show the selected creature's gathering resources, such as oranges or sweet berries. Hover over a work button to read its full label if space is limited. Travelling Gathering remains a separate job that collects oranges, sweet berries and glow berries regardless of species.
+The roster and main/backup work buttons show the selected creature's gathering resources, such as oranges or sweet berries. Hover over a work button to read its full label if space is limited. Travelling Gathering remains a separate job that collects oranges, sweet berries and glow berries regardless of species; camp and outpost gatherers pick ripe glow berries from overhead vines without mining or disturbing adjacent cave ores.
 
 Your main-work assignment takes priority over the species' default gathering preference. Workers try their backup work when no main-work task is available. If storage is full, workers keep their cargo and pause delivery. Carried resources drop when a worker dies or leaves the assignment; revival does not restore resources already dropped at death.
 
@@ -228,7 +228,7 @@ Use the same Synergy build on the server and all clients.
 
 ## Beds and Rest Points
 
-Link each bed individually. Residents, guards and suppliers choose an empty, reachable bed at night and reserve it while walking towards it. Another resident can use a different linked bed. Repeatedly linking a bed, including its other half, does not register it twice. Destroyed beds are removed once their blocks are loaded; an unloaded chunk does not erase its registrations.
+Link each bed individually. Residents, guards and suppliers choose an empty, reachable bed (or assigned camp bed designation) at night and reserve it while walking towards it. Another resident can use a different linked bed. Repeatedly linking a bed, including its other half, does not register it twice. Destroyed beds are removed once their blocks are loaded; an unloaded chunk does not erase its registrations.
 
 While assigned to camp, members use the camp's beds and work orders rather than their original pet sleep, fishing or caving routines. Leaving camp or disabling **Player Outposts** restores those original routines. A nearby sleeping owner does not make members abandon their work or compete for the owner's bed.
 

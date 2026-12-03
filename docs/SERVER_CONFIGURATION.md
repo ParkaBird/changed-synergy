@@ -33,11 +33,13 @@ The configuration screen has three separate tabs:
 - **Server Settings**: the server's gameplay values, grouped by purpose.
   In multiplayer these are read-only; operators use the command or server TOML.
   Single-player and the main menu edit the local settings file.
-- **World Rules**: the current world's 14 Synergy gamerules. Players without
+- **World Rules**: the current world's Synergy gamerules. Players without
   operator permission can inspect them. Operators can edit them and press
   **Done**, which submits ordinary `/gamerule` commands with the server's usual
   permission checks. Main-menu world rules are read-only defaults.
-- **Client Visuals**: each player's local UI and presentation preferences.
+- **Client Visuals**: each player's local UI and presentation preferences,
+  including a separate **Facility HUD** toggle (`FacilityHud`) to hide the
+  persistent top-left facility room readout while keeping biome-entry subtitles.
 
 The Exoskeleton Hypnosis Visual setting is a
 client preference there; any older value under `[TAKEOVER]` in the common file
@@ -155,4 +157,21 @@ off again reconciles any rival alliances that became incompatible.
 
 ```mcfunction
 /changedsynergy config set COMMUNITIES.CreatureOutposts false
+```
+
+## Story datapack and telepathy operator commands
+
+Operators (permission level 2+) can manage permanent latex telepathy access or inspect and bind custom declarative story content loaded from datapacks (`story_npcs`, `story_quests`, `story_clues`; see [DATAPACK_STORY_GUIDE.md](DATAPACK_STORY_GUIDE.md)):
+
+```text
+/changedsynergy telepathy inspect <player>
+/changedsynergy telepathy grant <player>
+/changedsynergy telepathy revoke <player>
+/changedsynergy story list [npcs|quests|clues]
+/changedsynergy story errors
+/changedsynergy story spawn <profile_id> [<pos>]
+/changedsynergy story bind <entity> <profile_id>
+/changedsynergy story unbind <entity>
+/changedsynergy story flag list|grant|revoke <player> [<flag>]
+/changedsynergy story quest list|start|complete|reset <player> [<quest_id>]
 ```

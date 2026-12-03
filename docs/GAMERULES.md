@@ -1,8 +1,8 @@
 # Changed: Synergy game rules
 
 Boolean rules use `/gamerule <name> true|false`. The initial-reputation rule accepts an integer.
-All 13 boolean rules default to `true`; initial reputation defaults to `0`.
-The same 14 rules appear under **World Rules** in Synergy's configuration page.
+13 of the core boolean rules default to `true`, `changedSynergyNoCivilizationMode` defaults to `false`, and `changedSynergyInitialFactionReputation` defaults to `0`. When **TrueTransfur** is loaded, an extra boolean rule (`changedSynergyPermanentTransfurRisk`, default `false`) is also registered.
+All active Synergy rules appear under **World Rules** in Synergy's configuration page.
 Operators can apply edits with **Done**; other players can inspect server values.
 
 With Synergy installed, Changed's `changed:keepConscious` defaults to `true` for
@@ -32,6 +32,8 @@ the rule back on restores the configured takeover routes.
 | `changedSynergyCreatureLife` | Persistence for related creatures, routines, wild communities, gathering, player camps and pure-white reformation. Turning it off pauses camps without deleting members. Individual work switches and relevant vanilla `mobGriefing` restrictions still apply. |
 | `changedSynergyHypnosisQte` | Synergy's gaze-based hypnosis resistance, input restrictions and mesmerized penalty. Changed's original hypnosis remains when disabled. |
 | `changedSynergyGrabQteEnhancements` | Server-synchronized grab prompts and the post-escape safety stun. Changed's original grab remains when disabled. |
+| `changedSynergyNoCivilizationMode` | Temporarily treats regional reputation and local trust as neutral, pauses their changes, and prevents new wild outposts while retaining saved records, individual friendship and bonding (default `false`). |
+| `changedSynergyPermanentTransfurRisk` | Registered only when TrueTransfur is loaded (default `false`). Gives involuntary latex transfurs a chance to become permanent, and makes minimum-reputation / pursuit captures always transfur permanently. |
 
 ## Scope and retained state
 
