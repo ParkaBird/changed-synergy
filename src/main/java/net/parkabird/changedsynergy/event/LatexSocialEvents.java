@@ -1701,18 +1701,11 @@ public final class LatexSocialEvents {
             return;
         }
         boolean temporarySuit = event.getVariantInstance().isTemporaryFromSuit();
-        boolean absorptionClaim = InvoluntaryTransfurNegotiation.hasAbsorptionClaim(player);
-        boolean positionReady = temporarySuit
-                ? (player.onGround() || (player.getVehicle() != null && player.getVehicle().onGround()))
-                : !absorptionClaim || InvoluntaryTransfurNegotiation.canReleaseAtCurrentPosition(player);
-        if (!positionReady && (temporarySuit || absorptionClaim)) {
+        if (temporarySuit
+                && !(player.onGround() || (player.getVehicle() != null && player.getVehicle().onGround()))) {
             event.setCanceled(true);
-            if (temporarySuit) {
-                player.displayClientMessage(Component.translatable(
-                        "message.changed_synergy.suit.airborne_release_blocked"), true);
-            } else {
-                InvoluntaryTransfurNegotiation.warnAirborneRelease(player);
-            }
+            player.displayClientMessage(Component.translatable(
+                    "message.changed_synergy.suit.airborne_release_blocked"), true);
             return;
         }
         InvoluntaryTransfurNegotiation.onExternalUntransfur(player);

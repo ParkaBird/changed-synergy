@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.UUID;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -123,5 +124,28 @@ class InvoluntaryTransfurNegotiationTest {
         assertTrue(AbsorptionClaimRules.hasNegotiationEntry(instantRelease, false, false));
         assertTrue(AbsorptionClaimRules.hasNegotiationEntry(instantRelease, true, false));
         assertFalse(AbsorptionClaimRules.hasNegotiationEntry(instantRelease, false, true));
+    }
+
+    @Test
+    void storyNpcKeyResolvesExplicitAndLegacySnapshotKeys() {
+        assertEquals("", AbsorptionClaimRules.storyNpcKey(null));
+
+        CompoundTag plain = baseAbsorptionClaim();
+        assertEquals("", AbsorptionClaimRules.storyNpcKey(plain));
+
+        CompoundTag legacyResident = baseAbsorptionClaim();
+        CompoundTag snapshot = new CompoundTag();
+        CompoundTag forgeData = new CompoundTag();
+        CompoundTag storyNpc = new CompoundTag();
+        storyNpc.putString("Key", "resident:changed_synergy:latex_manul#123@overworld:456");
+        forgeData.put("ChangedSynergyStoryNpc", storyNpc);
+        snapshot.put("ForgeData", forgeData);
+        legacyResident.put("SourceSnapshot", snapshot);
+        assertEquals("resident:changed_synergy:latex_manul#123@overworld:456",
+                AbsorptionClaimRules.storyNpcKey(legacyResident));
+
+        legacyResident.putString("StoryNpcKey", "changed_synergy:manul_chief@overworld:789");
+        assertEquals("changed_synergy:manul_chief@overworld:789",
+                AbsorptionClaimRules.storyNpcKey(legacyResident));
     }
 }

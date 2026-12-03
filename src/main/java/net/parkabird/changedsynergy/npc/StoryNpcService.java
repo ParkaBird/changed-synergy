@@ -89,6 +89,17 @@ public final class StoryNpcService {
         })));
     }
     public static String key(ChangedEntity mob){return mob.getPersistentData().getCompound(DATA).getString("Key");}
+    public static String resolveTrackingKey(ChangedEntity mob) {
+        if (mob == null || mob.getUnderlyingPlayer() != null) return "";
+        String explicit = mob.getPersistentData().getCompound(DATA).getString("Key");
+        if (!explicit.isEmpty()) return explicit;
+        var profile = profile(mob);
+        var resident = mob.getPersistentData().getCompound(StructureResidentGoal.DATA);
+        if (!resident.getBoolean("Resolved")) return "";
+        if (profile != null) return profile.id() + "@" + homeKey(mob);
+        if (!isExcludedResident(mob) && isBuiltInCampResident(mob)) return builtInKey(mob, resident);
+        return "";
+    }
     public static String homeKey(ChangedEntity mob) {
         var r=mob.getPersistentData().getCompound(StructureResidentGoal.DATA);
         if(!r.getString("Dimension").isEmpty())return r.getString("Dimension")+":"+BlockPos.containing(r.getDouble("MinX"),r.getDouble("MinY"),r.getDouble("MinZ")).asLong();

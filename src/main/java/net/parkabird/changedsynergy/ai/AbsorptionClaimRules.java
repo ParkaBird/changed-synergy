@@ -47,4 +47,14 @@ final class AbsorptionClaimRules {
                 && claim.contains("OriginalPlayerForm", Tag.TAG_STRING)
                 && ResourceLocation.tryParse(claim.getString("OriginalPlayerForm")) != null;
     }
+
+    static String storyNpcKey(@Nullable CompoundTag claim) {
+        if (claim == null) return "";
+        String explicit = claim.getString("StoryNpcKey");
+        if (!explicit.isEmpty()) return explicit;
+        return claim.getCompound("SourceSnapshot")
+                .getCompound("ForgeData")
+                .getCompound("ChangedSynergyStoryNpc")
+                .getString("Key");
+    }
 }

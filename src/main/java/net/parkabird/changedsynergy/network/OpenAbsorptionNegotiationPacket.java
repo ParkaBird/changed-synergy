@@ -40,7 +40,7 @@ public record OpenAbsorptionNegotiationPacket() {
             return;
         }
         if (InvoluntaryTransfurNegotiation.isReleaseQueued(player)) {
-            InvoluntaryTransfurNegotiation.warnQueuedReleaseStatus(player);
+            InvoluntaryTransfurNegotiation.tryCompleteQueuedRelease(player);
             return;
         }
         if (InvoluntaryTransfurNegotiation.isInstantRelease(player)) {
