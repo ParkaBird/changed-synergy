@@ -32,4 +32,12 @@ public abstract class TrueTransfurOriginEventsMixin {
     private static void changedSynergy$keepHumanName(PlayerEvent.NameFormat event, CallbackInfo callback) {
         if (!NativeOriginPolicy.allows(event.getEntity())) callback.cancel();
     }
+    @Redirect(method = "lambda$nameFormat$16", at = @At(value = "INVOKE",
+            target = "Lnet/minecraftforge/event/entity/player/PlayerEvent$NameFormat;setDisplayname(Lnet/minecraft/network/chat/Component;)V"),
+            require = 0, remap = false)
+    private static void changedSynergy$preserveRankInTransfurName(
+            PlayerEvent.NameFormat event,
+            net.minecraft.network.chat.Component displayName) {
+        net.parkabird.changedsynergy.ai.PlayerDisplayNameHelper.applyNickname(event, displayName);
+    }
 }

@@ -1,5 +1,6 @@
 package net.parkabird.changedsynergy.entity;
 
+import net.ltxprogrammer.changed.ability.IAbstractChangedEntity;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
 import net.ltxprogrammer.changed.entity.PowderSnowWalkable;
 import net.ltxprogrammer.changed.entity.TransfurCause;
@@ -10,7 +11,9 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -24,7 +27,8 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Cat-like latex manul: snow-leopard powder-snow handling, human-scale health,
- * slightly thicker fur armor, and a rare orange coat morph (panda-brown style).
+ * slightly thicker fur armor (including sweet berry bush thorn immunity),
+ * and a rare orange coat morph (panda-brown style).
  */
 public abstract class AbstractLatexManul extends ChangedEntity implements PowderSnowWalkable {
     public static final double BASE_MAX_HEALTH = 20.0D;
@@ -107,9 +111,24 @@ public abstract class AbstractLatexManul extends ChangedEntity implements Powder
         }
     }
 
+    public static boolean isManul(LivingEntity entity) {
+        if (entity instanceof AbstractLatexManul) {
+            return true;
+        }
+        return IAbstractChangedEntity.forEitherSafe(entity)
+                .map(IAbstractChangedEntity::getChangedEntity)
+                .map(AbstractLatexManul.class::isInstance)
+                .orElse(false);
+    }
+
     @Override
     public boolean causeFallDamage(float fallDistance, float multiplier, DamageSource source) {
         return false;
+    }
+
+    @Override
+    public boolean isInvulnerableTo(DamageSource source) {
+        return source.is(DamageTypes.SWEET_BERRY_BUSH) || super.isInvulnerableTo(source);
     }
 
     @Override

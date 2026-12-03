@@ -114,10 +114,10 @@ public final class NativeRoleplayService {
     @SubscribeEvent(priority=EventPriority.LOWEST) public static void names(PlayerEvent.NameFormat event) {
         Component name=event.getEntity() instanceof ServerPlayer server&&active(server)?name(server)
                 :event.getEntity().level().isClientSide?net.parkabird.changedsynergy.client.NativeRoleplayClient.name(event.getEntity().getUUID()):null;
-        if(name!=null)event.setDisplayname(name.copy());
+        if(name!=null)PlayerDisplayNameHelper.applyNickname(event,name);
     }
     @SubscribeEvent(priority=EventPriority.LOWEST) public static void tabNames(PlayerEvent.TabListNameFormat event) {
-        if(event.getEntity() instanceof ServerPlayer server&&active(server))event.setDisplayName(name(server).copy().append(" · ").append(server.getGameProfile().getName()));
+        if(event.getEntity() instanceof ServerPlayer server&&active(server))PlayerDisplayNameHelper.applyTabNickname(event,name(server).copy().append(" · ").append(server.getGameProfile().getName()));
     }
     public static void sync(ServerPlayer player) {
         boolean nativeRole=active(player);var packet=new NativeRoleplayStatePacket(player.getUUID(),nativeRole,name(player),!roleChat(player));

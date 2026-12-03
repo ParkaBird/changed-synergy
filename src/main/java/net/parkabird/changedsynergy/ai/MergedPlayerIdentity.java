@@ -54,16 +54,16 @@ public final class MergedPlayerIdentity {
         }
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.LOW)
     public static void onNameFormat(PlayerEvent.NameFormat event) {
         Component name = displayName(event.getEntity());
-        if (name != null) event.setDisplayname(name.copy());
+        if (name != null) PlayerDisplayNameHelper.applyNickname(event, name);
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.LOW)
     public static void onTabNameFormat(PlayerEvent.TabListNameFormat event) {
         Component name = displayName(event.getEntity());
-        if (name != null) event.setDisplayName(name.copy());
+        if (name != null) PlayerDisplayNameHelper.applyTabNickname(event, name);
     }
 
     @SubscribeEvent
