@@ -8,6 +8,7 @@ Full **1.1.5-Beta.3** release (consolidating `pre.1`–`pre.4` plus final polish
 * **Trapped Pillow Hazard Parity**: Increased Trapped Pillow transfur damage per pulse from `4.0F` to `6.0F` (matching white latex puddles) and synchronized the partial transfur overlay color immediately with the soaked species.
 * **Player Friendly-Hug Creature Dialogue**: Added voiced, relationship-aware dialogue reactions (`white`, `dark`, `organic`, `aquatic`, `light` across English, Simplified Chinese, and Russian) when creatures are gently hugged or carefully put down by a player in friendly-hug mode.
 * **Stiger Release, Secondary Hold Audio, Firearm Evasion & Drip Brightness**: Fixed Stiger player-control absorption release failing with false "no space" errors (`StoryNpcService` actor UUID update order), stopped `TRANSFUR_HURT` pulses during secondary holds on transfurred players, paused lateral firearm evasion while a player is reloading (`TACZ` / `Superb Warfare`) or not aiming at the creature, and fixed Trapped Pillow clinging drip view-space normal lighting so attached drops match original species brightness.
+* **Declarative Story Datapack Support (`story_npcs`, `story_quests`, `story_clues`)**: Expanded `story_npcs` with safe per-file validation, shorthand `dialogue.greeting` support, custom names/colors, and quests/flags/item conditions & effects; added data-driven `story_quests` and `story_clues` reload listeners, live reload diagnostics, and `/changedsynergy story` operator commands.
 
 ## 1.1.5-Beta.3-pre.4
 

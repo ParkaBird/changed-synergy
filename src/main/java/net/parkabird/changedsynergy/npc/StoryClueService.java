@@ -37,23 +37,58 @@ public final class StoryClueService {
     private StoryClueService() {}
 
     public static boolean hasClue(Player player, String condition) {
-        if (!(player instanceof ServerPlayer sp) || condition == null || !condition.startsWith("clue:")) {
+        if (!(player instanceof ServerPlayer sp) || condition == null) {
             return false;
         }
-        String clue = condition.substring(5);
+        String clue;
+        if (condition.startsWith("clue:") || condition.startsWith("flag:")) {
+            clue = condition.substring(5);
+        } else {
+            clue = condition;
+        }
+        if (clue.isBlank()) {
+            return false;
+        }
         Set<String> found = StoryNpcData.get(sp.server).clues.get(sp.getUUID());
         return found != null && found.contains(clue);
     }
 
-    public static void unlock(ServerPlayer player, String clue) {
-        if (player == null || clue == null || clue.isBlank()) {
-            return;
+    public static boolean hasFlag(Player player, String flag) {
+        return hasClue(player, flag);
+    }
+
+    public static Set<String> flags(ServerPlayer player) {
+        if (player == null || player.server == null) {
+            return Set.of();
+        }
+        Set<String> found = StoryNpcData.get(player.server).clues.get(player.getUUID());
+        return found == null ? Set.of() : Set.copyOf(found);
+    }
+
+    public static boolean unlock(ServerPlayer player, String clue) {
+        if (player == null || player.server == null || clue == null || clue.isBlank()) {
+            return false;
         }
         var data = StoryNpcData.get(player.server);
         var set = data.clues.computeIfAbsent(player.getUUID(), id -> new HashSet<>());
         if (set.add(clue)) {
             data.setDirty();
+            return true;
         }
+        return false;
+    }
+
+    public static boolean revoke(ServerPlayer player, String clue) {
+        if (player == null || player.server == null || clue == null || clue.isBlank()) {
+            return false;
+        }
+        var data = StoryNpcData.get(player.server);
+        Set<String> set = data.clues.get(player.getUUID());
+        if (set != null && set.remove(clue)) {
+            data.setDirty();
+            return true;
+        }
+        return false;
     }
 
     @SubscribeEvent
@@ -163,6 +198,15 @@ public final class StoryClueService {
     private static void scanItem(ServerPlayer player, ItemStack stack) {
         if (stack == null || stack.isEmpty()) {
             return;
+        }
+        var itemKey = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem());
+        if (itemKey != null) {
+            String itemId = itemKey.toString();
+            for (StoryClueDefinitions.ClueDef def : StoryClueDefinitions.all()) {
+                if (def.items().contains(itemId) && unlock(player, def.id()) && !def.toast().isEmpty()) {
+                    player.displayClientMessage(Component.translatable(def.toast()), true);
+                }
+            }
         }
         CompoundTag tag = stack.getTag();
         if (tag == null) {
@@ -347,6 +391,16 @@ public final class StoryClueService {
                 || text.contains("still zero oranges on the shoal")
                 || text.contains("mostly wet cardboard, dry walls")) {
             unlock(player, "shoal_manifest");
+        }
+        for (StoryClueDefinitions.ClueDef def : StoryClueDefinitions.all()) {
+            for (String kw : def.keywords()) {
+                if (text.contains(kw)) {
+                    if (unlock(player, def.id()) && !def.toast().isEmpty()) {
+                        player.displayClientMessage(Component.translatable(def.toast()), true);
+                    }
+                    break;
+                }
+            }
         }
     }
 }

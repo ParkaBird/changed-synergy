@@ -117,7 +117,12 @@ public final class StoryNpcService {
             if(!isBuiltInCampResident(mob))return;
         }
         var resident=mob.getPersistentData().getCompound(StructureResidentGoal.DATA);
-        if(!resident.getBoolean("Resolved"))return;
+        if(!resident.getBoolean("Resolved")) {
+            if (profile != null) {
+                initializeCustomNpcOnJoin(level, mob, profile);
+            }
+            return;
+        }
         var tag=mob.getPersistentData().getCompound(DATA);
         String key=tag.getString("Key");if(key.isEmpty())key=profile!=null?profile.id()+"@"+homeKey(mob):builtInKey(mob,resident);
         var store=StoryNpcData.get(level.getServer());
@@ -129,36 +134,7 @@ public final class StoryNpcService {
         if(profile!=null)tag.putString("Profile",profile.id());
         tag.putString("Key",key);mob.getPersistentData().put(DATA,tag);
         if(profile!=null) {
-            if(tag.getInt("NameVersion")<1) {
-                mob.setCustomName(net.minecraft.network.chat.Component.translatable("npc."+profile.id().replace(':','.')+".title"));
-                tag.putInt("NameVersion",1);
-            }
-            int presetVersion=switch(profile.id()){case "changed_synergy:hyena_chief"->4;case "changed_synergy:canopy_chief"->3;case "changed_synergy:lab_researcher"->3;case "changed_synergy:desert_chief"->2;case "changed_synergy:cavern_chief"->3;case "changed_synergy:aec_chief"->1;case "changed_synergy:gray_fox_chief", "changed_synergy:manul_chief"->2;case "changed_synergy:shoal_chief"->3;case "changed_synergy:stiger_tailor"->1;default->1;};
-            if(tag.getInt("PresetVersion")<presetVersion) {
-                CreaturePersonality.setNpcPreset(mob,CreaturePersonality.Trait.valueOf(profile.trait()));
-                CreatureLifeMemory.setRole(mob,profile.chief()?CreatureLifeMemory.GroupRole.CHIEF:CreatureLifeMemory.GroupRole.WANDERER);
-                if(profile.id().equals("changed_synergy:hyena_chief")||profile.id().equals("changed_synergy:lab_researcher")||profile.id().equals("changed_synergy:canopy_chief")||profile.id().equals("changed_synergy:desert_chief")||profile.id().equals("changed_synergy:cavern_chief")||profile.id().equals("changed_synergy:aec_chief")||profile.id().equals("changed_synergy:gray_fox_chief")||profile.id().equals("changed_synergy:manul_chief")||profile.id().equals("changed_synergy:shoal_chief")||profile.id().equals("changed_synergy:stiger_tailor")){
-                    var eyes=new net.ltxprogrammer.changed.entity.BasicPlayerInfo();eyes.copyFrom(mob.getBasicPlayerInfo());
-                    boolean researcher=profile.id().equals("changed_synergy:lab_researcher");
-                    boolean moth=profile.id().equals("changed_synergy:canopy_chief");
-                    boolean desert=profile.id().equals("changed_synergy:desert_chief");
-                    boolean cavern=profile.id().equals("changed_synergy:cavern_chief");
-                    boolean aec=profile.id().equals("changed_synergy:aec_chief");
-                    boolean lookout=profile.id().equals("changed_synergy:gray_fox_chief");
-                    boolean steward=profile.id().equals("changed_synergy:manul_chief");
-                    boolean shoal=profile.id().equals("changed_synergy:shoal_chief");
-                    boolean tailor=profile.id().equals("changed_synergy:stiger_tailor");
-                    // Lookout: warm-amber Tall eyes. Steward: olive Slim (V2) eyes. Scavenger: light-blue Tall eyes. Tailor: warm-gold V2 eyes.
-                    eyes.setEyeStyle(researcher||aec?net.ltxprogrammer.changed.entity.EyeStyle.V1:moth||desert||cavern||lookout||shoal?net.ltxprogrammer.changed.entity.EyeStyle.TALL:net.ltxprogrammer.changed.entity.EyeStyle.V2);
-                    int iris=researcher?0x65C98C:moth?0x90B8C2:desert?0x70B7A5:cavern?0x9B6FD6:aec?0xD98A32:lookout?0xD4923A:steward?0x6B8E23:shoal?0x63C5E8:tailor?0xE3A93C:0xB8744C;
-                    if(desert||aec)eyes.setScleraColor(net.ltxprogrammer.changed.util.Color3.WHITE);
-                    eyes.setLeftIrisColor(net.ltxprogrammer.changed.util.Color3.fromInt(iris));eyes.setRightIrisColor(net.ltxprogrammer.changed.util.Color3.fromInt(iris));
-                    mob.getEntityData().set(net.parkabird.changedsynergy.mixin.ChangedEntityAppearanceAccessor.changedSynergy$appearanceData(),eyes);
-                }
-                equipMissingProfileGear(mob,profile.equipment());
-                bindEquipment(mob,key,profile.equipment());
-                tag.putInt("PresetVersion",presetVersion);
-            }
+            applyProfileMetadata(mob, profile, key, tag, true);
             installConversationGoal(mob);
         } else if(tag.getInt("BoundOutfitVersion")<1) {
             var outfits=new HashSet<String>();
@@ -173,6 +149,159 @@ public final class StoryNpcService {
             store.records.put(key,record);
         }
         record.putUUID("Actor",mob.getUUID());record.putLong("Due",0);record.putBoolean("ConfirmedGone",false);snapshot(mob,record);store.setDirty();
+    }
+
+    private static void initializeCustomNpcOnJoin(ServerLevel level, ChangedEntity mob, NpcDefinitions.Profile profile) {
+        var tag = mob.getPersistentData().getCompound(DATA);
+        String key = tag.getString("Key");
+        if (key.isEmpty()) {
+            key = profile.id() + "@custom:" + mob.getUUID();
+        }
+        tag.putString("Profile", profile.id());
+        tag.putString("Key", key);
+        mob.getPersistentData().put(DATA, tag);
+        applyProfileMetadata(mob, profile, key, tag, false);
+        installConversationGoal(mob);
+        mob.setPersistenceRequired();
+        var store = StoryNpcData.get(level.getServer());
+        var record = store.records.get(key);
+        if (record == null) {
+            record = new CompoundTag();
+            record.putString("Key", key);
+            record.putString("Profile", profile.id());
+            record.putBoolean("Custom", true);
+            record.putString("Dimension", level.dimension().location().toString());
+            store.records.put(key, record);
+        }
+        record.putUUID("Actor", mob.getUUID());
+        record.putLong("Due", 0);
+        record.putBoolean("ConfirmedGone", false);
+        snapshot(mob, record);
+        store.setDirty();
+    }
+
+    public static void applyProfileToEntity(ChangedEntity mob, NpcDefinitions.Profile profile) {
+        if (mob == null || profile == null || !(mob.level() instanceof ServerLevel level)) {
+            return;
+        }
+        var tag = mob.getPersistentData().getCompound(DATA);
+        String key = tag.getString("Key");
+        if (key.isEmpty()) {
+            key = profile.id() + "@custom:" + mob.getUUID();
+        }
+        tag.putString("Profile", profile.id());
+        tag.putString("Key", key);
+        tag.remove("PresetVersion");
+        tag.remove("NameVersion");
+        mob.getPersistentData().put(DATA, tag);
+        applyProfileMetadata(mob, profile, key, tag, false);
+        installConversationGoal(mob);
+        mob.setPersistenceRequired();
+        var store = StoryNpcData.get(level.getServer());
+        var record = store.records.get(key);
+        if (record == null) {
+            record = new CompoundTag();
+            record.putString("Key", key);
+            record.putBoolean("Custom", !mob.getPersistentData().getCompound(StructureResidentGoal.DATA).getBoolean("Resolved"));
+            record.putString("Dimension", level.dimension().location().toString());
+            store.records.put(key, record);
+        }
+        record.putString("Profile", profile.id());
+        record.putUUID("Actor", mob.getUUID());
+        record.putLong("Due", 0);
+        record.putBoolean("ConfirmedGone", false);
+        snapshot(mob, record);
+        store.setDirty();
+    }
+
+    public static boolean clearCustomProfile(ChangedEntity mob) {
+        if (mob == null || !(mob.level() instanceof ServerLevel level)) {
+            return false;
+        }
+        var tag = mob.getPersistentData().getCompound(DATA);
+        if (tag.isEmpty()) {
+            return false;
+        }
+        String key = tag.getString("Key");
+        mob.getPersistentData().remove(DATA);
+        if (!key.isEmpty()) {
+            var store = StoryNpcData.get(level.getServer());
+            var record = store.records.get(key);
+            if (record != null && record.getBoolean("Custom")) {
+                store.records.remove(key);
+                store.setDirty();
+            }
+        }
+        return true;
+    }
+
+    private static void applyProfileMetadata(
+            ChangedEntity mob,
+            NpcDefinitions.Profile profile,
+            String key,
+            CompoundTag tag,
+            boolean builtInPreset) {
+        if (tag.getInt("NameVersion") < 1) {
+            if (!profile.name().isEmpty()) {
+                mob.setCustomName(net.minecraft.network.chat.Component.translatable(profile.name()));
+            } else {
+                mob.setCustomName(net.minecraft.network.chat.Component.translatable("npc." + profile.id().replace(':', '.') + ".title"));
+            }
+            tag.putInt("NameVersion", 1);
+        }
+        int presetVersion = builtInPreset
+                ? switch (profile.id()) {
+                    case "changed_synergy:hyena_chief" -> 4;
+                    case "changed_synergy:canopy_chief" -> 3;
+                    case "changed_synergy:lab_researcher" -> 3;
+                    case "changed_synergy:desert_chief" -> 2;
+                    case "changed_synergy:cavern_chief" -> 3;
+                    case "changed_synergy:aec_chief" -> 1;
+                    case "changed_synergy:gray_fox_chief", "changed_synergy:manul_chief" -> 2;
+                    case "changed_synergy:shoal_chief" -> 3;
+                    case "changed_synergy:stiger_tailor" -> 1;
+                    default -> 1;
+                }
+                : 1;
+        if (tag.getInt("PresetVersion") < presetVersion) {
+            CreaturePersonality.setNpcPreset(mob, CreaturePersonality.Trait.valueOf(profile.trait()));
+            CreatureLifeMemory.setRole(mob, profile.chief()
+                    ? CreatureLifeMemory.GroupRole.CHIEF
+                    : CreatureLifeMemory.GroupRole.WANDERER);
+            if (builtInPreset && (profile.id().equals("changed_synergy:hyena_chief") || profile.id().equals("changed_synergy:lab_researcher")
+                    || profile.id().equals("changed_synergy:canopy_chief") || profile.id().equals("changed_synergy:desert_chief")
+                    || profile.id().equals("changed_synergy:cavern_chief") || profile.id().equals("changed_synergy:aec_chief")
+                    || profile.id().equals("changed_synergy:gray_fox_chief") || profile.id().equals("changed_synergy:manul_chief")
+                    || profile.id().equals("changed_synergy:shoal_chief") || profile.id().equals("changed_synergy:stiger_tailor"))) {
+                var eyes = new net.ltxprogrammer.changed.entity.BasicPlayerInfo();
+                eyes.copyFrom(mob.getBasicPlayerInfo());
+                boolean researcher = profile.id().equals("changed_synergy:lab_researcher");
+                boolean moth = profile.id().equals("changed_synergy:canopy_chief");
+                boolean desert = profile.id().equals("changed_synergy:desert_chief");
+                boolean cavern = profile.id().equals("changed_synergy:cavern_chief");
+                boolean aec = profile.id().equals("changed_synergy:aec_chief");
+                boolean lookout = profile.id().equals("changed_synergy:gray_fox_chief");
+                boolean steward = profile.id().equals("changed_synergy:manul_chief");
+                boolean shoal = profile.id().equals("changed_synergy:shoal_chief");
+                boolean tailor = profile.id().equals("changed_synergy:stiger_tailor");
+                // Lookout: warm-amber Tall eyes. Steward: olive Slim (V2) eyes. Scavenger: light-blue Tall eyes. Tailor: warm-gold V2 eyes.
+                eyes.setEyeStyle(researcher || aec ? net.ltxprogrammer.changed.entity.EyeStyle.V1
+                        : moth || desert || cavern || lookout || shoal ? net.ltxprogrammer.changed.entity.EyeStyle.TALL
+                        : net.ltxprogrammer.changed.entity.EyeStyle.V2);
+                int iris = researcher ? 0x65C98C : moth ? 0x90B8C2 : desert ? 0x70B7A5
+                        : cavern ? 0x9B6FD6 : aec ? 0xD98A32 : lookout ? 0xD4923A
+                        : steward ? 0x6B8E23 : shoal ? 0x63C5E8 : tailor ? 0xE3A93C : 0xB8744C;
+                if (desert || aec) {
+                    eyes.setScleraColor(net.ltxprogrammer.changed.util.Color3.WHITE);
+                }
+                eyes.setLeftIrisColor(net.ltxprogrammer.changed.util.Color3.fromInt(iris));
+                eyes.setRightIrisColor(net.ltxprogrammer.changed.util.Color3.fromInt(iris));
+                mob.getEntityData().set(net.parkabird.changedsynergy.mixin.ChangedEntityAppearanceAccessor.changedSynergy$appearanceData(), eyes);
+            }
+            equipMissingProfileGear(mob, profile.equipment());
+            bindEquipment(mob, key, profile.equipment());
+            tag.putInt("PresetVersion", presetVersion);
+        }
     }
     private static void snapshot(ChangedEntity mob,CompoundTag record) {
         var saved=new CompoundTag();mob.saveWithoutId(saved);saved.putString("id",BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).toString());
@@ -227,6 +356,7 @@ public final class StoryNpcService {
             var record=records.get(Math.floorMod(scanCursor++,records.size()));
             if(actor(server,record)!=null){if(record.getLong("Due")!=0||record.getBoolean("ConfirmedGone")){record.putLong("Due",0);record.putBoolean("ConfirmedGone",false);data.setDirty();}continue;}
             if(record.hasUUID("AbsorbedBy")||InvoluntaryTransfurNegotiation.holdsStoryNpcKey(server,record.getString("Key")))continue;
+            if(record.getBoolean("Custom"))continue;
             var level=server.getLevel(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,ResourceLocation.parse(record.getString("Dimension"))));
             var home=BlockPos.containing(record.getDouble("HomeX"),record.getDouble("HomeY"),record.getDouble("HomeZ"));
             if(level==null||!loaded(level,home))continue;
@@ -240,6 +370,7 @@ public final class StoryNpcService {
     }
     private static boolean loaded(ServerLevel level,BlockPos pos){return level.getChunkSource().getChunkNow(pos.getX()>>4,pos.getZ()>>4)!=null&&level.areEntitiesLoaded(new net.minecraft.world.level.ChunkPos(pos).toLong());}
     private static boolean canRestoreRecord(CompoundTag record){
+        if(record.getBoolean("Custom"))return false;
         String profileId=record.getString("Profile");
         if(!profileId.isEmpty())return NpcDefinitions.get(profileId)!=null;
         return record.getBoolean("Resident")&&!record.getCompound("Snapshot").getString("id").isEmpty();

@@ -25,6 +25,10 @@ Changes since **1.1.5-Beta.2-hotfix.2**.
 * **Friendly-Hug & Chase-Play Takeover Escalation**: Aligned "Play together" holds, Stiger hugs, and caught chase-game hugs with the upright friendly-hug pose, with probabilistic non-organic latex friendly-takeover escalation and guaranteed immediate release on request.
 * **Pursuit Atonement, Permanent Transfur Option, & Bonded Revival**: Added 256-value valuable-item atonement tribute (`ATONE`) during minimum-reputation pursuit takeovers, an optional permanent transfur confirmation and TrueTransfur permanent-risk rule, and extended bonded revival to Stasis Chambers, dropped/placed syringes, and Dark Latex Mask blocks/wearers.
 
+### Datapacks & Tooling
+
+* **Declarative Story Datapacks (`story_npcs`, `story_quests`, `story_clues`)**: Modpack and map authors can define custom Story NPCs (including compact `"dialogue": { "greeting": "..." }` shorthand, custom display names/colors, and attached quests), declarative quests with item/flag/NPC/advancement/dimension objectives and rewards, and custom story clue triggers, backed by per-file validation diagnostics and `/changedsynergy story` management commands.
+
 ### AI, Compatibility, and Fixes
 
 * **Grab Transfur Progress, Hold Audio, & Story NPC Release**: Fixed scripted grab transfur progress resetting between pulses, prevented partial transfur overlays from retreating or inheriting nearby bystanders' colors, removed erroneous `TRANSFUR_HURT` sound pulses while holding already-transfurred players, and fixed Stiger Tailor player-control absorption release failing with false space-too-tight delays.

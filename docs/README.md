@@ -25,5 +25,6 @@ These guides describe the default 1.1.5 (`1.1.5-Beta.3`) rules. A server can cha
 | [Server configuration](SERVER_CONFIGURATION.md) | Configuration commands and the difference between server, world and client settings |
 | [World rules](GAMERULES.md) | Synergy gamerules and their effects |
 | [Performance controls](PERFORMANCE.md) | Scheduling, diagnostics and settings for busy servers |
+| [Datapack story authoring](DATAPACK_STORY_GUIDE.md) | Add custom Story NPCs, quests, flags and story clues via datapacks |
 
 See [compatibility and installation](../COMPATIBILITY.md) for supported mods, or the [combined 1.1.5 release notes](CHANGELOG-1.1.5.md) for changes since 1.1.4-hotfix.2. Return to the [project homepage](../README.md).
