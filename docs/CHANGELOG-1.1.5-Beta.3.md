@@ -1,36 +1,53 @@
 # Changed: Synergy 1.1.5-Beta.3
 
-Changes since **1.1.5-Beta.2-hotfix.2**.
+### Communities, Facilities, and Story NPCs
+
+- Added **Point Prometheus**, a new snowy-plains facility and community led by the **Supervisor** (`latex_grizzly`), complete with residents, **Field Coat** and **Cave Miner Outfit** progression, **Point Prometheus Explorer Maps**, and **Surveillance Cameras**.
+- Added four new camps and communities, with branching conversations in English, Simplified Chinese, and Russian:
+  - **Lush Cabin**: A subterranean Lush Caves household led by the **Caretaker** (`latex_spidtaur`) and five residents, with shared/private storage and **Lush Cabin Explorer Maps** found in watchtowers and lush-cave dungeon chests.
+  - **The Burrow**: An underground cold-biome community in snowy plains, snowy taiga, and groves led by the **Steward** (`latex_manul`) and **Lookout** (`latex_gray_fox_female`), with **Burrow Explorer Maps**.
+  - **The Shoal**: An ocean community led by **The Scavenger** (`latex_swordfish`), with **The Shoal Explorer Maps** appearing in shipwrecks, ocean ruins, and watchtowers.
+  - **Spidtaur Hut**: A deep-cave camp home to the **Tailor** (`latex_stiger`) Story NPC and a Stiger-trapped black pillow. Build shared world-wide familiarity across huts, commission tailored **Cave Miner Outfits** and **Field Coats**, take friendly or fatal absorption routes (with two-stage Hardcore lethal confirmations), or try on a Stiger-controlled suit with immediate release on request.
+- Added optional **Farmer's Delight** structure variants for **Point Prometheus**, **Lush Cabin**, **The Burrow**, and **The Shoal** with clean vanilla/Changed replacements when Farmer's Delight is absent, and updated the **Desert Refuge** stasis bay with the revised **Subject X-1221** optical disc log.
+- Story NPCs and built-in camp residents now reliably return to their home (or nearest safe spot) after confirmed death or unexpected disappearance without duplicating drops, stay stationary while speaking with you, and remain protected from involuntary assimilation. Leaving or losing community membership automatically reverts any borrowed reversible camp transformation, and Chiefs can reverse reversible rites directly through conversation.
 
 ### Species, Forms, and Clothing
 
-* **Latex Spidtaur**: Added male and female **Latex Spidtaur** forms spawning in Lush Caves with cobweb immunity (also for transfurred players and TrueTransfur Instinct), charged jumping while crouching, taur saddle riding, aviator gear and native clothing support, and grounded bed sleeping poses.
-* **Partial Pure White Latex Wolf**: Added `pure_white_latex_wolf_partial` with classic/slim skin blending, glowing-eye layers, Pure White vision and adaptation integration, native Origin entry, spawn egg, crafting recipe, and direct speech dialogue.
-* **Latex Manul**: Added male and female **Latex Manul** forms (`latex_manul`, `latex_manul_female`) with rare orange coat variants, powder-snow walking, fall-damage and sweet-berry-bush damage immunity (thick fur), taiga/snowy/windswept spawning, gendered infusion recipes, and the **Crouch Rest** tail-coiling regeneration ability.
-* **Latex Gray Fox**: Added male and female **Latex Gray Fox** forms (`latex_gray_fox`, `latex_gray_fox_female`) with purple-fox stats, powder-snow walking, reactive ears, taiga/snowy spawning, and gendered infusion recipes.
-* **Latex Cervine Fusion Taur**: Added male and female **Latex Cervine Fusion Taur** forms (`latex_cervine_fusion_taur`, `latex_cervine_fusion_taur_female`) with custom models and textures, taur riding camera and chest-pack support, spawn eggs, fusion recipes, and mob-level fusion initiation.
-* **Burrow Shawl & Craftable Silk Moth / Swordfish Infusions**: Added fitted `burrow_shawl` outerwear (with independent `Head` gaiter and `Torso` shawl segments) plus infusion recipes for Latex Silk Moth and Latex Swordfish.
+- Added the **Latex Grizzly** (`latex_grizzly`), a heavy taiga bear form with Crocodile-scale health, stronger melee and knockback poise, and the toggleable **Grizzly Claws** ability for bare-handed iron-tier mining and claw strength (bare-handed mining drains hunger).
+- Added male and female **Latex Manuls**, with human-scale health, thicker fur armor, powder-snow walking, immunity to fall damage and sweet berry bush thorns, a rare orange coat variant, and taiga/snowy/windswept spawns. Their **Crouch Rest** ability lets you coil your tail around your feet while crouching to root in place and slowly regenerate until you stand, toggle it off, or take damage.
+- Added male and female **Latex Gray Foxes**, with purple-fox attributes, powder-snow walking, reactive ears, and taiga/snowy spawns.
+- Added the subterranean **Latex Spidtaur**, spawning naturally in Lush Caves with cobweb passage immunity (including for transfurred players and TrueTransfur Instinct), taur saddle riding, aviator gear and native clothing support, and grounded bed sleeping poses. **Muntjac, Jerboa, and Spidtaur** charged jumps now charge while crouching and cancel when standing up.
+- Added the **Partial Pure White Latex Wolf** (`pure_white_latex_wolf_partial`), featuring classic/slim skin blending, adapted glowing-eye layers, Pure White vision and adaptation integration, a Native Origin entry, spawn egg, crafting recipe, and direct speech dialogue.
+- Added male and female **Latex Cervine Fusion Taurs** (`latex_cervine_fusion_taur`, `latex_cervine_fusion_taur_female`) with custom models, fusion recipes, taur riding camera and chest-pack support, spawn eggs, and mob-level fusion initiation.
+- Added infusion recipes for **Latex Manul**, **Latex Gray Fox**, **Latex Silk Moth**, and **Latex Swordfish**.
+- Added three new outfits with multi-body tailoring:
+  - **Field Coat** (`field_coat`): Adult-only research parka that can be fastened or unfastened by right-clicking while equipped, tailored for bipedal, female, and Grizzly forms (upper-only on legless, tail-legged, and taur bodies).
+  - **Cave Miner Outfit** (`cave_miner_outfit`): Right-click while equipped to toggle its moving headlamp and lantern light; juveniles wear only the headlamp, and non-spidtaur quadrupeds wear only the upper vest.
+  - **Burrow Shawl** (`burrow_shawl`): Worn in the neck slot; right-click while equipped to pull it up around the collar or drape it open, tailored across Manul, Gray Fox, female, and bipedal cuts while leaving shirt and pants slots free.
 
-### Communities, Structures, and Story NPCs
+### Exploration, Blocks, and Player Outposts
 
-* **Lush Cabin, The Burrow, and The Shoal**: Added the **Lush Cabin** subterranean community (`caretaker`), underground **Burrow** (`manul_chief`, `gray_fox_chief`), and ocean **Shoal** (`shoal_chief`), complete with branching dialogue in English, Simplified Chinese, and Russian, explorer maps, and optional Farmer's Delight structure variants (`burrow_fd`, `point_prometheus_fd`, `the_shoal_fd`) with vanilla/Changed fallbacks.
-* **Stiger Hut & Stiger Tailor Story NPC**: Added the deep-cave **Spidtaur Hut** (`stiger_hut`) with a Stiger-trapped black pillow and expanded the **Stiger Tailor** into a branching Story NPC with world-shared familiarity and progress across huts, clothing commission routes, Hardcore lethal confirmations, forced non-`KeepConsciousness` fatal absorption cutscenes, instant-release player-control absorption, friendly takeovers, mandatory-choice ESC enforcement, and accurate primary-color grab transfur pacing.
-* **Player Outpost Build Mode & Glow Berries**: Added an interactive **Build** placement mode in the Player Outpost UI for placing and auto-linking facilities, expanded camp bed designations, and enabled camp residents to harvest glow berries without mining adjacent ores.
+- Added 16 dyeable **Trapped Pillows** (`*_trapped_pillow`) crafted with latex flasks. They drip latex in the trapped species' color, apply puddle-strength (`6.0F`) transfur progress with matching visual goo color when a human sits on them, revert to normal pillows once triggered, and preserve their contents when broken or dyed.
+- Added flat 16-angle placement for **Dark Latex Masks** and **Repaired Dark Latex Masks** by Sneaking + Right-Clicking on a block, preserving mask NBT and allowing quick equip (humans) or pickup (transfurred).
+- Added the wall-mounted **Surveillance Camera** (`surveillance_camera`) block with a rotating gimbal head.
+- Added guided **Build** mode to the Player Outpost management screen: select facilities (storage, bed, rest point, campfire, composter) and place them directly from your inventory or linked outpost chests with automatic routine linking and camp bed designations.
 
-### Gameplay, Hazards, and Interactions
+### Social Play, Takeover, and Survival Rules
 
-* **Trapped Pillows**: Added 16 dyeable **Trapped Pillow** blocks (`*_trapped_pillow`) crafted with latex flasks; they emit species-colored latex drips, deal puddle-strength (`6.0F`) transfur progress with matching visual goo color while humans sit on them, revert to regular pillows when triggered, and retain NBT through drops and dyeing.
-* **Placeable Dark Latex Mask Block**: Added flat 16-angle placement for `changed:dark_latex_mask` and `changed_synergy:repaired_dark_latex_mask` via Sneak + Right-Click while preserving NBT.
-* **Player Friendly-Hug Reactions**: Added voiced, relationship-aware dialogue and emotes across all 5 faction styles in English, Simplified Chinese, and Russian when a player gently hugs or sets down a creature in friendly-hug mode.
-* **Friendly-Hug & Chase-Play Takeover Escalation**: Aligned "Play together" holds, Stiger hugs, and caught chase-game hugs with the upright friendly-hug pose, with probabilistic non-organic latex friendly-takeover escalation and guaranteed immediate release on request.
-* **Pursuit Atonement, Permanent Transfur Option, & Bonded Revival**: Added 256-value valuable-item atonement tribute (`ATONE`) during minimum-reputation pursuit takeovers, an optional permanent transfur confirmation and TrueTransfur permanent-risk rule, and extended bonded revival to Stasis Chambers, dropped/placed syringes, and Dark Latex Mask blocks/wearers.
+- Added **Atonement Tribute** (`ATONE`) during minimum-reputation pursuit takeovers, allowing you to offer 256 points of valuable items to settle the pursuit.
+- Added an optional **permanent transfur** confirmation choice during involuntary takeovers and the `changedSynergyPermanentTransfurRisk` TrueTransfur permanent-transfur risk rule.
+- Extended **bonded revival** beyond player bodies to Stasis Chambers, dropped/placed syringes, and Dark Latex Mask blocks/wearers.
+- Friendly **"Play together"** hugs, Stiger hugs, and caught **chase-game** hugs now use the upright friendly-hug pose, with a chance for non-organic latexes to playfully escalate into a friendly takeover (with immediate release on request). Creatures gently hugged or put down by a player in friendly-hug mode now respond with voiced, relationship-aware dialogue and emotes.
+- Direct surrender in friendly or confinement takeovers now grants `+12` affinity (punitive takeovers excluded). Hostile pursuit squads no longer flicker or stall near wrapped players, and creatures resume direct pursuit instead of strafing sideways when a firearm-wielding player is reloading (**TACZ** / **Superb Warfare**) or aiming away.
+- Added `/changedsynergy telepathy inspect|grant|revoke <player>` commands for managing permanent latex telepathic network understanding.
 
-### Datapacks & Tooling
+### Datapacks, Interface, and Compatibility Fixes
 
-* **Declarative Story Datapacks (`story_npcs`, `story_quests`, `story_clues`)**: Modpack and map authors can define custom Story NPCs (including compact `"dialogue": { "greeting": "..." }` shorthand, custom display names/colors, and attached quests), declarative quests with item/flag/NPC/advancement/dimension objectives and rewards, and custom story clue triggers, backed by per-file validation diagnostics and `/changedsynergy story` management commands.
+- Added declarative datapack support for custom **Story NPCs** (`story_npcs`), **Quests** (`story_quests`), and **Clues** (`story_clues`), with live `/reload` diagnostics and `/changedsynergy story` operator commands for modpack and map authors.
+- Added a separate **Facility HUD** option to hide persistent room/zone overlays while keeping biome-entry subtitles.
+- Added **FTB Ranks** (and other prefix/rank mod) compatibility so player nicknames from Synergy roleplay, merged identities, and TrueTransfur preserve rank prefixes, colors, and hover/click formatting.
+- Added **3D Skin Layers** first-person arm synchronization for partial skin layers and player sleeve proportions.
+- Fixed scripted grab transfur progress resetting between pulses, legacy transfur overlays flashing wrong/bystander colors, erroneous transfur-hurt audio during secondary holds on already-transfurred players, and Stiger player-control release failing with false "space too tight" errors.
+- Generalized 2-block crouch passage navigation, improved companion hazard avoidance and fire rescue, kept native Shift + empty-hand pet interactions accessible after voluntary suit-up, and hardened `/untf` bonded-suit separation.
 
-### AI, Compatibility, and Fixes
-
-* **Grab Transfur Progress, Hold Audio, & Story NPC Release**: Fixed scripted grab transfur progress resetting between pulses, prevented partial transfur overlays from retreating or inheriting nearby bystanders' colors, removed erroneous `TRANSFUR_HURT` sound pulses while holding already-transfurred players, and fixed Stiger Tailor player-control absorption release failing with false space-too-tight delays.
-* **Firearm Evasion & Pillow Drip Shading**: Creatures now resume direct pursuit instead of strafing when a firearm-wielding player is reloading (TACZ / Superb Warfare) or aiming away, and fixed Trapped Pillow clinging latex drips shading darker before detaching.
-* **Pursuit, Navigation & Companions**: Fixed pursuit flickering/stalling against wrapped players, generalized 2-block crouch passage navigation, fixed follower hazard rescue/disembarkation and native Shift + empty-hand pet interaction, added 3D Skin Layers first-person arm sync, preserved FTB Ranks and prefix-mod formatting alongside Synergy/TrueTransfur player nicknames, and hardened `/untf` bonded-suit separation and structure/NPC persistence.
+Servers and clients should both update to **1.1.5-Beta.3**. New structures and resident rosters apply to newly generated or placed structures; existing saved buildings are not overwritten.
