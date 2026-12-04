@@ -4854,6 +4854,8 @@
   "command.changed_synergy.outpost.crew_set": "%s is assigned to crew %s.",
   "command.changed_synergy.outpost.help.crew": "crew [member UUID] combat|mine|forage|hunt — assign a travelling job; omit UUID to use the creature you are looking at.",
   "menu.changed_synergy.player_outpost.member_current_location": "%s position: %s · %s",
+  "message.changed_synergy.roleplay.origins_disabled": "Native origins are disabled by the current game rules.",
+  "message.changed_synergy.roleplay.not_native": "Only native origin creatures can use this roleplay option.",
   "message.changed_synergy.roleplay.invalid_name": "Use a name of 1–24 characters, without control characters or formatting codes.",
   "message.changed_synergy.roleplay.renamed": "Your creature name is now %s.",
   "message.changed_synergy.roleplay.chat_global": "Global chat: messages use normal Minecraft chat.",

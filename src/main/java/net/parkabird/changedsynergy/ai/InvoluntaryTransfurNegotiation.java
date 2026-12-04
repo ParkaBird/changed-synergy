@@ -1652,6 +1652,8 @@ public final class InvoluntaryTransfurNegotiation {
             return false;
         }
         ResourceLocation originalPlayerForm = currentForm(player);
+        boolean keepPermanentBackend = isPermanentOriginPlayer(player)
+                || TrueTransfurCompat.isPermanentPlayer(player);
         ResourceLocation originalType = ForgeRegistries.ENTITY_TYPES.getKey(source.getType());
         var variant = source.getSelfVariant();
 
@@ -1689,6 +1691,9 @@ public final class InvoluntaryTransfurNegotiation {
         }
         instance.willSurviveTransfur = true;
         instance.setTemporaryForSuit(false);
+        if (!keepPermanentBackend) {
+            net.parkabird.changedsynergy.compat.PermanentTransfurService.setTrueTransfurBackend(player, false);
+        }
         net.ltxprogrammer.changed.Changed.PACKET_HANDLER.send(
                 PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> player),
                 net.ltxprogrammer.changed.network.packet.SyncTransfurPacket.Builder.of(player));
@@ -1967,7 +1972,8 @@ public final class InvoluntaryTransfurNegotiation {
             boolean negotiated,
             boolean commandRelease) {
         boolean priorForm = AbsorptionClaimRules.hasPriorForm(claim);
-        if (commandRelease) {
+        boolean instantRelease = claim.getBoolean(INSTANT_RELEASE);
+        if (commandRelease || instantRelease) {
             if (!priorForm && isPermanentOriginPlayer(player)) return false;
         } else {
             if (!priorForm && TrueTransfurCompat.blocksReversal(player)) return false;
@@ -2220,6 +2226,9 @@ public final class InvoluntaryTransfurNegotiation {
         } else if (ProcessTransfur.isPlayerTransfurred(player)) {
             if (commandRelease) {
                 // CommandTransfur sits on the active stack, bypassing lethal reversal checks safely.
+                ProcessTransfur.removePlayerTransfurVariant(player);
+            } else if (claim.getBoolean(INSTANT_RELEASE) && !isPermanentOriginPlayer(player)) {
+                net.parkabird.changedsynergy.compat.PermanentTransfurService.setTrueTransfurBackend(player, false);
                 ProcessTransfur.removePlayerTransfurVariant(player);
             } else {
                 TrueTransfurCompat.removeOrKeepForm(player);

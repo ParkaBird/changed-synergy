@@ -1,7 +1,7 @@
 {
   "replace": false,
   "values": [
-    "changed_addon:snow_leopard_male_organic",
-    "changed_addon:snow_leopard_female_organic"
+    { "id": "changed_addon:snow_leopard_male_organic", "required": false },
+    { "id": "changed_addon:snow_leopard_female_organic", "required": false }
   ]
 }

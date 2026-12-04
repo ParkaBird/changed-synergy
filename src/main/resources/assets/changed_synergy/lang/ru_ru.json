@@ -4861,6 +4861,8 @@
   "menu.changed_synergy.roleplay.emote.nervous": "Смущение",
   "menu.changed_synergy.roleplay.emote.heart": "Нежность",
   "menu.changed_synergy.roleplay.emote_back": "Esc: назад к отношениям",
+  "message.changed_synergy.roleplay.origins_disabled": "Коренное происхождение отключено текущими правилами игры.",
+  "message.changed_synergy.roleplay.not_native": "Этот параметр ролевой игры доступен только существам коренного происхождения.",
   "message.changed_synergy.roleplay.invalid_name": "Имя должно быть от 1 до 24 символов, без управляющих символов и кодов форматирования.",
   "message.changed_synergy.roleplay.renamed": "Теперь ваше имя существа — %s.",
   "message.changed_synergy.roleplay.chat_global": "Общий чат: сообщения идут в обычный чат Minecraft.",

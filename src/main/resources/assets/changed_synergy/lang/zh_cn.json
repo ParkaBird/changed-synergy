@@ -4854,6 +4854,8 @@
   "command.changed_synergy.outpost.crew_set": "已将%s安排为随队%s。",
   "command.changed_synergy.outpost.help.crew": "crew [成员UUID] combat|mine|forage|hunt — 安排随队战斗、挖矿、采集或狩猎；省略UUID时使用视线对准的成员。",
   "menu.changed_synergy.player_outpost.member_current_location": "%s 当前所在：%s · %s",
+  "message.changed_synergy.roleplay.origins_disabled": "当前游戏规则已禁用原生起源功能。",
+  "message.changed_synergy.roleplay.not_native": "只有以原生胶兽身份游玩的玩家才能使用此角色扮演功能。",
   "message.changed_synergy.roleplay.invalid_name": "称呼须为1—24个字符，不能包含控制字符或格式代码。",
   "message.changed_synergy.roleplay.renamed": "你的胶兽称呼已改为%s。",
   "message.changed_synergy.roleplay.chat_global": "已切换为全局聊天，消息将按Minecraft普通聊天发送。",

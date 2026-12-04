@@ -57,8 +57,21 @@ public final class NativeRoleplayService {
         return !text.isBlank()&&text.codePointCount(0,text.length())<=24
                 &&text.codePoints().noneMatch(cp->Character.isISOControl(cp)||Character.getType(cp)==Character.FORMAT||cp==0xA7);
     }
+    private static boolean requireActive(ServerPlayer player) {
+        if(!ChangedSynergyGameRules.enabled(player.level(),ChangedSynergyGameRules.NATIVE_ORIGINS)) {
+            player.sendSystemMessage(Component.translatable("message.changed_synergy.roleplay.origins_disabled"));
+            return false;
+        }
+        if(!NativeOriginService.isNative(player)) {
+            player.sendSystemMessage(Component.translatable("message.changed_synergy.roleplay.not_native"));
+            return false;
+        }
+        return true;
+    }
     public static int rename(ServerPlayer player,String text) {
-        text=text.strip(); if(!active(player)||!validName(text)) {player.sendSystemMessage(Component.translatable("message.changed_synergy.roleplay.invalid_name"));return 0;}
+        text=text.strip();
+        if(!requireActive(player))return 0;
+        if(!validName(text)) {player.sendSystemMessage(Component.translatable("message.changed_synergy.roleplay.invalid_name"));return 0;}
         NativeOriginService.identity(player).roleName=Component.Serializer.toJson(Component.literal(text));
         PlayerFriendshipData.get(player.server).rememberName(player.getUUID(),text);
         NativeOriginData.get(player.server).setDirty(); player.refreshDisplayName();player.refreshTabListName(); sync(player);
@@ -69,7 +82,7 @@ public final class NativeRoleplayService {
         if(!global&&!ChangedSynergyConfig.COMMON.playerRoleSpeech.get()) {
             player.sendSystemMessage(Component.translatable("message.changed_synergy.roleplay.speech_disabled"));return 0;
         }
-        if(!active(player))return 0;NativeOriginService.identity(player).globalChat=global;NativeOriginData.get(player.server).setDirty();sync(player);
+        if(!requireActive(player))return 0;NativeOriginService.identity(player).globalChat=global;NativeOriginData.get(player.server).setDirty();sync(player);
         player.sendSystemMessage(Component.translatable(global?"message.changed_synergy.roleplay.chat_global":"message.changed_synergy.roleplay.chat_local"));return 1;
     }
     public static boolean validBody(ServerPlayer player,LivingEntity body) {
@@ -104,7 +117,8 @@ public final class NativeRoleplayService {
         ChangedSynergyMod.LOGGER.info("[Role speech] {}: {}",player.getGameProfile().getName(),bounded);return true;
     }
     public static boolean emote(ServerPlayer player,Emote emote,boolean manual) {
-        if(!active(player)||!ChangedSynergyGameRules.enabled(player.level(),ChangedSynergyGameRules.NPC_EMOTES))return false;
+        if(!ChangedSynergyGameRules.enabled(player.level(),ChangedSynergyGameRules.NPC_EMOTES))return false;
+        if(!(manual?requireActive(player):active(player)))return false;
         LivingEntity body=TrueTransfurCompat.interactionBody(player);long now=player.server.overworld().getGameTime();
         if(!validBody(player,body)||manual&&player.getPersistentData().getLong("SynergyPlayerEmoteAt")>now)return false;
         if(manual)player.getPersistentData().putLong("SynergyPlayerEmoteAt",now+60);

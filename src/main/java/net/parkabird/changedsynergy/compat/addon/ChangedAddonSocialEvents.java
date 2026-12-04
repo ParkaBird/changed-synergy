@@ -74,6 +74,17 @@ public final class ChangedAddonSocialEvents {
                 ? alpha.alphaScaleForRender() : 1.0F;
     }
 
+    public static boolean isAlpha(ChangedEntity creature) {
+        return creature instanceof IAlphaAbleEntity alpha && alpha.isAlpha();
+    }
+
+    public static void clearAlpha(ChangedEntity creature) {
+        if (creature instanceof IAlphaAbleEntity alpha && alpha.isAlpha()) {
+            alpha.setAlpha(false);
+            alpha.cleanAlphaAttributesFromHost(creature);
+        }
+    }
+
     /** Luminarctic Leopard Male uses one entity type for both its normal and boss forms. */
     public static boolean isSocialSystemExcludedBoss(ChangedEntity creature) {
         return creature instanceof AbstractLuminarcticLeopard leopard

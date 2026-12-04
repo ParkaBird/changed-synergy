@@ -598,6 +598,7 @@ public final class TakeoverService {
         boolean wasSafe = CreatureGrabService.isSafeGrab(ability);
         try {
             releasePreviousGrabbers(player, carrier);
+            if (carrier.isPassenger()) carrier.stopRiding();
             ChangedAddonCompat.configureFriendlyGrab(ability, false);
             suited = ability.suitEntity(player);
         } finally {

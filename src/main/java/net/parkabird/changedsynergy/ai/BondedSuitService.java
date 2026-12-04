@@ -443,6 +443,7 @@ public final class BondedSuitService {
         // Addon's safe mode intentionally cancels suitEntity at its HEAD.  It is
         // enabled only after Changed has established the actual suit reference.
         BondedPetSettings.clearFavor(pet);
+        if (pet.isPassenger()) pet.stopRiding();
         ChangedAddonCompat.configureFriendlyGrab(ability, false);
         if (!ability.suitEntity(owner)) {
             return false;
@@ -535,6 +536,7 @@ public final class BondedSuitService {
         }
 
         BondedPetSettings.clearFavor(pet);
+        if (pet.isPassenger()) pet.stopRiding();
         ChangedAddonCompat.configureFriendlyGrab(ability, false);
         if (!ability.suitEntity(owner)) {
             return false;
@@ -938,6 +940,7 @@ public final class BondedSuitService {
     /** Keeps Synergy-only suits glued to the owner on the authoritative side. */
     private static void maintainFriendlySuitCarrier(
             ChangedEntity pet, GrabEntityAbilityInstance ability) {
+        if (pet.isPassenger()) pet.stopRiding();
         ((GrabAbilityTick) ability).changedSynergy$tickHoldIfNeeded();
         pet.setInvisible(true);
         pet.noPhysics = true;

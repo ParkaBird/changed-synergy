@@ -88,7 +88,7 @@ class ShoalAlignmentTest {
         }
         var foodTag = loadJson("/data/changed_synergy/tags/items/camp_food.json").getAsJsonArray("values");
         var items = new HashSet<String>();
-        foodTag.forEach(e -> items.add(e.getAsString()));
-        assertTrue(items.containsAll(Set.of("minecraft:cod", "minecraft:salmon", "minecraft:dried_kelp", "changed:orange")));
+        foodTag.forEach(e -> items.add(e.isJsonPrimitive() ? e.getAsString() : e.getAsJsonObject().get("id").getAsString()));
+        assertTrue(items.containsAll(Set.of("minecraft:cod", "minecraft:salmon", "minecraft:tropical_fish", "minecraft:dried_kelp", "changed:orange")));
     }
 }

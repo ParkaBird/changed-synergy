@@ -72,6 +72,17 @@ public final class ChangedAddonCompat {
         return scale instanceof Number number ? number.doubleValue() : 1.0D;
     }
 
+    public static boolean isAlpha(ChangedEntity creature) {
+        return isLoaded() && Boolean.TRUE.equals(invokeOptional(
+                "isAlpha", new Class<?>[]{ChangedEntity.class}, creature));
+    }
+
+    public static void clearAlpha(ChangedEntity creature) {
+        if (isLoaded()) {
+            invokeOptional("clearAlpha", new Class<?>[]{ChangedEntity.class}, creature);
+        }
+    }
+
     /** Loads event signatures containing Addon classes only when Addon is present. */
     public static void registerOptionalEvents() {
         if (!isLoaded() || optionalEventsRegistered) {

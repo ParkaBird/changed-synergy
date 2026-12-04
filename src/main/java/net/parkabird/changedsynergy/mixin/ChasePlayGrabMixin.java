@@ -24,6 +24,9 @@ public abstract class ChasePlayGrabMixin {
             // Real hostile contact interrupts play; invitations must not grant combat immunity.
             CreaturePeerInteractionService.cancel(grab.entity.getEntity());
             CreaturePeerInteractionService.cancel(target);
+            if (grab.entity.getEntity().isPassenger()) {
+                grab.entity.getEntity().stopRiding();
+            }
         }
     }
 

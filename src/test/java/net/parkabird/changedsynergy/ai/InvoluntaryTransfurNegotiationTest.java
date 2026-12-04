@@ -123,7 +123,14 @@ class InvoluntaryTransfurNegotiationTest {
         instantRelease.putBoolean("InstantRelease", true);
         assertTrue(AbsorptionClaimRules.hasNegotiationEntry(instantRelease, false, false));
         assertTrue(AbsorptionClaimRules.hasNegotiationEntry(instantRelease, true, false));
-        assertFalse(AbsorptionClaimRules.hasNegotiationEntry(instantRelease, false, true));
+        assertTrue(AbsorptionClaimRules.hasNegotiationEntry(instantRelease, false, true));
+        assertFalse(AbsorptionClaimRules.canCancelQueuedReleaseForReversalBlock(instantRelease, true));
+        assertFalse(AbsorptionClaimRules.hasPriorForm(instantRelease));
+
+        CompoundTag instantWithPrior = instantRelease.copy();
+        instantWithPrior.putString("OriginalPlayerForm", "changed:form_tiger_shark");
+        assertTrue(AbsorptionClaimRules.hasPriorForm(instantWithPrior));
+        assertTrue(AbsorptionClaimRules.hasNegotiationEntry(instantWithPrior, false, true));
     }
 
     @Test

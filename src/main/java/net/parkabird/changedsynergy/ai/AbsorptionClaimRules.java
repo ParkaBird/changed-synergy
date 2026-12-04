@@ -27,23 +27,28 @@ final class AbsorptionClaimRules {
             @Nullable CompoundTag data,
             boolean ordinaryReversalEnabled,
             boolean blocksHumanReversal) {
-        return (ordinaryReversalEnabled || (data != null && data.getBoolean("InstantRelease")))
+        boolean instant = data != null && data.getBoolean("InstantRelease");
+        return (ordinaryReversalEnabled || instant)
                 && hasReleasableClaim(data)
                 && !data.getBoolean("Forgiven")
                 && !data.getBoolean("NegotiationDisabled")
                 && !data.getBoolean("ReleaseWhenSafe")
-                && (!blocksHumanReversal || hasPriorForm(data));
+                && (!blocksHumanReversal || hasPriorForm(data) || instant);
     }
 
     static boolean canCancelQueuedReleaseForReversalBlock(
             @Nullable CompoundTag data,
             boolean blocksHumanReversal) {
-        return blocksHumanReversal && !hasPriorForm(data);
+        return blocksHumanReversal
+                && !(data != null && data.getBoolean("InstantRelease"))
+                && !hasPriorForm(data);
     }
 
     static boolean hasPriorForm(@Nullable CompoundTag claim) {
         return claim != null
-                && (claim.getBoolean("FusionSplit") || claim.getBoolean("WhiteKnightSplit"))
+                && (claim.getBoolean("FusionSplit")
+                        || claim.getBoolean("WhiteKnightSplit")
+                        || claim.getBoolean("InstantRelease"))
                 && claim.contains("OriginalPlayerForm", Tag.TAG_STRING)
                 && ResourceLocation.tryParse(claim.getString("OriginalPlayerForm")) != null;
     }
