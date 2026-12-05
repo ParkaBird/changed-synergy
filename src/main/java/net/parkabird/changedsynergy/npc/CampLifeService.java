@@ -167,7 +167,7 @@ public final class CampLifeService {
     public static boolean claimOutfit(ChangedEntity npc,ServerPlayer player){
         if(!canClaimOutfit(npc,player))return false;var profile=StoryNpcService.profile(npc);if(profile.equipment().isEmpty())return false;
         var item=BuiltInRegistries.ITEM.get(ResourceLocation.parse(profile.equipment().get(0)));var outfit=new ItemStack(item);if(outfit.isEmpty()||!player.addItem(outfit))return false;
-        var data=CampMembershipService.membership(player);var claims=data.getCompound("OutfitClaims");claims.putBoolean(StoryNpcService.homeKey(npc),true);data.put("OutfitClaims",claims);CampMembershipData.get(player.server).setDirty();return true;
+        var data=CampMembershipService.membership(player);var claims=data.getCompound("OutfitClaims");claims.putBoolean(StoryNpcService.homeKey(npc),true);data.put("OutfitClaims",claims);var earned=data.getCompound("EarnedOutfitItems");earned.putBoolean(profile.equipment().get(0),true);data.put("EarnedOutfitItems",earned);CampMembershipData.get(player.server).setDirty();return true;
     }
     public static boolean defended(ChangedEntity resident,ServerPlayer player){
         if(!mainCamp(resident))return false;if(!canHelp(resident,player))return true;

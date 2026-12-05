@@ -1125,6 +1125,14 @@ public final class LatexSocialEvents {
                         && nativePet.isTame())) {
             calmTowards(creature, player);
             openSocialMenu(player, creature);
+        } else if (emptyHand
+                && !socialInteractions
+                && net.parkabird.changedsynergy.npc.StoryNpcService.isNpc(creature)
+                && net.parkabird.changedsynergy.npc.NpcConversations.canOpen(creature)
+                && !LatexSocialMemory.isProvoked(creature, player)
+                && !LatexSocialMemory.hasBetrayedPatTruce(creature, player)) {
+            calmTowards(creature, player);
+            net.parkabird.changedsynergy.npc.NpcConversations.open(creature, player);
         } else {
             return;
         }

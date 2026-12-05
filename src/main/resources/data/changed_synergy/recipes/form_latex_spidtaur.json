@@ -12,10 +12,13 @@
       "item": "minecraft:spider_eye"
     },
     {
-      "item": "minecraft:string"
+      "item": "minecraft:cobweb"
     },
     {
-      "item": "minecraft:cobweb"
+      "item": "minecraft:glow_berries"
+    },
+    {
+      "item": "minecraft:moss_block"
     }
   ]
 }

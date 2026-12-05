@@ -1230,6 +1230,36 @@ public final class TakeoverService {
             extension.setGrabbedBy(null);
     }
 
+    private static void releaseCarrierHolds(
+            ChangedEntity carrier,
+            @Nullable ServerPlayer player,
+            boolean matchPlayerOnly) {
+        GrabEntityAbilityInstance nativeAbility = BondedSuitService.ability(carrier);
+        GrabEntityAbilityInstance addonAbility = ChangedAddonCompat.grabAbility(carrier);
+        if (nativeAbility != null && (!matchPlayerOnly || player == null
+                || nativeAbility.grabbedEntity != null && player.getUUID().equals(nativeAbility.grabbedEntity.getUUID()))) {
+            if (nativeAbility.grabbedEntity != null) nativeAbility.releaseEntity(false);
+            ChangedAddonCompat.configureFriendlyGrab(nativeAbility, false);
+        }
+        if (addonAbility != null && addonAbility != nativeAbility && (!matchPlayerOnly || player == null
+                || addonAbility.grabbedEntity != null && player.getUUID().equals(addonAbility.grabbedEntity.getUUID()))) {
+            if (addonAbility.grabbedEntity != null) addonAbility.releaseEntity(false);
+            ChangedAddonCompat.configureFriendlyGrab(addonAbility, false);
+        }
+        carrier.noPhysics = false;
+        carrier.setInvisible(false);
+        carrier.setTarget(null);
+        carrier.setAggressive(false);
+        carrier.getNavigation().stop();
+        if (player != null) {
+            SocialAudienceGoal.end(carrier, player);
+            ChangedAddonCompat.syncFriendlySuitControl(carrier, player, false);
+            GrabEntityPacket release = new GrabEntityPacket(carrier, player, GrabType.RELEASE);
+            Changed.PACKET_HANDLER.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> carrier), release);
+            Changed.PACKET_HANDLER.send(PacketDistributor.PLAYER.with(() -> player), release);
+        }
+    }
+
     private static boolean releaseHold(@Nullable GrabEntityAbilityInstance ability,
             ServerPlayer player) {
         if (ability == null || ability.grabbedEntity == null
@@ -1331,22 +1361,17 @@ public final class TakeoverService {
             }
             ExoskeletonTakeoverAdapter.syncEquipment(player);
         } else if (carrier != null) {
-            GrabEntityAbilityInstance ability = BondedSuitService.ability(carrier);
             e.recoveryPermit = true;
             carrier.getPersistentData().putBoolean(RELEASE, true);
             try {
                 // Player cloning replaces the ServerPlayer instance while preserving
                 // its UUID. Release whichever stale entity reference Changed retained
                 // for this session carrier, then restore the current player below.
-                if (ability != null && ability.grabbedEntity != null) ability.releaseEntity(false);
+                releaseCarrierHolds(carrier, player, false);
             } finally {
                 carrier.getPersistentData().remove(RELEASE);
                 e.recoveryPermit = false;
             }
-            ChangedAddonCompat.configureFriendlyGrab(ability, false);
-            ChangedAddonCompat.syncFriendlySuitControl(carrier, player, false);
-            Changed.PACKET_HANDLER.send(PacketDistributor.TRACKING_ENTITY.with(() -> carrier),
-                    new GrabEntityPacket(carrier, player, GrabType.RELEASE));
             // A successful QTE breaks the hold where it happens. Native release
             // has already selected the immediate separation position, so do not
             // reroute the player through the normal safe-location search.
@@ -1482,6 +1507,10 @@ public final class TakeoverService {
 
     private static void finishFatalTakeover(Entry e, ServerPlayer player,
             ChangedEntity carrier, long tick) {
+        if (carrier != null) {
+            carrier.noPhysics = false;
+            carrier.setInvisible(false);
+        }
         player.noPhysics = false;
         if (player instanceof LivingEntityDataExtension extension) extension.setGrabbedBy(null);
         e.session.finish(tick);
@@ -1902,11 +1931,13 @@ public final class TakeoverService {
         ChangedEntity carrier = carrier(player.server, e);
         if (event.isWasDeath()) {
             if (carrier != null) {
+                e.recoveryPermit = true;
                 carrier.getPersistentData().putBoolean(RELEASE, true);
                 try {
-                    releaseHold(BondedSuitService.ability(carrier), player);
+                    releaseCarrierHolds(carrier, player, false);
                 } finally {
                     carrier.getPersistentData().remove(RELEASE);
+                    e.recoveryPermit = false;
                 }
             }
             if (player instanceof LivingEntityDataExtension extension) extension.setGrabbedBy(null);
@@ -1974,10 +2005,9 @@ public final class TakeoverService {
         // A carrier can load before its former player after a clean process restart.
         // Such a session is deliberately recovered rather than resumed, so discard
         // the stale native grab reference instead of letting it survive indefinitely.
-        GrabEntityAbilityInstance ability = BondedSuitService.ability(carrier);
         carrier.getPersistentData().putBoolean(RELEASE, true);
         try {
-            if (ability != null && ability.grabbedEntity != null) ability.releaseEntity(false);
+            releaseCarrierHolds(carrier, null, false);
         } finally {
             carrier.getPersistentData().remove(RELEASE);
             carrier.getPersistentData().remove(CLIENT);
@@ -1998,21 +2028,14 @@ public final class TakeoverService {
     private static void interruptForExternalTransfur(ServerPlayer player, Entry entry) {
         ChangedEntity oldCarrier = carrier(player.server, entry);
         if (oldCarrier != null) {
-            GrabEntityAbilityInstance ability = BondedSuitService.ability(oldCarrier);
             entry.recoveryPermit = true;
             oldCarrier.getPersistentData().putBoolean(RELEASE, true);
             try {
-                if (ability != null && ability.grabbedEntity != null
-                        && player.getUUID().equals(ability.grabbedEntity.getUUID()))
-                    ability.releaseEntity(false);
+                releaseCarrierHolds(oldCarrier, player, true);
             } finally {
                 oldCarrier.getPersistentData().remove(RELEASE);
                 entry.recoveryPermit = false;
             }
-            ChangedAddonCompat.configureFriendlyGrab(ability, false);
-            ChangedAddonCompat.syncFriendlySuitControl(oldCarrier, player, false);
-            Changed.PACKET_HANDLER.send(PacketDistributor.TRACKING_ENTITY.with(() -> oldCarrier),
-                    new GrabEntityPacket(oldCarrier, player, GrabType.RELEASE));
         }
         // The carrier may already have left the loaded world. Only clear this session's
         // old hold; a newer creature's capture must retain its own grab reference.

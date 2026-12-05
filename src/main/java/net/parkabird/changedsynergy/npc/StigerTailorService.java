@@ -9,6 +9,7 @@ import net.ltxprogrammer.changed.Changed;
 import net.ltxprogrammer.changed.ability.GrabEntityAbility;
 import net.ltxprogrammer.changed.ability.GrabEntityAbilityInstance;
 import net.ltxprogrammer.changed.ability.IAbstractChangedEntity;
+import net.ltxprogrammer.changed.data.AccessorySlots;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
 import net.ltxprogrammer.changed.entity.LivingEntityDataExtension;
 import net.ltxprogrammer.changed.entity.TransfurCause;
@@ -31,6 +32,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.stats.Stats;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
@@ -150,22 +152,22 @@ public final class StigerTailorService {
     }
 
     public static final List<OrderDef> ORDERS = List.of(
-            // Route A: replace lost everyday / facility clothing (Changed items)
-            new OrderDef("lab_coat", "A", "changed:lab_coat", "minecraft:string", 6, 4),
-            new OrderDef("black_tshirt", "A", "changed:black_tshirt", "minecraft:string", 4, 3),
-            new OrderDef("white_tshirt", "A", "changed:white_tshirt", "minecraft:string", 4, 3),
-            new OrderDef("black_pants", "A", "changed:black_pants", "minecraft:string", 5, 3),
-            new OrderDef("navy_pants", "A", "changed:navy_pants", "minecraft:string", 5, 3),
-            new OrderDef("tsc_vest", "A", "changed:tsc_vest", "minecraft:leather", 4, 6),
-            new OrderDef("red_neck_tie", "A", "changed:red_neck_tie", "minecraft:string", 2, 2),
-            // Route B: weave new custom fashion (Synergy outfits)
-            new OrderDef("forest_canopy_outfit", "B", "changed_synergy:forest_canopy_outfit", "minecraft:string", 8, 10),
-            new OrderDef("desert_nomad_outfit", "B", "changed_synergy:desert_nomad_outfit", "minecraft:white_wool", 6, 10),
-            new OrderDef("hyena_trailcloth_outfit", "B", "changed_synergy:hyena_trailcloth_outfit", "minecraft:leather", 6, 10),
-            new OrderDef("cave_miner_outfit", "B", "changed_synergy:cave_miner_outfit", "minecraft:iron_ingot", 4, 12),
-            new OrderDef("field_coat", "B", "changed_synergy:field_coat", "minecraft:leather", 6, 12),
-            new OrderDef("burrow_shawl", "B", "changed_synergy:burrow_shawl", "minecraft:white_wool", 6, 8),
-            new OrderDef("eagle_owl_aviator_outfit", "B", "changed_synergy:eagle_owl_aviator_outfit", "minecraft:leather", 6, 14)
+            // Route A: replace previously earned community / unique fashion (Synergy outfits)
+            new OrderDef("forest_canopy_outfit", "A", "changed_synergy:forest_canopy_outfit", "minecraft:string", 8, 10),
+            new OrderDef("desert_nomad_outfit", "A", "changed_synergy:desert_nomad_outfit", "minecraft:white_wool", 6, 10),
+            new OrderDef("hyena_trailcloth_outfit", "A", "changed_synergy:hyena_trailcloth_outfit", "minecraft:leather", 6, 10),
+            new OrderDef("cave_miner_outfit", "A", "changed_synergy:cave_miner_outfit", "minecraft:iron_ingot", 4, 12),
+            new OrderDef("field_coat", "A", "changed_synergy:field_coat", "minecraft:leather", 6, 12),
+            new OrderDef("burrow_shawl", "A", "changed_synergy:burrow_shawl", "minecraft:white_wool", 6, 8),
+            new OrderDef("eagle_owl_aviator_outfit", "A", "changed_synergy:eagle_owl_aviator_outfit", "minecraft:leather", 6, 14),
+            // Route B: weave non-unique everyday / facility clothing (Changed items)
+            new OrderDef("lab_coat", "B", "changed:lab_coat", "minecraft:string", 6, 4),
+            new OrderDef("black_tshirt", "B", "changed:black_tshirt", "minecraft:string", 4, 3),
+            new OrderDef("white_tshirt", "B", "changed:white_tshirt", "minecraft:string", 4, 3),
+            new OrderDef("black_pants", "B", "changed:black_pants", "minecraft:string", 5, 3),
+            new OrderDef("navy_pants", "B", "changed:navy_pants", "minecraft:string", 5, 3),
+            new OrderDef("tsc_vest", "B", "changed:tsc_vest", "minecraft:leather", 4, 6),
+            new OrderDef("red_neck_tie", "B", "changed:red_neck_tie", "minecraft:string", 2, 2)
     );
 
     private static final Map<String, OrderDef> ORDERS_BY_ID = new HashMap<>();
@@ -356,11 +358,66 @@ public final class StigerTailorService {
         return def != null && hasOrderMaterials(player.getInventory(), def);
     }
 
-    public static void selectOrder(ChangedEntity npc, ServerPlayer player, String orderId) {
-        if (order(orderId) == null) {
-            return;
+    public static boolean hasEarnedOutfit(ServerPlayer player, String orderId) {
+        OrderDef def = order(orderId);
+        if (player == null || def == null) {
+            return false;
+        }
+        if (!"A".equals(def.route())) {
+            return true;
+        }
+        String itemId = def.resultItemId();
+        CompoundTag membership = CampMembershipService.membership(player);
+        if (membership.getCompound("EarnedOutfitItems").getBoolean(itemId)) {
+            return true;
+        }
+        CompoundTag claims = membership.getCompound("OutfitClaims");
+        if (player.server != null && !claims.isEmpty()) {
+            for (String homeKey : claims.getAllKeys()) {
+                if (!claims.getBoolean(homeKey)) {
+                    continue;
+                }
+                for (CompoundTag record : StoryNpcData.get(player.server).records.values()) {
+                    if (!homeKey.equals(record.getString("HomeKey"))) {
+                        continue;
+                    }
+                    NpcDefinitions.Profile profile = NpcDefinitions.get(record.getString("Profile"));
+                    if (profile != null && profile.equipment().contains(itemId)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        ResourceLocation parsed = ResourceLocation.tryParse(itemId);
+        if (parsed == null || !BuiltInRegistries.ITEM.containsKey(parsed)) {
+            return false;
+        }
+        Item item = BuiltInRegistries.ITEM.get(parsed);
+        return player.getStats().getValue(Stats.ITEM_PICKED_UP.get(item)) > 0
+                || player.getStats().getValue(Stats.ITEM_CRAFTED.get(item)) > 0
+                || countItem(player.getInventory(), item) > 0
+                || AccessorySlots.isWearing(player, s -> s.is(item));
+    }
+
+    public static boolean hasAnyEarnedOutfit(ServerPlayer player) {
+        if (player == null) {
+            return false;
+        }
+        for (OrderDef def : ORDERS) {
+            if ("A".equals(def.route()) && hasEarnedOutfit(player, def.id())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static boolean selectOrder(ChangedEntity npc, ServerPlayer player, String orderId) {
+        OrderDef def = order(orderId);
+        if (def == null || ("A".equals(def.route()) && !hasEarnedOutfit(player, orderId))) {
+            return false;
         }
         mutateProgress(npc, player, tag -> tag.putString("SelectedOrder", orderId));
+        return true;
     }
 
     public static boolean acceptSelectedOrder(ChangedEntity npc, ServerPlayer player) {
@@ -1040,9 +1097,19 @@ public final class StigerTailorService {
     }
 
     private static void releaseArmsGrab(ChangedEntity npc, ServerPlayer player, @Nullable GrabEntityAbilityInstance ability) {
+        GrabEntityAbilityInstance secondary = ChangedAddonCompat.grabAbility(npc);
+        boolean released = false;
         if (ability != null && ability.grabbedEntity == player) {
             ChangedAddonCompat.configureFriendlyGrab(ability, false);
             ability.releaseEntity(false);
+            released = true;
+        }
+        if (secondary != null && secondary != ability && secondary.grabbedEntity == player) {
+            ChangedAddonCompat.configureFriendlyGrab(secondary, false);
+            secondary.releaseEntity(false);
+            released = true;
+        }
+        if (released) {
             if (player instanceof LivingEntityDataExtension ext && ext.getGrabbedBy() == npc) {
                 ext.setGrabbedBy(null);
             }

@@ -83,10 +83,92 @@ class StigerTailorRulesTest {
 
     @Test
     void catalogContainsBothRoutes() {
-        assertNotNull(StigerTailorService.order("lab_coat"));
         assertNotNull(StigerTailorService.order("forest_canopy_outfit"));
-        assertEquals("A", StigerTailorService.order("lab_coat").route());
-        assertEquals("B", StigerTailorService.order("forest_canopy_outfit").route());
+        assertNotNull(StigerTailorService.order("lab_coat"));
+        assertEquals("A", StigerTailorService.order("forest_canopy_outfit").route());
+        assertEquals("B", StigerTailorService.order("lab_coat").route());
+    }
+
+    @Test
+    void stigerOrderTreesMatchFlippedRoutesAndTranslationKeys() throws Exception {
+        var json = com.google.gson.JsonParser.parseString(
+                java.nio.file.Files.readString(
+                        java.nio.file.Path.of("src/main/resources/data/changed_synergy/story_npcs/stiger_tailor.json"),
+                        java.nio.charset.StandardCharsets.UTF_8));
+        var diagnostics = new java.util.ArrayList<DatapackStoryDiagnostics.Entry>();
+        var parsed = NpcDefinitions.parseAll(
+                java.util.Map.of(net.minecraft.resources.ResourceLocation.parse("changed_synergy:stiger_tailor"), json),
+                diagnostics);
+        assertEquals(java.util.List.of(), diagnostics);
+        NpcDefinitions.Profile profile = parsed.get(StigerTailorService.PROFILE_ID);
+        assertNotNull(profile);
+
+        NpcDefinitions.Node replaceNode = profile.nodes().get("order_a");
+        NpcDefinitions.Node weaveNode = profile.nodes().get("order_b");
+        assertNotNull(replaceNode);
+        assertNotNull(weaveNode);
+        assertEquals("stiger_has_earned_outfits", replaceNode.lines().get(0).condition());
+        assertEquals("stiger_no_earned_outfits", replaceNode.lines().get(1).condition());
+
+        var replaceChoices = replaceNode.choices().stream()
+                .filter(c -> c.id().startsWith("order_"))
+                .toList();
+        var weaveChoices = weaveNode.choices().stream()
+                .filter(c -> c.id().startsWith("order_"))
+                .toList();
+        assertEquals(7, replaceChoices.size());
+        assertEquals(7, weaveChoices.size());
+        for (var choice : replaceChoices) {
+            String orderId = choice.id().substring("order_".length());
+            assertEquals("A", StigerTailorService.order(orderId).route());
+            assertEquals("stiger_earned:" + orderId, choice.condition());
+        }
+        for (var choice : weaveChoices) {
+            String orderId = choice.id().substring("order_".length());
+            assertEquals("B", StigerTailorService.order(orderId).route());
+            assertEquals("always", choice.condition());
+        }
+
+        for (String locale : new String[]{"en_us.json", "zh_cn.json", "ru_ru.json"}) {
+            try (var stream = StigerTailorRulesTest.class.getResourceAsStream("/assets/changed_synergy/lang/" + locale)) {
+                assertNotNull(stream, "Missing lang resource: " + locale);
+                var dict = com.google.gson.JsonParser.parseReader(
+                        new java.io.InputStreamReader(stream, java.nio.charset.StandardCharsets.UTF_8))
+                        .getAsJsonObject();
+                for (String key : new String[]{
+                        "npc.changed_synergy.stiger_tailor.order_a.empty.0",
+                        "npc.changed_synergy.stiger_tailor.order_a.empty.1"}) {
+                    assertTrue(dict.has(key) && !dict.get(key).getAsString().isBlank(),
+                            "Missing key " + key + " in " + locale);
+                }
+                for (var choice : replaceChoices) {
+                    assertTrue(dict.has(choice.text()) && !dict.get(choice.text()).getAsString().isBlank(),
+                            "Missing key " + choice.text() + " in " + locale);
+                }
+                for (var choice : weaveChoices) {
+                    assertTrue(dict.has(choice.text()) && !dict.get(choice.text()).getAsString().isBlank(),
+                            "Missing key " + choice.text() + " in " + locale);
+                }
+            }
+        }
+    }
+
+    @Test
+    void spidtaurRecipeUsesGlowBerriesAndDiffersFromStiger() throws Exception {
+        var json = com.google.gson.JsonParser.parseString(
+                java.nio.file.Files.readString(
+                        java.nio.file.Path.of("src/main/resources/data/changed_synergy/recipes/form_latex_spidtaur.json"),
+                        java.nio.charset.StandardCharsets.UTF_8))
+                .getAsJsonObject();
+        var ingredients = new java.util.HashSet<String>();
+        json.getAsJsonArray("ingredients").forEach(e -> ingredients.add(e.getAsJsonObject().get("item").getAsString()));
+        assertTrue(ingredients.contains("minecraft:glow_berries"));
+        assertFalse(ingredients.equals(java.util.Set.of(
+                "changed:latex_base",
+                "changed:white_latex_goo",
+                "minecraft:spider_eye",
+                "minecraft:string",
+                "minecraft:cobweb")));
     }
 
     @Test

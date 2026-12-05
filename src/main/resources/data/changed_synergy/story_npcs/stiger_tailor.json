@@ -649,7 +649,7 @@
       "lines": [
         {
           "channel": "spoken",
-          "condition": "always",
+          "condition": "stiger_has_earned_outfits",
           "parts": [
             {
               "text": "npc.changed_synergy.stiger_tailor.order_a.0.0",
@@ -684,56 +684,78 @@
               "pause": 0
             }
           ]
+        },
+        {
+          "channel": "spoken",
+          "condition": "stiger_no_earned_outfits",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.stiger_tailor.order_a.empty.0",
+              "emotion": "curious",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 80
+            },
+            {
+              "text": "npc.changed_synergy.stiger_tailor.order_a.empty.1",
+              "emotion": "happy",
+              "effect": "wave",
+              "speed": 0.95,
+              "intensity": 0.6,
+              "pause": 0
+            }
+          ]
         }
       ],
       "choices": [
         {
-          "id": "order_lab_coat",
-          "text": "npc.changed_synergy.stiger_tailor.order_a.choice.order_lab_coat",
+          "id": "order_forest_canopy_outfit",
+          "text": "npc.changed_synergy.stiger_tailor.order_a.choice.order_forest_canopy_outfit",
           "next": "order_quote",
-          "condition": "always",
+          "condition": "stiger_earned:forest_canopy_outfit",
           "effect": "stiger_select_order"
         },
         {
-          "id": "order_black_tshirt",
-          "text": "npc.changed_synergy.stiger_tailor.order_a.choice.order_black_tshirt",
+          "id": "order_desert_nomad_outfit",
+          "text": "npc.changed_synergy.stiger_tailor.order_a.choice.order_desert_nomad_outfit",
           "next": "order_quote",
-          "condition": "always",
+          "condition": "stiger_earned:desert_nomad_outfit",
           "effect": "stiger_select_order"
         },
         {
-          "id": "order_white_tshirt",
-          "text": "npc.changed_synergy.stiger_tailor.order_a.choice.order_white_tshirt",
+          "id": "order_hyena_trailcloth_outfit",
+          "text": "npc.changed_synergy.stiger_tailor.order_a.choice.order_hyena_trailcloth_outfit",
           "next": "order_quote",
-          "condition": "always",
+          "condition": "stiger_earned:hyena_trailcloth_outfit",
           "effect": "stiger_select_order"
         },
         {
-          "id": "order_black_pants",
-          "text": "npc.changed_synergy.stiger_tailor.order_a.choice.order_black_pants",
+          "id": "order_cave_miner_outfit",
+          "text": "npc.changed_synergy.stiger_tailor.order_a.choice.order_cave_miner_outfit",
           "next": "order_quote",
-          "condition": "always",
+          "condition": "stiger_earned:cave_miner_outfit",
           "effect": "stiger_select_order"
         },
         {
-          "id": "order_navy_pants",
-          "text": "npc.changed_synergy.stiger_tailor.order_a.choice.order_navy_pants",
+          "id": "order_field_coat",
+          "text": "npc.changed_synergy.stiger_tailor.order_a.choice.order_field_coat",
           "next": "order_quote",
-          "condition": "always",
+          "condition": "stiger_earned:field_coat",
           "effect": "stiger_select_order"
         },
         {
-          "id": "order_tsc_vest",
-          "text": "npc.changed_synergy.stiger_tailor.order_a.choice.order_tsc_vest",
+          "id": "order_burrow_shawl",
+          "text": "npc.changed_synergy.stiger_tailor.order_a.choice.order_burrow_shawl",
           "next": "order_quote",
-          "condition": "always",
+          "condition": "stiger_earned:burrow_shawl",
           "effect": "stiger_select_order"
         },
         {
-          "id": "order_red_neck_tie",
-          "text": "npc.changed_synergy.stiger_tailor.order_a.choice.order_red_neck_tie",
+          "id": "order_eagle_owl_aviator_outfit",
+          "text": "npc.changed_synergy.stiger_tailor.order_a.choice.order_eagle_owl_aviator_outfit",
           "next": "order_quote",
-          "condition": "always",
+          "condition": "stiger_earned:eagle_owl_aviator_outfit",
           "effect": "stiger_select_order"
         },
         {
@@ -780,50 +802,50 @@
       ],
       "choices": [
         {
-          "id": "order_forest_canopy_outfit",
-          "text": "npc.changed_synergy.stiger_tailor.order_b.choice.order_forest_canopy_outfit",
+          "id": "order_lab_coat",
+          "text": "npc.changed_synergy.stiger_tailor.order_b.choice.order_lab_coat",
           "next": "order_quote",
           "condition": "always",
           "effect": "stiger_select_order"
         },
         {
-          "id": "order_desert_nomad_outfit",
-          "text": "npc.changed_synergy.stiger_tailor.order_b.choice.order_desert_nomad_outfit",
+          "id": "order_black_tshirt",
+          "text": "npc.changed_synergy.stiger_tailor.order_b.choice.order_black_tshirt",
           "next": "order_quote",
           "condition": "always",
           "effect": "stiger_select_order"
         },
         {
-          "id": "order_hyena_trailcloth_outfit",
-          "text": "npc.changed_synergy.stiger_tailor.order_b.choice.order_hyena_trailcloth_outfit",
+          "id": "order_white_tshirt",
+          "text": "npc.changed_synergy.stiger_tailor.order_b.choice.order_white_tshirt",
           "next": "order_quote",
           "condition": "always",
           "effect": "stiger_select_order"
         },
         {
-          "id": "order_cave_miner_outfit",
-          "text": "npc.changed_synergy.stiger_tailor.order_b.choice.order_cave_miner_outfit",
+          "id": "order_black_pants",
+          "text": "npc.changed_synergy.stiger_tailor.order_b.choice.order_black_pants",
           "next": "order_quote",
           "condition": "always",
           "effect": "stiger_select_order"
         },
         {
-          "id": "order_field_coat",
-          "text": "npc.changed_synergy.stiger_tailor.order_b.choice.order_field_coat",
+          "id": "order_navy_pants",
+          "text": "npc.changed_synergy.stiger_tailor.order_b.choice.order_navy_pants",
           "next": "order_quote",
           "condition": "always",
           "effect": "stiger_select_order"
         },
         {
-          "id": "order_burrow_shawl",
-          "text": "npc.changed_synergy.stiger_tailor.order_b.choice.order_burrow_shawl",
+          "id": "order_tsc_vest",
+          "text": "npc.changed_synergy.stiger_tailor.order_b.choice.order_tsc_vest",
           "next": "order_quote",
           "condition": "always",
           "effect": "stiger_select_order"
         },
         {
-          "id": "order_eagle_owl_aviator_outfit",
-          "text": "npc.changed_synergy.stiger_tailor.order_b.choice.order_eagle_owl_aviator_outfit",
+          "id": "order_red_neck_tie",
+          "text": "npc.changed_synergy.stiger_tailor.order_b.choice.order_red_neck_tie",
           "next": "order_quote",
           "condition": "always",
           "effect": "stiger_select_order"

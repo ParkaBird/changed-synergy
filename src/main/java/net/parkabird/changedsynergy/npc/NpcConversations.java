@@ -114,7 +114,8 @@ public final class NpcConversations {
                 case "camp_outfit" -> CampLifeService.claimOutfit(s.npc,player);
                 case "camp_transfer" -> !s.pendingMode.isEmpty()&&s.pendingHome.equals(CampMembershipService.membership(player).getString("HomeKey"))&&CampMembershipService.join(s.npc,player,s.pendingMode);
                 case "camp_cancel_transfer" -> {s.pendingMode="";s.pendingNext="";s.pendingHome="";yield true;}
-                case "stiger_select_order" -> {if(!selected.id().startsWith("order_"))yield false;StigerTailorService.selectOrder(s.npc,player,selected.id().substring("order_".length()));yield true;}
+                case "stiger_select_order" -> selected.id().startsWith("order_")
+                        && StigerTailorService.selectOrder(s.npc,player,selected.id().substring("order_".length()));
                 case "stiger_accept_order" -> StigerTailorService.acceptSelectedOrder(s.npc,player);
                 case "stiger_deliver_order" -> StigerTailorService.deliverActiveOrder(s.npc,player);
                 default -> applyCustomEffect(selected.effect(), s, player);
@@ -193,6 +194,8 @@ public final class NpcConversations {
             case "low_familiarity_not_hardcore" -> !StigerTailorService.isHighFamiliarity(s.npc,s.player)&&!StigerTailorService.isHardcore(s.player);
             case "stiger_has_order" -> StigerTailorService.hasActiveOrder(s.npc,s.player);
             case "stiger_can_deliver" -> StigerTailorService.canDeliverActiveOrder(s.npc,s.player);
+            case "stiger_has_earned_outfits" -> StigerTailorService.hasAnyEarnedOutfit(s.player);
+            case "stiger_no_earned_outfits" -> !StigerTailorService.hasAnyEarnedOutfit(s.player);
             default -> evaluateCustomCondition(condition, s);
         };
     }
@@ -222,6 +225,9 @@ public final class NpcConversations {
         if (condition.startsWith("has_item:")) {
             var spec = NpcDefinitions.parseItemAndCount(condition.substring(9), 2304);
             return spec != null && StoryQuestService.countItem(s.player, spec.itemId()) >= spec.count();
+        }
+        if (condition.startsWith("stiger_earned:")) {
+            return StigerTailorService.hasEarnedOutfit(s.player, condition.substring("stiger_earned:".length()));
         }
         return false;
     }

@@ -407,18 +407,25 @@ public abstract class GrabQteSyncMixin extends AbstractAbilityInstance
         changedSynergy$releasedSuitOwner = null;
         boolean harmless = changedSynergy$harmlessRelease;
         changedSynergy$harmlessRelease = false;
-        if (grabbedEntity == null && harmless) {
-            changedSynergy$friendlyPassenger = null;
-            changedSynergy$friendlyHoldTicks = 0;
-            if (entity.getEntity() instanceof ChangedEntity mob) {
+        if (grabbedEntity == null && entity.getEntity() instanceof ChangedEntity mob) {
+            if (!entity.getLevel().isClientSide() && releasedOwner != null) {
+                net.ltxprogrammer.changed.Changed.PACKET_HANDLER.send(
+                        PacketDistributor.TRACKING_ENTITY.with(() -> mob),
+                        new net.ltxprogrammer.changed.network.packet.GrabEntityPacket(mob, releasedOwner,
+                                net.ltxprogrammer.changed.network.packet.GrabEntityPacket.GrabType.RELEASE));
+                net.ltxprogrammer.changed.Changed.PACKET_HANDLER.send(
+                        PacketDistributor.PLAYER.with(() -> releasedOwner),
+                        new net.ltxprogrammer.changed.network.packet.GrabEntityPacket(mob, releasedOwner,
+                                net.ltxprogrammer.changed.network.packet.GrabEntityPacket.GrabType.RELEASE));
+            }
+            if (harmless) {
+                changedSynergy$friendlyPassenger = null;
+                changedSynergy$friendlyHoldTicks = 0;
                 if (releasedOwner != null) {
                     // Preserve friendly markers until native debuffs have been decided.
                     LatexSocialMemory.blockGrabAgainst(mob, releasedOwner, 60);
                     ChangedSynergyNetwork.CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> mob),
                             new net.parkabird.changedsynergy.network.FriendlySocialHugSyncPacket(mob.getId(), releasedOwner.getId(), false, 0));
-                    net.ltxprogrammer.changed.Changed.PACKET_HANDLER.send(PacketDistributor.TRACKING_ENTITY.with(() -> mob),
-                            new net.ltxprogrammer.changed.network.packet.GrabEntityPacket(mob, releasedOwner,
-                                    net.ltxprogrammer.changed.network.packet.GrabEntityPacket.GrabType.RELEASE));
                 }
                 LatexSocialMemory.endFriendlySocialHug(mob);
                 if (releasedOwner != null && SharedRestGoal.isCarryTarget(mob, releasedOwner)) SharedRestGoal.cancel(mob);

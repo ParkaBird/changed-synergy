@@ -68,7 +68,8 @@ public final class NpcDefinitions extends SimpleJsonResourceReloadListener {
             "human_join", "transformed_join", "hardcore", "not_hardcore",
             "high_familiarity", "low_familiarity",
             "high_familiarity_not_hardcore", "low_familiarity_not_hardcore",
-            "stiger_has_order", "stiger_can_deliver");
+            "stiger_has_order", "stiger_can_deliver",
+            "stiger_has_earned_outfits", "stiger_no_earned_outfits");
 
     private static final Set<String> EFFECTS = Set.of(
             "none", "close", "join", "reversible", "permanent", "leave", "reverse_rite",
@@ -439,6 +440,9 @@ public final class NpcDefinitions extends SimpleJsonResourceReloadListener {
         }
         if (c.startsWith("has_item:")) {
             return parseItemAndCount(c.substring(9), 2304) != null;
+        }
+        if (c.startsWith("stiger_earned:")) {
+            return StigerTailorService.order(c.substring("stiger_earned:".length())) != null;
         }
         return false;
     }

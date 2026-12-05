@@ -5,7 +5,9 @@ import net.ltxprogrammer.changed.Changed;
 import net.ltxprogrammer.changed.ability.GrabEntityAbility;
 import net.ltxprogrammer.changed.ability.GrabEntityAbilityInstance;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
+import net.ltxprogrammer.changed.entity.LivingEntityDataExtension;
 import net.ltxprogrammer.changed.network.packet.GrabEntityPacket;
+import net.ltxprogrammer.changed.network.packet.GrabEntityPacket.GrabType;
 import net.ltxprogrammer.changed.process.ProcessTransfur;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
@@ -16,6 +18,8 @@ import net.parkabird.changedsynergy.compat.ChangedAddonCompat;
 import net.parkabird.changedsynergy.compat.TrueTransfurCompat;
 import net.parkabird.changedsynergy.event.LatexSocialEvents;
 import net.parkabird.changedsynergy.init.ChangedSynergyGameRules;
+import net.parkabird.changedsynergy.network.ChangedSynergyNetwork;
+import net.parkabird.changedsynergy.network.RevivalGrabAbilityPacket;
 import net.parkabird.changedsynergy.origin.NativeOriginService;
 
 /** A bounded, consensually interruptible prank; friendship itself never becomes hostility. */
@@ -123,7 +127,7 @@ public final class PlayfulFriendTransfurGoal extends Goal {
 
     @Override public void start() {
         if (player == null || !beginAttempt(mob, player)) { player = null; return; }
-        ability = BondedSuitService.ability(mob);
+        ability = CreatureGrabService.ensureAbility(mob);
         grabbed = false;
         repath = 0;
     }
@@ -149,15 +153,18 @@ public final class PlayfulFriendTransfurGoal extends Goal {
         mob.getNavigation().stop();
         if (ability != null) {
             if (!grabbed) {
+                ChangedSynergyNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
+                        new RevivalGrabAbilityPacket(mob.getId()));
                 if (GrabEntityAbility.getGrabber(player) != null || !ability.grabEntity(player)) { stop(); return; }
                 grabbed = true;
-                Changed.PACKET_HANDLER.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> mob),
-                        new GrabEntityPacket(mob, player, GrabEntityPacket.GrabType.ARMS));
+                GrabEntityPacket grabPacket = new GrabEntityPacket(mob, player, GrabType.ARMS);
+                Changed.PACKET_HANDLER.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> mob), grabPacket);
+                Changed.PACKET_HANDLER.send(PacketDistributor.PLAYER.with(() -> player), grabPacket);
             }
-            // Addon's normal pulse owns its ability tick. Native NPCs need that tick here.
-            if (ChangedAddonCompat.grabAbility(mob) == null) {
+            // Addon's normal pulse owns its own instance tick. Native/fallback instances need it here.
+            if (ChangedAddonCompat.grabAbility(mob) != ability) {
                 ability.attackDown = true;
-                ability.tickIdle();
+                ((GrabAbilityTick) ability).changedSynergy$tickHoldIfNeeded();
             }
         } else if (--repath <= 0) {
             repath = 20;
@@ -177,8 +184,7 @@ public final class PlayfulFriendTransfurGoal extends Goal {
         CompoundTag next = data.getCompound("NextAttempts");
         next.putLong(player.getUUID().toString(), CreaturePersonality.now(mob) + 6000);
         data.put("NextAttempts", next);
-        var grab = BondedSuitService.ability(mob);
-        if (grab != null && grab.grabbedEntity == player && !grab.suited) grab.releaseEntity(false);
+        releaseGrab(mob, player, BondedSuitService.ability(mob));
         LatexSocialEvents.calmTowards(mob, player);
         LatexSocialMemory.blockGrabAgainst(mob, player, 6000);
     }
@@ -186,10 +192,35 @@ public final class PlayfulFriendTransfurGoal extends Goal {
     @Override public void stop() {
         if (player != null) {
             state(mob).remove("Until");
-            if (ability != null && ability.grabbedEntity == player && !ability.suited) ability.releaseEntity(false);
+            releaseGrab(mob, player, ability);
         }
         mob.getNavigation().stop();
         player = null;
         ability = null;
+    }
+
+    private static void releaseGrab(
+            ChangedEntity mob,
+            ServerPlayer player,
+            @javax.annotation.Nullable GrabEntityAbilityInstance ability) {
+        boolean released = false;
+        if (ability != null && ability.grabbedEntity == player && !ability.suited) {
+            ability.releaseEntity(false);
+            released = true;
+        }
+        GrabEntityAbilityInstance secondary = CreatureGrabService.ability(mob);
+        if (secondary != null && secondary != ability && secondary.grabbedEntity == player && !secondary.suited) {
+            secondary.releaseEntity(false);
+            released = true;
+        }
+        if (player instanceof LivingEntityDataExtension ext && ext.getGrabbedBy() == mob) {
+            ext.setGrabbedBy(null);
+            released = true;
+        }
+        if (released) {
+            GrabEntityPacket releasePacket = new GrabEntityPacket(mob, player, GrabType.RELEASE);
+            Changed.PACKET_HANDLER.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> mob), releasePacket);
+            Changed.PACKET_HANDLER.send(PacketDistributor.PLAYER.with(() -> player), releasePacket);
+        }
     }
 }

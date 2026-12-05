@@ -165,7 +165,7 @@ public final class NpcDialogue {
                 forcesEmoteTransition(cue));
         if (speaker.getType().is(SILENT_HUNTERS)
                 || !level.getGameRules().getBoolean(ChangedSynergyGameRules.NPC_DIALOGUE)
-                || net.parkabird.changedsynergy.npc.StoryNpcService.isNpc(speaker)) {
+                || net.parkabird.changedsynergy.npc.StoryNpcService.isNpc(speaker) && !isTakeoverCue(cue)) {
             return false;
         }
 
