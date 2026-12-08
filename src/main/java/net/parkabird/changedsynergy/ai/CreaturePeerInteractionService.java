@@ -369,12 +369,10 @@ public final class CreaturePeerInteractionService {
                     }
                     var hugPacket = new FriendlySocialHugSyncPacket(carrier.getId(), session.runner.getId(), true, 40);
                     ChangedSynergyNetwork.CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> carrier), hugPacket);
-                    var grabPacket = new GrabEntityPacket(carrier, session.runner, GrabType.ARMS);
-                    Changed.PACKET_HANDLER.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> carrier), grabPacket);
                     if (session.runner instanceof ServerPlayer sp) {
                         ChangedSynergyNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sp), hugPacket);
-                        Changed.PACKET_HANDLER.send(PacketDistributor.PLAYER.with(() -> sp), grabPacket);
                     }
+                    CreatureGrabService.sendGrabPacket(carrier, session.runner, GrabType.ARMS);
                     sync(session);
                     return;
                 }
@@ -403,7 +401,7 @@ public final class CreaturePeerInteractionService {
                 && runner.getBbHeight() >= carrier.getBbHeight() * 0.6F
                 && runner.getBbHeight() <= carrier.getBbHeight() * 1.5F
                 && GrabEntityAbility.getGrabberSafe(runner).isEmpty()
-                && (BondedSuitService.ability(carrier) == null || BondedSuitService.ability(carrier).grabbedEntity == null);
+                && !CreatureGrabService.isGrabberBusy(carrier);
     }
 
     private static void missed(Session session) {
@@ -756,16 +754,21 @@ public final class CreaturePeerInteractionService {
         boolean monsterWarning = interrupted && session.chase && session.npcs().stream().anyMatch(CreaturePeerInteractionService::monsterCombat);
         // Keep the safe-hold identity alive through every native release callback.
         if (session.hold != null) {
-            if (session.hold.grabbedEntity == session.runner) session.hold.releaseEntity(false);
-            ChangedAddonCompat.configureFriendlyGrab(session.hold, false);
+            boolean released = false;
+            if (session.holder != null) {
+                released = CreatureGrabService.releaseHold(session.holder, session.runner, session.hold, true, false);
+            } else {
+                if (session.hold.grabbedEntity == session.runner) session.hold.releaseEntity(false);
+                ChangedAddonCompat.configureFriendlyGrab(session.hold, false);
+            }
             if (session.holder != null) {
                 var stopHug = new FriendlySocialHugSyncPacket(session.holder.getId(), session.runner.getId(), false, 0);
                 ChangedSynergyNetwork.CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> session.holder), stopHug);
-                var releasePacket = new GrabEntityPacket(session.holder, session.runner, GrabType.RELEASE);
-                Changed.PACKET_HANDLER.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> session.holder), releasePacket);
                 if (session.runner instanceof ServerPlayer sp) {
                     ChangedSynergyNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sp), stopHug);
-                    Changed.PACKET_HANDLER.send(PacketDistributor.PLAYER.with(() -> sp), releasePacket);
+                }
+                if (!released) {
+                    CreatureGrabService.sendGrabPacket(session.holder, session.runner, GrabType.RELEASE);
                 }
             }
         }

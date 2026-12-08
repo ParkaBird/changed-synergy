@@ -1203,19 +1203,11 @@ public final class TakeoverService {
         for (ServerLevel level : player.server.getAllLevels()) {
             for (Entity entity : level.getAllEntities()) {
                 if (!(entity instanceof ChangedEntity other) || other == carrier) continue;
-                GrabEntityAbilityInstance nativeAbility = BondedSuitService.ability(other);
-                GrabEntityAbilityInstance addonAbility = ChangedAddonCompat.grabAbility(other);
-                boolean released = releaseHold(nativeAbility, player);
-                if (addonAbility != nativeAbility) released |= releaseHold(addonAbility, player);
-                if (released) {
+                if (CreatureGrabService.releaseHold(other, player, null, true, false)) {
                     LatexSocialMemory.endSecondaryGrab(other, player);
                     LatexSocialMemory.endFriendlySocialHug(other);
                     LatexSocialMemory.endOrganicEvacuation(other);
                     ChangedAddonCompat.syncFriendlySuitControl(other, player, false);
-                    Changed.PACKET_HANDLER.send(PacketDistributor.TRACKING_ENTITY.with(() -> other),
-                            new GrabEntityPacket(other, player, GrabType.RELEASE));
-                    Changed.PACKET_HANDLER.send(PacketDistributor.PLAYER.with(() -> player),
-                            new GrabEntityPacket(other, player, GrabType.RELEASE));
                     if (other.getTarget() != null
                             && player.getUUID().equals(other.getTarget().getUUID()))
                         other.setTarget(null);
@@ -1234,18 +1226,7 @@ public final class TakeoverService {
             ChangedEntity carrier,
             @Nullable ServerPlayer player,
             boolean matchPlayerOnly) {
-        GrabEntityAbilityInstance nativeAbility = BondedSuitService.ability(carrier);
-        GrabEntityAbilityInstance addonAbility = ChangedAddonCompat.grabAbility(carrier);
-        if (nativeAbility != null && (!matchPlayerOnly || player == null
-                || nativeAbility.grabbedEntity != null && player.getUUID().equals(nativeAbility.grabbedEntity.getUUID()))) {
-            if (nativeAbility.grabbedEntity != null) nativeAbility.releaseEntity(false);
-            ChangedAddonCompat.configureFriendlyGrab(nativeAbility, false);
-        }
-        if (addonAbility != null && addonAbility != nativeAbility && (!matchPlayerOnly || player == null
-                || addonAbility.grabbedEntity != null && player.getUUID().equals(addonAbility.grabbedEntity.getUUID()))) {
-            if (addonAbility.grabbedEntity != null) addonAbility.releaseEntity(false);
-            ChangedAddonCompat.configureFriendlyGrab(addonAbility, false);
-        }
+        boolean released = CreatureGrabService.releaseHold(carrier, player, null, matchPlayerOnly, false);
         carrier.noPhysics = false;
         carrier.setInvisible(false);
         carrier.setTarget(null);
@@ -1254,19 +1235,10 @@ public final class TakeoverService {
         if (player != null) {
             SocialAudienceGoal.end(carrier, player);
             ChangedAddonCompat.syncFriendlySuitControl(carrier, player, false);
-            GrabEntityPacket release = new GrabEntityPacket(carrier, player, GrabType.RELEASE);
-            Changed.PACKET_HANDLER.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> carrier), release);
-            Changed.PACKET_HANDLER.send(PacketDistributor.PLAYER.with(() -> player), release);
+            if (!released) {
+                CreatureGrabService.sendGrabPacket(carrier, player, GrabType.RELEASE);
+            }
         }
-    }
-
-    private static boolean releaseHold(@Nullable GrabEntityAbilityInstance ability,
-            ServerPlayer player) {
-        if (ability == null || ability.grabbedEntity == null
-                || !player.getUUID().equals(ability.grabbedEntity.getUUID())) return false;
-        ability.releaseEntity(false);
-        ChangedAddonCompat.configureFriendlyGrab(ability, false);
-        return true;
     }
 
     private static void tryRelease(Entry e, ServerPlayer player, @Nullable ChangedEntity carrier) {

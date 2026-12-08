@@ -408,13 +408,18 @@ public final class NativeOriginService {
     }
 
     public static void restore(ServerPlayer player) {
+        restoreInternal(player, false);
+    }
+
+    private static void restoreInternal(ServerPlayer player, boolean forceBirthForm) {
         Identity identity = identity(player);
         if (identity == null || !identity.state.equals("native") || !player.isAlive()
                 || TakeoverService.active(player) || TrueTransfurCompat.isRebirthing(player)
                 || TrueTransfurCompat.isInstinctControlled(player)) return;
-        ResourceLocation id = ResourceLocation.tryParse(identity.current.isEmpty() ? identity.form : identity.current);
+        ResourceLocation id = ResourceLocation.tryParse(
+                !forceBirthForm && !identity.current.isEmpty() ? identity.current : identity.form);
         TransfurVariant<?> form = id == null ? null : ChangedRegistry.TRANSFUR_VARIANT.get().getValue(id);
-        if (form == null) {
+        if (form == null && !forceBirthForm) {
             id = ResourceLocation.tryParse(identity.form);
             form = id == null ? null : ChangedRegistry.TRANSFUR_VARIANT.get().getValue(id);
         }
@@ -424,56 +429,46 @@ public final class NativeOriginService {
             }
             return;
         }
-        try {
-            if (apply(player, form)) MISSING_FORMS.remove(player.getUUID());
-            else fallbackHuman(player);
-        } catch (RuntimeException exception) {
-            ChangedSynergyMod.LOGGER.error(
-                    "Native origin form restore failed for {}", player.getUUID(), exception);
-            fallbackHuman(player);
-        }
-    }
-
-    private static void restoreBirthBodyOnRespawn(ServerPlayer player) {
-        Identity identity = identity(player);
-        if (identity == null || !identity.state.equals("native") || !player.isAlive()
-                || TakeoverService.active(player) || TrueTransfurCompat.isRebirthing(player)
-                || TrueTransfurCompat.isInstinctControlled(player)) return;
-        ResourceLocation id = ResourceLocation.tryParse(identity.form);
-        TransfurVariant<?> birthForm = id == null ? null : ChangedRegistry.TRANSFUR_VARIANT.get().getValue(id);
-        if (birthForm == null) {
-            if (MISSING_FORMS.add(player.getUUID())) {
-                player.sendSystemMessage(Component.translatable("origin.changed_synergy.form_missing"));
+        if (forceBirthForm) {
+            var current = ProcessTransfur.getPlayerTransfurVariant(player);
+            if (current != null && current.isTemporaryFromSuit()) return;
+            boolean alpha = current != null
+                    && net.parkabird.changedsynergy.compat.ChangedAddonCompat.isAlpha(current.getChangedEntity());
+            boolean wrongForm = current == null || current.getParent() != form;
+            if (alpha) net.parkabird.changedsynergy.compat.ChangedAddonCompat.clearAlpha(current.getChangedEntity());
+            String birthId = form.getFormId().toString();
+            if (!wrongForm && !alpha) {
+                if (!identity.current.equals(birthId)) {
+                    identity.current = birthId;
+                    NativeOriginData.get(player.server).setDirty();
+                }
+                return;
             }
-            return;
         }
-        var current = ProcessTransfur.getPlayerTransfurVariant(player);
-        if (current != null && current.isTemporaryFromSuit()) return;
-        boolean alpha = current != null && net.parkabird.changedsynergy.compat.ChangedAddonCompat.isAlpha(current.getChangedEntity());
-        boolean wrongForm = current == null || current.getParent() != birthForm;
-        if (alpha) net.parkabird.changedsynergy.compat.ChangedAddonCompat.clearAlpha(current.getChangedEntity());
-        String birthId = birthForm.getFormId().toString();
-        if (wrongForm || alpha) {
-            try {
-                if (apply(player, birthForm)) {
-                    MISSING_FORMS.remove(player.getUUID());
+        try {
+            if (apply(player, form)) {
+                MISSING_FORMS.remove(player.getUUID());
+                if (forceBirthForm) {
                     var restored = ProcessTransfur.getPlayerTransfurVariant(player);
                     if (restored != null) {
                         net.parkabird.changedsynergy.compat.ChangedAddonCompat.clearAlpha(restored.getChangedEntity());
                     }
+                    String birthId = form.getFormId().toString();
                     if (!identity.current.equals(birthId)) {
                         identity.current = birthId;
                         NativeOriginData.get(player.server).setDirty();
                     }
-                } else fallbackHuman(player);
-            } catch (RuntimeException exception) {
-                ChangedSynergyMod.LOGGER.error(
-                        "Native origin birth-form respawn restore failed for {}", player.getUUID(), exception);
+                }
+            } else {
                 fallbackHuman(player);
             }
-        } else if (!identity.current.equals(birthId)) {
-            identity.current = birthId;
-            NativeOriginData.get(player.server).setDirty();
+        } catch (RuntimeException exception) {
+            ChangedSynergyMod.LOGGER.error(
+                    forceBirthForm
+                            ? "Native origin birth-form respawn restore failed for {}"
+                            : "Native origin form restore failed for {}",
+                    player.getUUID(), exception);
+            fallbackHuman(player);
         }
     }
 
@@ -512,7 +507,8 @@ public final class NativeOriginService {
     }
     @SubscribeEvent(priority = EventPriority.LOWEST) public static void respawn(PlayerEvent.PlayerRespawnEvent event) {
         if (event.getEntity() instanceof ServerPlayer player && isNative(player) && enabled(player)) {
-            restoreBirthBodyOnRespawn(player);
+            if (!event.isEndConquered()) restoreInternal(player, true);
+            else if (ProcessTransfur.getPlayerTransfurVariant(player) == null) restore(player);
             if (player.getRespawnPosition() == null && player.level() == player.server.overworld()) {
                 Identity identity = identity(player);
                 var form = ProcessTransfur.getPlayerTransfurVariant(player);

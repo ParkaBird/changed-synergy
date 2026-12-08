@@ -1097,28 +1097,7 @@ public final class StigerTailorService {
     }
 
     private static void releaseArmsGrab(ChangedEntity npc, ServerPlayer player, @Nullable GrabEntityAbilityInstance ability) {
-        GrabEntityAbilityInstance secondary = ChangedAddonCompat.grabAbility(npc);
-        boolean released = false;
-        if (ability != null && ability.grabbedEntity == player) {
-            ChangedAddonCompat.configureFriendlyGrab(ability, false);
-            ability.releaseEntity(false);
-            released = true;
-        }
-        if (secondary != null && secondary != ability && secondary.grabbedEntity == player) {
-            ChangedAddonCompat.configureFriendlyGrab(secondary, false);
-            secondary.releaseEntity(false);
-            released = true;
-        }
-        if (released) {
-            if (player instanceof LivingEntityDataExtension ext && ext.getGrabbedBy() == npc) {
-                ext.setGrabbedBy(null);
-            }
-            GrabEntityPacket release = new GrabEntityPacket(npc, player, GrabType.RELEASE);
-            Changed.PACKET_HANDLER.send(
-                    PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> npc), release);
-            Changed.PACKET_HANDLER.send(
-                    PacketDistributor.PLAYER.with(() -> player), release);
-        }
+        CreatureGrabService.releaseHold(npc, player, ability, true, false);
     }
 
     private static void endFriendlyHugVisual(ChangedEntity npc, ServerPlayer player) {

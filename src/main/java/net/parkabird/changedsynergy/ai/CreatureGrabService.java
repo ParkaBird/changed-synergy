@@ -1,10 +1,12 @@
 package net.parkabird.changedsynergy.ai;
 
+import javax.annotation.Nullable;
 import net.ltxprogrammer.changed.Changed;
 import net.ltxprogrammer.changed.ability.GrabEntityAbility;
 import net.ltxprogrammer.changed.ability.GrabEntityAbilityInstance;
 import net.ltxprogrammer.changed.ability.IAbstractChangedEntity;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
+import net.ltxprogrammer.changed.entity.LivingEntityDataExtension;
 import net.ltxprogrammer.changed.init.ChangedAbilities;
 import net.ltxprogrammer.changed.init.ChangedSounds;
 import net.ltxprogrammer.changed.network.packet.GrabEntityPacket;
@@ -76,6 +78,58 @@ public final class CreatureGrabService {
                     new RevivalGrabAbilityPacket(creature.getId()));
         }
         return BondedSuitService.ability(creature);
+    }
+
+    public static void sendGrabPacket(ChangedEntity mob, LivingEntity target, GrabType type) {
+        GrabEntityPacket packet = new GrabEntityPacket(mob, target, type);
+        Changed.PACKET_HANDLER.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> mob), packet);
+        if (target instanceof ServerPlayer player) {
+            Changed.PACKET_HANDLER.send(PacketDistributor.PLAYER.with(() -> player), packet);
+        }
+    }
+
+    public static boolean releaseHold(
+            ChangedEntity mob,
+            @Nullable LivingEntity target,
+            @Nullable GrabEntityAbilityInstance knownAbility,
+            boolean matchTargetOnly,
+            boolean skipSuited) {
+        GrabEntityAbilityInstance[] candidates = {
+                knownAbility,
+                BondedSuitService.ability(mob),
+                ChangedAddonCompat.grabAbility(mob)
+        };
+        boolean released = false;
+        for (int i = 0; i < candidates.length; i++) {
+            GrabEntityAbilityInstance candidate = candidates[i];
+            if (candidate == null) continue;
+            boolean duplicate = false;
+            for (int j = 0; j < i; j++) {
+                if (candidates[j] == candidate) {
+                    duplicate = true;
+                    break;
+                }
+            }
+            if (duplicate) continue;
+            boolean matches = !matchTargetOnly || target == null
+                    || (candidate.grabbedEntity != null && target.getUUID().equals(candidate.grabbedEntity.getUUID()));
+            if (!matches || (skipSuited && candidate.suited)) continue;
+            if (candidate.grabbedEntity != null) {
+                candidate.releaseEntity(false);
+                released = true;
+            }
+            ChangedAddonCompat.configureFriendlyGrab(candidate, false);
+        }
+        if (target instanceof LivingEntityDataExtension ext
+                && ext.getGrabbedBy() != null
+                && ext.getGrabbedBy().getUUID().equals(mob.getUUID())) {
+            ext.setGrabbedBy(null);
+            released = true;
+        }
+        if (released && target != null) {
+            sendGrabPacket(mob, target, GrabType.RELEASE);
+        }
+        return released;
     }
 
     private static void cooldown(ChangedEntity creature, GrabEntityAbilityInstance ability, int ticks) {
