@@ -1,7 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "changed:gui/tamed_dl_interactions/favor_caving"
+    "layer0": "changed:gui/tamed_interactions/favor_caving"
   },
   "display": {
     "gui": {

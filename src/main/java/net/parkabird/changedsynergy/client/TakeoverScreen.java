@@ -152,11 +152,12 @@ public final class TakeoverScreen extends AbstractRadialScreen<TakeoverScreen.Ta
     public void renderSectionBackground(GuiGraphics graphics, int section, double x, double y,
             float partialTick, int mouseX, int mouseY, float red, float green, float blue) {
         boolean selected = getSectionAt(mouseX, mouseY).filter(i -> i == section).isPresent();
+        int tile = Math.floorMod(section, 8);
         ResourceLocation texture = Changed.modResource("textures/gui/radial/goo"
-                + (selected ? "_selected/" : "/") + section + ".png");
+                + (selected ? "_hovered.png" : ".png"));
         graphics.setColor(red, green, blue, RadialWheelAnimations.layerAlpha(this));
-        RadialWheelAnimations.drawFrame(this, graphics, texture, (int)x - 32 + leftPos, (int)y - 32 + topPos,
-                0.0F, 0.0F, 64, 64, 64, 64);
+        RadialWheelAnimations.drawFrame(this, graphics, texture, (int)x - 32 + leftPos - 8, (int)y - 32 + topPos - 8,
+                (tile % 4) * 80, (tile / 4) * 80, 80, 80, 320, 160);
         graphics.setColor(1, 1, 1, 1);
     }
 

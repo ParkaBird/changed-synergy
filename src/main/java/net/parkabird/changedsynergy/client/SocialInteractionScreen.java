@@ -40,7 +40,7 @@ public final class SocialInteractionScreen
             synergyIcon("social_gift", "orange_gray.png", 16),
             emote("social_play", "idea"),
             changedIcon("social_follow",
-                    "textures/gui/tamed_dl_interactions/cycle_follow.png", 16));
+                    "textures/gui/tamed_interactions/cycle_follow.png", 16));
     private static final Action VOLUNTARY_TRANSFUR = new Action(
             "social_voluntary_transfur",
             Changed.modResource(
@@ -63,7 +63,7 @@ public final class SocialInteractionScreen
             emote("social_talk", "pause"), emote("social_pat", "heart"),
             synergyIcon("social_gift", "orange_gray.png", 16),
             emote("social_play", "idea"),
-            changedIcon("social_follow", "textures/gui/tamed_dl_interactions/cycle_follow.png", 16));
+            changedIcon("social_follow", "textures/gui/tamed_interactions/cycle_follow.png", 16));
     private static final List<Action> NEGOTIATION_ACTIONS = List.of(
             emote("negotiation_reason", "pause"),
             emote("negotiation_empathy", "heart"),
@@ -139,7 +139,7 @@ public final class SocialInteractionScreen
             if (menu.getProgression().getBoolean("CanFriendlyTransfur")) entries.add(FRIENDLY_TRANSFUR);
             if (menu.getProgression().getBoolean("TokenReserved")) entries.add(WITHDRAW_TOKEN);
             if (menu.canFriendInventory()) entries.add(changedIcon("social_inventory",
-                    "textures/gui/tamed_dl_interactions/view_inventory.png", 16));
+                    "textures/gui/tamed_interactions/view_inventory.png", 16));
             if (menu.isNegotiationAvailable()) {
                 entries.add(NEGOTIATION_ENTRY);
             }
@@ -694,15 +694,16 @@ public final class SocialInteractionScreen
         boolean selected = RadialWheelAnimations.isSectionSelected(this, section, mouseX, mouseY);
         String style = menu.isOrganic() ? "organic" : "goo";
         // Changed provides eight radial backgrounds; later scrolling entries reuse them.
+        int tile = Math.floorMod(section, 8);
         ResourceLocation texture = Changed.modResource(
-                "textures/gui/radial/" + style
-                        + (selected ? "_selected/" : "/") + (section % 8) + ".png");
+                "textures/gui/radial/" + style + (selected ? "_hovered.png" : ".png"));
         boolean used = isUsedNegotiationSection(section + RadialWheelAnimations.viewOffset(this));
         graphics.setColor(red, green, blue,
                 RadialWheelAnimations.layerAlpha(this)
                         * (used ? 0.42F : 1.0F));
-        RadialWheelAnimations.drawFrame(this, graphics, texture, (int)x - 32 + leftPos, (int)y - 32 + topPos,
-                0.0F, 0.0F, 64, 64, 64, 64);
+        RadialWheelAnimations.drawFrame(this, graphics, texture,
+                (int)x - 32 + leftPos - 8, (int)y - 32 + topPos - 8,
+                (tile % 4) * 80, (tile / 4) * 80, 80, 80, 320, 160);
         graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 

@@ -42,15 +42,15 @@ public final class PlayerRelationshipScreen
                     ChangedSynergyMod.MOD_ID,
                     "textures/gui/radial/icons/campfire_gray.png"), 16),
             changedIcon("formation",
-                    "textures/gui/tamed_dl_interactions/cycle_follow.png", 16),
+                    "textures/gui/tamed_interactions/cycle_follow.png", 16),
             changedIcon("group_follow",
-                    "textures/gui/tamed_dl_interactions/cycle_target_type.png", 16),
+                    "textures/gui/tamed_interactions/cycle_target_type.png", 16),
             emote("activity", "idea"),
             emote("signal", "casual"),
             emote("help", "startled"),
             emote("mediate", "pause"),
             changedIcon("damage_filter",
-                    "textures/gui/tamed_dl_interactions/cycle_attack_condition.png", 16));
+                    "textures/gui/tamed_interactions/cycle_attack_condition.png", 16));
     private static final Action ABSORPTION_NEGOTIATION =
             emote("absorption_negotiation", "confused");
     private int selectedContact;
@@ -160,13 +160,14 @@ public final class PlayerRelationshipScreen
             float blue) {
         boolean selected = RadialWheelAnimations.isSectionSelected(this, section, mouseX, mouseY);
         String style = menu.usesOrganicStyle() ? "organic" : "goo";
+        int tile = Math.floorMod(section, 8);
         ResourceLocation texture = Changed.modResource(
-                "textures/gui/radial/" + style
-                        + (selected ? "_selected/" : "/") + section + ".png");
+                "textures/gui/radial/" + style + (selected ? "_hovered.png" : ".png"));
         graphics.setColor(red, green, blue,
                 RadialWheelAnimations.layerAlpha(this));
-        RadialWheelAnimations.drawFrame(this, graphics, texture, (int)x - 32 + leftPos, (int)y - 32 + topPos,
-                0.0F, 0.0F, 64, 64, 64, 64);
+        RadialWheelAnimations.drawFrame(this, graphics, texture,
+                (int)x - 32 + leftPos - 8, (int)y - 32 + topPos - 8,
+                (tile % 4) * 80, (tile / 4) * 80, 80, 80, 320, 160);
         graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 

@@ -12,7 +12,6 @@ import net.parkabird.changedsynergy.network.ChangedSynergyNetwork;
 import net.parkabird.changedsynergy.network.SilkMothWingFlapPacket;
 
 /** A four-armed moth with Changed's original moth behaviour. */
-@Mod.EventBusSubscriber(modid = ChangedSynergyMod.MOD_ID)
 public final class LatexSilkMoth extends LatexMoth {
     private long wingFlapStart = Long.MIN_VALUE;
 
@@ -42,17 +41,22 @@ public final class LatexSilkMoth extends LatexMoth {
                 : level().getGameTime() - wingFlapStart + partialTicks;
     }
 
-    @SubscribeEvent
-    public static void onExtraJump(LivingJumpEvent event) {
-        var actor=event.getEntity();if(actor.onGround())return;
-        var body=net.ltxprogrammer.changed.ability.IAbstractChangedEntity.forEitherSafe(actor)
-                .map(net.ltxprogrammer.changed.ability.IAbstractChangedEntity::getChangedEntity).orElse(null);
-        if(!(body instanceof LatexSilkMoth)&&!(body instanceof LatexEagleOwl))return;
-        if(body instanceof LatexSilkMoth moth)moth.flapWings();
-        if(body instanceof LatexEagleOwl owl)owl.flapWings();
-        if(!actor.level().isClientSide){
-            // Predict locally, then animate observers of either the player or an Instinct body.
-            ChangedSynergyNetwork.CHANNEL.send(PacketDistributor.TRACKING_ENTITY.with(()->actor),new SilkMothWingFlapPacket(actor.getId()));
+    @Mod.EventBusSubscriber(modid = ChangedSynergyMod.MOD_ID)
+    public static final class Events {
+        private Events() {}
+
+        @SubscribeEvent
+        public static void onExtraJump(LivingJumpEvent event) {
+            var actor=event.getEntity();if(actor.onGround())return;
+            var body=net.ltxprogrammer.changed.ability.IAbstractChangedEntity.forEitherSafe(actor)
+                    .map(net.ltxprogrammer.changed.ability.IAbstractChangedEntity::getChangedEntity).orElse(null);
+            if(!(body instanceof LatexSilkMoth)&&!(body instanceof LatexEagleOwl))return;
+            if(body instanceof LatexSilkMoth moth)moth.flapWings();
+            if(body instanceof LatexEagleOwl owl)owl.flapWings();
+            if(!actor.level().isClientSide){
+                // Predict locally, then animate observers of either the player or an Instinct body.
+                ChangedSynergyNetwork.CHANNEL.send(PacketDistributor.TRACKING_ENTITY.with(()->actor),new SilkMothWingFlapPacket(actor.getId()));
+            }
         }
     }
 }

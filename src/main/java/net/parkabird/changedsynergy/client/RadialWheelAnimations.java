@@ -92,22 +92,24 @@ public final class RadialWheelAnimations {
                 : 1.0F;
     }
 
-    /** Retain the native idle artwork, blending its highlight only while selected. */
+    /** Retain the native idle artwork, blending its highlight only while hovered. */
     public static void drawFrame(Object screen, net.minecraft.client.gui.GuiGraphics graphics,
             net.minecraft.resources.ResourceLocation texture, int x, int y, float u, float v,
             int width, int height, int textureWidth, int textureHeight) {
         String path = texture.getPath();
-        int slash = path.lastIndexOf('/');
         if (!(screen instanceof RadialWheelAnimationAccess access) || !path.startsWith("textures/gui/radial/")
-                || !path.endsWith(".png") || slash != path.length() - 6 || path.charAt(slash + 1) < '0' || path.charAt(slash + 1) > '7') {
+                || !path.endsWith(".png") || width != 80 || height != 80 || textureWidth != 320 || textureHeight != 160
+                || path.endsWith("_selected.png")) {
             graphics.blit(texture, x, y, u, v, width, height, textureWidth, textureHeight);
             return;
         }
-        float blend = access.changedSynergy$getFrameHighlight(path.charAt(slash + 1) - '0', path.contains("_selected/"));
-        String normalPath = path.replace("_selected/", "/");
+        boolean hovered = path.endsWith("_hovered.png");
+        String normalPath = hovered ? path.substring(0, path.length() - "_hovered.png".length()) + ".png" : path;
+        String hoveredPath = hovered ? path : path.substring(0, path.length() - ".png".length()) + "_hovered.png";
+        int section = Math.floorMod((Math.round(v) / 80) * 4 + (Math.round(u) / 80), 8);
+        float blend = access.changedSynergy$getFrameHighlight(section, hovered);
         var normal = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(texture.getNamespace(), normalPath);
-        var selected = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(texture.getNamespace(),
-                normalPath.substring(0, normalPath.lastIndexOf('/')) + "_selected/" + normalPath.substring(normalPath.lastIndexOf('/') + 1));
+        var selected = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(texture.getNamespace(), hoveredPath);
         float[] color = com.mojang.blaze3d.systems.RenderSystem.getShaderColor();
         float red = color[0], green = color[1], blue = color[2], alpha = color[3];
         float selectedAlpha = alpha * blend;

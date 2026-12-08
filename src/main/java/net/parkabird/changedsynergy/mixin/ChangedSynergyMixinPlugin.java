@@ -105,9 +105,10 @@ public final class ChangedSynergyMixinPlugin implements IMixinConfigPlugin {
             MethodNode wrapper = new MethodNode(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC,
                     "handlePlayerTick", tickDesc, null, null);
             LabelNode proceed = new LabelNode();
+            String hooksOwner = "net/parkabird/changedsynergy/event/WhiteLatexPillarContactHooks";
             wrapper.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
-            wrapper.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, node.name,
-                    "changedSynergy$shouldCancelWhiteLatexTick", eventDesc + "Z", true));
+            wrapper.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, hooksOwner,
+                    "shouldCancelWhiteLatexTick", eventDesc + "Z", false));
             wrapper.instructions.add(new JumpInsnNode(Opcodes.IFEQ, proceed));
             wrapper.instructions.add(new InsnNode(Opcodes.RETURN));
             wrapper.instructions.add(proceed);
@@ -116,8 +117,8 @@ public final class ChangedSynergyMixinPlugin implements IMixinConfigPlugin {
             wrapper.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, node.name,
                     "changedSynergy$originalHandlePlayerTick", tickDesc, true));
             wrapper.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
-            wrapper.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, node.name,
-                    "changedSynergy$afterWhiteLatexTick", tickDesc, true));
+            wrapper.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, hooksOwner,
+                    "afterWhiteLatexTick", tickDesc, false));
             wrapper.instructions.add(new InsnNode(Opcodes.RETURN));
             wrapper.maxStack = 1;
             wrapper.maxLocals = 1;

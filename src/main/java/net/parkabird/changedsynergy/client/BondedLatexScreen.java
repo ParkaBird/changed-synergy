@@ -24,8 +24,8 @@ import net.minecraft.world.entity.player.Inventory;
 
 /** Full Changed-style interaction wheel with contextual owner-suiting controls. */
 public final class BondedLatexScreen extends AbstractRadialScreen<BondedLatexMenu> {
-    private static final Component ACTIVE = Component.translatable("changed.tamed_dark_latex.active");
-    private static final Component INACTIVE = Component.translatable("changed.tamed_dark_latex.inactive");
+    private static final Component ACTIVE = Component.translatable("changed.tamed_entity.active");
+    private static final Component INACTIVE = Component.translatable("changed.tamed_entity.inactive");
     private final List<Interaction> interactions;
 
     public BondedLatexScreen(BondedLatexMenu menu, Inventory inventory, Component title) {
@@ -33,35 +33,35 @@ public final class BondedLatexScreen extends AbstractRadialScreen<BondedLatexMen
                 colors(menu.getPet()).foreground(), center(menu, inventory));
         List<Interaction> entries = new ArrayList<>(List.of(
                 interaction("view_inventory", () -> List.of(Component.translatable(
-                        "changed.tamed_dark_latex.title.view_inventory")), () -> false),
+                        "changed.tamed_entity.title.view_inventory")), () -> false),
                 interaction("cycle_follow", () -> List.of(
-                        Component.translatable("changed.tamed_dark_latex.title.cycle_follow"),
+                        Component.translatable("changed.tamed_entity.title.cycle_follow"),
                         Component.translatable(menu.isShoreWaiting()
                                 ? "menu.changed_synergy.bonded_latex.shore_wait"
                                 : menu.isFollowing()
-                                        ? "changed.tamed_dark_latex.follow"
-                                        : "changed.tamed_dark_latex.wander"),
+                                        ? "changed.tamed_entity.follow"
+                                        : "changed.tamed_entity.wander"),
                         Component.translatable(menu.isAquaticPet()
                                 ? "menu.changed_synergy.bonded_latex.shore_wait_hint"
                                 : "menu.changed_synergy.bonded_latex.follow_hint")), () -> false),
                 interaction("cycle_target_type", () -> List.of(
-                        Component.translatable("changed.tamed_dark_latex.title.cycle_target_type"),
+                        Component.translatable("changed.tamed_entity.title.cycle_target_type"),
                         Component.translatable(targetTypeKey(menu.getTargetType()))), () -> false),
                 interaction("cycle_attack_type", () -> List.of(
                         Component.translatable(menu.isOrganicPet()
                                 ? "menu.changed_synergy.bonded_latex.title.organic_rescue"
-                                : "changed.tamed_dark_latex.title.cycle_attack_type"),
+                                : "changed.tamed_entity.title.cycle_attack_type"),
                         Component.translatable(menu.isOrganicPet()
                                 ? organicRescueKey(menu.getAttackType())
                                 : attackTypeKey(menu.getAttackType()))), () -> false),
                 interaction("cycle_attack_condition", () -> List.of(
-                        Component.translatable("changed.tamed_dark_latex.title.cycle_attack_condition"),
+                        Component.translatable("changed.tamed_entity.title.cycle_attack_condition"),
                         Component.translatable(attackConditionKey(menu.getAttackCondition()))), () -> false),
                 interaction("favor_fishing", () -> List.of(
-                        Component.translatable("changed.tamed_dark_latex.title.favor_fishing"),
+                        Component.translatable("changed.tamed_entity.title.favor_fishing"),
                         menu.getFavor() == 1 ? ACTIVE : INACTIVE), () -> menu.getFavor() == 1),
                 interaction("favor_caving", () -> List.of(
-                        Component.translatable("changed.tamed_dark_latex.title.favor_caving"),
+                        Component.translatable("changed.tamed_entity.title.favor_caving"),
                         menu.getFavor() == 2 ? ACTIVE : INACTIVE), () -> menu.getFavor() == 2)));
         if (menu.isSuitOptionAvailable()) {
             ResourceLocation suitIcon = menu.isOrganicPet()
@@ -69,7 +69,7 @@ public final class BondedLatexScreen extends AbstractRadialScreen<BondedLatexMen
                             "textures/abilities/"
                                     + "switch_transfur_mode_replication.png")
                     : Changed.modResource(
-                            "textures/gui/tamed_dl_interactions/"
+                            "textures/gui/tamed_interactions/"
                                     + "favor_suit_owner.png");
             entries.add(interaction(
                     "favor_suit_owner",
@@ -111,7 +111,7 @@ public final class BondedLatexScreen extends AbstractRadialScreen<BondedLatexMen
             Supplier<Boolean> highlight) {
         return interaction(
                 command,
-                Changed.modResource("textures/gui/tamed_dl_interactions/" + command + ".png"),
+                Changed.modResource("textures/gui/tamed_interactions/" + command + ".png"),
                 tooltips,
                 highlight);
     }
@@ -154,7 +154,7 @@ public final class BondedLatexScreen extends AbstractRadialScreen<BondedLatexMen
     }
 
     private static String targetTypeKey(int ordinal) {
-        return "changed.tamed_dark_latex.targeting." + switch (Math.floorMod(ordinal, 3)) {
+        return "changed.tamed_entity.targeting." + switch (Math.floorMod(ordinal, 3)) {
             case 1 -> "monsters";
             case 2 -> "hostile_to_owner";
             default -> "transfurable_entities";
@@ -162,7 +162,7 @@ public final class BondedLatexScreen extends AbstractRadialScreen<BondedLatexMen
     }
 
     private static String attackTypeKey(int ordinal) {
-        return "changed.tamed_dark_latex.attacking."
+        return "changed.tamed_entity.attacking."
                 + (Math.floorMod(ordinal, 2) == 0 ? "always_kill" : "try_transfur");
     }
 
@@ -173,7 +173,7 @@ public final class BondedLatexScreen extends AbstractRadialScreen<BondedLatexMen
     }
 
     private static String attackConditionKey(int ordinal) {
-        return "changed.tamed_dark_latex.attack_condition." + switch (Math.floorMod(ordinal, 3)) {
+        return "changed.tamed_entity.attack_condition." + switch (Math.floorMod(ordinal, 3)) {
             case 1 -> "always";
             case 2 -> "owner_is_hostile";
             default -> "never";
@@ -230,21 +230,27 @@ public final class BondedLatexScreen extends AbstractRadialScreen<BondedLatexMen
             float red,
             float green,
             float blue) {
-        Optional<Integer> hovered = getSectionAt(mouseX, mouseY);
         boolean thisHovered = RadialWheelAnimations.isSectionSelected(this, section, mouseX, mouseY);
         int actionSection = section + RadialWheelAnimations.viewOffset(this);
         boolean active = actionSection >= 0 && actionSection < interactions.size()
                 && interactions.get(actionSection).highlight().get();
         String wheelStyle = menu.isOrganicPet() ? "organic" : "goo";
+        int tile = Math.floorMod(section, 8);
+        int u = (tile % 4) * 80;
+        int v = (tile / 4) * 80;
+        float layerAlpha = RadialWheelAnimations.layerAlpha(this);
         ResourceLocation texture = Changed.modResource(
-                "textures/gui/radial/" + wheelStyle
-                        + (thisHovered || hovered.isEmpty() && active ? "_selected/" : "/")
-                        + section + ".png");
-        graphics.setColor(
-                red, green, blue,
-                RadialWheelAnimations.layerAlpha(this));
-        RadialWheelAnimations.drawFrame(this, graphics, texture, (int)x - 32 + leftPos, (int)y - 32 + topPos,
-                0.0F, 0.0F, 64, 64, 64, 64);
+                "textures/gui/radial/" + wheelStyle + (thisHovered ? "_hovered.png" : ".png"));
+        graphics.setColor(red, green, blue, layerAlpha);
+        RadialWheelAnimations.drawFrame(this, graphics, texture,
+                (int)x - 32 + leftPos - 8, (int)y - 32 + topPos - 8,
+                u, v, 80, 80, 320, 160);
+        if (active) {
+            graphics.setColor(1.0F, 1.0F, 1.0F, layerAlpha);
+            graphics.blit(Changed.modResource("textures/gui/radial/" + wheelStyle + "_selected.png"),
+                    (int)x - 32 + leftPos - 8, (int)y - 32 + topPos - 8,
+                    u, v, 80, 80, 320, 160);
+        }
         graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 

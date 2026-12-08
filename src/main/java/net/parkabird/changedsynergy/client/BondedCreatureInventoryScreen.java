@@ -15,7 +15,7 @@ import net.minecraft.world.entity.player.Inventory;
 public final class BondedCreatureInventoryScreen
         extends AbstractContainerScreen<BondedCreatureInventoryMenu> {
     private static final ResourceLocation TEXTURE =
-            Changed.modResource("textures/gui/tamed_dl_inventory.png");
+            Changed.modResource("textures/gui/tamed_inventory.png");
     private static final ResourceLocation CURIOS_TEXTURE =
             ResourceLocation.fromNamespaceAndPath(
                     "curios", "textures/gui/inventory.png");

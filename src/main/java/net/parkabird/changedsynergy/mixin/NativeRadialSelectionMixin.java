@@ -17,7 +17,7 @@ public abstract class NativeRadialSelectionMixin {
         return screen.getSectionAt(x, y).map(index -> index - RadialWheelAnimations.viewOffset(screen));
     }
 
-    @ModifyArg(method = "getTextureForSection", at = @At(value = "INVOKE",
+    @ModifyArg(method = "renderSectionBackground", at = @At(value = "INVOKE",
             target = "Lnet/ltxprogrammer/changed/client/gui/VariantRadialScreen;isSelected(I)Z", remap = false), index = 0, remap = false)
     private int changedSynergy$selectedAction(int slot) {
         return slot + RadialWheelAnimations.viewOffset(this);
