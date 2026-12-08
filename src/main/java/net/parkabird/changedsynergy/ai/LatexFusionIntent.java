@@ -102,11 +102,11 @@ public final class LatexFusionIntent {
             ServerPlayer player) {
         if (!isCompatiblePair(source, player)
                 || !player.level().getGameRules().getBoolean(
-                        ChangedGameRules.RULE_NPC_WANT_FUSE_PLAYER)) {
+                        ChangedGameRules.RULE_NPC_WANT_FUSE_PLAYER.get())) {
             return false;
         }
         int maximumAge = player.level().getGameRules().getInt(
-                ChangedGameRules.RULE_FUSABILITY_DURATION_PLAYER);
+                ChangedGameRules.RULE_FUSABILITY_DURATION_PLAYER.get());
         return ProcessTransfur.getPlayerTransfurVariantSafe(player)
                 .map(instance -> instance.ageAsVariant <= maximumAge)
                 .orElse(false);

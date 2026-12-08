@@ -23,6 +23,7 @@ import net.parkabird.changedsynergy.entity.LatexSpidtaur;
 import net.parkabird.changedsynergy.entity.WhiteLatexWolfPartial;
 import net.ltxprogrammer.changed.entity.TransfurMode;
 import net.ltxprogrammer.changed.init.ChangedAbilities;
+import net.ltxprogrammer.changed.init.ChangedVariantFeatures;
 import net.minecraft.world.entity.monster.AbstractSkeleton;
 import net.minecraft.world.entity.monster.Creeper;
 
@@ -52,7 +53,9 @@ public final class ChangedSynergyTransfurVariants {
     public static final RegistryObject<TransfurVariant<LatexSwordfish>> LATEX_SWORDFISH =
             REGISTRY.register("form_latex_swordfish", () -> TransfurVariant.Builder
                     .<LatexSwordfish>of(ChangedSynergyEntities.LATEX_SWORDFISH)
-                    .gills().absorbing().addAbility(ChangedSynergyAbilities.SWORDFISH_RUSH).build());
+                    .gills()
+                    .addVariantFeature(ChangedVariantFeatures.BREATHE_ACCEPT_WATER, 1.0D)
+                    .absorbing().addAbility(ChangedSynergyAbilities.SWORDFISH_RUSH).build());
 
     public static final RegistryObject<TransfurVariant<LatexMuntjac>> LATEX_MUNTJAC =
             REGISTRY.register("form_latex_muntjac/male", () -> TransfurVariant.Builder
@@ -90,7 +93,8 @@ public final class ChangedSynergyTransfurVariants {
             REGISTRY.register("form_latex_spidtaur", () -> TransfurVariant.Builder
                     .<LatexSpidtaur>of(ChangedSynergyEntities.LATEX_SPIDTAUR)
                     .quadrupedal()
-                    .canClimb()
+                    .addAbility(ChangedAbilities.WALL_CLIMB)
+                    .addVariantFeature(ChangedVariantFeatures.CLIMB_COBWEB, 1.0D)
                     .extraHands()
                     .nightVision()
                     .addAbility(ChangedAbilities.CREATE_COBWEB)
@@ -132,13 +136,13 @@ public final class ChangedSynergyTransfurVariants {
     public static final RegistryObject<TransfurVariant<LatexGrayFox>> LATEX_GRAY_FOX =
             REGISTRY.register("form_latex_gray_fox/male", () -> TransfurVariant.Builder
                     .<LatexGrayFox>of(ChangedSynergyEntities.LATEX_GRAY_FOX)
-                    .canClimb()
+                    .addAbility(ChangedAbilities.WALL_CLIMB)
                     .build());
 
     public static final RegistryObject<TransfurVariant<LatexGrayFoxFemale>> LATEX_GRAY_FOX_FEMALE =
             REGISTRY.register("form_latex_gray_fox/female", () -> TransfurVariant.Builder
                     .<LatexGrayFoxFemale>of(ChangedSynergyEntities.LATEX_GRAY_FOX_FEMALE)
-                    .canClimb()
+                    .addAbility(ChangedAbilities.WALL_CLIMB)
                     .absorbing()
                     .build());
 

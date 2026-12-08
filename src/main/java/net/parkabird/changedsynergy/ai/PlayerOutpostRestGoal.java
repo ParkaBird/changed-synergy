@@ -5,7 +5,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
-import net.ltxprogrammer.changed.ability.GrabEntityAbility;
+import net.ltxprogrammer.changed.ability.active.GrabEntityAbility;
 import net.ltxprogrammer.changed.block.BarStool;
 import net.ltxprogrammer.changed.block.CardboardBoxTall;
 import net.ltxprogrammer.changed.block.OfficeChair;

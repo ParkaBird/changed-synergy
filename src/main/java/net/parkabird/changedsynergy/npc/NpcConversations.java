@@ -70,8 +70,8 @@ public final class NpcConversations {
                 &&!s.player.isSleeping()
                 &&!(s.player.getLastHurtByMob()!=null&&s.player.tickCount-s.player.getLastHurtByMobTimestamp()<100)
                 &&!(s.player.getLastHurtMob()!=null&&s.player.tickCount-s.player.getLastHurtMobTimestamp()<100)
-                &&net.ltxprogrammer.changed.ability.GrabEntityAbility.getGrabber(s.player)==null
-                &&net.ltxprogrammer.changed.ability.GrabEntityAbility.getGrabberSafe(s.npc).isEmpty()
+                &&net.ltxprogrammer.changed.ability.active.GrabEntityAbility.getGrabber(s.player)==null
+                &&net.ltxprogrammer.changed.ability.active.GrabEntityAbility.getGrabberSafe(s.npc).isEmpty()
                 &&!CreatureGrabService.isGrabberBusy(s.npc);
     }
     public static void action(ServerPlayer player,UUID nonce,int revision,String choice) {

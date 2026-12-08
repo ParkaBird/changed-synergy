@@ -2,7 +2,7 @@ package net.parkabird.changedsynergy.mixin;
 
 import net.parkabird.changedsynergy.ai.CreatureGrabService;
 
-import net.ltxprogrammer.changed.ability.GrabEntityAbility;
+import net.ltxprogrammer.changed.ability.active.GrabEntityAbility;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
 import net.minecraft.world.entity.player.Player;
 import net.parkabird.changedsynergy.ai.BondedSuitService;

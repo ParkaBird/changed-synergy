@@ -24,7 +24,7 @@ import net.minecraftforge.fml.common.Mod;
         value = Dist.CLIENT)
 public final class NativePetRadialClientEvents {
     private static final String CHANGED_SCREEN =
-            "net.ltxprogrammer.changed.client.gui.TamedDarkLatexScreen";
+            "net.ltxprogrammer.changed.client.gui.TamedEntityScreen";
     private static final String ADDON_SCREEN =
             "net.foxyas.changedaddon.client.gui.TamedLatexScreen";
 
@@ -85,7 +85,7 @@ public final class NativePetRadialClientEvents {
     }
 
     private static ChangedEntity petFromMenu(Object menu) {
-        for (String name : List.of("tamedDarkLatex", "tamedLatex")) {
+        for (String name : List.of("tamedEntity", "tamedDarkLatex", "tamedLatex")) {
             try {
                 Field field = findField(menu.getClass(), name);
                 Object value = field.get(menu);

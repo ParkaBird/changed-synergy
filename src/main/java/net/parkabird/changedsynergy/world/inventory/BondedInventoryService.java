@@ -69,9 +69,10 @@ public final class BondedInventoryService {
         if (pet.getPersistentData().contains("ChangedSynergyBondedInventory")) {
             creatureInventory = new BondedCreatureInventory(pet);
         } else if (pet instanceof AbstractDarkLatexEntity darkLatex) {
-            if (owned) {
-                darkLatex.setOwnerUUID(owner.getUUID());
-                darkLatex.setTame(true);
+            if (owned && (!darkLatex.isTame() || !owner.getUUID().equals(darkLatex.getOwnerUUID()))) {
+                boolean wasFollowing = LatexSocialMemory.isFollowingOwner(darkLatex);
+                darkLatex.tame(owner);
+                darkLatex.setFollowOwner(wasFollowing);
             }
             creatureInventory = darkLatex.getInventory();
         } else if (owned) {

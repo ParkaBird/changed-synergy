@@ -107,8 +107,8 @@ public final class NpcDispositionEvents {
             return;
         }
 
-        if (creature instanceof TamableLatexEntity tamable && tamable.isTame()) {
-            if (tamable.getOwner() == player) {
+        if (creature.isTame()) {
+            if (creature.getOwner() == player) {
                 maintainNativeCompanion(creature);
             }
             if (creature.getTarget() == player) {
@@ -305,7 +305,7 @@ public final class NpcDispositionEvents {
             return false;
         }
         if (LatexSocialMemory.shouldRemainNeutral(creature, player)
-                || creature instanceof TamableLatexEntity tamable && tamable.isTame()
+                || creature.isTame()
                 || LatexSocialMemory.isNeutralOrganicHumanContact(creature, player)) {
             return true;
         }

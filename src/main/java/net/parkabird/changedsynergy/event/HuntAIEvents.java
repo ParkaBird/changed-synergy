@@ -813,7 +813,7 @@ public final class HuntAIEvents {
                 && !mob.getType().is(HUNT_AI_EXCLUDED)
                 && LatexSocialMemory.petOwnerUuid(mob).isEmpty()
                 && !LatexSocialMemory.hasActiveBond(mob)
-                && !(mob instanceof TamableLatexEntity tamable && tamable.isTame());
+                && !mob.isTame();
     }
 
     private static boolean isOwnedBy(
@@ -821,9 +821,8 @@ public final class HuntAIEvents {
             ServerPlayer player) {
         return LatexSocialMemory.isBonded(mob, player)
                 || LatexSocialMemory.isPetOwner(mob, player)
-                || mob instanceof TamableLatexEntity tamable
-                        && tamable.isTame()
-                        && player.getUUID().equals(tamable.getOwnerUUID());
+                || mob.isTame()
+                        && player.getUUID().equals(mob.getOwnerUUID());
     }
 
     private static Component kinshipLabel(

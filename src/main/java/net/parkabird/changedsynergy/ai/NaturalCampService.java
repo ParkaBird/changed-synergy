@@ -192,7 +192,7 @@ public final class NaturalCampService {
                 &&(mob.getTarget()==null||!mob.getTarget().isAlive())
                 &&HypnosisQteService.getActiveVictim(mob)==null
                 &&!CreatureGrabService.isGrabberBusy(mob)&&!TakeoverService.carrying(mob)
-                &&net.ltxprogrammer.changed.ability.GrabEntityAbility.getGrabberSafe(mob).isEmpty();
+                &&net.ltxprogrammer.changed.ability.active.GrabEntityAbility.getGrabberSafe(mob).isEmpty();
     }
     public static void triggerMealCall(ChangedEntity mob,ChangedEntity leader,long until){
         if(mob==null||mob.level().isClientSide||!canJoinMealCall(mob))return;
@@ -276,7 +276,7 @@ public final class NaturalCampService {
                 && !net.parkabird.changedsynergy.npc.NpcConversations.holds(mob)
                 && CreaturePersonality.socialPartner(mob)==null && HypnosisQteService.getActiveVictim(mob)==null
                 && !CreatureGrabService.isGrabberBusy(mob) && !TakeoverService.carrying(mob)
-                && net.ltxprogrammer.changed.ability.GrabEntityAbility.getGrabberSafe(mob).isEmpty();
+                && net.ltxprogrammer.changed.ability.active.GrabEntityAbility.getGrabberSafe(mob).isEmpty();
     }
     public static Sites sites(ChangedEntity mob) {
         if (!(mob.level() instanceof ServerLevel level) || !restsHere(mob)

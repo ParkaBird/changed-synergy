@@ -464,9 +464,8 @@ public final class NpcDialogue {
                         speaker, listener)) {
             return true;
         }
-        return speaker instanceof TamableLatexEntity nativePet
-                && nativePet.isTame()
-                && listener.getUUID().equals(nativePet.getOwnerUUID());
+        return speaker.isTame()
+                && listener.getUUID().equals(speaker.getOwnerUUID());
     }
 
     private static long cooldownTicks() {

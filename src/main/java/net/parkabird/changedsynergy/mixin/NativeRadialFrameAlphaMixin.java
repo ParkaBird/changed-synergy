@@ -1,6 +1,6 @@
 package net.parkabird.changedsynergy.mixin;
 
-import net.ltxprogrammer.changed.client.gui.TamedDarkLatexScreen;
+import net.ltxprogrammer.changed.client.gui.TamedEntityScreen;
 import net.ltxprogrammer.changed.client.gui.VariantRadialScreen;
 import net.parkabird.changedsynergy.client.RadialWheelAnimations;
 import org.spongepowered.asm.mixin.Mixin;
@@ -11,10 +11,10 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 
 /** Lets native Changed wheel frames share Synergy's per-section fade. */
 @Mixin(
-        value = {VariantRadialScreen.class, TamedDarkLatexScreen.class},
+        value = {VariantRadialScreen.class, TamedEntityScreen.class},
         remap = false)
 public abstract class NativeRadialFrameAlphaMixin {
-    @Group(name = "frameHighlight", min = 1, max = 1)
+    @Group(name = "frameHighlight", min = 1)
     @Redirect(method = "renderSectionBackground", at = @At(value = "INVOKE", target =
             "Lnet/minecraft/client/gui/GuiGraphics;m_280163_(Lnet/minecraft/resources/ResourceLocation;IIFFIIII)V"), require = 0)
     private void changedSynergy$blendFrame(net.minecraft.client.gui.GuiGraphics graphics,
@@ -23,7 +23,7 @@ public abstract class NativeRadialFrameAlphaMixin {
         RadialWheelAnimations.drawFrame(this, graphics, texture, x, y, u, v, width, height, textureWidth, textureHeight);
     }
 
-    @Group(name = "frameHighlight", min = 1, max = 1)
+    @Group(name = "frameHighlight", min = 1)
     @Redirect(method = "renderSectionBackground", at = @At(value = "INVOKE", target =
             "Lnet/minecraft/client/gui/GuiGraphics;blit(Lnet/minecraft/resources/ResourceLocation;IIFFIIII)V"), require = 0)
     private void changedSynergy$blendFrameMojmap(net.minecraft.client.gui.GuiGraphics graphics,

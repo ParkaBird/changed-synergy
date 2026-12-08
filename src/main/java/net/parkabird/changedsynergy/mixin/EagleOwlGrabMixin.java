@@ -1,6 +1,6 @@
 package net.parkabird.changedsynergy.mixin;
 
-import net.ltxprogrammer.changed.ability.GrabEntityAbilityInstance;
+import net.ltxprogrammer.changed.ability.active.GrabEntityAbilityInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.parkabird.changedsynergy.ai.EagleOwlTraits;
 import org.spongepowered.asm.mixin.Mixin;

@@ -1,6 +1,6 @@
 package net.parkabird.changedsynergy.client;
 
-import net.ltxprogrammer.changed.ability.AbstractAbilityInstance.KeyReference;
+import net.ltxprogrammer.changed.ability.KeyReference;
 import net.minecraft.Util;
 import net.minecraft.util.Mth;
 import net.parkabird.changedsynergy.ChangedSynergyClientConfig;

@@ -2,6 +2,8 @@ package net.parkabird.changedsynergy.ai;
 
 import javax.annotation.Nullable;
 import net.ltxprogrammer.changed.ability.*;
+import net.ltxprogrammer.changed.ability.active.GrabEntityAbility;
+import net.ltxprogrammer.changed.ability.active.GrabEntityAbilityInstance;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
 import net.ltxprogrammer.changed.init.ChangedAbilities;
 import net.minecraft.world.entity.LivingEntity;

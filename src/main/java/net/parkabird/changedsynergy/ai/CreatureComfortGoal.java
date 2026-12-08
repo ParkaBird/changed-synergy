@@ -480,8 +480,7 @@ public final class CreatureComfortGoal extends Goal {
         if (CreaturePersonality.socialPartner(mob) != null) {
             return false;
         }
-        return !(mob instanceof TamableLatexEntity pet
-                && pet.isTame() && pet.isFollowingOwner());
+        return !(mob.isTame() && mob.isFollowingOwner());
     }
 
     private static boolean isOrangePile(BlockState state) {

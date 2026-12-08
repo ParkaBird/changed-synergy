@@ -31,7 +31,7 @@ public abstract class TransfurVariantInstanceInheritedEyesMixin
         changedSynergy$inheritedEyes = appearance == null ? null : appearance.copy();
     }
 
-    @Inject(method = "save", at = @At("RETURN"), require = 1)
+    @Inject(method = "saveGeneral", at = @At("RETURN"), require = 1)
     private void changedSynergy$saveInheritedEyes(
             CallbackInfoReturnable<CompoundTag> callback) {
         if (InheritedEyeAppearance.isValid(changedSynergy$inheritedEyes)) {

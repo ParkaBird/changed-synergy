@@ -2,11 +2,9 @@ package net.parkabird.changedsynergy.client;
 
 import net.ltxprogrammer.changed.Changed;
 import net.ltxprogrammer.changed.client.gui.ClipboardScreen;
-import net.ltxprogrammer.changed.client.gui.ComputerTextScreen;
 import net.ltxprogrammer.changed.client.gui.NoteScreen;
 import net.ltxprogrammer.changed.client.gui.TextMenuScreen;
 import net.ltxprogrammer.changed.world.inventory.ClipboardMenu;
-import net.ltxprogrammer.changed.world.inventory.ComputerMenu;
 import net.ltxprogrammer.changed.world.inventory.TextMenu;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -28,7 +26,6 @@ public class AdaptiveDocumentScreen<T extends TextMenu> extends TextMenuScreen<T
     private record Paper(int width, int height, int left, int top, int right, int bottom, String texture) {}
     private static final Paper NOTE = new Paper(87, 121, 5, 15, 5, 5, "note_container.png");
     private static final Paper CLIPBOARD = new Paper(111, 151, 15, 40, 15, 20, "clipboard_container.png");
-    private static final Paper DISC = new Paper(176, 166, 10, 22, 10, 10, "computer.png");
     private int sheetWidth, sheetHeight, textWidth, contentHeight, scroll;
     private int measuredWidth = -1, measuredHeight = -1;
     private String measuredText;
@@ -54,14 +51,15 @@ public class AdaptiveDocumentScreen<T extends TextMenu> extends TextMenuScreen<T
     public static void open(ScreenEvent.Opening event) {
         var previous = event.getNewScreen();
         // Leave other mods' custom readers alone.
-        if (previous != null && (previous.getClass() == NoteScreen.class || previous.getClass() == ClipboardScreen.class
-                || previous.getClass() == ComputerTextScreen.class) && Minecraft.getInstance().player != null) {
+        // Computer text editing moved to Changed 0.16's desktop application UI and is no longer a TextMenuScreen.
+        if (previous != null && (previous.getClass() == NoteScreen.class || previous.getClass() == ClipboardScreen.class)
+                && Minecraft.getInstance().player != null) {
             var reader = (TextMenuScreen<?>)previous;
             event.setNewScreen(new AdaptiveDocumentScreen<>(reader.getMenu(), Minecraft.getInstance().player, reader.getTitle()));
         }
     }
 
-    private Paper paper() { return menu instanceof ClipboardMenu ? CLIPBOARD : menu instanceof ComputerMenu ? DISC : NOTE; }
+    private Paper paper() { return menu instanceof ClipboardMenu ? CLIPBOARD : NOTE; }
     private NativeEditor nativeEditor() { return (NativeEditor)this; }
     @Override public int getBackgroundWidth() { return sheetWidth > 0 ? sheetWidth : paper().width(); }
     @Override public int getBackgroundHeight() { return sheetHeight > 0 ? sheetHeight : paper().height(); }
@@ -70,10 +68,9 @@ public class AdaptiveDocumentScreen<T extends TextMenu> extends TextMenuScreen<T
     @Override public int getTextAreaX() { return paper().left(); }
     @Override public int getTextAreaY() { return paper().top(); }
     @Override public ResourceLocation getBackground() { return Changed.modResource("textures/gui/" + paper().texture()); }
-    @Override public int getTextColor() { return menu instanceof ComputerMenu ? 0x00FF00 : 0x000000; }
+    @Override public int getTextColor() { return 0x000000; }
     @Override public Component getNoteTitle() {
-        return menu instanceof ClipboardMenu ? null : Component.translatable(menu instanceof ComputerMenu
-                ? "container.changed.computer_writing" : "container.changed.note");
+        return menu instanceof ClipboardMenu ? null : Component.translatable("container.changed.note");
     }
 
     @Override protected void init() {
@@ -124,8 +121,8 @@ public class AdaptiveDocumentScreen<T extends TextMenu> extends TextMenuScreen<T
             int x = leftPos + paper().left() + textWidth + 2, y = topPos + paper().top();
             int h = getTextAreaHeight(), thumb = Math.max(8, h * h / contentHeight);
             int top = y + (h - thumb) * scroll / maxScroll();
-            graphics.fill(x, y, x + 2, y + h, menu instanceof ComputerMenu ? 0xFF283028 : 0xFFD0CFCB);
-            graphics.fill(x, top, x + 2, top + thumb, menu instanceof ComputerMenu ? 0xFF79B179 : 0xFF77736A);
+            graphics.fill(x, y, x + 2, y + h, 0xFFD0CFCB);
+            graphics.fill(x, top, x + 2, top + thumb, 0xFF77736A);
         }
     }
 

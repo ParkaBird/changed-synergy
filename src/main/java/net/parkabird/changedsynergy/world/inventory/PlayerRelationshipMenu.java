@@ -703,10 +703,7 @@ public final class PlayerRelationshipMenu extends AbstractContainerMenu
         if (variant == null || variant.isTemporaryFromSuit()) {
             return false;
         }
-        long visibleAbilities = variant.abilityInstances.keySet().stream()
-                .filter(ability -> ability != ChangedAbilities.SELECT_HAIRSTYLE.get()
-                        || ability.canUse(IAbstractChangedEntity.forPlayer(player)))
-                .count();
+        long visibleAbilities = variant.abilityInstances.size();
         return visibleAbilities < 8L;
     }
 

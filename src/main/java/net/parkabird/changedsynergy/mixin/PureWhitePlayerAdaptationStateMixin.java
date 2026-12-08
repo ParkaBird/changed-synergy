@@ -27,7 +27,7 @@ public abstract class PureWhitePlayerAdaptationStateMixin
         changedSynergy$pureWhiteAdaptation = data.copy();
     }
 
-    @Inject(method = "save", at = @At("RETURN"))
+    @Inject(method = "saveGeneral", at = @At("RETURN"))
     private void changedSynergy$saveAdaptation(
             CallbackInfoReturnable<CompoundTag> callback) {
         if (!changedSynergy$pureWhiteAdaptation.isEmpty()) {

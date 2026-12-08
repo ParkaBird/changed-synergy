@@ -6,8 +6,8 @@ import java.util.Map;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.ltxprogrammer.changed.Changed;
-import net.ltxprogrammer.changed.ability.GrabEntityAbility;
-import net.ltxprogrammer.changed.ability.GrabEntityAbilityInstance;
+import net.ltxprogrammer.changed.ability.active.GrabEntityAbility;
+import net.ltxprogrammer.changed.ability.active.GrabEntityAbilityInstance;
 import net.ltxprogrammer.changed.ability.IAbstractChangedEntity;
 import net.ltxprogrammer.changed.data.AccessorySlots;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
@@ -929,7 +929,7 @@ public final class StigerTailorService {
                 TransfurVariant<?> variant = npc.getSelfVariant();
                 if (variant != null) {
                     TransfurContext ctx = TransfurContext.npcLatexHazard(npc, TransfurCause.GRAB_ABSORB);
-                    boolean animate = player.level().getGameRules().getBoolean(ChangedGameRules.RULE_DO_TRANSFUR_ANIMATION);
+                    boolean animate = player.level().getGameRules().getBoolean(ChangedGameRules.RULE_DO_TRANSFUR_ANIMATION.get());
                     float startProg = animate ? 0.0F : 1.0F;
                     TransfurVariantInstance<?> instance = ProcessTransfur.setPlayerTransfurVariant(
                             player, variant, ctx, startProg);
@@ -994,7 +994,7 @@ public final class StigerTailorService {
                 TransfurVariant<?> variant = npc.getSelfVariant();
                 if (variant != null && !ProcessTransfur.isPlayerTransfurred(player)) {
                     TransfurContext ctx = TransfurContext.npcLatexHazard(npc, TransfurCause.GRAB_REPLICATE);
-                    boolean animate = player.level().getGameRules().getBoolean(ChangedGameRules.RULE_DO_TRANSFUR_ANIMATION);
+                    boolean animate = player.level().getGameRules().getBoolean(ChangedGameRules.RULE_DO_TRANSFUR_ANIMATION.get());
                     float prog = animate ? 0.0F : 1.0F;
                     var instance = ProcessTransfur.setPlayerTransfurVariant(player, variant, ctx, prog);
                     if (instance != null) {

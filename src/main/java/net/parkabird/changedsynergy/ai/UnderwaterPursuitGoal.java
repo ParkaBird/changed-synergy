@@ -2,6 +2,8 @@ package net.parkabird.changedsynergy.ai;
 
 import java.util.EnumSet;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
+import net.ltxprogrammer.changed.entity.PoseExtension;
+import net.ltxprogrammer.changed.init.ChangedPoseExtensions;
 import net.parkabird.changedsynergy.event.HuntAIEvents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -20,7 +22,7 @@ public final class UnderwaterPursuitGoal extends Goal {
     private static final double MAX_SWIM_SPEED = 0.18D;
     private final ChangedEntity mob;
     private Pose previousPose;
-    private Pose previousOverridePose;
+    private PoseExtension previousPoseExtension;
 
     public UnderwaterPursuitGoal(ChangedEntity mob) {
         this.mob = mob;
@@ -42,7 +44,7 @@ public final class UnderwaterPursuitGoal extends Goal {
     @Override
     public void start() {
         previousPose = mob.getPose();
-        previousOverridePose = mob.overridePose;
+        previousPoseExtension = mob.getPoseExtension();
         applySwimmingPose();
     }
 
@@ -101,14 +103,14 @@ public final class UnderwaterPursuitGoal extends Goal {
     @Override
     public void stop() {
         mob.setSwimming(false);
-        if (mob.overridePose == Pose.SWIMMING) {
-            mob.overridePose = previousOverridePose;
+        if (mob.getPoseExtension() == ChangedPoseExtensions.DIVING.get()) {
+            mob.setPoseExtension(previousPoseExtension);
         }
         if (mob.getPose() == Pose.SWIMMING) {
             mob.setPose(previousPose != null ? previousPose : Pose.STANDING);
         }
         previousPose = null;
-        previousOverridePose = null;
+        previousPoseExtension = null;
     }
 
     @Override
@@ -117,7 +119,7 @@ public final class UnderwaterPursuitGoal extends Goal {
     }
 
     private void applySwimmingPose() {
-        mob.overridePose = Pose.SWIMMING;
+        mob.setPoseExtension(ChangedPoseExtensions.DIVING.get());
         mob.setPose(Pose.SWIMMING);
         mob.setSwimming(true);
     }

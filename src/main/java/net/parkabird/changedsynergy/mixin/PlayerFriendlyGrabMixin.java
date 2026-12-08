@@ -1,6 +1,6 @@
 package net.parkabird.changedsynergy.mixin;
 
-import net.ltxprogrammer.changed.ability.GrabEntityAbilityInstance;
+import net.ltxprogrammer.changed.ability.active.GrabEntityAbilityInstance;
 import net.ltxprogrammer.changed.entity.ai.LatexAssimilationDecision;
 import net.ltxprogrammer.changed.util.UniversalDist;
 import net.minecraft.nbt.CompoundTag;
@@ -119,7 +119,7 @@ public abstract class PlayerFriendlyGrabMixin implements PlayerHugAccess {
         PlayerHugService.linkEscapePlayer(grab);
     }
     @Redirect(method = "handleEscape", at = @At(value = "FIELD", opcode = Opcodes.GETFIELD,
-            target = "Lnet/ltxprogrammer/changed/ability/GrabEntityAbilityInstance;grabbedEntity:Lnet/minecraft/world/entity/LivingEntity;"))
+            target = "Lnet/ltxprogrammer/changed/ability/active/GrabEntityAbilityInstance;grabbedEntity:Lnet/minecraft/world/entity/LivingEntity;"))
     private LivingEntity changedSynergy$playerBodyEscape(GrabEntityAbilityInstance grab) {
         var owner = PlayerHugService.escapePlayer(grab);
         return changedSynergy$playerHug && owner != null ? owner : grab.grabbedEntity;
@@ -133,7 +133,7 @@ public abstract class PlayerFriendlyGrabMixin implements PlayerHugAccess {
     }
 
     @Redirect(method = "tickIdle", at = @At(value = "INVOKE",
-            target = "Lnet/ltxprogrammer/changed/ability/GrabEntityAbilityInstance;releaseEntity(Z)V"))
+            target = "Lnet/ltxprogrammer/changed/ability/active/GrabEntityAbilityInstance;releaseEntity(Z)V"))
     private void changedSynergy$serverOwnsNaturalRelease(GrabEntityAbilityInstance grab, boolean debuffs) {
         if (changedSynergy$playerHug && grab.entity.getLevel().isClientSide()
                 && debuffs && grab.grabStrength <= 0) return;

@@ -29,7 +29,7 @@ public final class CampApproachGoal extends Goal {
         var body=TrueTransfurCompat.interactionBody(candidate);
         return candidate.isAlive()&&!candidate.isSpectator()&&!candidate.isSleeping()&&candidate.containerMenu==candidate.inventoryMenu&&!NpcConversations.talking(candidate)&&!TakeoverService.active(candidate)
             &&body.level()==mob.level()&&mob.distanceToSqr(body)<=256&&NaturalCampService.activityBounds(mob).contains(body.position())&&mob.hasLineOfSight(body)
-            &&CampMembershipService.protectedMember(mob,candidate)&&net.ltxprogrammer.changed.ability.GrabEntityAbility.getGrabber(candidate)==null
+            &&CampMembershipService.protectedMember(mob,candidate)&&net.ltxprogrammer.changed.ability.active.GrabEntityAbility.getGrabber(candidate)==null
             &&(candidate.getLastHurtByMob()==null||candidate.tickCount-candidate.getLastHurtByMobTimestamp()>=100)
             &&(candidate.getLastHurtMob()==null||candidate.tickCount-candidate.getLastHurtMobTimestamp()>=100);
     }

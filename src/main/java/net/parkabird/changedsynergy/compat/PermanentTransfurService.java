@@ -102,7 +102,7 @@ public final class PermanentTransfurService {
                     ? TransfurContext.npcLatexHazard(source, cause)
                     : TransfurContext.hazard(cause);
             float progress = skipAnimation
-                    || !player.level().getGameRules().getBoolean(ChangedGameRules.RULE_DO_TRANSFUR_ANIMATION)
+                    || !player.level().getGameRules().getBoolean(ChangedGameRules.RULE_DO_TRANSFUR_ANIMATION.get())
                     ? 1.0F : 0.0F;
 
             playerCampData.remove("ReversibleForm");

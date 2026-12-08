@@ -3,10 +3,11 @@ package net.parkabird.changedsynergy.ai;
 import java.util.Comparator;
 import javax.annotation.Nullable;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
+import net.ltxprogrammer.changed.entity.ai.TamedEntityAttackType;
 import net.ltxprogrammer.changed.entity.beast.AbstractDarkLatexEntity;
-import net.ltxprogrammer.changed.entity.ai.DarkLatexFavor;
 import net.ltxprogrammer.changed.entity.latex.LatexType;
 import net.ltxprogrammer.changed.init.ChangedTags;
+import net.ltxprogrammer.changed.init.ChangedTamedEntityFavors;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -50,25 +51,24 @@ public final class BondedPetSettings {
     /** Stable Synergy target, attack, condition and favor values. */
     public static int[] stateFor(ChangedEntity pet) {
         if (pet instanceof AbstractDarkLatexEntity dark) {
+            var favor = dark.getCurrentFavor();
             return new int[]{
                     switch (dark.getTargetType()) {
                         case TRANSFURABLE_ENTITIES -> TARGET_TRANSFURABLE;
                         case MONSTERS -> TARGET_MONSTERS;
                         case HOSTILE_TO_OWNER -> TARGET_HOSTILE_TO_OWNER;
                     },
-                    dark.getAttackType() == net.ltxprogrammer.changed.entity.ai.DarkLatexAttackType.ALWAYS_KILL
+                    dark.getAttackType() == TamedEntityAttackType.ALWAYS_KILL
                             ? ATTACK_ALWAYS_KILL : ATTACK_TRY_TRANSFUR,
                     switch (dark.getAttackCondition()) {
                         case NEVER -> CONDITION_NEVER;
                         case ALWAYS -> CONDITION_ALWAYS;
                         case OWNER_IS_HOSTILE -> CONDITION_OWNER_HOSTILE;
                     },
-                    switch (dark.getCurrentFavor()) {
-                        case NONE -> FAVOR_NONE;
-                        case FISHING -> FAVOR_FISHING;
-                        case CAVING -> FAVOR_CAVING;
-                        case SUIT_OWNER -> FAVOR_SUIT_OWNER;
-                    }
+                    favor == ChangedTamedEntityFavors.FISHING.get() ? FAVOR_FISHING
+                            : favor == ChangedTamedEntityFavors.CAVING.get() ? FAVOR_CAVING
+                            : favor == ChangedTamedEntityFavors.SUIT_OWNER.get() ? FAVOR_SUIT_OWNER
+                            : FAVOR_NONE
             };
         }
         if (!usesFallbackBackend(pet)) {
@@ -127,8 +127,8 @@ public final class BondedPetSettings {
 
     public static void clearFavor(ChangedEntity pet) {
         if (pet instanceof AbstractDarkLatexEntity darkLatex) {
-            if (darkLatex.getCurrentFavor() == DarkLatexFavor.SUIT_OWNER) {
-                darkLatex.setFavor(DarkLatexFavor.NONE);
+            if (darkLatex.getCurrentFavor() == ChangedTamedEntityFavors.SUIT_OWNER.get()) {
+                darkLatex.setFavor(ChangedTamedEntityFavors.NONE.get());
             }
             return;
         }

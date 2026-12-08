@@ -33,7 +33,7 @@ public abstract class ForcedFatalTransfurMixin implements ForcedFatalTransfurAcc
         }
     }
 
-    @Inject(method = "save()Lnet/minecraft/nbt/CompoundTag;", at = @At("RETURN"), remap = false)
+    @Inject(method = "saveGeneral()Lnet/minecraft/nbt/CompoundTag;", at = @At("RETURN"), remap = false)
     private void changedSynergy$saveForcedFatal(CallbackInfoReturnable<CompoundTag> callback) {
         if (changedSynergy$forcedFatal && callback.getReturnValue() != null) {
             callback.getReturnValue().putBoolean("ChangedSynergyForcedFatal", true);

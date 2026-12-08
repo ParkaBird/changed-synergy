@@ -3,7 +3,7 @@ package net.parkabird.changedsynergy.entity;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
-import net.ltxprogrammer.changed.ability.GrabEntityAbility;
+import net.ltxprogrammer.changed.ability.active.GrabEntityAbility;
 import net.ltxprogrammer.changed.init.ChangedAbilities;
 import net.ltxprogrammer.changed.process.ProcessTransfur;
 import net.minecraft.advancements.CriteriaTriggers;

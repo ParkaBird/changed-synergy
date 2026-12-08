@@ -169,8 +169,7 @@ public final class CreatureMorphContinuity {
                 || data.contains(SOCIAL, Tag.TAG_COMPOUND)
                         && (!data.getCompound(SOCIAL).getCompound("BondedPlayers").isEmpty()
                                 || data.getCompound(SOCIAL).hasUUID("PetOwner"))
-                || creature instanceof TamableLatexEntity nativePet
-                        && nativePet.isTame();
+                || creature.isTame();
     }
 
     private static boolean hasStoredRelationship(CompoundTag data) {

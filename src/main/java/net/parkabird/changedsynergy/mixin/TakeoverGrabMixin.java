@@ -1,6 +1,6 @@
 package net.parkabird.changedsynergy.mixin;
 
-import net.ltxprogrammer.changed.ability.GrabEntityAbilityInstance;
+import net.ltxprogrammer.changed.ability.active.GrabEntityAbilityInstance;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
 import net.ltxprogrammer.changed.entity.ai.LatexAssimilationDecision;
 import net.minecraft.world.entity.LivingEntity;
@@ -121,8 +121,8 @@ public abstract class TakeoverGrabMixin implements net.parkabird.changedsynergy.
 
     @Inject(method = "tickIdle()V", at = {
             @At("HEAD"),
-            @At(value = "FIELD", target = "Lnet/ltxprogrammer/changed/ability/GrabEntityAbilityInstance;attackDown:Z", opcode = 180),
-            @At(value = "FIELD", target = "Lnet/ltxprogrammer/changed/ability/GrabEntityAbilityInstance;useDown:Z", opcode = 180)
+            @At(value = "FIELD", target = "Lnet/ltxprogrammer/changed/ability/active/GrabEntityAbilityInstance;attackDown:Z", opcode = 180),
+            @At(value = "FIELD", target = "Lnet/ltxprogrammer/changed/ability/active/GrabEntityAbilityInstance;useDown:Z", opcode = 180)
     }, require = 1)
     private void changedSynergy$clearNativeInputs(CallbackInfo callback) {
         if (changedSynergy$takeoverLocked() || changedSynergy$lockedStigerHold()) {
@@ -170,6 +170,13 @@ public abstract class TakeoverGrabMixin implements net.parkabird.changedsynergy.
         if ((changedSynergy$takeoverLocked() || changedSynergy$takeoverParticipant(replacement))
                 && !changedSynergy$serverRestoring()) {
             callback.cancel();
+        }
+    }
+
+    @Inject(method = "canSuit()Z", at = @At("HEAD"), cancellable = true, require = 1)
+    private void changedSynergy$allowTakeoverSuit(CallbackInfoReturnable<Boolean> callback) {
+        if (changedSynergy$takeoverLocked()) {
+            callback.setReturnValue(true);
         }
     }
 

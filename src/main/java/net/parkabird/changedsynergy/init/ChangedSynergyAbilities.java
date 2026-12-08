@@ -4,7 +4,7 @@ import java.util.Collection;
 import java.util.List;
 import net.ltxprogrammer.changed.ability.AbstractAbility;
 import net.ltxprogrammer.changed.ability.IAbstractChangedEntity;
-import net.ltxprogrammer.changed.ability.SimpleCreateItemAbility;
+import net.ltxprogrammer.changed.ability.active.SimpleCreateItemAbility;
 import net.ltxprogrammer.changed.init.ChangedRegistry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -28,7 +28,10 @@ public final class ChangedSynergyAbilities {
             REGISTRY.register("manul_crouch_rest", net.parkabird.changedsynergy.ability.ManulCrouchRestAbility::new);
 
     /** Share the existing flight ability and its tuning without requiring Addon Plus. */
-    public static AbstractAbility<?> wingFlap(){return ChangedRegistry.ABILITY.get().getValue(net.minecraft.resources.ResourceLocation.parse("changed_addon:wing_flap"));}
+    public static AbstractAbility<?> wingFlap(){
+        var addon = ChangedRegistry.ABILITY.get().getValue(net.minecraft.resources.ResourceLocation.parse("changed_addon:wing_flap"));
+        return addon != null ? addon : net.ltxprogrammer.changed.init.ChangedAbilities.WING_FLAP.get();
+    }
 
     @net.minecraftforge.eventbus.api.SubscribeEvent
     public static void removedAbilities(net.minecraftforge.registries.MissingMappingsEvent event){

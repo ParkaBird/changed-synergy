@@ -4,11 +4,12 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 import net.ltxprogrammer.changed.ability.AbstractAbility;
-import net.ltxprogrammer.changed.ability.AbstractAbilityInstance.KeyReference;
-import net.ltxprogrammer.changed.ability.GrabEntityAbilityInstance;
+import net.ltxprogrammer.changed.ability.KeyReference;
+import net.ltxprogrammer.changed.ability.active.GrabEntityAbilityInstance;
 import net.ltxprogrammer.changed.init.ChangedAbilities;
 import net.parkabird.changedsynergy.ChangedSynergyMod;
 import net.parkabird.changedsynergy.network.GrabQteSyncPacket;
+import net.parkabird.changedsynergy.util.KeyReferences;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -94,8 +95,7 @@ public final class GrabQteClientState {
     }
 
     private static KeyReference decodeKey(int ordinal) {
-        KeyReference[] values = KeyReference.values();
-        return ordinal >= 0 && ordinal < values.length ? values[ordinal] : null;
+        return KeyReferences.byOrdinal(ordinal);
     }
 
     private static long clientGameTime() {

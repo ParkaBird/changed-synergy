@@ -1,7 +1,7 @@
 package net.parkabird.changedsynergy.world.inventory;
 
 import javax.annotation.Nullable;
-import net.ltxprogrammer.changed.entity.ai.DarkLatexFavor;
+import net.ltxprogrammer.changed.init.ChangedTamedEntityFavors;
 import net.ltxprogrammer.changed.entity.beast.AbstractDarkLatexEntity;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
 import net.ltxprogrammer.changed.process.ProcessTransfur;
@@ -296,18 +296,22 @@ public final class BondedLatexMenu extends AbstractContainerMenu implements Upda
             }
             case "cycle_attack_type" -> {
                 darkLatex.setAttackType(darkLatex.getAttackType().cycle());
-                darkLatex.updateHeldItemChoice();
+                if (darkLatex.getInventory() != null) {
+                    darkLatex.updateHeldItemChoice(darkLatex.getInventory());
+                }
             }
             case "cycle_attack_condition" -> {
                 darkLatex.setAttackCondition(darkLatex.getAttackCondition().cycle());
                 darkLatex.setTarget(null);
             }
             case "favor_fishing" -> darkLatex.setFavor(
-                    darkLatex.getCurrentFavor() == DarkLatexFavor.FISHING
-                            ? DarkLatexFavor.NONE : DarkLatexFavor.FISHING);
+                    darkLatex.getCurrentFavor() == ChangedTamedEntityFavors.FISHING.get()
+                            ? ChangedTamedEntityFavors.NONE.get()
+                            : ChangedTamedEntityFavors.FISHING.get());
             case "favor_caving" -> darkLatex.setFavor(
-                    darkLatex.getCurrentFavor() == DarkLatexFavor.CAVING
-                            ? DarkLatexFavor.NONE : DarkLatexFavor.CAVING);
+                    darkLatex.getCurrentFavor() == ChangedTamedEntityFavors.CAVING.get()
+                            ? ChangedTamedEntityFavors.NONE.get()
+                            : ChangedTamedEntityFavors.CAVING.get());
             default -> {
                 return false;
             }

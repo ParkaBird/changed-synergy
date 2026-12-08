@@ -829,11 +829,10 @@ public final class CreaturePersonality {
         if (!(mob.level() instanceof ServerLevel level)
                 || mob.getUnderlyingPlayer() != null
                 || !friendshipEnabled(mob)
-                || !(mob instanceof TamableLatexEntity pet)
-                || !pet.isTame() || pet.getOwnerUUID() == null) {
+                || !mob.isTame() || mob.getOwnerUUID() == null) {
             return;
         }
-        ServerPlayer owner = level.getServer().getPlayerList().getPlayer(pet.getOwnerUUID());
+        ServerPlayer owner = level.getServer().getPlayerList().getPlayer(mob.getOwnerUUID());
         if (owner == null
                 || net.parkabird.changedsynergy.compat.TrueTransfurCompat.isInstinctShell(owner)
                     && net.parkabird.changedsynergy.compat.TrueTransfurCompat.interactionBody(owner) == owner) {

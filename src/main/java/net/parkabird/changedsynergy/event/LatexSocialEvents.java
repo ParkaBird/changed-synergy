@@ -651,9 +651,8 @@ public final class LatexSocialEvents {
         if (net.parkabird.changedsynergy.ai.TakeoverConflictMemory.protectsSelfDefense(mob, player)) return;
         boolean protectedOwner = LatexSocialMemory.isBonded(mob, player)
                 || LatexSocialMemory.isPetOwner(mob, player)
-                || mob instanceof TamableLatexEntity nativePet
-                        && nativePet.isTame()
-                        && player.getUUID().equals(nativePet.getOwnerUUID());
+                || mob.isTame()
+                        && player.getUUID().equals(mob.getOwnerUUID());
         boolean protectedFriend =
                 CreaturePersonality.hasEstablishedRelationship(mob, player)
                         && !LatexSocialMemory.hasRelationshipBetrayal(mob, player);
@@ -1121,8 +1120,7 @@ public final class LatexSocialEvents {
                 && RelationshipFavorService.canOpenBasicWheel(creature, player)
                 && !LatexSocialMemory.isProvoked(creature, player)
                 && !LatexSocialMemory.hasBetrayedPatTruce(creature, player)
-                && !(creature instanceof TamableLatexEntity nativePet
-                        && nativePet.isTame())) {
+                && !creature.isTame()) {
             calmTowards(creature, player);
             openSocialMenu(player, creature);
         } else if (emptyHand
@@ -1362,9 +1360,8 @@ public final class LatexSocialEvents {
         LatexSocialMemory.refreshProvocation(mob, player);
         boolean personallyProtected = LatexSocialMemory.isBonded(mob, player)
                 || LatexSocialMemory.isPetOwner(mob, player)
-                || mob instanceof TamableLatexEntity nativePet
-                        && nativePet.isTame()
-                        && player.getUUID().equals(nativePet.getOwnerUUID());
+                || mob.isTame()
+                        && player.getUUID().equals(mob.getOwnerUUID());
         boolean betrayedPatTruce = !personallyProtected
                 && LatexSocialMemory.isPatTruced(mob, player);
         boolean interruptedTruce = LatexSocialMemory.clearTruce(mob, player);
@@ -1801,9 +1798,8 @@ public final class LatexSocialEvents {
                 || FactionReputation.isHostile(mob, player);
         boolean personallyProtected = LatexSocialMemory.isBonded(mob, player)
                 || LatexSocialMemory.isPetOwner(mob, player)
-                || mob instanceof TamableLatexEntity nativePet
-                        && nativePet.isTame()
-                        && player.getUUID().equals(nativePet.getOwnerUUID());
+                || mob.isTame()
+                        && player.getUUID().equals(mob.getOwnerUUID());
         LatexSocialRelation relation = LatexSocialRelation.between(mob, player);
         boolean lowReputationCalming = FactionReputation.isDistrusted(mob, player)
                 && relation != LatexSocialRelation.RIVAL
@@ -2330,9 +2326,8 @@ public final class LatexSocialEvents {
             LatexSocialRelation relation) {
         return LatexSocialMemory.isBonded(mob, player)
                 || LatexSocialMemory.isPetOwner(mob, player)
-                || mob instanceof TamableLatexEntity nativePet
-                        && nativePet.isTame()
-                        && player.getUUID().equals(nativePet.getOwnerUUID())
+                || mob.isTame()
+                        && player.getUUID().equals(mob.getOwnerUUID())
                 || CreaturePersonality.hasTrustedRelationship(mob, player)
                         && !LatexSocialMemory.hasRelationshipBetrayal(mob, player)
                         && relation != LatexSocialRelation.RIVAL;
@@ -2346,7 +2341,7 @@ public final class LatexSocialEvents {
         }
         return LatexSocialMemory.petOwnerUuid(wolf).isPresent()
                 || LatexSocialMemory.hasActiveBond(wolf)
-                || wolf instanceof TamableLatexEntity nativePet && nativePet.isTame();
+                || wolf.isTame();
     }
 
     private record FriendlyWarningKey(UUID mobUuid, UUID playerUuid) {

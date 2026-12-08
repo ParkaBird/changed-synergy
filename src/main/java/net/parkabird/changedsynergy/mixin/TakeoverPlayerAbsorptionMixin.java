@@ -21,7 +21,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * LatexAssimilationDecision.transfurByAbsorption overload for an NPC source.
  * This is therefore the authoritative NPC -> player interception point.
  */
-@Mixin(targets = "net.ltxprogrammer.changed.entity.ai.EntityAssimilationBehavior$PlayerAssimilationBehavior",
+@Mixin(targets = "net.ltxprogrammer.changed.entity.ai.AssimilationDecisionHandler$PlayerAssimilationDecisionHandler",
         remap = false)
 public abstract class TakeoverPlayerAbsorptionMixin {
     @Inject(

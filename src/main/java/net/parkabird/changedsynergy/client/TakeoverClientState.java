@@ -14,7 +14,7 @@ import net.minecraft.world.phys.Vec3;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
 import net.ltxprogrammer.changed.entity.LivingEntityDataExtension;
 import net.ltxprogrammer.changed.ability.IAbstractChangedEntity;
-import net.ltxprogrammer.changed.ability.GrabEntityAbilityInstance;
+import net.ltxprogrammer.changed.ability.active.GrabEntityAbilityInstance;
 import net.ltxprogrammer.changed.init.ChangedAbilities;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;

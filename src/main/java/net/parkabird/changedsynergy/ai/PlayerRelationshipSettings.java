@@ -286,7 +286,7 @@ public final class PlayerRelationshipSettings {
                 || body == player && net.parkabird.changedsynergy.compat.TrueTransfurCompat.isInstinctShell(player)
                 || creature.level() != body.level() || creature.isNoAi() || creature.isSleeping()
                 || creature.isPassenger() || creature.isVehicle() || creature.isLeashed()
-                || net.ltxprogrammer.changed.ability.GrabEntityAbility.getGrabber(creature) != null
+                || net.ltxprogrammer.changed.ability.active.GrabEntityAbility.getGrabber(creature) != null
                 || CreatureGrabService.isGrabberBusy(creature)
                 || HypnosisQteService.getActiveVictim(creature) != null
                 || BondedSuitService.ability(creature) != null && BondedSuitService.ability(creature).grabbedEntity != null

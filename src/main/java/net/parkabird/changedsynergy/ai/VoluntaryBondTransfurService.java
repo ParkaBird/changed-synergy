@@ -120,7 +120,7 @@ public final class VoluntaryBondTransfurService {
                 && player.hasLineOfSight(creature)
                 && !net.parkabird.changedsynergy.compat.TrueTransfurCompat.isInstinctShell(player)
                 && !TakeoverService.active(player) && !TakeoverService.carrying(creature)
-                && net.ltxprogrammer.changed.ability.GrabEntityAbility.getGrabber(player) == null
+                && net.ltxprogrammer.changed.ability.active.GrabEntityAbility.getGrabber(player) == null
                 && !LatexSocialMemory.isFriendlySuitActive(creature, player)
                 && LatexSocialMemory.isSocialLatex(creature)
                 && CreatureSocialProfile.allowsSocialWheel(creature)
@@ -207,7 +207,7 @@ public final class VoluntaryBondTransfurService {
             TransfurContext context = TransfurContext.npcLatexHazard(
                     creature, TransfurCause.GRAB_REPLICATE);
             float progress = player.level().getGameRules()
-                    .getBoolean(ChangedGameRules.RULE_DO_TRANSFUR_ANIMATION)
+                    .getBoolean(ChangedGameRules.RULE_DO_TRANSFUR_ANIMATION.get())
                             ? 0.0F : 1.0F;
             TransfurVariantInstance<?> instance =
                     ProcessTransfur.setPlayerTransfurVariant(

@@ -306,7 +306,7 @@ public final class PlayerOutpostWorkGoal extends Goal {
                 && (!mob.isPassenger() || PlayerOutpostRestGoal.isResting(mob)) && !mob.isLeashed()
                 && !mob.isVehicle() && !TakeoverService.carrying(mob)
                 && !net.parkabird.changedsynergy.ai.CreatureGrabService.isGrabberBusy(mob)
-                && net.ltxprogrammer.changed.ability.GrabEntityAbility.getGrabber(mob) == null
+                && net.ltxprogrammer.changed.ability.active.GrabEntityAbility.getGrabber(mob) == null
                 && !SocialAudienceGoal.isActive(mob) && HypnosisQteService.getActiveVictim(mob) == null
                 && !mob.getPersistentData().hasUUID("ChangedSynergyRestOwner")
                 && !PlayerOutpostGoal.onCampfire(mob)

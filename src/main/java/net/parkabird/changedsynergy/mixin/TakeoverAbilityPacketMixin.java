@@ -14,7 +14,9 @@ public abstract class TakeoverAbilityPacketMixin {
     private void takeover$ability(Object message, CallbackInfo ci) {
         if (!TakeoverClientState.active() || message == null) return;
         String name = message.getClass().getName();
-        if (name.equals("net.ltxprogrammer.changed.network.VariantAbilityActivate")
+        if (name.equals("net.ltxprogrammer.changed.network.packet.AbilityKeyStatePacket")
+                || name.equals("net.ltxprogrammer.changed.network.packet.AbilitySelectPacket")
+                || name.equals("net.ltxprogrammer.changed.network.packet.AbilitySelectMenuRequestPacket")
                 || name.equals("net.ltxprogrammer.changed.network.packet.AbilityPayloadPacket")
                 || name.equals("net.ltxprogrammer.changed.network.packet.SyncVariantAbilityPacket")
                 || name.equals("net.ltxprogrammer.changed.network.packet.GrabEntityPacket")

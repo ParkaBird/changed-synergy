@@ -170,8 +170,7 @@ public final class LatexSocialMemory {
         child(mob, BONDS).putBoolean(player.getUUID().toString(), true);
         BondTokenService.completed(mob, player);
         if (!social.hasUUID(PET_OWNER)) {
-            UUID nativeOwner = mob instanceof TamableLatexEntity nativePet
-                    ? nativePet.getOwnerUUID() : null;
+            UUID nativeOwner = mob.getOwnerUUID();
             social.putUUID(PET_OWNER, nativeOwner != null ? nativeOwner : player.getUUID());
             social.putBoolean(FOLLOW_OWNER, true);
         }
@@ -246,9 +245,8 @@ public final class LatexSocialMemory {
         }
         // A juvenile may form Changed's native pet relationship without being
         // eligible for Synergy's adult personal-relationship layer.
-        return mob instanceof TamableLatexEntity nativePet
-                && nativePet.isTame()
-                && player.getUUID().equals(nativePet.getOwnerUUID());
+        return mob.isTame()
+                && player.getUUID().equals(mob.getOwnerUUID());
     }
 
     public static Optional<UUID> petOwnerUuid(ChangedEntity mob) {
@@ -259,10 +257,9 @@ public final class LatexSocialMemory {
         if (social.hasUUID(PET_OWNER)) {
             return Optional.of(social.getUUID(PET_OWNER));
         }
-        if (mob instanceof TamableLatexEntity nativePet
-                && nativePet.isTame()
-                && nativePet.getOwnerUUID() != null) {
-            return Optional.of(nativePet.getOwnerUUID());
+        if (mob.isTame()
+                && mob.getOwnerUUID() != null) {
+            return Optional.of(mob.getOwnerUUID());
         }
         return Optional.empty();
     }
@@ -281,15 +278,30 @@ public final class LatexSocialMemory {
             social.putUUID(PET_OWNER, ownerUuid);
             social.putBoolean(FOLLOW_OWNER, true);
         }
-        if (mob instanceof TamableLatexEntity nativePet) {
-            try {
-                invokeMethod(mob, "setOwnerUUID", new Class<?>[]{UUID.class}, ownerUuid);
-                invokeMethod(mob, "setTame", new Class<?>[]{boolean.class}, ownerUuid != null);
-                nativePet.setFollowOwner(ownerUuid != null);
-            } catch (ReflectiveOperationException | RuntimeException exception) {
-                ChangedSynergyMod.LOGGER.warn(
-                        "Could not update native pet ownership for {}", mob.getType(), exception);
+        try {
+            if (ownerUuid == null) {
+                mob.untame();
+                if (mob.isTame()) {
+                    invokeMethod(mob, "setTame", new Class<?>[]{boolean.class}, false);
+                }
+                if (mob.getOwnerUUID() != null) {
+                    invokeMethod(mob, "setOwnerUUID", new Class<?>[]{UUID.class}, (Object) null);
+                }
+            } else {
+                ServerPlayer onlineOwner = mob.level() instanceof net.minecraft.server.level.ServerLevel level
+                        ? level.getServer().getPlayerList().getPlayer(ownerUuid)
+                        : null;
+                if (onlineOwner != null) {
+                    mob.tame(onlineOwner);
+                } else {
+                    invokeMethod(mob, "setOwnerUUID", new Class<?>[]{UUID.class}, ownerUuid);
+                    invokeMethod(mob, "setTame", new Class<?>[]{boolean.class}, true);
+                }
+                mob.setFollowOwner(true);
             }
+        } catch (ReflectiveOperationException | RuntimeException exception) {
+            ChangedSynergyMod.LOGGER.warn(
+                    "Could not update native pet ownership for {}", mob.getType(), exception);
         }
         mob.setTarget(null);
         mob.getNavigation().stop();
@@ -312,14 +324,13 @@ public final class LatexSocialMemory {
             // The Synergy wheel is authoritative. Changed and Addon may rewrite
             // their own pet bit while loading inventories or reassessing goals.
             if (!mob.level().isClientSide
-                    && mob instanceof TamableLatexEntity nativePet
-                    && nativePet.isFollowingOwner() != following) {
-                nativePet.setFollowOwner(following);
+                    && mob.isFollowingOwner() != following) {
+                mob.setFollowOwner(following);
             }
             return following;
         }
-        return mob instanceof TamableLatexEntity nativePet && nativePet.isTame()
-                ? nativePet.isFollowingOwner()
+        return mob.isTame()
+                ? mob.isFollowingOwner()
                 : true;
     }
 
@@ -380,9 +391,7 @@ public final class LatexSocialMemory {
         }
         data(mob).putBoolean(SHORE_WAIT, false);
         data(mob).putBoolean(FOLLOW_OWNER, following);
-        if (mob instanceof TamableLatexEntity nativePet) {
-            nativePet.setFollowOwner(following);
-        }
+        mob.setFollowOwner(following);
         mob.getNavigation().stop();
         if (!following) {
             mob.setTarget(null);
@@ -491,20 +500,20 @@ public final class LatexSocialMemory {
 
     /** Promote Changed/Addon entities with a native taming API to a real native pet. */
     public static void promoteNativePet(ChangedEntity mob, ServerPlayer player) {
-        if (!(mob instanceof TamableLatexEntity nativePet)) {
+        if (mob == null) {
             return;
         }
 
         boolean followOwner = isFollowingOwner(mob);
-        LivingEntity currentOwner = nativePet.getOwner();
-        UUID currentOwnerUuid = nativePet.getOwnerUUID();
+        LivingEntity currentOwner = mob.getOwner();
+        UUID currentOwnerUuid = mob.getOwnerUUID();
         if (currentOwnerUuid != null && !currentOwnerUuid.equals(player.getUUID())) {
             return;
         }
         clearHostilityToward(mob, player);
         suppressBondedAvoidanceGoals(mob);
-        if (nativePet.isTame() && currentOwner == player) {
-            nativePet.setFollowOwner(followOwner);
+        if (mob.isTame() && currentOwner == player) {
+            mob.setFollowOwner(followOwner);
             return;
         }
 
@@ -515,7 +524,7 @@ public final class LatexSocialMemory {
                 invokeMethod(mob, "setOwnerUUID", new Class<?>[]{UUID.class}, player.getUUID());
                 invokeMethod(mob, "setTame", new Class<?>[]{boolean.class}, true);
             }
-            nativePet.setFollowOwner(followOwner);
+            mob.setFollowOwner(followOwner);
         } catch (ReflectiveOperationException | RuntimeException exception) {
             ChangedSynergyMod.LOGGER.warn(
                     "Could not promote bonded {} to its native pet implementation",
@@ -554,10 +563,9 @@ public final class LatexSocialMemory {
                                 && isSocialLatex(candidate)
                                 && !isBonded(candidate, player)
                                 && !isPetOwner(candidate, player)
-                                && !(candidate instanceof TamableLatexEntity nativePet
-                                        && nativePet.isTame()
+                                && !(candidate.isTame()
                                         && player.getUUID().equals(
-                                                nativePet.getOwnerUUID()))
+                                                candidate.getOwnerUUID()))
                                 && !isProvoked(candidate, player)
                                 && CreaturePersonality.hasTrustedRelationship(
                                         candidate, player))
@@ -889,8 +897,7 @@ public final class LatexSocialMemory {
             social.remove(ORGANIC_EVACUATION_PLAYER);
             social.remove(ORGANIC_EVACUATION_UNTIL);
         }
-        if (wasPetOwner || mob instanceof TamableLatexEntity nativePet
-                && ownerUuid.equals(nativePet.getOwnerUUID())) {
+        if (wasPetOwner || ownerUuid.equals(mob.getOwnerUUID())) {
             demoteNativePet(mob, ownerUuid);
         }
         if (child(mob, BONDS).getAllKeys().isEmpty() && !social.hasUUID(PET_OWNER)) {
@@ -900,14 +907,18 @@ public final class LatexSocialMemory {
 
     /** Removes Changed's or Changed Addon's native taming state as well. */
     private static void demoteNativePet(ChangedEntity mob, UUID ownerUuid) {
-        if (!(mob instanceof TamableLatexEntity nativePet)
-                || !ownerUuid.equals(nativePet.getOwnerUUID())) {
+        if (mob == null || !ownerUuid.equals(mob.getOwnerUUID())) {
             return;
         }
         try {
-            nativePet.setFollowOwner(false);
-            invokeMethod(mob, "setTame", new Class<?>[]{boolean.class}, false);
-            invokeMethod(mob, "setOwnerUUID", new Class<?>[]{UUID.class}, (Object) null);
+            mob.untame();
+            mob.setFollowOwner(false);
+            if (mob.isTame()) {
+                invokeMethod(mob, "setTame", new Class<?>[]{boolean.class}, false);
+            }
+            if (mob.getOwnerUUID() != null) {
+                invokeMethod(mob, "setOwnerUUID", new Class<?>[]{UUID.class}, (Object) null);
+            }
             mob.getNavigation().stop();
             mob.setTarget(null);
         } catch (ReflectiveOperationException | RuntimeException exception) {
@@ -1839,9 +1850,8 @@ public final class LatexSocialMemory {
                 || net.parkabird.changedsynergy.npc.CampMembershipService.hasChiefPeace(mob, player)) return true;
         if (PlayfulFriendTransfurGoal.active(mob, player)) return false;
         if (isBonded(mob, player) || isPetOwner(mob, player)
-                || mob instanceof TamableLatexEntity nativePet
-                        && nativePet.isTame()
-                        && player.getUUID().equals(nativePet.getOwnerUUID())) {
+                || mob.isTame()
+                        && player.getUUID().equals(mob.getOwnerUUID())) {
             return true;
         }
         if (FactionHostilityGrace.active(mob, player)) {

@@ -3,8 +3,8 @@ package net.parkabird.changedsynergy.ai;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.ltxprogrammer.changed.Changed;
-import net.ltxprogrammer.changed.ability.GrabEntityAbility;
-import net.ltxprogrammer.changed.ability.GrabEntityAbilityInstance;
+import net.ltxprogrammer.changed.ability.active.GrabEntityAbility;
+import net.ltxprogrammer.changed.ability.active.GrabEntityAbilityInstance;
 import net.ltxprogrammer.changed.ability.IAbstractChangedEntity;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
 import net.ltxprogrammer.changed.entity.LivingEntityDataExtension;
@@ -324,8 +324,7 @@ public final class BondedSuitService {
     /** True for Changed/Addon native pet suits, whether or not Synergy started them. */
     public static boolean isNativeOwnerSuit(ChangedEntity pet, ServerPlayer owner) {
         return isWrappingOwner(pet, owner)
-                && pet instanceof TamableLatexEntity nativePet
-                && nativePet.getOwner() == owner;
+                && pet.getOwner() == owner;
     }
 
     @Nullable
@@ -962,8 +961,7 @@ public final class BondedSuitService {
     /** Permanently takes a reverted native pet owner into the pet's own form. */
     public static boolean reassimilateNativePet(ChangedEntity pet, ServerPlayer owner) {
         return owner.distanceToSqr(pet) <= 64.0D
-                && pet instanceof TamableLatexEntity nativePet
-                && nativePet.getOwner() == owner
+                && pet.getOwner() == owner
                 && reassimilatePlayer(pet, owner, false);
     }
 
@@ -987,7 +985,7 @@ public final class BondedSuitService {
 
         TransfurContext context = TransfurContext.npcLatexHazard(pet, TransfurCause.GRAB_REPLICATE);
         float progress = owner.level().getGameRules()
-                .getBoolean(ChangedGameRules.RULE_DO_TRANSFUR_ANIMATION) ? 0.0F : 1.0F;
+                .getBoolean(ChangedGameRules.RULE_DO_TRANSFUR_ANIMATION.get()) ? 0.0F : 1.0F;
         TransfurVariantInstance<?> instance = ProcessTransfur.setPlayerTransfurVariant(
                 owner, sourceVariant, context, progress);
         if (instance == null) {

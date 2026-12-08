@@ -51,8 +51,7 @@ public final class PlayerOutpostService {
         if (!mob.getPersistentData().hasUUID(OUTPOST_OWNER)) return true;
         java.util.UUID owner = mob.getPersistentData().getUUID(OUTPOST_OWNER);
         boolean bonded = LatexSocialMemory.bondedPlayerUuids(mob).contains(owner)
-                || mob instanceof net.ltxprogrammer.changed.entity.TamableLatexEntity pet
-                        && pet.isTame() && owner.equals(pet.getOwnerUUID());
+                || mob.isTame() && owner.equals(mob.getOwnerUUID());
         return net.parkabird.changedsynergy.init.ChangedSynergyGameRules.enabled(mob.level(), bonded
                 ? net.parkabird.changedsynergy.init.ChangedSynergyGameRules.BOND_SYSTEM
                 : net.parkabird.changedsynergy.init.ChangedSynergyGameRules.FRIENDSHIP_SYSTEM);
@@ -289,7 +288,9 @@ public final class PlayerOutpostService {
                     && !type.getName().startsWith("net.foxyas.changedaddon.")) continue;
             switch (type.getSimpleName()) {
                 case "DarkLatexFishingGoal", "DarkLatexCaveHarvestGoal", "DarkLatexCaveTorchingGoal",
-                     "DarkLatexSuitOwnerGoal", "LatexFollowOwnerGoal", "LatexFishingGoal", "LatexCaveHarvestGoal",
+                     "DarkLatexSuitOwnerGoal", "FishingGoal", "CaveHarvestGoal", "CaveTorchingGoal",
+                     "LandFollowOwnerGoal", "AquaticFollowOwnerGoal",
+                     "LatexFollowOwnerGoal", "LatexFishingGoal", "LatexCaveHarvestGoal",
                      "LatexCaveTorchingGoal", "LatexSuitOwnerGoal", "SleepingWithOwnerGoal", "BipedSleepGoal",
                      "AlphaSleepGoal" -> { return true; }
             }

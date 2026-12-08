@@ -2,6 +2,9 @@ package net.parkabird.changedsynergy.ai;
 
 import net.ltxprogrammer.changed.entity.ChangedEntity;
 import net.ltxprogrammer.changed.entity.variant.TransfurVariant;
+import net.ltxprogrammer.changed.entity.variant.VariantFeature;
+import net.ltxprogrammer.changed.init.ChangedTags;
+import net.ltxprogrammer.changed.init.ChangedVariantFeatures;
 import net.minecraft.world.phys.Vec3;
 
 /** Gives Changed forms with native flight support a safe wing-assisted descent. */
@@ -21,7 +24,9 @@ public final class FlyingLatexGlideService {
             return;
         }
         TransfurVariant<?> variant = creature.getSelfVariant();
-        boolean canGlide = variant != null && variant.canGlide;
+        boolean canGlide = creature.hasFeature(ChangedVariantFeatures.FLIGHT_PASSIVE_GLIDE.get())
+                || creature.hasFeature(ChangedVariantFeatures.FLIGHT.get())
+                || hasGlideSupport(variant);
         boolean grounded = creature.onGround()
                 || creature.isInWaterOrBubble()
                 || creature.isPassenger();
@@ -80,5 +85,25 @@ public final class FlyingLatexGlideService {
             creature.setSharedFlag(FALL_FLYING_FLAG, false);
         }
         creature.fallDistance = 0.0F;
+    }
+
+    private static boolean hasGlideSupport(TransfurVariant<?> variant) {
+        if (variant == null) {
+            return false;
+        }
+        if (variant.is(ChangedTags.TransfurVariants.WINGED_ARM)
+                || variant.is(ChangedTags.TransfurVariants.WINGED_BACK)) {
+            return true;
+        }
+        VariantFeature passiveGlide = ChangedVariantFeatures.FLIGHT_PASSIVE_GLIDE.get();
+        VariantFeature flight = ChangedVariantFeatures.FLIGHT.get();
+        for (var entry : variant.getDefaultVariantFeatures().entrySet()) {
+            VariantFeature feature = entry.getKey() == null ? null : entry.getKey().get();
+            Double level = entry.getValue();
+            if ((feature == passiveGlide || feature == flight) && level != null && level > 0.0D) {
+                return true;
+            }
+        }
+        return false;
     }
 }

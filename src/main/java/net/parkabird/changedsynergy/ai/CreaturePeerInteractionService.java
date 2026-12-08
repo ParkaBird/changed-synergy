@@ -8,8 +8,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import net.ltxprogrammer.changed.ability.GrabEntityAbility;
-import net.ltxprogrammer.changed.ability.GrabEntityAbilityInstance;
+import net.ltxprogrammer.changed.ability.active.GrabEntityAbility;
+import net.ltxprogrammer.changed.ability.active.GrabEntityAbilityInstance;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
 import net.ltxprogrammer.changed.entity.Emote;
 import net.ltxprogrammer.changed.entity.TamableLatexEntity;
@@ -625,8 +625,8 @@ public final class CreaturePeerInteractionService {
     private static ServerPlayer followedPlayer(ChangedEntity creature) {
         ServerPlayer owner = LatexSocialMemory.isFollowingOwner(creature) ? LatexSocialMemory.getPetOwner(creature) : null;
         if (owner == null) owner = CreaturePersonality.socialPartner(creature);
-        if (owner == null && creature instanceof TamableLatexEntity pet && pet.isTame() && pet.isFollowingOwner()
-                && pet.getOwner() instanceof ServerPlayer player) owner = player;
+        if (owner == null && creature.isTame() && creature.isFollowingOwner()
+                && creature.getOwner() instanceof ServerPlayer player) owner = player;
         return owner;
     }
 

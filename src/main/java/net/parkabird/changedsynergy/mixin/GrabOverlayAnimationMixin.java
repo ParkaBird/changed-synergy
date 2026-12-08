@@ -1,6 +1,6 @@
 package net.parkabird.changedsynergy.mixin;
 
-import net.ltxprogrammer.changed.ability.GrabEntityAbilityInstance;
+import net.ltxprogrammer.changed.ability.active.GrabEntityAbilityInstance;
 import net.ltxprogrammer.changed.client.gui.GrabOverlay;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphics;
@@ -45,7 +45,7 @@ public abstract class GrabOverlayAnimationMixin {
     }
 
     @Inject(
-            method = "renderEscapeKeys(Lnet/minecraft/client/gui/Gui;Lnet/minecraft/client/gui/GuiGraphics;FIILnet/ltxprogrammer/changed/ability/GrabEntityAbilityInstance;)V",
+            method = "renderEscapeKeys(Lnet/minecraft/client/gui/Gui;Lnet/minecraft/client/gui/GuiGraphics;FIILnet/ltxprogrammer/changed/ability/active/GrabEntityAbilityInstance;)V",
             at = @At("HEAD"),
             cancellable = true,
             remap = false)

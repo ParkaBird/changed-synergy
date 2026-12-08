@@ -25,7 +25,7 @@ public final class TransfurConsciousness {
     private TransfurConsciousness() {}
 
     public static boolean isKept(Player player) {
-        return player.level().getGameRules().getBoolean(ChangedGameRules.RULE_KEEP_BRAIN);
+        return player.level().getGameRules().getBoolean(ChangedGameRules.RULE_KEEP_BRAIN.get());
     }
 
     public static boolean isTransforming(Player player) {

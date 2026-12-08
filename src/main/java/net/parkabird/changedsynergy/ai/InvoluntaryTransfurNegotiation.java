@@ -2763,9 +2763,8 @@ public final class InvoluntaryTransfurNegotiation {
                 && player.getUUID().equals(social.getUUID("PetOwner"))) {
             return true;
         }
-        return source instanceof TamableLatexEntity pet
-                && pet.isTame()
-                && player.getUUID().equals(pet.getOwnerUUID());
+        return source.isTame()
+                && player.getUUID().equals(source.getOwnerUUID());
     }
 
     private static boolean isIncompleteSpecial(@Nullable ResourceLocation type) {

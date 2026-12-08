@@ -48,7 +48,7 @@ public final class AbilityHudMotion {
         int slot = secondary ? 1 : 0;
         long now = System.nanoTime();
         var controller = selected.getController();
-        int cool = selected.canUse() ? (int)(controller.coolDownPercent() * 32) : 0;
+        int cool = (int)(controller.coolDownPercent() * 32);
         int active = cool >= 32 ? (int)(controller.getProgressActive() * 32) : 0;
         float brightness=((net.parkabird.changedsynergy.ability.HypnosisToggle)controller).changedSynergy$hypnosisBrightness();
         if (HIGHLIGHT_FOR[slot] != selected || active == 0 && now - LAST_DRAWN_AT[slot] > 1_000_000_000L) {
@@ -60,20 +60,25 @@ public final class AbilityHudMotion {
         if (UiMotion.reduced()) HIGHLIGHT[slot].snap(active > 0 ? 1 : 0, now);
         float alpha = UiSpring.clamp(HIGHLIGHT[slot].displayValue(now, 0.001));
         int height = active > 0 ? active : LAST_ACTIVE_HEIGHT[slot];
-        int u = variant.getParent().getEntityType().is(ChangedTags.EntityTypes.LATEX) ? 0 : 32;
+        int u = ProcessTransfur.isGoo(variant.getHost()) ? 0 : 32;
         var back = scheme.background(); var fore = scheme.foreground();
         RenderSystem.setShaderTexture(0, BACKGROUND); RenderSystem.enableDepthTest();
         RenderSystem.enableBlend(); RenderSystem.defaultBlendFunc();
         RenderSystem.blendFunc(com.mojang.blaze3d.platform.GlStateManager.SourceFactor.SRC_ALPHA,
                 com.mojang.blaze3d.platform.GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
         graphics.setColor(back.red(), back.green(), back.blue(), 1);
-        graphics.blit(BACKGROUND, x, y, u, 0, 32, 32, 64, 96);
-        if (cool > 0) graphics.blit(BACKGROUND, x, y + 32 - cool, u, 32 + 32 - cool, 32, cool, 64, 96);
+        graphics.blit(BACKGROUND, x, y, u, 0, 32, 32, 64, 128);
+        if (cool > 0) graphics.blit(BACKGROUND, x, y + 32 - cool, u, 32 + 32 - cool, 32, cool, 64, 128);
         if (height > 0 && alpha > 0) {
             graphics.setColor(fore.red(), fore.green(), fore.blue(), alpha*brightness);
-            graphics.blit(BACKGROUND, x, y + 32 - height, u, 64 + 32 - height, 32, height, 64, 96);
+            graphics.blit(BACKGROUND, x, y + 32 - height, u, 64 + 32 - height, 32, height, 64, 128);
         }
-        var nativeColor = active > 0 ? fore : back;
-        graphics.setColor(nativeColor.red(), nativeColor.green(), nativeColor.blue(), 1);
+        if (selected.canUse() && !controller.isCoolingDown()) {
+            graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+            graphics.blit(BACKGROUND, x, y, u, 96, 32, 32, 64, 128);
+        } else {
+            var nativeColor = active > 0 ? fore : back;
+            graphics.setColor(nativeColor.red(), nativeColor.green(), nativeColor.blue(), 1);
+        }
     }
 }

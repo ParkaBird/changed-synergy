@@ -1,7 +1,6 @@
 package net.parkabird.changedsynergy.mixin;
 
 import net.ltxprogrammer.changed.entity.ChangedEntity;
-import net.ltxprogrammer.changed.entity.TamableLatexEntity;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Mob;
 import net.parkabird.changedsynergy.ai.CreaturePersonality;
@@ -27,8 +26,7 @@ public abstract class RelationshipPeacefulDespawnMixin {
                 || !(self instanceof ChangedEntity creature)) {
             return;
         }
-        boolean nativePet = creature instanceof TamableLatexEntity pet
-                && pet.isTame();
+        boolean nativePet = creature.isTame();
         // Read stored relationships directly.  Turning the friendship gamerule
         // off must pause that system, not make an existing individual eligible
         // for Peaceful deletion.

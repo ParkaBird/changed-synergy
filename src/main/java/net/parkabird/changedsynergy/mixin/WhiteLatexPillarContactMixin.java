@@ -10,64 +10,51 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraftforge.event.TickEvent;
 import net.parkabird.changedsynergy.event.FactionReputationEvents;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.Unique;
 
-/** Restores side contact for extended pillars and applies reputation first. */
-@Mixin(value = WhiteLatexTransportInterface.EventSubscriber.class, remap = false)
-public abstract class WhiteLatexPillarContactMixin {
-    private static final double CONTACT_MARGIN = 0.04D;
-
-    @Inject(
-            method = "onPlayerTick",
-            at = @At("HEAD"),
-            cancellable = true,
-            remap = false)
-    private static void changedSynergy$protectRespectedPlayers(
-            TickEvent.PlayerTickEvent event,
-            CallbackInfo callback) {
+/**
+ * Restores side contact for extended pillars and applies reputation first.
+ * Changed 0.16 moved handlePlayerTick directly onto the WhiteLatexTransportInterface
+ * interface; Mixin 0.8.5 disallows @Inject on interface mixins, so these static
+ * helpers are merged onto the interface and wired by ChangedSynergyMixinPlugin.
+ */
+@Mixin(value = WhiteLatexTransportInterface.class, remap = false)
+public interface WhiteLatexPillarContactMixin {
+    @Unique
+    static boolean changedSynergy$shouldCancelWhiteLatexTick(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END
                 || !(event.player instanceof ServerPlayer player)) {
-            return;
+            return false;
         }
-        contactPosition(player).ifPresent(position -> {
-            if (FactionReputationEvents.shouldBlockWhiteLatexEntry(
-                    player, position)) {
-                callback.cancel();
-            }
-        });
+        Optional<BlockPos> contact = changedSynergy$contactPosition(player);
+        return contact.isPresent()
+                && FactionReputationEvents.shouldBlockWhiteLatexEntry(player, contact.get());
     }
 
-    @Inject(method = "onPlayerTick", at = @At("TAIL"), remap = false)
-    private static void changedSynergy$handlePillarSideContact(
-            TickEvent.PlayerTickEvent event,
-            CallbackInfo callback) {
+    @Unique
+    static void changedSynergy$afterWhiteLatexTick(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END
                 || !(event.player instanceof ServerPlayer player)
                 || WhiteLatexTransportInterface.isEntityInWhiteLatex(player)
-                || WhiteLatexTransportInterface
-                        .isBoundingBoxInWhiteLatex(player).isPresent()) {
+                || WhiteLatexTransportInterface.isBoundingBoxInWhiteLatex(player).isPresent()) {
             return;
         }
-        touchingExtendedPillar(player).ifPresent(position -> {
-            if (!FactionReputationEvents.shouldBlockWhiteLatexEntry(
-                    player, position)) {
-                WhiteLatexTransportInterface.entityEnterLatex(
-                        player, position);
-            }
-        });
+        Optional<BlockPos> pillar = changedSynergy$touchingExtendedPillar(player);
+        if (pillar.isPresent()
+                && !FactionReputationEvents.shouldBlockWhiteLatexEntry(player, pillar.get())) {
+            WhiteLatexTransportInterface.entityEnterLatex(player, pillar.get());
+        }
     }
 
-    private static Optional<BlockPos> contactPosition(ServerPlayer player) {
-        Optional<BlockPos> inside = WhiteLatexTransportInterface
-                .isBoundingBoxInWhiteLatex(player);
-        return inside.isPresent() ? inside : touchingExtendedPillar(player);
+    @Unique
+    static Optional<BlockPos> changedSynergy$contactPosition(ServerPlayer player) {
+        Optional<BlockPos> inside = WhiteLatexTransportInterface.isBoundingBoxInWhiteLatex(player);
+        return inside.isPresent() ? inside : changedSynergy$touchingExtendedPillar(player);
     }
 
-    private static Optional<BlockPos> touchingExtendedPillar(
-            ServerPlayer player) {
-        AABB contactBox = player.getBoundingBox().inflate(CONTACT_MARGIN);
+    @Unique
+    static Optional<BlockPos> changedSynergy$touchingExtendedPillar(ServerPlayer player) {
+        AABB contactBox = player.getBoundingBox().inflate(0.04D);
         for (BlockPos candidate : BlockPos.betweenClosed(
                 BlockPos.containing(
                         contactBox.minX, contactBox.minY, contactBox.minZ),
@@ -78,17 +65,12 @@ public abstract class WhiteLatexPillarContactMixin {
                     || !state.getValue(WhiteLatexPillar.EXTENDED)) {
                 continue;
             }
-            boolean touching = state.getCollisionShape(
-                            player.level(), candidate,
-                            CollisionContext.of(player))
-                    .toAabbs().stream()
-                    .map(shape -> shape.move(
-                            candidate.getX(),
-                            candidate.getY(),
-                            candidate.getZ()))
-                    .anyMatch(contactBox::intersects);
-            if (touching) {
-                return Optional.of(candidate.immutable());
+            for (AABB shape : state.getCollisionShape(
+                    player.level(), candidate, CollisionContext.of(player)).toAabbs()) {
+                if (contactBox.intersects(shape.move(
+                        candidate.getX(), candidate.getY(), candidate.getZ()))) {
+                    return Optional.of(candidate.immutable());
+                }
             }
         }
         return Optional.empty();

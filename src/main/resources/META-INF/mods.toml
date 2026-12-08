@@ -30,7 +30,7 @@ side="BOTH"
 [[dependencies.${mod_id}]]
 modId="changed"
 mandatory=true
-versionRange="[0.15.7,0.15.8)"
+versionRange="[0.16.0,0.17)"
 ordering="AFTER"
 side="BOTH"
 

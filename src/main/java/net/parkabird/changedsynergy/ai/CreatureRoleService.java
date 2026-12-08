@@ -159,7 +159,7 @@ public final class CreatureRoleService {
                 || !guard.isAlive() || guard.isNoAi() || guard.isSleeping()
                 || guard.isPassenger() && !PlayerOutpostRestGoal.isResting(guard)
                 || CreatureGrabService.isGrabberBusy(guard)
-                || net.ltxprogrammer.changed.ability.GrabEntityAbility.getGrabberSafe(guard).isPresent()) return;
+                || net.ltxprogrammer.changed.ability.active.GrabEntityAbility.getGrabberSafe(guard).isPresent()) return;
         level.getEntitiesOfClass(net.minecraft.world.entity.monster.Monster.class,
                         guard.getBoundingBox().inflate(12, 6, 12), monster -> !(monster instanceof ChangedEntity)
                                 && !(monster instanceof net.minecraft.world.entity.monster.Creeper)

@@ -120,8 +120,7 @@ public final class CreatureCommunityData extends SavedData {
     /** Ownership remains authoritative even while companion behavior is disabled. */
     public static boolean isPlayerCompanion(ChangedEntity creature) {
         return creature.getUnderlyingPlayer() != null
-                || creature instanceof TamableLatexEntity pet
-                        && (pet.isTame() || pet.getOwnerUUID() != null)
+                || (creature.isTame() || creature.getOwnerUUID() != null)
                 || LatexSocialMemory.petOwnerUuid(creature).isPresent()
                 || !LatexSocialMemory.bondedPlayerUuids(creature).isEmpty();
     }

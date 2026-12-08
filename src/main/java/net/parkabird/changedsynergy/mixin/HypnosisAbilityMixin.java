@@ -1,6 +1,6 @@
 package net.parkabird.changedsynergy.mixin;
 
-import net.ltxprogrammer.changed.ability.HypnosisAbility;
+import net.ltxprogrammer.changed.ability.active.HypnosisAbility;
 import net.ltxprogrammer.changed.ability.IAbstractChangedEntity;
 import net.parkabird.changedsynergy.ai.HypnosisQteService;
 import java.util.List;

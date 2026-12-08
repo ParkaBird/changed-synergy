@@ -14,6 +14,7 @@ import net.ltxprogrammer.changed.client.renderer.model.armor.ArmorModel;
 import net.ltxprogrammer.changed.data.AccessorySlotContext;
 import net.ltxprogrammer.changed.entity.decoration.AbstractArmorStand;
 import net.ltxprogrammer.changed.item.Clothing;
+import net.ltxprogrammer.changed.util.Color3;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -27,6 +28,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.item.DyeableLeatherItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
 import org.spongepowered.asm.mixin.Final;
@@ -44,6 +46,7 @@ public abstract class SimpleClothingArmorStandMixin {
     private static final Field CHANGED_SYNERGY$RENDERER_LAYERS_FIELD =
             ObfuscationReflectionHelper.findField(LivingEntityRenderer.class, "f_115291_");
 
+    @Shadow @Final protected ArmorModel humanoid;
     @Shadow @Final protected HumanoidModel<?> clothingModel;
     @Shadow @Final protected Set<SimpleClothingRenderer.ModelComponent> components;
 
@@ -69,17 +72,12 @@ public abstract class SimpleClothingArmorStandMixin {
         if (!(wearer instanceof ArmorStand)) {
             return;
         }
-        ResourceLocation texture = clothing.getTexture(stack, wearer);
-        if (texture == null) {
-            ci.cancel();
-            return;
-        }
 
         if (wearer instanceof AbstractArmorStand stand && parent instanceof LivingEntityRenderer<?, ?> livingParent) {
             ArmorStandArmorLayer<?, ?> armorLayer = findArmorStandLayer(livingParent);
             if (armorLayer != null) {
                 renderOnChangedStand(
-                        armorLayer, stand, parent, stack, texture,
+                        armorLayer, stand, parent, clothing, stack,
                         poseStack, buffers, packedLight,
                         limbSwing, limbSwingAmount, partialTicks, ageInTicks, netHeadYaw, headPitch);
                 ci.cancel();
@@ -88,7 +86,7 @@ public abstract class SimpleClothingArmorStandMixin {
         }
 
         if (parent.getModel() instanceof HumanoidModel<?> humanModel) {
-            renderOnVanillaStand(humanModel, stack, texture, poseStack, buffers, packedLight);
+            renderOnVanillaStand(humanModel, clothing, wearer, stack, poseStack, buffers, packedLight);
             ci.cancel();
         }
     }
@@ -117,8 +115,8 @@ public abstract class SimpleClothingArmorStandMixin {
             ArmorStandArmorLayer<S, ?> armorLayer,
             AbstractArmorStand rawStand,
             RenderLayerParent parent,
+            Clothing clothing,
             ItemStack stack,
-            ResourceLocation texture,
             PoseStack poseStack,
             MultiBufferSource buffers,
             int packedLight,
@@ -140,13 +138,40 @@ public abstract class SimpleClothingArmorStandMixin {
                 model = armorLayer.modelPicker.getModelForSlot(stand, slot);
             }
             if (model == null) continue;
+            boolean slimTextures = armorLayer.modelPicker.usesSlimTextures(stand, slot);
+            model.prepareMobModel(stand, limbSwing, limbSwingAmount, partialTicks);
+            model.setupAnim(stand, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
             model.prepareVisibility(slot, stack);
-            VertexConsumer buffer = ItemRenderer.getArmorFoilBuffer(
-                    buffers, RenderType.armorCutoutNoCull(texture), false, stack.hasFoil());
-            model.renderForSlot(
-                    stand, parent, stack, slot, poseStack, buffer,
-                    packedLight, OverlayTexture.NO_OVERLAY,
-                    1.0F, 1.0F, 1.0F, 1.0F);
+            if (stack.getItem() instanceof DyeableLeatherItem dyeable) {
+                Color3 color = Color3.fromInt(dyeable.getColor(stack));
+                ResourceLocation texture = clothing.getTexture(stack, stand, slot, null, slimTextures);
+                if (texture != null) {
+                    VertexConsumer buffer = ItemRenderer.getArmorFoilBuffer(
+                            buffers, RenderType.armorCutoutNoCull(texture), false, stack.hasFoil());
+                    model.renderForSlot(
+                            stand, parent, stack, slot, poseStack, buffer,
+                            packedLight, OverlayTexture.NO_OVERLAY,
+                            color.red(), color.green(), color.blue(), 1.0F);
+                }
+                ResourceLocation overlay = clothing.getTexture(stack, stand, slot, "overlay", slimTextures);
+                if (overlay != null) {
+                    VertexConsumer buffer = ItemRenderer.getArmorFoilBuffer(
+                            buffers, RenderType.armorCutoutNoCull(overlay), false, stack.hasFoil());
+                    model.renderForSlot(
+                            stand, parent, stack, slot, poseStack, buffer,
+                            packedLight, OverlayTexture.NO_OVERLAY,
+                            1.0F, 1.0F, 1.0F, 1.0F);
+                }
+            } else {
+                ResourceLocation texture = clothing.getTexture(stack, stand, slot, null, slimTextures);
+                if (texture == null) continue;
+                VertexConsumer buffer = ItemRenderer.getArmorFoilBuffer(
+                        buffers, RenderType.armorCutoutNoCull(texture), false, stack.hasFoil());
+                model.renderForSlot(
+                        stand, parent, stack, slot, poseStack, buffer,
+                        packedLight, OverlayTexture.NO_OVERLAY,
+                        1.0F, 1.0F, 1.0F, 1.0F);
+            }
         }
     }
 
@@ -154,11 +179,13 @@ public abstract class SimpleClothingArmorStandMixin {
     @SuppressWarnings({"unchecked", "rawtypes"})
     private void renderOnVanillaStand(
             HumanoidModel<?> humanModel,
+            Clothing clothing,
+            LivingEntity wearer,
             ItemStack stack,
-            ResourceLocation texture,
             PoseStack poseStack,
             MultiBufferSource buffers,
             int packedLight) {
+        EquipmentSlot equipmentSlot = this.humanoid.isOuterModel() ? EquipmentSlot.CHEST : EquipmentSlot.LEGS;
         try {
             ((HumanoidModel) humanModel).copyPropertiesTo(this.clothingModel);
             this.clothingModel.setAllVisible(false);
@@ -185,11 +212,33 @@ public abstract class SimpleClothingArmorStandMixin {
                     default -> this.clothingModel.setAllVisible(true);
                 }
             }
-            VertexConsumer buffer = ItemRenderer.getArmorFoilBuffer(
-                    buffers, RenderType.armorCutoutNoCull(texture), false, stack.hasFoil());
-            this.clothingModel.renderToBuffer(
-                    poseStack, buffer, packedLight, OverlayTexture.NO_OVERLAY,
-                    1.0F, 1.0F, 1.0F, 1.0F);
+            if (stack.getItem() instanceof DyeableLeatherItem dyeable) {
+                Color3 color = Color3.fromInt(dyeable.getColor(stack));
+                ResourceLocation texture = clothing.getTexture(stack, wearer, equipmentSlot, null, false);
+                if (texture != null) {
+                    VertexConsumer buffer = ItemRenderer.getArmorFoilBuffer(
+                            buffers, RenderType.armorCutoutNoCull(texture), false, stack.hasFoil());
+                    this.clothingModel.renderToBuffer(
+                            poseStack, buffer, packedLight, OverlayTexture.NO_OVERLAY,
+                            color.red(), color.green(), color.blue(), 1.0F);
+                }
+                ResourceLocation overlay = clothing.getTexture(stack, wearer, equipmentSlot, "overlay", false);
+                if (overlay != null) {
+                    VertexConsumer buffer = ItemRenderer.getArmorFoilBuffer(
+                            buffers, RenderType.armorCutoutNoCull(overlay), false, stack.hasFoil());
+                    this.clothingModel.renderToBuffer(
+                            poseStack, buffer, packedLight, OverlayTexture.NO_OVERLAY,
+                            1.0F, 1.0F, 1.0F, 1.0F);
+                }
+            } else {
+                ResourceLocation texture = clothing.getTexture(stack, wearer, equipmentSlot, null, false);
+                if (texture == null) return;
+                VertexConsumer buffer = ItemRenderer.getArmorFoilBuffer(
+                        buffers, RenderType.armorCutoutNoCull(texture), false, stack.hasFoil());
+                this.clothingModel.renderToBuffer(
+                        poseStack, buffer, packedLight, OverlayTexture.NO_OVERLAY,
+                        1.0F, 1.0F, 1.0F, 1.0F);
+            }
         } finally {
             this.clothingModel.setAllVisible(true);
         }

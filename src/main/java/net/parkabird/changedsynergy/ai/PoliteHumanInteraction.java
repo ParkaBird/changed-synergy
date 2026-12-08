@@ -302,7 +302,7 @@ public final class PoliteHumanInteraction {
                 && !LatexSocialMemory.isPetDefenseAuthorized(mob, player)
                 && LatexSocialMemory.petOwnerUuid(mob).isEmpty()
                 && !LatexSocialMemory.hasActiveBond(mob)
-                && !(mob instanceof TamableLatexEntity tamable && tamable.isTame());
+                && !mob.isTame();
     }
 
     private static boolean isPoliteHumanPair(

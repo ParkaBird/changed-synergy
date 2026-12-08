@@ -12,12 +12,17 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import javax.annotation.Nullable;
+import net.ltxprogrammer.changed.ability.AbstractAbility;
 import net.ltxprogrammer.changed.client.renderer.model.AdvancedHumanoidModel;
 import net.ltxprogrammer.changed.client.renderer.model.DoubleHeadedModel;
 import net.ltxprogrammer.changed.client.renderer.model.TripleHeadedModel;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
 import net.ltxprogrammer.changed.entity.variant.TransfurVariant;
+import net.ltxprogrammer.changed.entity.variant.VariantFeature;
+import net.ltxprogrammer.changed.init.ChangedAbilities;
 import net.ltxprogrammer.changed.init.ChangedAttributes;
+import net.ltxprogrammer.changed.init.ChangedTags;
+import net.ltxprogrammer.changed.init.ChangedVariantFeatures;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.model.EntityModel;
@@ -154,9 +159,24 @@ public final class ArchiveOriginModels {
         fields.add(textField("air_capacity", Component.literal(decimal(entry == null ? 15 : value(entity, ChangedAttributes.AIR_CAPACITY.get())) + " s")));
         if (entry != null) {
             var variant = entry.variant();
-            fields.add(new Field(Component.translatable("origin.changed_synergy.gliding"), label(variant.canGlide ? "yes" : "no"), -1, 0));
-            fields.add(new Field(Component.translatable("origin.changed_synergy.climbing"), label(variant.canClimb ? "yes" : "no"), -1, 0));
-            fields.add(textField("extra_jumps", number(variant.extraJumpCharges)));
+            boolean canGlide = defaultFeatureLevel(variant, ChangedVariantFeatures.FLIGHT_PASSIVE_GLIDE.get()) > 0.0D
+                    || defaultFeatureLevel(variant, ChangedVariantFeatures.FLIGHT.get()) > 0.0D
+                    || variant.is(ChangedTags.TransfurVariants.WINGED_ARM)
+                    || variant.is(ChangedTags.TransfurVariants.WINGED_BACK)
+                    || entity instanceof ChangedEntity changed && (changed.hasFeature(ChangedVariantFeatures.FLIGHT_PASSIVE_GLIDE.get())
+                            || changed.hasFeature(ChangedVariantFeatures.FLIGHT.get()));
+            boolean canClimb = hasDefaultAbility(variant, ChangedAbilities.WALL_CLIMB.get())
+                    || defaultFeatureLevel(variant, ChangedVariantFeatures.CLIMB_COBWEB.get()) > 0.0D
+                    || variant.is(ChangedTags.TransfurVariants.ARACHNID)
+                    || entity instanceof ChangedEntity changed && changed.hasFeature(ChangedVariantFeatures.CLIMB_COBWEB.get());
+            double extraJumpLevel = defaultFeatureLevel(variant, ChangedVariantFeatures.MIDAIR_JUMPS.get());
+            if (entity instanceof ChangedEntity changed) {
+                extraJumpLevel = Math.max(extraJumpLevel, changed.getFeatureLevel(ChangedVariantFeatures.MIDAIR_JUMPS.get()));
+            }
+            int extraJumps = (int) Math.round(extraJumpLevel);
+            fields.add(new Field(Component.translatable("origin.changed_synergy.gliding"), label(canGlide ? "yes" : "no"), -1, 0));
+            fields.add(new Field(Component.translatable("origin.changed_synergy.climbing"), label(canClimb ? "yes" : "no"), -1, 0));
+            fields.add(textField("extra_jumps", number(extraJumps)));
             if(entity instanceof net.parkabird.changedsynergy.entity.LatexEagleOwl){
                 fields.add(textField("owl_vision",Component.translatable("origin.changed_synergy.archive.owl_vision_value")));
                 fields.add(textField("owl_talons",Component.translatable("origin.changed_synergy.archive.owl_talons_value")));
@@ -168,6 +188,27 @@ public final class ArchiveOriginModels {
         var result = List.copyOf(fields);
         if (entry != null) data.put(entry.form(), result);
         return result;
+    }
+
+    private static double defaultFeatureLevel(TransfurVariant<?> variant, VariantFeature target) {
+        double level = 0.0D;
+        for (var entry : variant.getDefaultVariantFeatures().entrySet()) {
+            VariantFeature feature = entry.getKey() == null ? null : entry.getKey().get();
+            Double value = entry.getValue();
+            if (feature == target && value != null) {
+                level = Math.max(level, value);
+            }
+        }
+        return level;
+    }
+
+    private static boolean hasDefaultAbility(TransfurVariant<?> variant, AbstractAbility<?> target) {
+        for (var supplier : variant.getDefaultAbilities()) {
+            if (supplier != null && supplier.get() == target) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static Component opposition(@Nullable Entry entry) {

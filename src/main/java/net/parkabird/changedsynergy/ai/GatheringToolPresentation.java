@@ -1,7 +1,6 @@
 package net.parkabird.changedsynergy.ai;
 
 import net.ltxprogrammer.changed.entity.ChangedEntity;
-import net.ltxprogrammer.changed.entity.beast.AbstractDarkLatexEntity;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -63,11 +62,12 @@ public final class GatheringToolPresentation {
         }
     }
 
-    /** Native dark-latex hands are inventory slots: the displayed copy must
+    /** Native tamed-entity hands are inventory slots: the displayed copy must
      * never become a second tool, or restore an older durability value. */
     private static boolean hidesSlot(ChangedEntity creature, Container inventory, int slot) {
-        return creature instanceof AbstractDarkLatexEntity dark
-                && inventory == dark.getInventory() && dark.getInventory().selected == slot
+        var nativeInventory = creature.getInventory();
+        return nativeInventory != null
+                && inventory == nativeInventory && nativeInventory.selected == slot
                 && creature.getPersistentData().contains(ROOT)
                 && creature.getMainHandItem().hasTag()
                 && creature.getMainHandItem().getTag().getBoolean(TEMPORARY_TOOL);

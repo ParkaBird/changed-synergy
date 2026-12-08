@@ -23,7 +23,6 @@ import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-import java.nio.file.Path;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Locale;
@@ -160,8 +159,9 @@ public final class StoryClueService {
     private static void scanContainer(ServerPlayer player, Object container) {
         if (container instanceof TextMenu textMenu) {
             inspectText(player, textMenu.textCopy);
-            if (textMenu instanceof ComputerMenu computerMenu) {
-                scanDisc(player, computerMenu.getData());
+        } else if (container instanceof ComputerMenu computerMenu) {
+            if (computerMenu.computer != null) {
+                computerMenu.computer.visitMountedFileSystems((driveLetter, disc, ejectable) -> scanDisc(player, disc));
             }
         } else if (container instanceof LecternMenu lecternMenu) {
             scanItem(player, lecternMenu.getBook());
@@ -172,7 +172,7 @@ public final class StoryClueService {
         if (data == null) {
             return;
         }
-        data.getFolderSafe(Path.of("/")).ifPresent(root -> scanFolder(player, root, Collections.newSetFromMap(new java.util.IdentityHashMap<>()), 0));
+        scanFolder(player, data.getRootFolder(), Collections.newSetFromMap(new java.util.IdentityHashMap<>()), 0);
     }
 
     private static void scanFolder(ServerPlayer player, Folder folder, Set<Folder> seen, int depth) {
@@ -183,7 +183,7 @@ public final class StoryClueService {
             folder.files.forEach((name, file) -> {
                 inspectText(player, name);
                 if (file != null) {
-                    inspectText(player, file.content);
+                    inspectText(player, file.getContent());
                 }
             });
         }
@@ -219,7 +219,7 @@ public final class StoryClueService {
             return;
         }
         if (tag.contains("Data", Tag.TAG_COMPOUND)) {
-            scanDisc(player, new DiscData(tag.getCompound("Data")));
+            scanDisc(player, new DiscData(tag.getCompound("Data"), () -> {}));
         }
         if (tag.contains("Text", Tag.TAG_STRING)) {
             inspectText(player, tag.getString("Text"));
@@ -230,7 +230,7 @@ public final class StoryClueService {
                 inspectText(player, bet.getString("Text"));
             }
             if (bet.contains("Data", Tag.TAG_COMPOUND)) {
-                scanDisc(player, new DiscData(bet.getCompound("Data")));
+                scanDisc(player, new DiscData(bet.getCompound("Data"), () -> {}));
             }
         }
         scanTag(player, tag, 0);

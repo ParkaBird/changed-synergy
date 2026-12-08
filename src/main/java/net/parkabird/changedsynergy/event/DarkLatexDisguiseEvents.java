@@ -129,6 +129,6 @@ public final class DarkLatexDisguiseEvents {
         return LatexSocialMemory.isBonded(mob, player)
                 || LatexSocialMemory.isPetOwner(mob, player)
                 || LatexSocialMemory.petOwnerUuid(mob).isPresent()
-                || mob instanceof TamableLatexEntity tamable && tamable.isTame();
+                || mob.isTame();
     }
 }

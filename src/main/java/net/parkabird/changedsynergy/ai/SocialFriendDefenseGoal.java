@@ -336,9 +336,8 @@ public final class SocialFriendDefenseGoal extends TargetGoal {
                         || LatexSocialMemory.isBonded(other, supportedPlayer)
                         || LatexSocialMemory.isPetOwner(other, supportedPlayer)
                         || CreaturePersonality.hasTrustedRelationship(other, supportedPlayer)
-                        || other instanceof TamableLatexEntity nativePet
-                                && nativePet.isTame()
-                                && supportedPlayer.getUUID().equals(nativePet.getOwnerUUID()))) {
+                        || other.isTame()
+                                && supportedPlayer.getUUID().equals(other.getOwnerUUID()))) {
             return false;
         }
         return friend.canAttack(candidate);

@@ -118,9 +118,7 @@ public final class CreatureIdentity {
 
         mob.setCustomName(generatedName);
         mob.setCustomNameVisible(true);
-        if (!persistent
-                && !(mob instanceof TamableLatexEntity nativePet
-                        && nativePet.isTame())) {
+        if (!persistent && !mob.isTame()) {
             // setCustomName marks a Mob persistent. Undo only Synergy's own
             // generated-name side effect; player names and native pets stay safe.
             mob.persistenceRequired = false;
@@ -198,8 +196,7 @@ public final class CreatureIdentity {
             mob.setPersistenceRequired();
         } else if (synergyIdentity
                 && (identity == null || !identity.getBoolean(PLAYER_NAMED))
-                && !(mob instanceof TamableLatexEntity nativePet
-                        && nativePet.isTame())) {
+                && !mob.isTame()) {
             mob.persistenceRequired = false;
         }
     }
@@ -219,8 +216,7 @@ public final class CreatureIdentity {
         return InvoluntaryTransfurNegotiation.isNegotiationSource(mob)
                 || !LatexSocialMemory.bondedPlayerUuids(mob).isEmpty()
                 || LatexSocialMemory.petOwnerUuid(mob).isPresent()
-                || mob instanceof TamableLatexEntity nativePet
-                        && nativePet.isTame();
+                || mob.isTame();
     }
 
     private static boolean matchesGeneratedName(

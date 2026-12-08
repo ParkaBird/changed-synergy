@@ -1,26 +1,36 @@
 package net.parkabird.changedsynergy.mixin;
 
-import net.ltxprogrammer.changed.entity.beast.AbstractDarkLatexEntity;
+import net.ltxprogrammer.changed.ability.IAbstractChangedEntity;
+import net.ltxprogrammer.changed.entity.ChangedEntity;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** A spawned NPC may inherit appearance and traits, never a render body's player ownership. */
-@Mixin(value = AbstractDarkLatexEntity.class, remap = false)
+/**
+ * Changed 0.16 moved taming and copyTraitsFrom onto ChangedEntity and copies
+ * tame/ownerUUID instead of calling setUnderlyingPlayer. Keep spawned world
+ * NPCs from inheriting a render body's pet ownership or player label.
+ */
+@Mixin(value = ChangedEntity.class, remap = false)
 public abstract class DarkLatexNpcOwnershipMixin {
-    @Redirect(method = "copyTraitsFrom", at = @At(value = "INVOKE",
-            target = "Lnet/ltxprogrammer/changed/entity/beast/AbstractDarkLatexEntity;setUnderlyingPlayer(Lnet/minecraft/world/entity/player/Player;)V"))
-    private void changedSynergy$keepNpcIndependent(AbstractDarkLatexEntity replacement, Player player) {
-        if (player != null && replacement.getUnderlyingPlayer() == null
-                && replacement.level() instanceof ServerLevel level
-                && level.getEntity(replacement.getUUID()) == replacement) {
-            // The native trait copy also inherited the render body's account label.
-            replacement.setCustomName(null);
-            replacement.setCustomNameVisible(false);
+    @Inject(method = "copyTraitsFrom", at = @At("RETURN"), remap = false)
+    private void changedSynergy$keepNpcIndependent(
+            IAbstractChangedEntity source, CallbackInfo callback) {
+        ChangedEntity self = (ChangedEntity) (Object) this;
+        if (self.getUnderlyingPlayer() != null
+                || !(self.level() instanceof ServerLevel level)
+                || level.getEntity(self.getUUID()) != self) {
             return;
         }
-        replacement.setUnderlyingPlayer(player);
+        if (!source.isPlayer() && !self.isTame()) {
+            return;
+        }
+        self.setCustomName(null);
+        self.setCustomNameVisible(false);
+        if (self.isTame()) {
+            self.untame();
+        }
     }
 }

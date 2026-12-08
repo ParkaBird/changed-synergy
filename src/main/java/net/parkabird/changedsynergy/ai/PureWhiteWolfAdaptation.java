@@ -263,7 +263,7 @@ public final class PureWhiteWolfAdaptation {
             if (covers.getLatexCover(nearby).is(net.ltxprogrammer.changed.init.ChangedLatexTypes.WHITE_LATEX.get()))
                 return true;
             if (level.getBlockState(nearby).getBlock() instanceof net.ltxprogrammer.changed.block.LatexCoveringSource source
-                    && source.getLatexCoverState(level.getBlockState(nearby), nearby)
+                    && source.getLatexCoverState(level.getBlockState(nearby))
                             .is(net.ltxprogrammer.changed.init.ChangedLatexTypes.WHITE_LATEX.get())) return true;
         }
         return false;

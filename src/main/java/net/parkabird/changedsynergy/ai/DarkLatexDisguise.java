@@ -184,9 +184,8 @@ public final class DarkLatexDisguise {
     }
 
     private static boolean isNativeOwner(ChangedEntity mob, ServerPlayer player) {
-        return mob instanceof TamableLatexEntity tamable
-                && tamable.isTame()
-                && player.getUUID().equals(tamable.getOwnerUUID());
+        return mob.isTame()
+                && player.getUUID().equals(mob.getOwnerUUID());
     }
 
     private static CompoundTag observation(ChangedEntity mob, ServerPlayer player) {

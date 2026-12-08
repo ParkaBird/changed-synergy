@@ -5,8 +5,8 @@ import net.parkabird.changedsynergy.ai.CreatureGrabService;
 import javax.annotation.Nullable;
 import net.ltxprogrammer.changed.ability.AbstractAbility;
 import net.ltxprogrammer.changed.ability.AbstractAbilityInstance;
-import net.ltxprogrammer.changed.ability.AbstractAbilityInstance.KeyReference;
-import net.ltxprogrammer.changed.ability.GrabEntityAbilityInstance;
+import net.ltxprogrammer.changed.ability.KeyReference;
+import net.ltxprogrammer.changed.ability.active.GrabEntityAbilityInstance;
 import net.ltxprogrammer.changed.ability.IAbstractChangedEntity;
 import net.ltxprogrammer.changed.entity.variant.TransfurVariantInstance;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
@@ -189,6 +189,13 @@ public abstract class GrabQteSyncMixin extends AbstractAbilityInstance
         if (changedSynergy$isScriptedFriendlyHold()) {
             var hold = (GrabEntityAbilityInstance)(Object)this;
             hold.attackDown = hold.useDown = false;
+        }
+    }
+
+    @Inject(method = "canSuit()Z", at = @At("HEAD"), cancellable = true, remap = false)
+    private void changedSynergy$allowScriptedFriendlySuit(CallbackInfoReturnable<Boolean> callback) {
+        if (suited && changedSynergy$isScriptedFriendlyHold()) {
+            callback.setReturnValue(true);
         }
     }
 
@@ -520,6 +527,6 @@ public abstract class GrabQteSyncMixin extends AbstractAbilityInstance
 
     @Unique
     private static int ordinal(@Nullable KeyReference key) {
-        return key == null ? -1 : key.ordinal();
+        return net.parkabird.changedsynergy.util.KeyReferences.ordinal(key);
     }
 }

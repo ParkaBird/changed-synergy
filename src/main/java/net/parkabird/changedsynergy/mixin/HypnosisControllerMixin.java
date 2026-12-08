@@ -1,9 +1,9 @@
 package net.parkabird.changedsynergy.mixin;
 
 import net.ltxprogrammer.changed.ability.*;
+import net.ltxprogrammer.changed.ability.active.HypnosisAbility;
 import net.minecraft.world.entity.player.Player;
 import net.parkabird.changedsynergy.ability.HypnosisToggle;
-import net.parkabird.changedsynergy.compat.ChangedAddonCompat;
 import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.*;
@@ -38,7 +38,7 @@ public abstract class HypnosisControllerMixin implements HypnosisToggle {
         if(!changedSynergy$latched)return;
         var variant=abilityInstance.entity.getTransfurVariantInstance();
         if(abilityInstance.entity.isDeadOrDying() || variant==null || variant.isTemporaryFromSuit()
-                || variant.selectedAbility!=abilityInstance.ability && !ChangedAddonCompat.isSecondaryAbilitySelected(variant,abilityInstance.ability))
+                || !variant.isAbilitySelected(abilityInstance.ability))
             changedSynergy$clearHypnosis();
     }
 }

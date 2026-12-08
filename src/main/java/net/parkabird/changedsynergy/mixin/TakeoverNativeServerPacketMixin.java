@@ -2,7 +2,9 @@ package net.parkabird.changedsynergy.mixin;
 
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
-import net.ltxprogrammer.changed.network.VariantAbilityActivate;
+import net.ltxprogrammer.changed.network.packet.AbilityKeyStatePacket;
+import net.ltxprogrammer.changed.network.packet.AbilitySelectMenuRequestPacket;
+import net.ltxprogrammer.changed.network.packet.AbilitySelectPacket;
 import net.ltxprogrammer.changed.network.packet.ChangedPacket;
 import net.ltxprogrammer.changed.network.packet.GrabEntityPacket;
 import net.ltxprogrammer.changed.entity.LivingEntityDataExtension;
@@ -15,7 +17,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /** Validate native ability requests on the server, including custom clients. */
-@Mixin(value = {VariantAbilityActivate.class, GrabEntityPacket.class,
+@Mixin(value = {AbilityKeyStatePacket.class, AbilitySelectPacket.class,
+        AbilitySelectMenuRequestPacket.class, GrabEntityPacket.class,
         GrabEntityPacket.EscapeKeyState.class}, remap = false)
 public abstract class TakeoverNativeServerPacketMixin {
     @Inject(method = "handle", at = @At("HEAD"), cancellable = true, require = 1)

@@ -4,7 +4,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.Optional;
-import net.ltxprogrammer.changed.ability.GrabEntityAbilityInstance;
+import net.ltxprogrammer.changed.ability.active.GrabEntityAbilityInstance;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
 import net.parkabird.changedsynergy.ChangedSynergyMod;
 import net.parkabird.changedsynergy.init.ChangedSynergyGameRules;

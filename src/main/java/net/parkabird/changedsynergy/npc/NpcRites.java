@@ -59,7 +59,7 @@ public final class NpcRites {
         var store=CampMembershipData.get(player.server);var previous=data(player).copy();String form=npc.getSelfVariant().getFormId().toString();
         try {
             var context=TransfurContext.npcLatexHazard(npc,TransfurCause.GRAB_REPLICATE);
-            float progress=player.level().getGameRules().getBoolean(ChangedGameRules.RULE_DO_TRANSFUR_ANIMATION)?0F:1F;
+            float progress=player.level().getGameRules().getBoolean(ChangedGameRules.RULE_DO_TRANSFUR_ANIMATION.get())?0F:1F;
             data(player).putString("ReversibleForm",form);
             var instance=ProcessTransfur.setPlayerTransfurVariant(player,npc.getSelfVariant(),context,progress);
             if(instance==null||instance.getParent()!=npc.getSelfVariant())throw new IllegalStateException("Ritual form was rejected");

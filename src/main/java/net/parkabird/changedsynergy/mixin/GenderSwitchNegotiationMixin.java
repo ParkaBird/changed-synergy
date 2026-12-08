@@ -1,7 +1,7 @@
 package net.parkabird.changedsynergy.mixin;
 
 import net.ltxprogrammer.changed.ability.IAbstractChangedEntity;
-import net.ltxprogrammer.changed.ability.SwitchGenderAbility;
+import net.ltxprogrammer.changed.ability.active.SwitchGenderAbility;
 import net.ltxprogrammer.changed.entity.variant.TransfurVariant;
 import net.parkabird.changedsynergy.ai.InvoluntaryTransfurNegotiation;
 import org.spongepowered.asm.mixin.Mixin;

@@ -1,7 +1,7 @@
 package net.parkabird.changedsynergy.mixin;
 
 import net.ltxprogrammer.changed.ability.AbstractAbilityInstance;
-import net.ltxprogrammer.changed.ability.GrabEntityAbilityInstance;
+import net.ltxprogrammer.changed.ability.active.GrabEntityAbilityInstance;
 import net.ltxprogrammer.changed.client.AbilityRenderer;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(value = AbilityRenderer.class, remap = false)
 public abstract class PlayerHugAbilityBadgeMixin {
-    @Inject(method = "renderAndDecorateAbility(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/world/entity/LivingEntity;Lnet/ltxprogrammer/changed/ability/AbstractAbilityInstance;IIIFZI)V", at = @At("TAIL"))
+    @Inject(method = "renderAbility(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/world/entity/LivingEntity;Lnet/ltxprogrammer/changed/ability/AbstractAbilityInstance;IIIFZI)V", at = @At("TAIL"))
     private void changedSynergy$friendlyBadge(GuiGraphics graphics, LivingEntity entity, AbstractAbilityInstance ability,
             int x, int y, int size, float alpha, boolean enabled, int seed, CallbackInfo callback) {
         if (!(ability instanceof GrabEntityAbilityInstance grab) || !PlayerHugService.mode(grab)) return;

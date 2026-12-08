@@ -180,7 +180,7 @@ public final class PureWhiteReformationGoal extends Goal {
                 || CreaturePersonality.socialPartner(mob) != null) {
             return false;
         }
-        return !(mob instanceof TamableLatexEntity pet && pet.isTame());
+        return !mob.isTame();
     }
 
     private void particles(Vec3 position, int count) {

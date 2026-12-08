@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 @Mixin(value = AbilityRadialScreen.class, remap = false)
 public abstract class AbilityRadialScreenCloseMixin {
     @ModifyArg(method = "renderSectionForeground", at = @At(value = "INVOKE",
-            target = "Lnet/ltxprogrammer/changed/client/AbilityRenderer;renderAndDecorateAbility(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/world/entity/LivingEntity;Lnet/ltxprogrammer/changed/ability/AbstractAbilityInstance;IIIFZI)V",
+            target = "Lnet/ltxprogrammer/changed/client/AbilityRenderer;renderAbility(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/world/entity/LivingEntity;Lnet/ltxprogrammer/changed/ability/AbstractAbilityInstance;IIIFZI)V",
             remap = false), index = 6, remap = false)
     private float changedSynergy$fadeAbilityIcon(float alpha) {
         return alpha * RadialWheelAnimations.layerAlpha(this);
