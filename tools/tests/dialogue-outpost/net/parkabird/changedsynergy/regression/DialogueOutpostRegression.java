@@ -170,17 +170,20 @@ public final class DialogueOutpostRegression {
             check(data.byMember(mob.getUUID()).isPresent(), "Canceled death retains resident");
             death.setCanceled(false);
             PlayerOutpostService.onDeath(death);
-            check(!outpost.members.containsKey(mob.getUUID()) && data.byMember(mob.getUUID()).isEmpty(), "Death clears both indexes");
-            check(!PlayerOutpostService.assigned(mob), "Death clears stored assignment");
+            long due = level.getServer().overworld().getGameTime()
+                    + net.parkabird.changedsynergy.npc.StoryNpcService.CAMP_MEMBER_DELAY;
+            check(outpost.members.containsKey(mob.getUUID()) && data.byMember(mob.getUUID()).isPresent()
+                    && outpost.members.get(mob.getUUID()).reviveAt == due
+                    && outpost.members.get(mob.getUUID()).revival != null,
+                    "Death keeps the member and uses the ordinary camp return delay");
+            PlayerOutpostService.onDeath(death);
+            check(outpost.members.get(mob.getUUID()).reviveAt == due, "A repeated death event does not postpone the return");
             menu.broadcastChanges();
-            var updated = (PlayerOutpostMenu) owner.containerMenu;
-            check(updated != menu && updated.members().size() == 1
-                    && updated.members().get(updated.selected()).id().equals(unloaded),
-                    "Open menu refreshes while preserving selected survivor");
-            check(!menu.clickMenuButton(owner, PlayerOutpostMenu.ACTION_BASE + PlayerOutpostData.Role.GUARD.ordinal()),
-                    "Stale menu action rejected");
+            check(owner.containerMenu == menu && menu.members().size() == 2
+                    && menu.members().get(menu.selected()).id().equals(unloaded),
+                    "Waiting member stays on the open roster and the selection stays put");
             check(outpost.members.get(unloaded).role == PlayerOutpostData.Role.RESIDENT,
-                    "Stale action cannot change the next member");
+                    "The other member is unchanged while one is waiting to return");
             checkCampWorkMenu(owner, outpost, (PlayerOutpostMenu)owner.containerMenu, unloaded);
             PlayerOutpostService.onDeath(death);
             var load = PlayerOutpostData.class.getDeclaredMethod("load", CompoundTag.class);
@@ -189,8 +192,10 @@ public final class DialogueOutpostRegression {
             var restoredHome = restored.byOwner(owner.getUUID()).orElseThrow();
             check(restoredHome.campfireMarker && restoredHome.active(level), "Campfire anchor survives reload");
             var savedMembers = restoredHome.members;
-            check(savedMembers.size() == 1 && savedMembers.containsKey(unloaded),
-                    "Cleanup persists after reload without removing unloaded residents");
+            check(savedMembers.size() == 2 && savedMembers.containsKey(unloaded)
+                    && savedMembers.get(mob.getUUID()).reviveAt == due
+                    && savedMembers.get(mob.getUUID()).revival != null,
+                    "A waiting return survives reload without removing unloaded residents");
             var legacyRoot = data.save(new CompoundTag());
             var legacyTag = legacyRoot.getList("Outposts", net.minecraft.nbt.Tag.TAG_COMPOUND)
                     .stream().map(tag -> (CompoundTag)tag)

@@ -77,6 +77,9 @@ public final class PlayerOutpostData extends SavedData {
         public CrewJob crewJob = CrewJob.COMBAT;
         /** Transient display only; inventory and work assignments are the authoritative state. */
         public String workStatus = "idle";
+        /** Saved body used to return this member, the same way a camp resident comes home. */
+        public CompoundTag revival;
+        public long reviveAt;
 
         private Member(UUID id, String name, Role role, String dimension, BlockPos position) {
             this.id = id;
@@ -448,6 +451,40 @@ public final class PlayerOutpostData extends SavedData {
         return true;
     }
 
+    /** Registers the returning body before it joins, so join does not treat it as a stranger. */
+    public Member stageRevival(UUID previousId, net.ltxprogrammer.changed.entity.ChangedEntity replacement, BlockPos position) {
+        Outpost outpost = membership.get(previousId);
+        if (outpost == null || outpost.members.containsKey(replacement.getUUID())) return null;
+        Member previous = outpost.members.get(previousId);
+        if (previous == null) return null;
+        Member next = new Member(replacement.getUUID(), previous.name, previous.role,
+                outpost.dimension, position.immutable());
+        next.holdPosition = previous.holdPosition;
+        next.supplyType = previous.supplyType;
+        next.work = previous.work;
+        next.backupWork = previous.backupWork;
+        next.crewJob = previous.crewJob;
+        outpost.members.put(next.id, next);
+        membership.put(next.id, outpost);
+        replacement.getPersistentData().putUUID("ChangedSynergyPlayerOutpostOwner", outpost.owner);
+        setDirty();
+        return next;
+    }
+
+    public void commitRevival(UUID previousId) {
+        Outpost outpost = membership.remove(previousId);
+        if (outpost == null) return;
+        outpost.members.remove(previousId);
+        setDirty();
+    }
+
+    public void abortRevival(UUID stagedId) {
+        Outpost outpost = membership.remove(stagedId);
+        if (outpost == null) return;
+        outpost.members.remove(stagedId);
+        setDirty();
+    }
+
     /** A new body is still the same worker, including its assignments and carried inventory. */
     public void replaceMember(UUID previousId, net.ltxprogrammer.changed.entity.ChangedEntity replacement) {
         Outpost outpost = membership.get(previousId);
@@ -460,6 +497,8 @@ public final class PlayerOutpostData extends SavedData {
         next.work = previous.work;
         next.backupWork = previous.backupWork;
         next.crewJob = previous.crewJob;
+        next.revival = null;
+        next.reviveAt = 0L;
         outpost.members.remove(previousId);
         membership.remove(previousId);
         outpost.members.put(next.id, next);
@@ -579,6 +618,8 @@ public final class PlayerOutpostData extends SavedData {
                 member.backupWork = Work.parse(memberTag.getString("BackupWork")).orElse(null);
                 if (member.backupWork == member.work) member.backupWork = null;
                 if (memberTag.contains("Hold", Tag.TAG_LONG)) member.holdPosition = BlockPos.of(memberTag.getLong("Hold"));
+                if (memberTag.contains("Revival", Tag.TAG_COMPOUND)) member.revival = memberTag.getCompound("Revival");
+                member.reviveAt = memberTag.getLong("ReviveAt");
                 outpost.members.put(member.id, member);
                 data.membership.put(member.id, outpost);
             }
@@ -626,6 +667,8 @@ public final class PlayerOutpostData extends SavedData {
                 m.putString("Dimension", member.dimension);
                 m.putLong("Position", member.lastPosition.asLong());
                 if (member.holdPosition != null) m.putLong("Hold", member.holdPosition.asLong());
+                if (member.revival != null) m.put("Revival", member.revival);
+                if (member.reviveAt != 0L) m.putLong("ReviveAt", member.reviveAt);
                 members.add(m);
             }
             tag.put("Members", members);

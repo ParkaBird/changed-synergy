@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Arrays;
 import java.util.Optional;
-import net.ltxprogrammer.changed.util.TagUtil;
 import net.ltxprogrammer.changed.world.features.structures.HangingBlockFixerProcessor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -60,7 +59,7 @@ public final class ResearchLabStructure extends Structure {
             Codec.STRING.optionalFieldOf("farmersdelight_template", "").forGetter(s -> s.farmersDelightTemplate),
             Codec.STRING.optionalFieldOf("required_mod", "").forGetter(s -> s.requiredMod),
             Codec.intRange(-1, 64).optionalFieldOf("waterline", -1).forGetter(s -> s.waterline),
-            Codec.intRange(0, 64).optionalFieldOf("ground_level", 0).forGetter(s -> s.groundLevel),
+            Codec.intRange(0, 128).optionalFieldOf("ground_level", 0).forGetter(s -> s.groundLevel),
             Codec.intRange(0, 16).optionalFieldOf("max_terrain_slope", 6).forGetter(s -> s.maxTerrainSlope),
             Codec.intRange(0, 8).optionalFieldOf("clearing_radius", 0).forGetter(s -> s.clearingRadius),
             Codec.BOOL.optionalFieldOf("underground", false).forGetter(s -> s.underground)
@@ -111,11 +110,11 @@ public final class ResearchLabStructure extends Structure {
         if (loaded.isEmpty()) return Optional.empty();
         var size = loaded.get().getSize();
         if (groundLevel >= size.getY()) return Optional.empty();
-        var rotation = Rotation.getRandom(context.random());
+        var rotation = taigaLandmark() ? Rotation.NONE : Rotation.getRandom(context.random());
         // A snowy mountain, cave chamber, or broad snowy lab rarely aligns centered on the candidate chunk center.
         int[][] offsets = underground || snowyCamp()
                 ? new int[][]{{0, 0}, {-16, 0}, {16, 0}, {0, -16}, {0, 16}}
-                : mountainCamp() || redSandCamp() || shoalCamp()
+                : mountainCamp() || redSandCamp() || shoalCamp() || taigaLandmark()
                 ? new int[][]{{0, 0}, {0, -16}, {0, 16}, {-16, 0}, {-16, -16}, {-16, 16}, {16, 0}, {16, -16}, {16, 16}}
                 : new int[][]{{0, 0}};
         for (int[] offset : offsets) {
@@ -146,12 +145,12 @@ public final class ResearchLabStructure extends Structure {
                     : groundPosition(context, size, rotation, anchor);
             if (position.isEmpty()) continue;
             var pos = position.get();
-            int biomeY = underground ? pos.getY() + size.getY() / 2 : pos.getY();
+            int biomeY = underground ? pos.getY() + size.getY() / 2 : pos.getY() + groundLevel;
             var finalBiome = context.biomeSource().getNoiseBiome(
                     net.minecraft.core.QuartPos.fromBlock(anchor.getX()), net.minecraft.core.QuartPos.fromBlock(biomeY),
                     net.minecraft.core.QuartPos.fromBlock(anchor.getZ()), context.randomState().sampler());
             if (!context.validBiome().test(finalBiome) || (underground && !validUndergroundBiome(finalBiome))) continue;
-            return Optional.of(new GenerationStub(anchor.atY(pos.getY()), builder -> builder.addPiece(
+            return Optional.of(new GenerationStub(anchor.atY(biomeY), builder -> builder.addPiece(
                     new Piece(context.structureTemplateManager(), chosenTemplate, pos, rotation, waterline >= 0,
                             clearingRadius, underground, groundLevel))));
         }
@@ -173,6 +172,7 @@ public final class ResearchLabStructure extends Structure {
     }
     private boolean redSandCamp() { return template.getPath().equals("muddy_campsite"); }
     private boolean shoalCamp() { return template.getPath().equals("the_shoal"); }
+    private boolean taigaLandmark() { return template.getPath().equals("area_zero"); }
 
     /**
      * Sit the authored living floor on a real cave floor inside an open chamber.
@@ -270,7 +270,7 @@ public final class ResearchLabStructure extends Structure {
 
     private boolean drySurface(GenerationContext context, BlockPos sample, int floor, int surface) {
         if (surface == floor) return true;
-        if (!mountainCamp() && !snowyCamp() || surface - floor > 4) return false;
+        if (!mountainCamp() && !snowyCamp() && !taigaLandmark() || surface - floor > 4) return false;
         var top = context.chunkGenerator().getBaseColumn(sample.getX(), sample.getZ(), context.heightAccessor(),
                 context.randomState()).getBlock(surface - 1);
         return top.is(Blocks.POWDER_SNOW) || top.is(Blocks.SNOW) || top.is(Blocks.SNOW_BLOCK);
@@ -384,7 +384,7 @@ public final class ResearchLabStructure extends Structure {
     private static boolean containsTreeOrigin(StructureStart start, BlockPos origin) {
         if (start == null || !start.isValid()) return false;
         for (var piece : start.getPieces()) {
-            var box = piece.getBoundingBox();
+            var box = piece instanceof Piece lab && lab.areaZero() ? lab.footprintBox() : piece.getBoundingBox();
             if (origin.getX() >= box.minX() && origin.getX() <= box.maxX()
                     && origin.getZ() >= box.minZ() && origin.getZ() <= box.maxZ()
                     && origin.getY() >= box.minY() - 2 && origin.getY() <= box.maxY() + 8) {
@@ -416,28 +416,22 @@ public final class ResearchLabStructure extends Structure {
                     LevelReader level, BlockPos origin, StructureTemplate.StructureEntityInfo raw,
                     StructureTemplate.StructureEntityInfo placed, StructurePlaceSettings settings, StructureTemplate template) {
                 if (placed == null || placed.nbt == null) return placed;
-                String id = placed.nbt.getString("id");
-                if ("changed:emitted_laser".equals(id)) {
-                    CompoundTag nbt = placed.nbt.copy();
-                    TagUtil.putBlockPos(nbt, "emitterPos", placed.blockPos);
-                    if (nbt.contains("beamDirection")) {
-                        Direction dir = Direction.byName(nbt.getString("beamDirection"));
-                        if (dir != null) {
-                            dir = settings.getMirror().mirror(settings.getRotation().rotate(dir));
-                            nbt.putString("beamDirection", dir.getSerializedName());
-                        }
-                    }
-                    return new StructureTemplate.StructureEntityInfo(placed.pos, placed.blockPos, nbt);
-                }
-                if ("changed:exoskeleton".equals(id) && placed.nbt.contains("SleepingX")) {
-                    CompoundTag nbt = placed.nbt.copy();
-                    BlockPos charger = placed.blockPos.above();
-                    nbt.putInt("SleepingX", charger.getX());
-                    nbt.putInt("SleepingY", charger.getY());
-                    nbt.putInt("SleepingZ", charger.getZ());
-                    return new StructureTemplate.StructureEntityInfo(placed.pos, placed.blockPos, nbt);
-                }
-                return placed;
+                CompoundTag rebased = StructureNbtRebaser.rebaseEntityTag(
+                        raw == null ? null : raw.nbt, placed.nbt, placed.blockPos,
+                        settings.getMirror(), settings.getRotation());
+                return rebased == null ? placed : new StructureTemplate.StructureEntityInfo(placed.pos, placed.blockPos, rebased);
+            }
+        };
+        // Rebase Create multiblock, elevator, wireless redstone link, and fluid pipe open-end coordinates.
+        private static final BlockIgnoreProcessor FIX_CREATE_BLOCK_ENTITIES = new BlockIgnoreProcessor(java.util.List.of()) {
+            @Override
+            public StructureTemplate.StructureBlockInfo processBlock(LevelReader level, BlockPos origin, BlockPos pivot,
+                    StructureTemplate.StructureBlockInfo original, StructureTemplate.StructureBlockInfo placed, StructurePlaceSettings settings) {
+                if (placed == null || placed.nbt() == null) return placed;
+                CompoundTag rebased = StructureNbtRebaser.rebaseCreateBlockEntity(
+                        placed.nbt(), original.pos(), placed.pos(),
+                        settings.getMirror(), settings.getRotation());
+                return rebased == null ? placed : new StructureTemplate.StructureBlockInfo(placed.pos(), placed.state(), rebased);
             }
         };
 
@@ -449,6 +443,7 @@ public final class ResearchLabStructure extends Structure {
             this.underground = underground;
             this.groundLevel = groundLevel;
             expandClearing();
+            expandSkirt();
         }
 
         public Piece(StructureTemplateManager manager, CompoundTag tag) {
@@ -458,6 +453,7 @@ public final class ResearchLabStructure extends Structure {
             this.underground = tag.getBoolean("Underground");
             this.groundLevel = tag.getInt("GroundLevel");
             expandClearing();
+            expandSkirt();
         }
 
         private void expandClearing() {
@@ -465,15 +461,49 @@ public final class ResearchLabStructure extends Structure {
                     boundingBox.minZ() - clearingRadius, boundingBox.maxX() + clearingRadius, boundingBox.maxY(), boundingBox.maxZ() + clearingRadius);
         }
 
+        private void expandSkirt() {
+            if (!taigaLandmark()) return;
+            int skirt = AreaZeroTerrain.SKIRT;
+            boundingBox = new BoundingBox(boundingBox.minX() - skirt, boundingBox.minY(), boundingBox.minZ() - skirt,
+                    boundingBox.maxX() + skirt, boundingBox.maxY(), boundingBox.maxZ() + skirt);
+        }
+
+        boolean areaZero() { return taigaLandmark(); }
+
+        BlockPos templateOrigin() { return templatePosition; }
+
+        StructureTemplate structureTemplate() { return template; }
+
+        Rotation placementRotation() { return placeSettings.getRotation(); }
+
+        /** Template footprint. The piece box is larger by the blend skirt, which must still grow trees. */
+        BoundingBox footprintBox() {
+            var size = template.getSize();
+            var rotated = StructureTemplate.transform(new BlockPos(size.getX() - 1, size.getY() - 1, size.getZ() - 1),
+                    Mirror.NONE, placeSettings.getRotation(), BlockPos.ZERO);
+            int minX = Math.min(templatePosition.getX(), templatePosition.getX() + rotated.getX());
+            int maxX = Math.max(templatePosition.getX(), templatePosition.getX() + rotated.getX());
+            int minZ = Math.min(templatePosition.getZ(), templatePosition.getZ() + rotated.getZ());
+            int maxZ = Math.max(templatePosition.getZ(), templatePosition.getZ() + rotated.getZ());
+            return new BoundingBox(minX, templatePosition.getY(), minZ, maxX,
+                    templatePosition.getY() + size.getY() - 1, maxZ);
+        }
+
         public boolean hasClearing() { return clearingRadius > 0; }
         private boolean mountainCamp() { return templateName.equals("changed_synergy:observatory"); }
         private boolean snowyCamp() {
             return templateName.equals("changed_synergy:point_prometheus")
-                    || templateName.equals("changed_synergy:burrow");
+                    || templateName.equals("changed_synergy:burrow")
+                    || templateName.equals("changed_synergy:area_zero")
+                    || templateName.equals("changed_synergy:area_zero_fd");
         }
         private boolean shoalCamp() {
             return templateName.equals("changed_synergy:the_shoal")
                     || templateName.equals("changed_synergy:the_shoal_fd");
+        }
+        private boolean taigaLandmark() {
+            return templateName.equals("changed_synergy:area_zero")
+                    || templateName.equals("changed_synergy:area_zero_fd");
         }
 
         private static final BlockIgnoreProcessor PRESERVE_TREES_IN_AIR = new BlockIgnoreProcessor(java.util.List.of()) {
@@ -491,6 +521,7 @@ public final class ResearchLabStructure extends Structure {
                     .addProcessor(BlockIgnoreProcessor.STRUCTURE_BLOCK)
                     .addProcessor(HangingBlockFixerProcessor.INSTANCE)
                     .addProcessor(PRESERVE_TREES_IN_AIR)
+                    .addProcessor(FIX_CREATE_BLOCK_ENTITIES)
                     .addProcessor(FIX_WORLD_ENTITY_COORDS);
         }
 
@@ -535,10 +566,16 @@ public final class ResearchLabStructure extends Structure {
                 return;
             }
             // Fill only beneath actual load-bearing base blocks, inside the current chunk.
+            // The blend skirt enlarges the piece box; foundations stay on the template footprint.
             boolean shoal = shoalCamp();
+            int skirt = taigaLandmark() ? AreaZeroTerrain.SKIRT : 0;
+            int footMinX = boundingBox.minX() + skirt;
+            int footMaxX = boundingBox.maxX() - skirt;
+            int footMinZ = boundingBox.minZ() + skirt;
+            int footMaxZ = boundingBox.maxZ() - skirt;
             int base = templatePosition.getY() + (ocean && !shoal ? 1 : 0);
-            for (int x = Math.max(clip.minX(), boundingBox.minX()); x <= Math.min(clip.maxX(), boundingBox.maxX()); x++) {
-                for (int z = Math.max(clip.minZ(), boundingBox.minZ()); z <= Math.min(clip.maxZ(), boundingBox.maxZ()); z++) {
+            for (int x = Math.max(clip.minX(), footMinX); x <= Math.min(clip.maxX(), footMaxX); x++) {
+                for (int z = Math.max(clip.minZ(), footMinZ); z <= Math.min(clip.maxZ(), footMaxZ); z++) {
                     var top = new BlockPos(x, base, z);
                     var state = level.getBlockState(top);
                     if (shoal) {
@@ -567,6 +604,10 @@ public final class ResearchLabStructure extends Structure {
                         level.setBlock(below, support, 2);
                     }
                 }
+            }
+            if (taigaLandmark() && placeSettings.getRotation() == Rotation.NONE) {
+                var randomState = level.getLevel().getChunkSource().randomState();
+                AreaZeroTerrain.blend(template, templatePosition, level, generator, randomState, clip);
             }
         }
 
@@ -597,7 +638,9 @@ public final class ResearchLabStructure extends Structure {
                     }
                     var top = new BlockPos(x, ground, z);
                     if (clip.isInside(top) && !(placed && inside)) {
-                        boolean placeSnow = snowyCamp() && !inside && clip.isInside(top.above());
+                        boolean placeSnow = taigaLandmark()
+                                ? clip.isInside(top.above()) && level.getBiome(top).value().coldEnoughToSnow(top)
+                                : snowyCamp() && !inside && clip.isInside(top.above());
                         var topState = mountainCamp() ? Blocks.SNOW_BLOCK.defaultBlockState()
                                 : placeSnow ? Blocks.GRASS_BLOCK.defaultBlockState().setValue(net.minecraft.world.level.block.SnowyDirtBlock.SNOWY, true)
                                 : Blocks.GRASS_BLOCK.defaultBlockState();
@@ -606,13 +649,15 @@ public final class ResearchLabStructure extends Structure {
                             level.setBlock(top.above(), Blocks.SNOW.defaultBlockState(), 2);
                         }
                     }
-                    for (int depth = 1; depth <= (mountainCamp() ? 16 : 8); depth++) {
-                        var below = top.below(depth);
-                        if (!clip.isInside(below)) break;
-                        var state = level.getBlockState(below);
-                        if (state.isFaceSturdy(level, below, Direction.UP) && state.getFluidState().isEmpty()
-                                && !state.is(BlockTags.LOGS) && !state.is(BlockTags.LEAVES)) break;
-                        level.setBlock(below, Blocks.DIRT.defaultBlockState(), 2);
+                    if (!(placed && inside)) {
+                        for (int depth = 1; depth <= (mountainCamp() ? 16 : 8); depth++) {
+                            var below = top.below(depth);
+                            if (!clip.isInside(below)) break;
+                            var state = level.getBlockState(below);
+                            if (state.isFaceSturdy(level, below, Direction.UP) && state.getFluidState().isEmpty()
+                                    && !state.is(BlockTags.LOGS) && !state.is(BlockTags.LEAVES)) break;
+                            level.setBlock(below, Blocks.DIRT.defaultBlockState(), 2);
+                        }
                     }
                 }
         }
@@ -631,7 +676,7 @@ public final class ResearchLabStructure extends Structure {
         private void syncSnowyGrass(WorldGenLevel level, BoundingBox clip) {
             int ground = templatePosition.getY() + groundLevel;
             int minY = Math.max(level.getMinBuildHeight(), ground - 3);
-            int maxY = Math.min(level.getMaxBuildHeight() - 2, ground + 6);
+            int maxY = Math.min(level.getMaxBuildHeight() - 2, Math.max(ground + 6, boundingBox.maxY()));
             int minX = Math.max(clip.minX(), boundingBox.minX());
             int maxX = Math.min(clip.maxX(), boundingBox.maxX());
             int minZ = Math.max(clip.minZ(), boundingBox.minZ());

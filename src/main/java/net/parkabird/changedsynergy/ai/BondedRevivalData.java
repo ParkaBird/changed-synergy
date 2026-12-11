@@ -43,9 +43,18 @@ public final class BondedRevivalData extends SavedData {
     }
 
     public boolean hasOldEntity(UUID oldEntity) {
-        return records.values().stream()
-                .anyMatch(record -> record.hasUUID("OldEntity")
-                        && oldEntity.equals(record.getUUID("OldEntity")));
+        return recordForOldEntity(oldEntity) != null;
+    }
+
+    /** Live record, not a copy. Death-drop cleanup edits this snapshot in place. */
+    @Nullable
+    public CompoundTag recordForOldEntity(UUID oldEntity) {
+        for (CompoundTag record : records.values()) {
+            if (record.hasUUID("OldEntity") && oldEntity.equals(record.getUUID("OldEntity"))) {
+                return record;
+            }
+        }
+        return null;
     }
 
     public UUID create(CompoundTag record) {

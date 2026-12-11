@@ -162,6 +162,58 @@ public final class StoryNpcService {
         record.putUUID("Actor",mob.getUUID());record.putLong("Due",0);record.putBoolean("ConfirmedGone",false);snapshot(mob,record);store.setDirty();
     }
 
+    /** Area Zero occupants are tagged after the structure already exists, so join will not see them. */
+    public static void trackBuiltInResident(ChangedEntity mob) {
+        if (!(mob.level() instanceof ServerLevel level) || mob.getUnderlyingPlayer() != null) return;
+        StructureResidentGoal.installOnJoin(mob);
+        if (isExcludedResident(mob) || !isBuiltInCampResident(mob)) return;
+        var resident = mob.getPersistentData().getCompound(StructureResidentGoal.DATA);
+        if (!resident.getBoolean("Resolved")) return;
+        var tag = mob.getPersistentData().getCompound(DATA);
+        String key = tag.getString("Key");
+        if (key.isEmpty()) key = builtInKey(mob, resident);
+        var store = StoryNpcData.get(level.getServer());
+        var record = store.records.get(key);
+        if (record != null && record.hasUUID("Actor") && !record.getUUID("Actor").equals(mob.getUUID())) {
+            ChangedEntity live = actor(level.getServer(), record);
+            if (live != null && live != mob) return;
+        }
+        tag.putString("Key", key);
+        mob.getPersistentData().put(DATA, tag);
+        if (tag.getInt("BoundOutfitVersion") < 1) {
+            var outfits = new HashSet<String>();
+            for (String field : List.of("Outfit", "NeckOutfit", "LegsOutfit")) {
+                String item = resident.getString(field);
+                if (!item.isEmpty()) outfits.add(item);
+            }
+            bindEquipment(mob, key, outfits);
+            if (outfits.isEmpty() || resident.getBoolean("OutfitApplied")
+                    || resident.getBoolean("NeckOutfitApplied") || resident.getBoolean("LegsOutfitApplied")) {
+                tag.putInt("BoundOutfitVersion", 1);
+            }
+        }
+        if (record == null) {
+            record = new CompoundTag();
+            record.putString("Key", key);
+            record.putString("Dimension", level.dimension().location().toString());
+            record.putString("HomeKey", homeKey(mob));
+            record.putBoolean("Resident", true);
+            record.putBoolean("SmallCamp", NaturalCampService.smallCamp(mob)
+                    || !CampLifeService.mainCamp(mob) && resident.getBoolean("ReserveOnly"));
+            for (String axis : List.of("X", "Y", "Z")) {
+                record.putDouble("Home" + axis, resident.getDouble("Home" + axis));
+                record.putDouble("Min" + axis, resident.getDouble("Min" + axis));
+                record.putDouble("Max" + axis, resident.getDouble("Max" + axis));
+            }
+            store.records.put(key, record);
+        }
+        record.putUUID("Actor", mob.getUUID());
+        record.putLong("Due", 0);
+        record.putBoolean("ConfirmedGone", false);
+        snapshot(mob, record);
+        store.setDirty();
+    }
+
     private static void initializeCustomNpcOnJoin(ServerLevel level, ChangedEntity mob, NpcDefinitions.Profile profile) {
         var tag = mob.getPersistentData().getCompound(DATA);
         String key = tag.getString("Key");

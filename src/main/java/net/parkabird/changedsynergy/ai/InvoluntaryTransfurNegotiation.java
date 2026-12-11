@@ -1030,7 +1030,16 @@ public final class InvoluntaryTransfurNegotiation {
         return false;
     }
 
-    /** Whether this companion may retract a non-organic latex form from its owner. */
+    /** Familiarity that lets a latex beast retract a coating without a bond. */
+    public static final int REVERSE_FAMILIARITY = 50;
+
+    /** A bond still qualifies. Otherwise the beast needs {@link #REVERSE_FAMILIARITY}. */
+    public static boolean hasReversalRelationship(ChangedEntity source, ServerPlayer player) {
+        return LatexSocialMemory.isPetOwner(source, player)
+                || CreaturePersonality.familiarity(source, player) >= REVERSE_FAMILIARITY;
+    }
+
+    /** Whether this latex beast may retract a non-organic coating from the player. */
     public static boolean canBondedReversal(
             ChangedEntity source,
             ServerPlayer player) {
@@ -1041,7 +1050,7 @@ public final class InvoluntaryTransfurNegotiation {
                 && !player.isSpectator()
                 && source.level() == player.level()
                 && player.distanceToSqr(source) <= 64.0D
-                && LatexSocialMemory.isPetOwner(source, player)
+                && hasReversalRelationship(source, player)
                 && !LatexSocialMemory.isOrganic(source)
                 && !hasAbsorptionClaim(player)
                 && !isReleaseParticipant(player)
@@ -1061,7 +1070,7 @@ public final class InvoluntaryTransfurNegotiation {
                 || source.isRemoved()
                 || !player.isAlive()
                 || source.level() != player.level()
-                || !LatexSocialMemory.isPetOwner(source, player)
+                || !hasReversalRelationship(source, player)
                 || LatexSocialMemory.isOrganic(source)) {
             return false;
         }

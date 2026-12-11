@@ -329,6 +329,7 @@ public final class SocialInteractionMenu extends AbstractContainerMenu
         data.putBoolean("ReservedElsewhere", BondTokenService.reservedElsewhere(creature, player));
         data.putBoolean("Recognized", CreaturePersonality.recognizesBond(creature, player));
         data.putBoolean("CanFriendlyTransfur", VoluntaryBondTransfurService.canOfferFriendly(creature, player));
+        data.putBoolean("CanReverseTransfur", InvoluntaryTransfurNegotiation.canBondedReversal(creature, player));
         data.putBoolean("CanPermanentTransfur", VoluntaryBondTransfurService.canOfferPermanent(creature, player));
         data.putString("SeatAction", net.parkabird.changedsynergy.ai.CompanionSeatingService.action(creature, player));
         return data;
@@ -648,6 +649,12 @@ public final class SocialInteractionMenu extends AbstractContainerMenu
             }
             return;
         }
+        if (!negotiation && "social_reverse_transfur".equals(command)) {
+            if (InvoluntaryTransfurNegotiation.beginBondedReversal(creature, origin)) {
+                origin.closeContainer();
+            }
+            return;
+        }
         if (!negotiation && !bonded
                 && "social_voluntary_transfur".equals(command)) {
             VoluntaryBondTransfurService.select(creature, origin);
@@ -655,6 +662,12 @@ public final class SocialInteractionMenu extends AbstractContainerMenu
         }
         if (!negotiation && "social_friendly_transfur".equals(command)) {
             VoluntaryBondTransfurService.select(creature, origin, true);
+            return;
+        }
+        if (!negotiation && "social_voluntary_takeover".equals(command)) {
+            if (creature != null && net.parkabird.changedsynergy.ai.TakeoverService.beginVoluntaryTakeover(creature, origin)) {
+                origin.closeContainer();
+            }
             return;
         }
         if (!negotiation && "social_permanent_transfur".equals(command)) {

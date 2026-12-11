@@ -103,6 +103,7 @@ public final class TakeoverOverlay {
         if (Minecraft.getInstance().options.hideGui) return;
         var font = Minecraft.getInstance().font;
         if (TakeoverClientState.normal()
+                && s.showReleaseCountdown()
                 && (s.phase() == TakeoverStatePacket.CONTROLLED
                     || s.phase() == TakeoverStatePacket.BORROWED
                     || s.phase() == TakeoverStatePacket.STRUGGLE)) {

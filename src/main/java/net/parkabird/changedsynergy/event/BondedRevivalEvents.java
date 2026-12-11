@@ -12,6 +12,7 @@ import net.minecraftforge.event.entity.player.EntityItemPickupEvent;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.living.LivingDropsEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -44,6 +45,14 @@ public final class BondedRevivalEvents {
     public static void onBondedCreatureDeath(LivingDeathEvent event) {
         if (event.getEntity() instanceof ChangedEntity creature) {
             BondedRevivalService.dropBrokenMask(creature);
+        }
+    }
+
+    /** Curios and clothing drop during this event. Keep only stacks still on the body. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onBondedCreatureDrops(LivingDropsEvent event) {
+        if (event.getEntity() instanceof ChangedEntity creature) {
+            BondedRevivalService.retainUndroppedEquipment(creature);
         }
     }
 
