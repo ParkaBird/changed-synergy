@@ -1,6 +1,6 @@
 # Changed: Synergy 1.1.5
 
-Release notes for the 1.1.5 series. The current release is **1.1.5-Beta.3**.
+Release notes for the 1.1.5 series. The current release is **1.1.5-Beta.4**.
 
 | Version | Release notes |
 | --- | --- |

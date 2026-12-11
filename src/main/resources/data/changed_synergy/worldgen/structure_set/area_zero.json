@@ -1,0 +1,19 @@
+{
+  "structures": [
+    {
+      "structure": "changed_synergy:area_zero",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 48,
+    "separation": 16,
+    "salt": 194812091,
+    "spread_type": "triangular",
+    "exclusion_zone": {
+      "other_set": "changed:decayed_labs",
+      "chunk_count": 8
+    }
+  }
+}

@@ -15,6 +15,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.EntityType;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
@@ -447,8 +451,104 @@ public final class PlayerOutpostService {
         if (event.isCanceled() || !(event.getEntity() instanceof ChangedEntity mob)
                 || !(mob.level() instanceof ServerLevel level)) return;
         PlayerOutpostData data = PlayerOutpostData.get(level.getServer());
-        data.byMember(mob.getUUID()).ifPresent(outpost -> data.remove(outpost, mob.getUUID()));
-        clearAssignment(mob);
+        data.byMember(mob.getUUID()).ifPresent(outpost -> scheduleRevival(data, outpost, mob, level));
+    }
+
+    /** Ordinary camp residents return after {@link net.parkabird.changedsynergy.npc.StoryNpcService#CAMP_MEMBER_DELAY}. */
+    private static void scheduleRevival(PlayerOutpostData data, Outpost outpost, ChangedEntity mob, ServerLevel level) {
+        Member member = outpost.members.get(mob.getUUID());
+        if (member == null || member.reviveAt != 0L) return;
+        CompoundTag saved = new CompoundTag();
+        mob.saveWithoutId(saved);
+        saved.putString("id", BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).toString());
+        member.revival = saved;
+        member.reviveAt = level.getServer().overworld().getGameTime()
+                + net.parkabird.changedsynergy.npc.StoryNpcService.CAMP_MEMBER_DELAY;
+        data.setDirty();
+    }
+
+    @SubscribeEvent
+    public static void reviveMembers(TickEvent.ServerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) return;
+        var server = event.getServer();
+        long now = server.overworld().getGameTime();
+        if (now % 20L != 0L) return;
+        PlayerOutpostData data = PlayerOutpostData.get(server);
+        for (Outpost outpost : data.all()) {
+            for (Member member : java.util.List.copyOf(outpost.members.values())) {
+                if (member.reviveAt == 0L) continue;
+                if (livingMember(server, member.id) != null) {
+                    member.reviveAt = 0L;
+                    member.revival = null;
+                    data.setDirty();
+                    continue;
+                }
+                if (member.revival == null || member.reviveAt > now) continue;
+                revive(server, data, outpost, member);
+            }
+        }
+    }
+
+    private static ChangedEntity livingMember(net.minecraft.server.MinecraftServer server, java.util.UUID id) {
+        for (ServerLevel level : server.getAllLevels()) {
+            if (level.getEntity(id) instanceof ChangedEntity mob && mob.isAlive()) return mob;
+        }
+        return null;
+    }
+
+    private static void revive(net.minecraft.server.MinecraftServer server, PlayerOutpostData data,
+                               Outpost outpost, Member member) {
+        var dimension = net.minecraft.resources.ResourceKey.create(
+                net.minecraft.core.registries.Registries.DIMENSION,
+                net.minecraft.resources.ResourceLocation.parse(outpost.dimension));
+        ServerLevel level = server.getLevel(dimension);
+        if (level == null || level.getChunkSource().getChunkNow(outpost.marker.getX() >> 4, outpost.marker.getZ() >> 4) == null) return;
+        CompoundTag tag = member.revival.copy();
+        for (String field : java.util.List.of("UUID", "Passengers", "Leash", "Brain", "ActiveEffects",
+                "SleepingX", "SleepingY", "SleepingZ", "Health", "Fire", "FallDistance", "Air", "Motion",
+                "PortalCooldown", "HurtByTimestamp", "TicksFrozen", "HandItems", "ArmorItems")) tag.remove(field);
+        java.util.UUID id = java.util.UUID.randomUUID();
+        tag.putUUID("UUID", id);
+        tag.putShort("DeathTime", (short)0);
+        tag.putShort("HurtTime", (short)0);
+        var entity = EntityType.loadEntityRecursive(tag, level, loaded -> loaded);
+        if (!(entity instanceof ChangedEntity mob)) return;
+        mob.setHealth(mob.getMaxHealth());
+        mob.setTarget(null);
+        mob.setLastHurtByMob(null);
+        mob.clearFire();
+        mob.fallDistance = 0;
+        mob.setAirSupply(mob.getMaxAirSupply());
+        mob.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        mob.setPortalCooldown(0);
+        net.minecraft.world.phys.Vec3 spot = reviveSpot(level, outpost.marker);
+        mob.setPos(spot.x, spot.y, spot.z);
+        mob.setPersistenceRequired();
+        if (data.stageRevival(member.id, mob, net.minecraft.core.BlockPos.containing(spot)) == null) return;
+        if (!level.addFreshEntity(mob)) {
+            data.abortRevival(id);
+            return;
+        }
+        data.commitRevival(member.id);
+        ServerPlayer owner = server.getPlayerList().getPlayer(outpost.owner);
+        if (owner != null) applyRole(mob, owner, member.role, false);
+    }
+
+    private static net.minecraft.world.phys.Vec3 reviveSpot(ServerLevel level, net.minecraft.core.BlockPos marker) {
+        for (int radius = 0; radius <= 2; radius++) {
+            for (int dx = -radius; dx <= radius; dx++) {
+                for (int dz = -radius; dz <= radius; dz++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != radius) continue;
+                    var floor = marker.offset(dx, 0, dz);
+                    var above = floor.above();
+                    if (!level.getFluidState(above).isEmpty()) continue;
+                    if (!level.getBlockState(above).getCollisionShape(level, above).isEmpty()) continue;
+                    if (level.getBlockState(floor).getCollisionShape(level, floor).isEmpty()) continue;
+                    return new net.minecraft.world.phys.Vec3(floor.getX() + 0.5D, above.getY(), floor.getZ() + 0.5D);
+                }
+            }
+        }
+        return new net.minecraft.world.phys.Vec3(marker.getX() + 0.5D, marker.getY() + 1.0D, marker.getZ() + 0.5D);
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)

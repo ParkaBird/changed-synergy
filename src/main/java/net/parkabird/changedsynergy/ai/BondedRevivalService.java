@@ -2,6 +2,7 @@ package net.parkabird.changedsynergy.ai;
 
 import static net.parkabird.changedsynergy.init.ChangedSynergyTransfurVariants.canonicalFormId;
 
+import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.UUID;
@@ -801,6 +802,50 @@ public final class BondedRevivalService {
             }
         }
         return null;
+    }
+
+    /**
+     * Death already spawned the dropped Curios and clothing. The revival snapshot was
+     * taken before that, so replace those capabilities with whatever is still worn.
+     */
+    public static void retainUndroppedEquipment(ChangedEntity creature) {
+        if (!(creature.level() instanceof ServerLevel level)) return;
+        BondedRevivalData data = BondedRevivalData.get(level.getServer());
+        CompoundTag record = data.recordForOldEntity(creature.getUUID());
+        if (record == null || !record.contains("Snapshot", Tag.TAG_COMPOUND)) return;
+        CompoundTag fresh = new CompoundTag();
+        creature.saveWithoutId(fresh);
+        copyWornEquipment(record.getCompound("Snapshot"), fresh);
+        data.setDirty();
+    }
+
+    static void copyWornEquipment(CompoundTag snapshot, CompoundTag fresh) {
+        CompoundTag freshCaps = fresh.contains("ForgeCaps", Tag.TAG_COMPOUND)
+                ? fresh.getCompound("ForgeCaps") : new CompoundTag();
+        if (!snapshot.contains("ForgeCaps", Tag.TAG_COMPOUND)) {
+            if (freshCaps.isEmpty()) return;
+            snapshot.put("ForgeCaps", new CompoundTag());
+        }
+        CompoundTag caps = snapshot.getCompound("ForgeCaps");
+        for (String key : new ArrayList<>(caps.getAllKeys())) {
+            if (!equipmentCapability(key)) continue;
+            if (freshCaps.contains(key, Tag.TAG_COMPOUND)) caps.put(key, freshCaps.getCompound(key).copy());
+            else caps.remove(key);
+        }
+        for (String key : freshCaps.getAllKeys()) {
+            if (equipmentCapability(key) && freshCaps.contains(key, Tag.TAG_COMPOUND)) {
+                caps.put(key, freshCaps.getCompound(key).copy());
+            }
+        }
+        if (fresh.contains("ChangedAccessorySlots", Tag.TAG_COMPOUND)) {
+            snapshot.put("ChangedAccessorySlots", fresh.getCompound("ChangedAccessorySlots").copy());
+        } else {
+            snapshot.remove("ChangedAccessorySlots");
+        }
+    }
+
+    private static boolean equipmentCapability(String key) {
+        return key.startsWith("curios:") || key.contains("accessory");
     }
 
     static void sanitizeSnapshot(CompoundTag snapshot) {

@@ -84,6 +84,8 @@ public final class TakeoverService {
     // The decision is made before Changed's absorption threshold is crossed.
     // Keep authorization for the whole realistic grab, not just two seconds.
     private static final long INTENT_TICKS = 600L;
+    /** A refused friendly release request can be asked again after this pause. */
+    private static final long FRIENDLY_REQUEST_RETRY_TICKS = 100L;
     private static final Map<UUID, Entry> ACTIVE = new HashMap<>();
     private static final Map<UUID, Long> PRONE_UNTIL = new HashMap<>();
     private static final Map<UUID, PendingIntent> PENDING_INTENTS = new HashMap<>();
@@ -117,6 +119,7 @@ public final class TakeoverService {
         long surrenderConfirmUntil = -1;
         boolean negotiationUsed;
         long failedNegotiationAt = -1;
+        long nextNegotiationAt = -1;
         long lastSync = Long.MIN_VALUE;
         boolean recoveryPermit;
         long nextReleaseAttempt;
@@ -171,6 +174,8 @@ public final class TakeoverService {
             this.negotiationUsed = saved.getBoolean("NegotiationUsed");
             this.failedNegotiationAt = saved.contains("FailedNegotiationAt")
                     ? saved.getLong("FailedNegotiationAt") : -1;
+            this.nextNegotiationAt = saved.contains("NextNegotiationAt")
+                    ? saved.getLong("NextNegotiationAt") : -1L;
             this.originalForm = canonicalFormId(saved.getString("OriginalForm"));
             this.originDimension = saved.getString("OriginDimension");
             Vec3 point = new Vec3(saved.getDouble("OriginX"), saved.getDouble("OriginY"), saved.getDouble("OriginZ"));
@@ -497,6 +502,23 @@ public final class TakeoverService {
         return beginNpcFriendlyTakeover(carrier, player, suppressAmbientLines, false);
     }
 
+    /**
+     * Affection-wheel request: the creature may refuse, and a refusal can be asked again
+     * after a short wait. This is not the bond-token transfur.
+     */
+    public static boolean beginVoluntaryTakeover(ChangedEntity carrier, ServerPlayer player) {
+        if (carrier == null || player == null) return false;
+        boolean allowed = VoluntaryBondTransfurService.canOfferFriendly(carrier, player)
+                && !LatexSocialMemory.isOrganic(carrier)
+                && carrier.getType().is(ChangedTags.EntityTypes.LATEX);
+        if (!allowed || !beginNpcFriendlyTakeover(carrier, player, false, false)) {
+            player.displayClientMessage(Component.translatable(
+                    "message.changed_synergy.social.voluntary_takeover_unavailable"), true);
+            return false;
+        }
+        return true;
+    }
+
     /** Only non-organic latex creatures can escalate a friendly play-hug or chase-catch hug into a takeover. */
     public static boolean canPlayHugEscalate(ChangedEntity carrier, ServerPlayer player) {
         return ChangedSynergyConfig.COMMON.takeoverEnabled.get()
@@ -778,6 +800,15 @@ public final class TakeoverService {
         return true;
     }
 
+    /** Friendly sessions release on their own timer, so the bar stays hidden and a refusal can be asked again. */
+    private static boolean friendlyRelease(Entry e) {
+        return e.session.getKind() == TakeoverSession.Kind.ORDINARY
+                && !e.confinement
+                && !e.session.isStrictBorrow()
+                && !e.hostileFatalOutcome
+                && !e.directOutcome;
+    }
+
     public static void handleAction(ServerPlayer player, UUID sessionId, int action, int key, int sequence) {
         if(InstinctConfinementService.active(player)){InstinctConfinementService.action(player,sessionId,action,key,sequence);return;}
         Entry e = ACTIVE.get(player.getUUID());
@@ -875,16 +906,20 @@ public final class TakeoverService {
             case TakeoverActionPacket.NEGOTIATE -> {
                 if (!ChangedSynergyConfig.COMMON.takeoverNegotiation.get()
                         || e.session.getKind() != TakeoverSession.Kind.ORDINARY
-                        || e.negotiationUsed
                         || e.session.getPhase() != TakeoverSession.Phase.CONTROLLED
                                 && e.session.getPhase() != TakeoverSession.Phase.BORROWED) return;
-                e.negotiationUsed = true;
+                boolean repeatable = friendlyRelease(e);
+                if (repeatable) {
+                    if (tick < e.nextNegotiationAt) return;
+                } else if (e.negotiationUsed) return;
+                if (!repeatable) e.negotiationUsed = true;
                 boolean strict = e.session.isStrictBorrow();
                 int reputation = carrier == null ? 0 : FactionReputation.score(carrier, player);
                 double chance = strict ? 0.18D : 0.52D;
                 chance += Math.max(-0.12D, Math.min(0.22D, reputation / 300.0D));
                 if (carrier != null && LatexSocialMemory.isBonded(carrier, player)) chance += 0.18D;
                 if (e.guaranteedNegotiationRelease || player.getRandom().nextDouble() < chance) {
+                    e.negotiationUsed = true;
                     e.session.negotiateRelease(tick);
                     if (carrier != null) NpcDialogue.trigger(carrier, player,
                             Cue.TAKEOVER_NEGOTIATION_SUCCESS);
@@ -893,7 +928,9 @@ public final class TakeoverService {
                     if (!e.confinement) player.sendSystemMessage(notice);
                     player.displayClientMessage(notice, true);
                 } else {
-                    if (e.confinement || strict && !e.directOutcome && !e.hostileFatalOutcome) {
+                    if (repeatable) {
+                        e.nextNegotiationAt = tick + FRIENDLY_REQUEST_RETRY_TICKS;
+                    } else if (e.confinement || strict && !e.directOutcome && !e.hostileFatalOutcome) {
                         e.session.extendConfinement(tick, 200L);
                     } else if (e.hostileFatalOutcome) {
                         e.failedNegotiationAt = tick + Math.max(60L,
@@ -1759,6 +1796,7 @@ public final class TakeoverService {
         tag.putBoolean("SurrenderedPunitive", e.surrenderedPunitive);
         tag.putBoolean("NegotiationUsed", e.negotiationUsed);
         if (e.failedNegotiationAt > 0) tag.putLong("FailedNegotiationAt", e.failedNegotiationAt);
+        if (e.nextNegotiationAt > 0) tag.putLong("NextNegotiationAt", e.nextNegotiationAt);
         tag.putString("OriginDimension", e.originDimension);
         tag.putDouble("OriginX", e.origin.x); tag.putDouble("OriginY", e.origin.y); tag.putDouble("OriginZ", e.origin.z);
         tag.putInt("ReleaseAttempts", e.releaseAttempts);
@@ -1833,7 +1871,9 @@ public final class TakeoverService {
                 carrier == null ? "Exoskeleton" : carrier.getDisplayName().getString(),
                 canSurrender(e, player, carrier),
                 targetVariant(e) == null ? 0 : targetVariant(e).getColors().getFirst().toInt() & 0xFFFFFF,
-                e.pursuitConfinement, atonementAllowed, atonementCurrent, AtonementTributeRules.REQUIRED_VALUE);
+                e.pursuitConfinement, atonementAllowed, atonementCurrent, AtonementTributeRules.REQUIRED_VALUE,
+                !friendlyRelease(e), friendlyRelease(e)
+                        ? (int) Math.max(0, Math.min(Integer.MAX_VALUE, e.nextNegotiationAt - tick)) : 0);
         ChangedSynergyNetwork.CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> player), packet);
     }
 

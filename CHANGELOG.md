@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.1.5-Beta.4
+
+- Player outpost members now return home after death on the same delay as an ordinary wilderness-camp resident (3 minutes), instead of being removed from the roster.
+- A non-organic latex beast can reverse a player's latex coating once familiarity reaches 50. An established bond still allows it.
+- Area Zero's entrance wall is now upside-down polished andesite stairs, with the andesite ladder shifted onto the adjacent column. The structure still does not generate unless Create is installed. Gas-room air conditioners keep clearing the two blocks in front of them after the structure generates.
+- Exoskeletons can only be worn by ordinary bipedal Synergy forms.
+- Synergy outfits are no longer crafted. They come from the Stiger tailor or a natural-camp chief.
+- Friendly takeover no longer shows a release countdown. A refused release request can be asked again after a few seconds.
+- Right-click the affection voluntary-transfur action to ask that latex beast to take over. This does not spend a bond token.
+- Bonded latex revival no longer restores Curios equipment that already dropped on death.
+- Latex creatures built into Area Zero return after death on the same delay as a small-camp resident.
+
 ## 1.1.5-Beta.3
 
 ### Communities, Facilities, and Story NPCs

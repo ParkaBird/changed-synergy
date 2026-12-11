@@ -129,9 +129,19 @@ public final class TakeoverScreen extends AbstractRadialScreen<TakeoverScreen.Ta
                                     ? "confirm_warning" : warning));
         }
         if (action == TakeoverActionPacket.NEGOTIATE) {
-            return List.of(TakeoverClientState.text("negotiate"),
-                    TakeoverClientState.text(TakeoverClientState.current().negotiationUsed()
-                            ? "negotiation_used" : "negotiation_hint"));
+            var state = TakeoverClientState.current();
+            int wait = TakeoverClientState.negotiationCooldownTicks();
+            String hint = state.negotiationUsed()
+                    ? "negotiation_used"
+                    : wait > 0
+                            ? "negotiation_wait"
+                            : state.showReleaseCountdown()
+                                    ? "negotiation_hint" : "negotiation_hint_friendly";
+            return wait > 0
+                    ? List.of(TakeoverClientState.text("negotiate"),
+                            TakeoverClientState.text(hint, Math.max(1, (wait + 19) / 20)))
+                    : List.of(TakeoverClientState.text("negotiate"),
+                            TakeoverClientState.text(hint));
         }
         if (action == TakeoverActionPacket.ATONE) {
             TakeoverStatePacket state = TakeoverClientState.current();
@@ -183,7 +193,8 @@ public final class TakeoverScreen extends AbstractRadialScreen<TakeoverScreen.Ta
             return false;
         }
         if (action == TakeoverActionPacket.NEGOTIATE
-                && TakeoverClientState.current().negotiationUsed()) return false;
+                && (TakeoverClientState.current().negotiationUsed()
+                        || TakeoverClientState.negotiationCooldownTicks() > 0)) return false;
         if (action == TakeoverActionPacket.START_STRUGGLE
                 && !TakeoverClientState.current().escapeUsed()
                 && !escapeConfirmationPending) {

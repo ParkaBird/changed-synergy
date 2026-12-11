@@ -41,6 +41,10 @@ public final class SocialInteractionScreen
             emote("social_play", "idea"),
             changedIcon("social_follow",
                     "textures/gui/tamed_dl_interactions/cycle_follow.png", 16));
+    private static final Action REVERSE_TRANSFUR = new Action(
+            "social_reverse_transfur",
+            Changed.modResource("textures/abilities/switch_transfur_mode_absorption.png"),
+            32);
     private static final Action VOLUNTARY_TRANSFUR = new Action(
             "social_voluntary_transfur",
             Changed.modResource(
@@ -86,7 +90,7 @@ public final class SocialInteractionScreen
         return entries.stream()
                 .filter(a->!(chief||standalone)||!a.command().equals("social_play"))
                 .filter(a->!standalone||!java.util.Set.of("social_seat","social_cancel_seat","social_disembark").contains(a.command()))
-                .filter(a->!fixed||!java.util.Set.of("social_follow","social_native_bond","social_voluntary_transfur","social_friendly_transfur","social_inventory").contains(a.command()))
+                .filter(a->!fixed||!java.util.Set.of("social_follow","social_native_bond","social_voluntary_transfur","social_friendly_transfur","social_reverse_transfur","social_inventory").contains(a.command()))
                 .filter(a->!menu.getProgression().getBoolean("NoNpcDialogue")||!a.command().equals("social_talk"))
                 .map(a->a.command().equals("social_talk")?new Action("npc_dialogue",a.texture(),a.textureSize()):a).toList();
     }
@@ -132,6 +136,9 @@ public final class SocialInteractionScreen
             }
             if (menu.isVoluntaryBondAvailable()) {
                 entries.add(VOLUNTARY_TRANSFUR);
+            }
+            if (menu.getProgression().getBoolean("CanReverseTransfur")) {
+                entries.add(REVERSE_TRANSFUR);
             }
             if (menu.isNativeBondAvailable()) {
                 entries.add(NATIVE_BOND);
@@ -322,14 +329,17 @@ public final class SocialInteractionScreen
             List<Component> hints = new ArrayList<>();
             hints.add(Component.translatable("menu.changed_synergy.social.social_friendly_transfur"));
             hints.add(Component.translatable("menu.changed_synergy.social.social_friendly_transfur_hint"));
-            if (menu.getProgression().getBoolean("CanPermanentTransfur")) {
-                hints.add(Component.translatable("menu.changed_synergy.social.permanent_transfur_right_click_hint"));
-            }
+            hints.add(Component.translatable("menu.changed_synergy.social.voluntary_takeover_right_click_hint"));
             return hints;
         }
         if ("social_withdraw_token".equals(action.command())) return List.of(
                 Component.translatable("menu.changed_synergy.social.social_withdraw_token"),
                 Component.translatable("menu.changed_synergy.social.social_withdraw_token_hint"));
+        if ("social_reverse_transfur".equals(action.command())) {
+            return List.of(
+                    Component.translatable("menu.changed_synergy.bonded_latex.title.reverse_transfur"),
+                    Component.translatable("menu.changed_synergy.bonded_latex.reverse_transfur"));
+        }
         if ("social_voluntary_transfur".equals(action.command())) {
             List<Component> hints = new ArrayList<>();
             hints.add(Component.translatable("menu.changed_synergy.social.social_voluntary_transfur"));
@@ -765,15 +775,22 @@ public final class SocialInteractionScreen
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button == 1 && !menu.isPlayerMode() && !menu.isNegotiationMode()
-                && menu.getProgression().getBoolean("CanPermanentTransfur")) {
+        if (button == 1 && !menu.isPlayerMode() && !menu.isNegotiationMode()) {
             Optional<Integer> section = getSectionAt((int) mouseX, (int) mouseY);
             if (section.isPresent()) {
                 int index = section.get();
                 if (index >= 0 && index < actions.size()) {
                     String command = actions.get(index).command();
+                    if ("social_friendly_transfur".equals(command)) {
+                        Minecraft.getInstance().getSoundManager().play(
+                                SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                        CompoundTag payload = new CompoundTag();
+                        payload.putString("command", "social_voluntary_takeover");
+                        menu.setDirty(payload);
+                        return true;
+                    }
                     if ("social_voluntary_transfur".equals(command)
-                            || "social_friendly_transfur".equals(command)) {
+                            && menu.getProgression().getBoolean("CanPermanentTransfur")) {
                         Minecraft minecraft = Minecraft.getInstance();
                         minecraft.getSoundManager().play(
                                 SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));

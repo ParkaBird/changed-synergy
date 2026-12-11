@@ -112,6 +112,9 @@ public final class TakeoverClientState {
     public static int cooldownTicks() {
         return active() ? Math.max(0, current.borrowCooldownTicks() - sinceSync) : 0;
     }
+    public static int negotiationCooldownTicks() {
+        return active() ? Math.max(0, current.negotiationCooldownTicks() - sinceSync) : 0;
+    }
     public static int age() { return age; }
     public static float fade() {
         if (active() && Float.isFinite(current.fade()))
