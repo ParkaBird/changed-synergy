@@ -19,7 +19,7 @@ Changed: Synergy turns aggressive latex creatures into neighbors you can get alo
 
 **1.1.5 adds Latex Silk Moth**, a separate four-armed species with articulated antennae and a gentle wing idle. See the [species and testing guide](docs/LATEX_SILK_MOTH.md). With **TrueTransfur 2.x**, begin as a native latex creature, choose a species through an animated archive, speak in character and interact with other players in PLAYER or INSTINCT mode. TrueTransfur is optional: NPC relationships, camps and companion features work without it. Starting with 1.1.5, TrueTransfur 1.0.1 compatibility is no longer maintained or tested.
 
-The new species also include [Latex Swordfish](docs/LATEX_SWORDFISH.md), an open-ocean swimmer with a Riptide-style rush, [Latex Muntjac](docs/LATEX_MUNTJAC.md), a jungle deer relative with animated upright ears, as well as **Latex Spidtaur**, **Partial Pure White Latex Wolf**, **Latex Manul**, and **Latex Gray Fox**. All new species feature natural spawns or communities, native origins, and matching transfur items.
+The new species also include [Latex Swordfish](docs/LATEX_SWORDFISH.md), an open-ocean swimmer with a Riptide-style rush, [Latex Muntjac](docs/LATEX_MUNTJAC.md), a jungle deer relative with animated upright ears, [Latex Spotted Hyena](docs/LATEX_SPOTTED_HYENA.md), [Latex Eagle Owl](docs/LATEX_EAGLE_OWL.md), [Latex Jerboa](docs/LATEX_JERBOA.md), **Latex Grizzly**, **Latex Manul**, **Latex Gray Fox**, **Latex Spidtaur**, **Partial Pure White Latex Wolf**, and **Latex Cervine Fusion Taur**. All new species feature natural spawns or communities, native origins, and matching transfur items.
 
 ## Player guides
 
@@ -28,11 +28,13 @@ Start with the [guide directory](docs/README.md), or choose a topic:
 | Guide | What it covers |
 | --- | --- |
 | [Social guide](docs/SOCIAL_GUIDE.md) · [中文](docs/SOCIAL_GUIDE.zh-CN.md) | First contact, feeding, gifts, friends, bonds and player interactions |
+| [Community life and membership](docs/CAMP_MEMBERSHIP_GUIDE.md) · [中文](docs/CAMP_MEMBERSHIP_GUIDE.zh-CN.md) | Built-in communities, local trust, shared supplies and household rituals |
 | [Player camps](docs/PLAYER_CAMP_GUIDE.md) | Establishing a camp, linking facilities, work, meals and travelling crews |
 | [Native origins](docs/NATIVE_ORIGINS.md) | Choosing a human or creature origin and using the archive |
 | [TrueTransfur and Instinct](docs/TRUETRANSFUR_INSTINCT_COMPAT.md) | Installation, visible bodies, control modes and player takeover |
 | [Settings reference](docs/SETTINGS_GUIDE.md) · [中文](docs/SETTINGS_GUIDE.zh-CN.md) | Defaults, ranges and server-controlled options |
 | [Server configuration](docs/SERVER_CONFIGURATION.md) | Operator commands, multiplayer settings and world rules |
+| [Datapack story authoring](docs/DATAPACK_STORY_GUIDE.md) | Custom Story NPCs, quests, flags and story clues via datapacks |
 
 See the [combined 1.1.5 notes](docs/CHANGELOG-1.1.5.md) for changes since [1.1.4-hotfix.2](docs/CHANGELOG-1.1.4-hotfix.2-full.md).
 
@@ -60,6 +62,7 @@ See the [combined 1.1.5 notes](docs/CHANGELOG-1.1.5.md) for changes since [1.1.4
 | Changed | 0.15.7 | Yes |
 | TrueTransfur | 2.x | For native origins and TrueTransfur features |
 | Mixin Args | 1.0 or newer | When using TrueTransfur 2.x |
+| Curios API | 5.14.1 (Forge) | No; clothing-slot integration |
 | Changed Addon Plus | 2.9.2c | No |
 | Changed Vanilla | 1.0.1 | No |
 | Changed Extras | 1.1.8b | No |
@@ -94,8 +97,8 @@ Java 17 is required. Run `./gradlew build`, or `gradlew.bat build` on Windows. R
 
 Report reproducible bugs through the [issue tracker](https://github.com/ParkaBird/changed-synergy/issues), including `latest.log` or the crash report, exact mod versions and reproduction steps. Join the [Changed: Synergy Discord](https://discord.gg/3yscxe2YgN) for feedback and discussion.
 
-Changed: Synergy is developed by ParkaBird. Thanks to Nic, Crossader and Sword for dialogue and localization, and to TrueTransfur's author for collaboration, testing and Russian localization. This is an unofficial addon, not affiliated with the creators of Changed or Mojang Studios.
+Changed: Synergy is developed by ParkaBird. Thanks to Crossader for structures, to Nic, Crossader and Sword for dialogue and localization, to Kodyris for compatibility contributions, and to TrueTransfur's author for collaboration, testing and Russian localization. This is an unofficial addon, not affiliated with the creators of Changed or Mojang Studios.
 
-Generative AI assisted with parts of the English and Chinese text and code; ParkaBird reviewed, edited, integrated and tested the work. Artwork, textures, models, screenshots and promotional images are not AI-generated. See [AI disclosure](AI_DISCLOSURE.md).
+AI-assisted tools support parts of the development workflow. ParkaBird directs the project and reviews, edits, integrates and tests the resulting work. See [AI disclosure](AI_DISCLOSURE.md).
 
 Licensed under [GPL-3.0-or-later](LICENSE.txt).

@@ -14,6 +14,7 @@
 | TrueTransfur | 2.x |
 | Changed: Survive Protocol | 1.2.0 |
 | Farmer's Delight | 1.3.4 |
+| Curios API | 5.14.1 (Forge) |
 
 Changed is required. Changed Addon Plus is optional unless a server pack chooses to require it.
 
@@ -25,6 +26,14 @@ Synergy runs on both client and server. Every connecting player must use the sam
 
 ## Optional integrations
 
+- Curios API supplies real clothing slots for players and creatures, retaining
+  native anatomy, conflicts, visibility and style switching. Equipped native
+  clothes migrate on load; without Curios, Changed's original clothing interface
+  remains available.
+- Sophisticated Storage supports linked player-camp containers, including
+  automation filters and upgraded stack capacities. Deliveries can use multiple
+  linked stores; communal-food and production-input withdrawals use the primary
+  supply container.
 - 3D Skin Layers 1.11.4 renders the retained player skin layers (including
   first-person arm synchronization) on Latex Human, Partial Dark Latex Wolf,
   Partial Pure White Latex Wolf and Addon Plus's Partial Snow Leopard. Both

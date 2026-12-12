@@ -100,6 +100,9 @@ permission to ignore a disabled server feature.
 | --- | --- | --- | --- |
 | `RELATIONSHIPS.TamedCompanionRegeneration` | `0` | 0 ~ 5 | Native Pet Regeneration: Regeneration level for native Changed pets. Zero disables it. |
 | `RELATIONSHIPS.CompanionAutoEat` | `true` | true / false | Companion Auto-Eating: Injured bonds and friends choose their own food by useful recovery and injury severity. Golden apples require 35% health, enchanted ones 20%. Native effects and containers are preserved. Critical bonded wrapping takes priority. Cooldown: 3 seconds. |
+| `RELATIONSHIPS.NaturalCampRoutines` | `true` | true / false | Allow authored community and small-camp residents to gather, farm, store supplies, hunt, eat and sleep on their species schedule. Turning it off preserves cargo and home boundaries. |
+| `RELATIONSHIPS.HyenaTrailclothSpawnChance` | `0.25` | 0.0 ~ 1.0 | One-time Trailcloth chance for newly natural- or structure-spawned Spotted Hyenas. Does not overwrite clothes or reroll saved creatures. |
+| `RELATIONSHIPS.EagleOwlOutfitSpawnChance` | `0.25` | 0.0 ~ 1.0 | One-time Aviator chance for newly naturally spawned Eagle Owls. Existing equipment and saved choices are preserved. |
 | `RELATIONSHIPS.CompanionSeating` | `true` | true / false | Allow trusted friends and bonds to use designated seats. Stops pending boarding when disabled; safe dismount remains available. |
 | `RELATIONSHIPS.CompanionRallyBoarding` | `true` | true / false | Call nearby following companions onto the player's vehicle. Requires CompanionSeating. |
 | `RELATIONSHIPS.OrdinaryTransfurReversal` | `true` | true / false | Ordinary Transfur Reversal: Allow Synergy transfur reversal through negotiation, bonded companions, and sleep. Takeover separation and the /untf and /untransfur recovery commands remain available when disabled. |
@@ -259,6 +262,7 @@ permission to ignore a disabled server feature.
 | `TAKEOVER.AllowNegotiation` | `true` | true / false | Takeover Negotiation: Allow one negotiation attempt during an ordinary takeover. A failed punitive attempt shortens the remaining timer. |
 | `TAKEOVER.HostileFinale` | `true` | true / false | Severe Aggression Takeover Outcomes: After player aggression, Distrusted standing leads to permanent transfur and Hostile standing to consciousness loss. When disabled, both use temporary confinement. Applies to new takeovers. |
 | `TAKEOVER.NonHostileOrangeCompensation` | `true` | true / false | Friendly Takeover Orange Compensation: After a personality-driven friendly takeover ends, provide three oranges at most once every 20 minutes. |
+| `TAKEOVER.PermanentTransfurRiskChance` | `0.2` | 0.0 ~ 1.0 | Chance for an involuntary latex transfur to become permanent when TrueTransfur is installed and gamerule `changedSynergyPermanentTransfurRisk` is enabled. |
 | `TAKEOVER.OrdinarySeconds` | `180` | 30 ~ 300 | Ordinary Duration: Duration in seconds for a non-punitive ordinary takeover. |
 | `TAKEOVER.PunitiveSeconds` | `240` | 30 ~ 300 | Aggression Takeover Duration: Duration in seconds for aggression-triggered confinement, direct, and punitive takeovers. |
 | `TAKEOVER.ExoskeletonAwakeSeconds` | `30` | 5 ~ 60 | Exoskeleton Awake Time: Seconds before forced exoskeleton control reaches its configured ending. |
@@ -278,6 +282,7 @@ permission to ignore a disabled server feature.
 | --- | --- | --- | --- |
 | `DIALOGUE.UsesTranslator` | `true` | true / false | Addon Translator Support: An enabled Changed Addon Plus Translator interprets creature speech, even when telepathy is disabled. Turning this off disables the item bypass; it does not grant everyone telepathy. |
 | `DIALOGUE.AddonAnimalCalls` | `true` | true / false | Addon Animal Calls: Let compatible creatures use Changed Addon's animal calls for some mood-dependent reactions. |
+| `DIALOGUE.NativeChatAnimalCalls` | `true` | true / false | Allow native latex players to emit species vocalizations on global or role chat. Server-side cooldown limits frequency without changing message text. |
 | `DIALOGUE.TelepathyEnabled` | `true` | true / false | Enable Telepathy: Allow permanent, transformed-body, hypnosis and takeover telepathic understanding. Turning this off pauses unlock progress and uses species vocalizations, while retaining saved progress. Direct speakers and supported enabled Translators remain understandable; hypnosis and takeover gameplay are unchanged. |
 | `DIALOGUE.TelepathyUnlockTransfurs` | `3` | 0 ~ 20 | Telepathy Unlock Transfurs: Completed standard transfurs needed for permanent telepathy. Set to 0 to prevent new unlocks while retaining existing understanding. Use Enable Telepathy to disable all telepathic understanding, including already unlocked players. |
 
@@ -310,6 +315,12 @@ permission to ignore a disabled server feature.
 | --- | --- | --- | --- |
 | `PURE WHITE VISION.DisablePureWhiteVisionOverlays` | `false` | true / false | Remove Pure White Vision Overlays: Removes the reduced-vision veil and Synergy's pure-white consensus screen effect. Target outlines and gameplay mechanics remain available. |
 
+### Eagle Owl Vision
+
+| Key | Default | Allowed range / choices | Purpose |
+| --- | --- | --- | --- |
+| `EAGLE OWL VISION.EagleOwlMonochromeVision` | `true` | true / false | Use monochrome world and first-person arm vision in Eagle Owl form; lowering Aviator goggles or a full moon restores color. Client visual only; night vision and gameplay are unchanged. |
+
 ### Friendly Wrapping
 
 | Key | Default | Allowed range / choices | Purpose |
@@ -326,7 +337,8 @@ permission to ignore a disabled server feature.
 | `TELEPATHY.PopupHeightOffset` | `0.0` | -0.75 ~ 0.75 | Dialogue Popup Height Offset: Vertical offset as a fraction of screen height. Negative moves up, positive moves down; 0 keeps the original placement. |
 | `TELEPATHY.DanmakuHeightOffset` | `0.0` | -0.75 ~ 0.75 | Scrolling Dialogue Height Offset: Moves scrolling dialogue independently of popups. Negative moves up, positive moves down; 0 keeps the original placement. |
 | `TELEPATHY.DialogueDisplayMode` | `"AUTO"` | AUTO, POPUP, DANMAKU | Dialogue Display Style: Choose random popups or horizontal danmaku. Auto uses popups for English and danmaku for CJK languages. |
-| `TELEPATHY.TerritoryHud` | `true` | true / false | Territory HUD: Show biome entry subtitles and persistent information for facility areas. |
+| `TELEPATHY.TerritoryHud` | `true` | true / false | Territory HUD: Show biome entry subtitles and allow the facility HUD. |
+| `TELEPATHY.FacilityHud` | `true` | true / false | Facility HUD: Show the persistent top-left facility room readout when inside a facility. Requires TerritoryHud. |
 
 ### Mechanic Hints
 
@@ -367,6 +379,8 @@ permission to ignore a disabled server feature.
 | `changedSynergyCreatureLife` | `true` | Changed: Synergy Creature Life: Enable creature routines, wild communities, gathering, player camps and Pure White reformation. Turning it off pauses these activities and keeps saved camp membership. Individual AI and work switches still apply; placing or harvesting blocks respects mobGriefing. |
 | `changedSynergyHypnosisQte` | `true` | Changed: Synergy Hypnosis Gaze Struggle: Enables Synergy's gaze-resistance sequence, control lock and mesmerized penalty. Changed's base hypnosis remains when disabled. |
 | `changedSynergyGrabQteEnhancements` | `true` | Changed: Synergy Grab QTE Enhancements: Enables server-synced grab prompts and the safety stun after escape. Changed's base grab remains when disabled, and creatures can attack again immediately after an escape. |
+| `changedSynergyNoCivilizationMode` | `false` | No Civilization Mode: Treat regional reputation and local trust as neutral and pause their changes, while retaining stored records. Prevents new autonomous wild outposts; personal friendship, bonds and existing home records remain. |
+| `changedSynergyPermanentTransfurRisk` | `false` | Permanent Transfur Risk (TrueTransfur): Gives involuntary latex transfurs a chance (`TAKEOVER.PermanentTransfurRiskChance`) to become permanent when TrueTransfur is installed. |
 
 ## Player friendly hugs
 

@@ -89,6 +89,9 @@
 | --- | --- | --- | --- |
 | `RELATIONSHIPS.TamedCompanionRegeneration` | `0` | 0 ~ 5 | 原生宠物恢复等级: Changed 原生宠物获得的生命恢复等级；设为零则关闭。 |
 | `RELATIONSHIPS.CompanionAutoEat` | `true` | true / false | 伙伴低血量进食: 羁绊和朋友胶兽低血量时按伤势选择自身食物回血，保留原生属性与碗瓶。金苹果需生命不高于35%，附魔金苹果需不高于20%。羁绊重伤时仍优先包裹玩家，进食间隔3秒。 |
+| `RELATIONSHIPS.NaturalCampRoutines` | `true` | true / false | 允许结构社区和小营地居民采集、种植、存取补给、狩猎、用餐及按物种作息睡觉。关闭后保留货物与家园边界。 |
+| `RELATIONSHIPS.HyenaTrailclothSpawnChance` | `0.25` | 0.0 ~ 1.0 | 新自然生成或结构生成斑鬣狗的一次性行猎装概率；不覆盖已有服装，也不重掷已保存个体。 |
+| `RELATIONSHIPS.EagleOwlOutfitSpawnChance` | `0.25` | 0.0 ~ 1.0 | 新自然生成雕鸮的一次性飞行服概率；保留已有装备与已保存选择。 |
 | `RELATIONSHIPS.CompanionSeating` | `true` | true / false | 允许熟悉的朋友和羁绊使用指定座位；关闭后取消未完成的登乘，仍允许安全下座。 |
 | `RELATIONSHIPS.CompanionRallyBoarding` | `true` | true / false | 召集附近正在跟随的伙伴登上玩家所乘载具，需要同时开启伙伴乘坐。 |
 | `RELATIONSHIPS.OrdinaryTransfurReversal` | `true` | true / false | 普通逆转兽化: 允许通过谈判、羁绊伙伴和睡眠解除兽化。关闭后仍可正常结束接管，并保留 /untf 与 /untransfur 故障恢复指令。 |
@@ -248,6 +251,7 @@
 | `TAKEOVER.AllowNegotiation` | `true` | true / false | 接管谈判: 允许普通接管期间进行一次谈判。惩罚性接管谈判失败会缩短剩余时间。 |
 | `TAKEOVER.HostileFinale` | `true` | true / false | 严重冲突接管结局: 玩家攻击后，戒备声望触发彻底接管，敌视声望触发意识消散；关闭后两者均以临时禁闭结束。仅影响新开始的接管。 |
 | `TAKEOVER.NonHostileOrangeCompensation` | `true` | true / false | 友好接管橘子补偿: 性格引发的友好接管结束后提供三个橘子，每名玩家至多每 20 分钟一次。 |
+| `TAKEOVER.PermanentTransfurRiskChance` | `0.2` | 0.0 ~ 1.0 | 永久兽化风险概率: 安装 TrueTransfur 且开启 `changedSynergyPermanentTransfurRisk` 世界规则时，非自愿胶液兽化转为永久形态的概率。 |
 | `TAKEOVER.OrdinarySeconds` | `180` | 30 ~ 300 | 普通接管时长: 非惩戒普通接管持续的秒数。 |
 | `TAKEOVER.PunitiveSeconds` | `240` | 30 ~ 300 | 攻击引发接管时长: 攻击行为引发的禁闭、直接与惩罚接管的持续秒数。 |
 | `TAKEOVER.ExoskeletonAwakeSeconds` | `30` | 5 ~ 60 | 外骨骼清醒时长: 外骨骼强制接管到达所配置结束方式前持续的秒数。 |
@@ -267,6 +271,7 @@
 | --- | --- | --- | --- |
 | `DIALOGUE.UsesTranslator` | `true` | true / false | Addon 翻译器兼容: 启用的 Changed Addon Plus 翻译器可以翻译胶兽台词，即使关闭了心灵感应。关闭此项会停用翻译器的绕过功能，不会让所有玩家直接听懂台词。 |
 | `DIALOGUE.AddonAnimalCalls` | `true` | true / false | Addon 动物叫声: 让有对应叫声的胶兽在部分情绪反应中使用 Addon 的动物叫声。 |
+| `DIALOGUE.NativeChatAnimalCalls` | `true` | true / false | 原生胶兽玩家发送全局或角色聊天时，可能发出对应物种叫声。服务端冷却限制频率，不改变消息正文。 |
 | `DIALOGUE.TelepathyEnabled` | `true` | true / false | 启用心灵感应: 允许通过已解锁的心灵感应、兽化形态、催眠和接管听懂台词。关闭后暂停解锁进度，改用物种叫声，但保留原有进度。能够直接说话的物种仍可被听懂，受支持且已启用的翻译器仍可翻译；催眠和接管玩法照常生效。 |
 | `DIALOGUE.TelepathyUnlockTransfurs` | `3` | 0 ~ 20 | 心灵感应解锁次数: 永久解锁心灵感应所需的完整兽化次数。设为 0 只会阻止新解锁，已解锁的能力仍然有效。如需连同已有能力一起关闭，请关闭“启用心灵感应”。 |
 
@@ -299,6 +304,12 @@
 | --- | --- | --- | --- |
 | `PURE WHITE VISION.DisablePureWhiteVisionOverlays` | `false` | true / false | 移除纯白胶视觉遮罩: 移除视野受限白色遮罩和 Synergy 的纯白胶共识屏幕效果。目标轮廓及相关玩法机制仍然保留。 |
 
+### 雕鸮视觉
+
+| 配置项 | 默认 | 允许范围／选项 | 用途 |
+| --- | --- | --- | --- |
+| `EAGLE OWL VISION.EagleOwlMonochromeVision` | `true` | true / false | 雕鸮形态的世界与第一人称手臂采用黑白视觉；戴下护目镜或月圆之夜恢复色觉。仅影响本地画面，夜视能力和玩法不变。 |
+
 ### 友好包裹
 
 | 设置键 | 默认值 | 范围／选项 | 作用 |
@@ -315,7 +326,8 @@
 | `TELEPATHY.PopupHeightOffset` | `0.0` | -0.75 ~ 0.75 | 台词弹窗高度偏移: 按屏幕高度比例调整。负数上移，正数下移，0 保持原位置。 |
 | `TELEPATHY.DanmakuHeightOffset` | `0.0` | -0.75 ~ 0.75 | 横向弹幕高度偏移: 独立调整横向弹幕的位置。负数上移，正数下移，0 保持原位置。 |
 | `TELEPATHY.DialogueDisplayMode` | `"AUTO"` | AUTO, POPUP, DANMAKU | 台词展示方式: 选择随机弹窗或横向弹幕；自动模式会为英文使用弹窗，为中日韩语言使用弹幕。 |
-| `TELEPATHY.TerritoryHud` | `true` | true / false | 领地 HUD: 显示群系进入字幕和设施区域常驻信息。 |
+| `TELEPATHY.TerritoryHud` | `true` | true / false | 领地 HUD: 显示群系进入字幕，并允许设施 HUD 显示。 |
+| `TELEPATHY.FacilityHud` | `true` | true / false | 设施 HUD: 位于设施内时在左上角显示常驻房间信息，需要开启领地 HUD。 |
 
 ### 机制提示
 
@@ -356,6 +368,8 @@
 | `changedSynergyCreatureLife` | `true` | 胶兽生活系统: 启用胶兽日常、野外群落、采集、玩家营地和纯白胶融入分出。关闭时暂停这些活动，保留营地成员。各 AI 与工作开关仍然生效；放置或采收方块遵循 mobGriefing。 |
 | `changedSynergyHypnosisQte` | `true` | Changed 催眠视线对抗: 启用催眠视线抵抗、操作锁定和迷离惩罚。关闭后仍保留 Changed 原有催眠效果。 |
 | `changedSynergyGrabQteEnhancements` | `true` | Changed 擒抱QTE增强: 启用服务端同步键位和挣脱后的安全僵直。关闭后仍保留 Changed 原有擒抱，挣脱后立即恢复攻击。 |
+| `changedSynergyNoCivilizationMode` | `false` | 无文明模式：地区声望与本地信任暂按中立处理并暂停增减，保留原有记录。阻止新野外据点；个人友谊、羁绊与已有社区归属仍保留。 |
+| `changedSynergyPermanentTransfurRisk` | `false` | 永久兽化风险（TrueTransfur）：安装 TrueTransfur 时，非自愿胶液兽化按 `TAKEOVER.PermanentTransfurRiskChance` 概率转为永久形态。 |
 
 ## 玩家友好搂抱
 
