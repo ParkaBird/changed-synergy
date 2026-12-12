@@ -7,18 +7,18 @@
 
 ## 1. 工作区布局与文件边界
 
-### 1.1 双检出目录约定（重要）
-本机可能存在两份仓库检出，请先核对当前会话的工作目录，**切勿互相覆盖或跨目录同步**：
-- **`d:\changed-synergy-1.20.1`**：Antigravity 默认打开的工作区根目录（本指南所在目录）。
-- **`D:\Minecraft Mods\changed-synergy-1.20.1`**：主开发与打包检出；其根目录 `AGENTS.md` 规定交付物通常归档在 `D:\Minecraft Mods\outputs\`，双检出各自独立工作。
+### 1.1 统一工作区布局（重要）
+当前仓库采用单一主工作区 + 兼容路径映射：
+- **`D:/changed-synergy-1.20.1`**：唯一权威仓库目录（Changed `0.15.7`，`origin/main`）。
+- **`D:/Minecraft Mods/changed-synergy-1.20.1`**：指向上述目录的 NTFS Junction，两者解析到完全相同的物理文件与 `.git`。
+- **职责边界**：建模会话产出与多机位交付包归档至 `D:/Minecraft Mods/outputs/<task>-<date>/`，母版 `.bbmodel` 可放入 `Blockbench Models/`；代码改动与 Gradle 构建避免与代码会话并发执行。
 
 ### 1.2 建模相关核心目录与参考源
 | 目录 / 文件 | 用途说明 |
 | :--- | :--- |
-| `.codex-tmp/changed-vanilla-source/3dmodels/*.bbmodel` | Changed 原版实体 `.bbmodel` 参考工程（如 `LatexFox.bbmodel`、`LatexCat.bbmodel` 等，适合对照骨骼原点与比例） |
 | `src/main/java/net/parkabird/changedsynergy/client/model/` | 现有实体与服饰 Java `LayerDefinition`（如 `LatexSpottedHyenaModel`、`LatexEagleOwlModel`、`SynergyFemaleOutfitLayers`、`DesertOutfitLayers`、`ForestCanopyLayers`、`HyenaTrailclothLayers`） |
 | `src/main/resources/assets/changed_synergy/textures/` | 现有生物与服饰 `.png` 贴图资源（含 `models/` 子目录） |
-| `Blockbench Models/` | 项目内预留的模型目录（当前可能为空；历史活体工程归档多位于 `D:\Minecraft Mods\outputs\`） |
+| `Blockbench Models/` | 项目内母版 `.bbmodel` 与参考贴图目录（历史活体交付归档位于 `D:/Minecraft Mods/outputs/`） |
 | `tools/` | Python / PowerShell 模型导入、服饰派生与校验脚本（详见第 4.3 节） |
 | `docs/FEMALE_MODEL_AND_CLOTHING.md` / `docs/LATEX_EAGLE_OWL.md` | 雌性体型、雕鸮与服饰系统的设计约束文档 |
 

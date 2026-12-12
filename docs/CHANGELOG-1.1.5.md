@@ -5,9 +5,9 @@ Release notes for the 1.1.5 series. The current release is **1.1.5-Beta.4**.
 | Version | Release notes |
 | --- | --- |
 | [Beta.3](CHANGELOG-1.1.5-Beta.3.md) | Full Beta.3 release: new species, communities, Stiger Tailor NPC, Trapped Pillows, player-hug creature dialogue, grab progress/visual fixes and companion/AI updates |
-| [Beta.3-pre.4](CHANGELOG-1.1.5-Beta.3-pre.4.md) | Latex Cervine Fusion Taur, 16-color Trapped Pillows, Stiger Tailor story NPC & fatal absorption, pursuit atonement (256 weight), non-player bonded revival, friendly/chase-hug escalation and audit fixes |
-| [Beta.3-pre.3](CHANGELOG-1.1.5-Beta.3-pre.3.md) | The Burrow & The Shoal communities, Latex Manuls & Gray Foxes, Burrow Shawl, Stiger Hut, placeable Dark Latex Mask block, optional FD structure split and pursuit/AI fixes |
-| [Beta.3-pre.1](CHANGELOG-1.1.5-Beta.3-pre.1.md) | Latex Spidtaur, Partial Pure White Latex Wolf, Lush Cabin and Caretaker, Build mode, companion safety fixes and 3D Skin Layers sync |
+| [Beta.3-pre.4](archive/CHANGELOG-1.1.5-Beta.3-pre.4.md) | Latex Cervine Fusion Taur, 16-color Trapped Pillows, Stiger Tailor story NPC & fatal absorption, pursuit atonement (256 weight), non-player bonded revival, friendly/chase-hug escalation and audit fixes |
+| [Beta.3-pre.3](archive/CHANGELOG-1.1.5-Beta.3-pre.3.md) | The Burrow & The Shoal communities, Latex Manuls & Gray Foxes, Burrow Shawl, Stiger Hut, placeable Dark Latex Mask block, optional FD structure split and pursuit/AI fixes |
+| [Beta.3-pre.1](archive/CHANGELOG-1.1.5-Beta.3-pre.1.md) | Latex Spidtaur, Partial Pure White Latex Wolf, Lush Cabin and Caretaker, Build mode, companion safety fixes and 3D Skin Layers sync |
 | [Beta.2-hotfix.2](CHANGELOG-1.1.5-Beta.2-hotfix.2.md) | Community resident recovery, clearer resident dialogue, Facility HUD option and structure stability fixes |
 | [Beta.2-hotfix.1](CHANGELOG-1.1.5-Beta.2-hotfix.1.md) | Reversible rite reversal, Chief play exclusion, stationary NPC dialogue, telepathy command and `/locate` optimization |
 | [Beta.2](CHANGELOG-1.1.5-Beta.2.md) | Communities and admission, fixed NPCs, new species, clothing, structures and gameplay changes since Beta.1 |
