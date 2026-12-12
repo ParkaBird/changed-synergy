@@ -11,7 +11,7 @@
 ### Step 1：实体类与数值属性
 1. **新建实体类**：`src/main/java/net/parkabird/changedsynergy/entity/<ClassName>.java`
    - 继承 `ChangedEntity`（或对应的 Changed 基类，如四足/水生/飞行父类）。
-   - 重写 `protected void setAttributes(AttributeMap attributes)`：调用 `super.setAttributes(attributes)` 后设置 `MAX_HEALTH`、`MOVEMENT_SPEED`、`ATTACK_DAMAGE`、`KNOCKBACK_RESISTANCE`、`ForgeMod.SWIM_SPEED.get()`、`ChangedAttributes.AIR_CAPACITY.get()`（参考 [LatexGrizzly.java](file:///d:/changed-synergy-1.20.1/src/main/java/net/parkabird/changedsynergy/entity/LatexGrizzly.java)）。
+   - 重写 `protected void setAttributes(AttributeMap attributes)`：调用 `super.setAttributes(attributes)` 后设置 `MAX_HEALTH`、`MOVEMENT_SPEED`、`ATTACK_DAMAGE`、`KNOCKBACK_RESISTANCE`、`ForgeMod.SWIM_SPEED.get()`、`ChangedAttributes.AIR_CAPACITY.get()`（参考 [LatexGrizzly.java](../src/main/java/net/parkabird/changedsynergy/entity/LatexGrizzly.java)）。
    - 重写 `getTransfurMode()`（如 `TransfurMode.REPLICATION` / `TransfurMode.ABSORPTION` / `TransfurMode.NONE`）和 `getTransfurColor(TransfurCause cause)`。
    - 如有自定义生成条件（如洞穴、水中），在类中提供静态 `checkXxxSpawnRules(...)`（参考 `LatexSpidtaur`、`LatexSwordfish`）。
 
@@ -91,7 +91,7 @@
 
 ### Step 2：Worldgen 数据包定义
 4. **Structure JSON**：`src/main/resources/data/changed_synergy/worldgen/structure/<template>.json`
-   使用 `"type": "changed_synergy:research_lab"`，支持字段（定义见 [ResearchLabStructure.java](file:///d:/changed-synergy-1.20.1/src/main/java/net/parkabird/changedsynergy/world/ResearchLabStructure.java) L53-L63）：
+   使用 `"type": "changed_synergy:research_lab"`，支持字段（定义见 [ResearchLabStructure.java](../src/main/java/net/parkabird/changedsynergy/world/ResearchLabStructure.java) L53-L63）：
    - `biomes`: `"#changed_synergy:has_structure/<biomes_tag>"`
    - `step`: `"surface_structures"` 或地下 `"underground_structures"`
    - `terrain_adaptation`: `"none"` / `"beard_thin"` / `"bury"` 等
