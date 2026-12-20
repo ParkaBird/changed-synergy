@@ -71,7 +71,7 @@ public final class BondedKinIntervention {
         if (bond.tickCount % 5 != 0) return;
         ServerPlayer owner = pendingOwner(bond);
         if (owner == null || usesEvacuation(bond, owner) || TakeoverService.active(owner)
-                || TrueTransfurCompat.isRebirthing(owner)) return;
+                || TrueTransfurCompat.isNonInteractive(owner)) return;
         if (TakeoverService.beginBondedConfinement(bond, owner)) complete(bond);
         else bond.getNavigation().moveTo(owner, 1.0D);
     }

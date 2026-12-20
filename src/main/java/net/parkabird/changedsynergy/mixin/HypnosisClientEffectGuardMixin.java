@@ -28,6 +28,8 @@ public abstract class HypnosisClientEffectGuardMixin {
             CallbackInfoReturnable<Boolean> callback) {
         LivingEntity target = (LivingEntity)(Object)this;
         if (target instanceof Player
+                && target.level().isClientSide()
+                && target == net.minecraft.client.Minecraft.getInstance().player
                 && source instanceof LivingEntity hypnotist
                 && HypnosisQteClientState.shouldBlockEffect(hypnotist, effect)) {
             callback.setReturnValue(false);

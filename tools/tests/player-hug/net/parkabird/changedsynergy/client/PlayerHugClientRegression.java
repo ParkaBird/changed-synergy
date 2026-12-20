@@ -34,7 +34,7 @@ import org.joml.Matrix4f;
 /** Native multiplayer packets, real wheel events and held-entity rendering in a private world. */
 @Mod.EventBusSubscriber(modid="changed_synergy",value=Dist.CLIENT)
 public final class PlayerHugClientRegression {
-    private static final String[] TARGETS={"changed:dark_latex_wolf_pup","changed:pure_white_latex_wolf_pup","changed:gas_wolf_pup","changed:dark_latex_wolf_pup","changed:pure_white_latex_wolf_pup","changed:gas_wolf_pup","changed:milk_pudding","changed:latex_shark_feral","changed:headless_knight","changed:dark_latex_wolf_male","changed:pure_white_latex_cerberus","changed_synergy:latex_silk_moth","changed_addon:latex_snep"};
+    private static final String[] TARGETS={"changed:dark_latex_wolf_pup","changed:pure_white_latex_wolf_pup","changed:gas_wolf_pup","changed:dark_latex_wolf_pup","changed:pure_white_latex_wolf_pup","changed:gas_wolf_pup","changed:milk_pudding","changed:latex_shark_feral","changed:headless_knight","changed:dark_latex_wolf_male","changed:pure_white_latex_cerberus","changed_synergy:latex_silk_moth_male","changed_addon:latex_snep"};
     private static int stage,wait,index,checks,targetId;
     private static boolean instinct;
     private static boolean posed;
@@ -241,7 +241,7 @@ public final class PlayerHugClientRegression {
     }
     @SuppressWarnings({"rawtypes","unchecked"})
     private static void checkSmoothSpecies(Minecraft mc){
-        for(var name:new String[]{"latex_swordfish","latex_muntjac","latex_muntjac_female"}){
+        for(var name:new String[]{"latex_swordfish","latex_muntjac_male","latex_muntjac_female"}){
             var entity=(ChangedEntity)ForgeRegistries.ENTITY_TYPES.getValue(id("changed_synergy:"+name)).create(mc.level);
             var renderer=(net.minecraft.client.renderer.entity.LivingEntityRenderer)mc.getEntityRenderDispatcher().getRenderer(entity);
             var model=(net.ltxprogrammer.changed.client.renderer.model.AdvancedHumanoidModel)renderer.getModel();

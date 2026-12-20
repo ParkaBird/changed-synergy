@@ -63,7 +63,7 @@ public final class PureWhiteVisionClientState {
             effectStrength = strengthTarget;
         }
 
-        if (formActive && now >= nextBlockSampleTick) {
+        if (formActive && (now >= nextBlockSampleTick || now < nextBlockSampleTick - SAMPLE_INTERVAL_TICKS)) {
             sampledWhiteTerritory = hasNearbyWhiteLatex(player);
             nextBlockSampleTick = now + SAMPLE_INTERVAL_TICKS;
         }

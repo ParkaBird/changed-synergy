@@ -53,7 +53,6 @@ import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.event.entity.item.ItemTossEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.parkabird.changedsynergy.compat.TrueTransfurCompat;
@@ -378,7 +377,7 @@ public final class TakeoverService {
                 || !ChangedSynergyConfig.COMMON.takeoverEnabled.get() || !Changed.config.server.isGrabEnabled.get()
                 || active(player) || carrying(carrier)
                 || !player.isAlive() || !carrier.isAlive() || player.isCreative() || player.isSpectator()
-                || TrueTransfurCompat.isInstinctShell(player) || TrueTransfurCompat.isRebirthing(player)
+                || TrueTransfurCompat.isInstinctShell(player) || TrueTransfurCompat.isNonInteractive(player)
                 || carrier.getUnderlyingPlayer() != null || !CreatureSocialProfile.allowsSynergySystems(carrier)
                 || CreatureSocialProfile.isPermanentlyExcluded(carrier)
                 || CreatureSocialProfile.isJuvenile(carrier)
@@ -466,6 +465,12 @@ public final class TakeoverService {
         return entry == null ? null : carrier(serverPlayer.server, entry);
     }
 
+    /** True while a player temporarily holds movement control during a takeover. */
+    public static boolean playerHasControl(@Nullable ServerPlayer player) {
+        Entry entry = player == null ? null : ACTIVE.get(player.getUUID());
+        return entry != null && entry.session.getPhase() == TakeoverSession.Phase.BORROWED;
+    }
+
     /** Identifies an absorption caused by the player's hostility or a faction response. */
     public static boolean isRetaliatoryCapture(ChangedEntity carrier, ServerPlayer player) {
         return switch (InvoluntaryTransfurNegotiation.reasonForFinalAbsorption(carrier, player)) {
@@ -531,7 +536,7 @@ public final class TakeoverService {
                 && carrier.getType().is(ChangedTags.EntityTypes.LATEX)
                 && !active(player) && !carrying(carrier)
                 && !TrueTransfurCompat.isInstinctShell(player)
-                && !TrueTransfurCompat.isRebirthing(player);
+                && !TrueTransfurCompat.isNonInteractive(player);
     }
 
     /** Probability of escalating an unescaped play-hug or chase-catch hug into a friendly takeover. */
@@ -579,7 +584,7 @@ public final class TakeoverService {
                 || player.isCreative() || player.isSpectator()
                 || ProcessTransfur.isPlayerTransfurred(player)
                 || active(player) || carrying(carrier)
-                || TrueTransfurCompat.isInstinctShell(player) || TrueTransfurCompat.isRebirthing(player)) {
+                || TrueTransfurCompat.isInstinctShell(player) || TrueTransfurCompat.isNonInteractive(player)) {
             return false;
         }
         GrabEntityAbilityInstance ability = CreatureGrabService.ensureAbility(carrier);
@@ -1237,21 +1242,28 @@ public final class TakeoverService {
 
     /** Ends every older hold before a new suit is promoted, preventing two grab owners. */
     private static void releasePreviousGrabbers(ServerPlayer player, ChangedEntity carrier) {
-        for (ServerLevel level : player.server.getAllLevels()) {
-            for (Entity entity : level.getAllEntities()) {
-                if (!(entity instanceof ChangedEntity other) || other == carrier) continue;
-                if (CreatureGrabService.releaseHold(other, player, null, true, false)) {
-                    LatexSocialMemory.endSecondaryGrab(other, player);
-                    LatexSocialMemory.endFriendlySocialHug(other);
-                    LatexSocialMemory.endOrganicEvacuation(other);
-                    ChangedAddonCompat.syncFriendlySuitControl(other, player, false);
-                    if (other.getTarget() != null
-                            && player.getUUID().equals(other.getTarget().getUUID()))
-                        other.setTarget(null);
-                    HuntMemory.clear(other);
-                    other.getNavigation().stop();
-                    GrabEscapeStunService.stun(other, player);
-                }
+        var currentGrabber = net.ltxprogrammer.changed.ability.GrabEntityAbility.getGrabber(player);
+        java.util.List<ChangedEntity> candidates = new java.util.ArrayList<>(
+                player.level().getEntitiesOfClass(
+                        ChangedEntity.class,
+                        player.getBoundingBox().inflate(32.0D),
+                        other -> other != carrier));
+        if (currentGrabber != null && currentGrabber.getEntity() instanceof ChangedEntity heldBy
+                && heldBy != carrier && !candidates.contains(heldBy)) {
+            candidates.add(heldBy);
+        }
+        for (ChangedEntity other : candidates) {
+            if (CreatureGrabService.releaseHold(other, player, null, true, false)) {
+                LatexSocialMemory.endSecondaryGrab(other, player);
+                LatexSocialMemory.endFriendlySocialHug(other);
+                LatexSocialMemory.endOrganicEvacuation(other);
+                ChangedAddonCompat.syncFriendlySuitControl(other, player, false);
+                if (other.getTarget() != null
+                        && player.getUUID().equals(other.getTarget().getUUID()))
+                    other.setTarget(null);
+                HuntMemory.clear(other);
+                other.getNavigation().stop();
+                GrabEscapeStunService.stun(other, player);
             }
         }
         if (player instanceof LivingEntityDataExtension extension
@@ -1428,7 +1440,9 @@ public final class TakeoverService {
         if (totemReversal && e.transfurApplied) {
             e.hostileFatalOutcome = false;
             SynergyAdvancements.grant(player, SynergyAdvancements.TOTEM_REVERSAL);
-            NpcDialogue.trigger(carrier, player, Cue.TAKEOVER_TOTEM_REVERSED);
+            if (carrier != null && carrier.isAlive()) {
+                NpcDialogue.trigger(carrier, player, Cue.TAKEOVER_TOTEM_REVERSED);
+            }
             player.sendSystemMessage(Component.translatable("takeover.changed_synergy.notice.totem_reversed",
                     mergedCarrierName(e, carrier)));
         }
@@ -2064,6 +2078,7 @@ public final class TakeoverService {
     }
 
     private static void prunePendingIntents(MinecraftServer server, long tick) {
+        if (PENDING_INTENTS.isEmpty()) return;
         for (var pending : new HashMap<>(PENDING_INTENTS).entrySet()) {
             PendingIntent intent = pending.getValue();
             if (intent.until() >= tick) continue;
@@ -2142,8 +2157,4 @@ public final class TakeoverService {
             event.setCanceled(true);
     }
 
-    @SubscribeEvent(priority = EventPriority.HIGHEST)
-    public static void onToss(ItemTossEvent event) {
-        if (serverInputLocked(event.getPlayer())) event.setCanceled(true);
-    }
 }

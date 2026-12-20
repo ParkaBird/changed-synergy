@@ -38,6 +38,10 @@ public final class GrizzlyClawsService {
 
     private GrizzlyClawsService() {}
 
+    public static boolean isBear(net.ltxprogrammer.changed.entity.ChangedEntity entity) {
+        return entity instanceof LatexGrizzly || entity instanceof LatexBrownBear;
+    }
+
     public static boolean isActiveGrizzly(Player player) {
         if (player == null || !player.isAlive() || player.isSpectator()
                 || player instanceof ServerPlayer server && TakeoverService.active(server)) {
@@ -46,13 +50,13 @@ public final class GrizzlyClawsService {
         var grabber = GrabEntityAbility.getGrabber(player);
         if (grabber != null) {
             var grab = grabber.getAbilityInstance(ChangedAbilities.GRAB_ENTITY_ABILITY.get());
-            return grabber.getChangedEntity() instanceof LatexGrizzly && grab != null && grab.suited
+            return isBear(grabber.getChangedEntity()) && grab != null && grab.suited
                     && grab.grabbedEntity == player
                     && (grab.grabbedHasControl || BondedSuitService.getSuitController(grabber.getChangedEntity()) == player);
         }
         var variant = ProcessTransfur.getPlayerTransfurVariant(player);
         return variant != null && !variant.isTemporaryFromSuit() && variant.getTransfurProgression(1) >= 1
-                && variant.getChangedEntity() instanceof LatexGrizzly;
+                && isBear(variant.getChangedEntity());
     }
 
     public static boolean clawsEnabled(Player player) {
@@ -60,7 +64,7 @@ public final class GrizzlyClawsService {
         var grabber = GrabEntityAbility.getGrabber(player);
         if (grabber != null) {
             var grab = grabber.getAbilityInstance(ChangedAbilities.GRAB_ENTITY_ABILITY.get());
-            if (grabber.getChangedEntity() instanceof LatexGrizzly && grab != null && grab.suited
+            if (isBear(grabber.getChangedEntity()) && grab != null && grab.suited
                     && grab.grabbedEntity == player
                     && (grab.grabbedHasControl || BondedSuitService.getSuitController(grabber.getChangedEntity()) == player)) {
                 return GrizzlyClawsAbility.isEnabled(grabber);

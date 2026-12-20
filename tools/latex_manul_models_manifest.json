@@ -69,9 +69,9 @@
     ]
   },
   "textures": {
-    "latex_manul.png": "4fcd89db24a8fd8da24f5d20ba41530579485aa32d067da7394a2ee4aa210893",
+    "latex_manul_male.png": "4fcd89db24a8fd8da24f5d20ba41530579485aa32d067da7394a2ee4aa210893",
     "latex_manul_female.png": "cb78f2f6bafa2d2bf5158cb2e36ee7fab94effecdf81c59ddd6eabf0e930e65c",
-    "latex_manul_orange.png": "01debca8d00fb2bcfb427e05b8e14fd92ee4eef51995fb9f21d538dcc8ffce9f",
+    "latex_manul_male_orange.png": "01debca8d00fb2bcfb427e05b8e14fd92ee4eef51995fb9f21d538dcc8ffce9f",
     "latex_manul_female_orange.png": "e2c965f4594592115788eb615775a79cc6e4536143bbdfec7967d04e7a6969f7"
   }
 }

@@ -32,8 +32,8 @@ public final class FriendlyHoldRenderRegression {
                 "changed:dark_latex_wolf_male", "changed:pure_white_latex_wolf", "changed:dark_latex_double_yufeng",
                 "changed:dark_latex_wolf_pup", "changed:pure_white_latex_wolf_pup", "changed:gas_wolf_pup",
                 "changed:headless_knight", "changed:milk_pudding", "changed:latex_shark_feral",
-                "changed_synergy:latex_silk_moth", "changed_synergy:latex_swordfish",
-                "changed_synergy:latex_muntjac", "changed_synergy:latex_muntjac_female", "changed_addon:latex_snep"}) {
+                "changed_synergy:latex_silk_moth_male", "changed_synergy:latex_swordfish",
+                "changed_synergy:latex_muntjac_male", "changed_synergy:latex_muntjac_female", "changed_addon:latex_snep"}) {
             if (!ForgeRegistries.ENTITY_TYPES.containsKey(ResourceLocation.parse(id))) continue;
             var held = creature(mc, id);
             var renderer = (LivingEntityRenderer)mc.getEntityRenderDispatcher().getRenderer(held);
@@ -89,7 +89,7 @@ public final class FriendlyHoldRenderRegression {
             ((LivingEntityDataExtension)held).setGrabbedBy(null);
             held.discard();
         }
-        for (String id : new String[]{"changed:pure_white_latex_cerberus", "changed:latex_stiger", "changed_synergy:latex_silk_moth"}) {
+        for (String id : new String[]{"changed:pure_white_latex_cerberus", "changed:latex_stiger", "changed_synergy:latex_silk_moth_male"}) {
             if (!ForgeRegistries.ENTITY_TYPES.containsKey(ResourceLocation.parse(id))) continue;
             var multiHolder = creature(mc, id);
             BondedSuitService.ensureGrabAbility(multiHolder);

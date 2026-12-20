@@ -42,7 +42,7 @@ Third-party credits and licensing remain in [the notices](../THIRD_PARTY_NOTICES
 
 ## Current release
 
-- Latest published prerelease: `1.1.5-Beta.3-hotfix.1` (next in development: `1.1.5-Beta.4`).
+- Latest published prerelease: `1.1.5-Beta.3-hotfix.1` (next in development: `1.1.5-Beta.4-pre.1`).
 - Release type: Beta / GitHub prerelease.
 - Display title: `Changed: Synergy 1.1.5-Beta.3-hotfix.1`.
 - Release notes: [Beta.3](CHANGELOG-1.1.5-Beta.3.md) and [1.1.5 overview](CHANGELOG-1.1.5.md).

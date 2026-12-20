@@ -90,9 +90,94 @@ public final class LatexCreatureCombatRules {
                 && creature.getHealth() <= safetyHealth(creature) + HEALTH_EPSILON;
     }
 
+    public static boolean isProtectedLowHealthNonRival(
+            ChangedEntity attacker,
+            ChangedEntity target) {
+        return ChangedSynergyConfig.COMMON.nonRivalCombatProtection.get()
+                && attacker != target
+                && !areRivals(attacker, target)
+                && LatexSocialMemory.isSocialLatex(attacker)
+                && LatexSocialMemory.isSocialLatex(target)
+                && target.getHealth() <= nonRivalSafetyHealth(target) + HEALTH_EPSILON;
+    }
+
+    public static boolean isAddonPacified(ChangedEntity creature) {
+        if (!ChangedSynergyConfig.COMMON.respectPacifiedLatexes.get()
+                || creature.getPersistentData().getBoolean("ChangedSynergyArmed")) {
+            return false;
+        }
+        return net.parkabird.changedsynergy.compat.ChangedAddonCompat.pacifiedEffect()
+                .map(creature::hasEffect)
+                .orElse(false);
+    }
+
+    /** True when the player has calmed/truced or pacified this creature and it is not actively hostile to them. */
+    public static boolean isPacifiedForPlayer(
+            ChangedEntity target,
+            @javax.annotation.Nullable ServerPlayer player) {
+        if (player == null || !LatexSocialMemory.isSocialLatex(target)) {
+            return false;
+        }
+        if (LatexSocialMemory.isProvoked(target, player)) {
+            return false;
+        }
+        LivingEntity body = TrueTransfurCompat.interactionBody(player);
+        if (target.getTarget() == player || target.getTarget() == body) {
+            return false;
+        }
+        return LatexSocialMemory.isTruced(target, player) || isAddonPacified(target);
+    }
+
+    public static boolean isPacifiedOrTrucedWithOwner(
+            ChangedEntity attacker,
+            ChangedEntity target) {
+        if (attacker.getServer() == null) {
+            return false;
+        }
+        for (UUID playerId : companionOwners(attacker)) {
+            ServerPlayer owner = attacker.getServer().getPlayerList().getPlayer(playerId);
+            if (isPacifiedForPlayer(target, owner)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Calls off nearby allied, friend, or bonded latexes after the player calms/pats a creature. */
+    public static void disengageAlliesFor(ServerPlayer player, ChangedEntity calmed) {
+        if (player == null || calmed == null || !(calmed.level() instanceof ServerLevel level)) {
+            return;
+        }
+        clearHurtMemory(player, calmed);
+        LivingEntity body = TrueTransfurCompat.interactionBody(player);
+        if (body != player) {
+            clearHurtMemory(body, calmed);
+        }
+        for (ChangedEntity ally : level.getEntitiesOfClass(
+                ChangedEntity.class,
+                calmed.getBoundingBox().inflate(32.0D),
+                other -> other != calmed && other.isAlive())) {
+            boolean targetingCalmed = ally.getTarget() == calmed
+                    || ally.getLastHurtByMob() == calmed
+                    || ally.getLastHurtMob() == calmed;
+            if (!targetingCalmed) {
+                continue;
+            }
+            boolean alliedToPlayer = companionOwners(ally).contains(player.getUUID())
+                    || FactionReputation.isAllied(ally, player)
+                    || net.parkabird.changedsynergy.origin.NativeOriginService.protectedMember(ally, player);
+            if (alliedToPlayer) {
+                disengage(ally, calmed);
+            }
+        }
+    }
+
     public static boolean mustRejectTarget(Mob attacker, ChangedEntity target) {
         if (attacker == target) {
             return true;
+        }
+        if (TrueTransfurCompat.isAbandonedPlayerBody(target)) {
+            return false;
         }
         if (isProtectedLowHealthBond(target)) {
             return true;
@@ -108,6 +193,13 @@ public final class LatexCreatureCombatRules {
             return true;
         }
         if (sharePlayerAlliance(changed, target)) {
+            return true;
+        }
+        if (isProtectedLowHealthNonRival(changed, target)
+                || isProtectedLowHealthNonRival(target, changed)) {
+            return true;
+        }
+        if (isPacifiedOrTrucedWithOwner(changed, target)) {
             return true;
         }
         if (rejectsPeacefulCompetitorTarget(changed, target)) {
@@ -254,7 +346,7 @@ public final class LatexCreatureCombatRules {
                 || damage <= 0.0F || areRivals(attacker, target)
                 || !LatexSocialMemory.isSocialLatex(attacker)
                 || !LatexSocialMemory.isSocialLatex(target)) return damage;
-        float minimumHealth = Math.max(1.0F, target.getMaxHealth() * 0.2F);
+        float minimumHealth = nonRivalSafetyHealth(target);
         float allowed = Math.max(0.0F, target.getHealth() - minimumHealth);
         if (damage + HEALTH_EPSILON >= allowed) disengage(attacker, target);
         return Math.min(damage, allowed);
@@ -263,6 +355,8 @@ public final class LatexCreatureCombatRules {
     public static void disengage(LivingEntity first, LivingEntity second) {
         clearOneSide(first, second);
         clearOneSide(second, first);
+        clearOwnerConflictMemory(first, second);
+        clearOwnerConflictMemory(second, first);
         if (first.level() instanceof ServerLevel
                 && second.level() == first.level()) {
             SafeEntityMutationQueue.queue(
@@ -279,8 +373,37 @@ public final class LatexCreatureCombatRules {
         }
     }
 
+    private static void clearOwnerConflictMemory(LivingEntity creature, LivingEntity opponent) {
+        if (!(creature instanceof ChangedEntity changed)
+                || !(opponent instanceof ChangedEntity other)
+                || changed.getServer() == null) {
+            return;
+        }
+        for (UUID ownerId : companionOwners(changed)) {
+            ServerPlayer owner = changed.getServer().getPlayerList().getPlayer(ownerId);
+            if (owner == null) continue;
+            LivingEntity body = TrueTransfurCompat.interactionBody(owner);
+            if (other.getTarget() == owner || other.getTarget() == body) continue;
+            clearHurtMemory(owner, other);
+            if (body != owner) clearHurtMemory(body, other);
+        }
+    }
+
+    private static void clearHurtMemory(LivingEntity entity, LivingEntity opponent) {
+        if (entity.getLastHurtByMob() == opponent) {
+            entity.setLastHurtByMob(null);
+        }
+        if (entity.getLastHurtMob() == opponent) {
+            entity.setLastHurtMob(null);
+        }
+    }
+
     private static float safetyHealth(ChangedEntity creature) {
         return creature.getMaxHealth() * BONDED_SAFETY_HEALTH_RATIO;
+    }
+
+    public static float nonRivalSafetyHealth(ChangedEntity creature) {
+        return Math.max(1.0F, creature.getMaxHealth() * 0.2F);
     }
 
     private static boolean isBondedCompanion(ChangedEntity creature) {

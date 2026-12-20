@@ -26,7 +26,7 @@ final class MothArchiveClientRegression {
                 int w = mc.getWindow().getGuiScaledWidth(), h = mc.getWindow().getGuiScaledHeight();
                 RenderSystem.setProjectionMatrix(new org.joml.Matrix4f().setOrtho(0,w,h,0,1000,3000),
                         com.mojang.blaze3d.vertex.VertexSorting.ORTHOGRAPHIC_Z);
-                var entry = new Entry(ChangedSynergyTransfurVariants.LATEX_SILK_MOTH.getId(), "light", "forest");
+                var entry = new Entry(ChangedSynergyTransfurVariants.LATEX_SILK_MOTH_MALE.getId(), "light", "forest");
                 var screen = new NativeOriginScreen(new NativeOriginStatePacket(0, UUID.randomUUID(), true, true,
                         Component.empty(), List.of(entry)));
                 mc.setScreen(screen);

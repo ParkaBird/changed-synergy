@@ -4,13 +4,13 @@ import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 import javax.annotation.Nullable;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
@@ -45,6 +45,7 @@ public final class LatexSocialMemory {
     private static final String ROOT = "ChangedSynergySocial";
     private static final String BONDS = "BondedPlayers";
     private static final String PROVOKED = "ProvokedPlayers";
+    private static final String PILLAR_ALERT_HOSTILITY = "PillarAlertHostility";
     private static final String FRIENDLY_HITS = "FriendlyHitWarnings";
     private static final String PET_OWNER = "PetOwner";
     private static final String FOLLOW_OWNER = "FollowOwner";
@@ -92,7 +93,17 @@ public final class LatexSocialMemory {
     private static final double ESCORT_RADIUS = 16.0;
     private static final double FOLLOW_COMBAT_LEASH_SQR = 24.0D * 24.0D;
     private static final Map<UUID, List<SuppressedMovementGoal>>
-            SUPPRESSED_MOVEMENT_GOALS = new WeakHashMap<>();
+            SUPPRESSED_MOVEMENT_GOALS = new HashMap<>();
+    private static final Map<UUID, EscortSnapshot>
+            ESCORT_SCAN_CACHE = new HashMap<>();
+    private record EscortSnapshot(
+            long gameTime,
+            net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension,
+            double x,
+            double y,
+            double z,
+            List<ChangedEntity> nearbySocial) {
+    }
     private static final ClassValue<Boolean> NATIVE_PET_MENU = new ClassValue<>() {
         @Override
         protected Boolean computeValue(Class<?> type) {
@@ -225,9 +236,11 @@ public final class LatexSocialMemory {
     }
 
     public static boolean isBonded(ChangedEntity mob, ServerPlayer player) {
-        return CreatureSocialProfile.allowsPersonalRelationship(mob)
-                && bondEnabled(mob)
-                && child(mob, BONDS).getBoolean(player.getUUID().toString());
+        if (!CreatureSocialProfile.allowsPersonalRelationship(mob) || !bondEnabled(mob)) {
+            return false;
+        }
+        CompoundTag bonds = existingChild(mob, BONDS);
+        return bonds != null && bonds.getBoolean(player.getUUID().toString());
     }
 
     /** Active behavior check; the raw UUID set remains available for lifecycle cleanup. */
@@ -240,8 +253,8 @@ public final class LatexSocialMemory {
         if (!bondEnabled(mob)) {
             return false;
         }
-        CompoundTag social = data(mob);
-        if (social.hasUUID(PET_OWNER)) {
+        CompoundTag social = existingData(mob);
+        if (social != null && social.hasUUID(PET_OWNER)) {
             return player.getUUID().equals(social.getUUID(PET_OWNER));
         }
         // A juvenile may form Changed's native pet relationship without being
@@ -251,12 +264,21 @@ public final class LatexSocialMemory {
                 && player.getUUID().equals(nativePet.getOwnerUUID());
     }
 
+    /** Authoritative ownership check across Synergy bonds, pet ownership, and native Changed taming. */
+    public static boolean isOwnedOrBonded(ChangedEntity mob, ServerPlayer player) {
+        return isBonded(mob, player)
+                || isPetOwner(mob, player)
+                || (mob instanceof TamableLatexEntity nativePet
+                        && nativePet.isTame()
+                        && player.getUUID().equals(nativePet.getOwnerUUID()));
+    }
+
     public static Optional<UUID> petOwnerUuid(ChangedEntity mob) {
         if (!bondEnabled(mob)) {
             return Optional.empty();
         }
-        CompoundTag social = data(mob);
-        if (social.hasUUID(PET_OWNER)) {
+        CompoundTag social = existingData(mob);
+        if (social != null && social.hasUUID(PET_OWNER)) {
             return Optional.of(social.getUUID(PET_OWNER));
         }
         if (mob instanceof TamableLatexEntity nativePet
@@ -418,26 +440,10 @@ public final class LatexSocialMemory {
             ChangedEntity pet,
             LivingEntity target,
             long durationTicks) {
-        authorizePetDefense(pet, target, durationTicks, false);
-    }
-
-    public static void authorizeForcedPetDefense(
-            ChangedEntity pet,
-            LivingEntity target,
-            long durationTicks) {
-        authorizePetDefense(pet, target, durationTicks, true);
-    }
-
-    private static void authorizePetDefense(
-            ChangedEntity pet,
-            LivingEntity target,
-            long durationTicks,
-            boolean forced) {
         CompoundTag social = data(pet);
         social.putUUID(PET_DEFENSE_PLAYER, target.getUUID());
         social.putLong(PET_DEFENSE_UNTIL,
                 pet.level().getGameTime() + Math.max(1L, durationTicks));
-        social.putBoolean(PET_DEFENSE_FORCED, forced);
     }
 
     public static boolean isPetDefenseAuthorized(ChangedEntity pet, LivingEntity target) {
@@ -453,30 +459,6 @@ public final class LatexSocialMemory {
         social.remove(PET_DEFENSE_UNTIL);
         social.remove(PET_DEFENSE_FORCED);
         return false;
-    }
-
-    public static boolean isPetDefenseForced(ChangedEntity pet, LivingEntity target) {
-        return isPetDefenseAuthorized(pet, target)
-                && data(pet).getBoolean(PET_DEFENSE_FORCED);
-    }
-
-    /** Returns the still-loaded threat currently authorized for owner defense. */
-    public static LivingEntity getPetDefenseTarget(ChangedEntity pet) {
-        CompoundTag social = data(pet);
-        if (!social.hasUUID(PET_DEFENSE_PLAYER)) {
-            return null;
-        }
-        if (social.getLong(PET_DEFENSE_UNTIL) <= pet.level().getGameTime()) {
-            social.remove(PET_DEFENSE_PLAYER);
-            social.remove(PET_DEFENSE_UNTIL);
-            social.remove(PET_DEFENSE_FORCED);
-            return null;
-        }
-        if (!(pet.level() instanceof net.minecraft.server.level.ServerLevel level)) {
-            return null;
-        }
-        Entity entity = level.getEntity(social.getUUID(PET_DEFENSE_PLAYER));
-        return entity instanceof LivingEntity living && living.isAlive() ? living : null;
     }
 
     public static void clearPetDefense(ChangedEntity pet, LivingEntity target) {
@@ -523,20 +505,54 @@ public final class LatexSocialMemory {
         }
     }
 
+    private static List<ChangedEntity> nearbySocialForEscort(ServerPlayer player) {
+        long now = player.level().getGameTime();
+        var dim = player.level().dimension();
+        EscortSnapshot cached = ESCORT_SCAN_CACHE.get(player.getUUID());
+        if (cached != null
+                && cached.gameTime() == now
+                && cached.dimension().equals(dim)) {
+            double dx = player.getX() - cached.x();
+            double dy = player.getY() - cached.y();
+            double dz = player.getZ() - cached.z();
+            if (dx * dx + dy * dy + dz * dz <= 0.25D) {
+                return cached.nearbySocial();
+            }
+        }
+        List<ChangedEntity> nearby = player.level().getEntitiesOfClass(
+                ChangedEntity.class,
+                player.getBoundingBox().inflate(ESCORT_RADIUS),
+                candidate -> candidate.isAlive() && isSocialLatex(candidate));
+        if (ESCORT_SCAN_CACHE.size() > 128) {
+            ESCORT_SCAN_CACHE.entrySet().removeIf(entry -> entry.getValue().gameTime() != now);
+        }
+        ESCORT_SCAN_CACHE.put(player.getUUID(), new EscortSnapshot(
+                now, dim, player.getX(), player.getY(), player.getZ(), nearby));
+        return nearby;
+    }
+
+    private static boolean hasNoIndexedBonds(ServerPlayer player) {
+        return PlayerPersistentData.get(player).getBoolean(PLAYER_BONDS_SCANNED)
+                && bondedCreatureUuids(player).isEmpty();
+    }
+
     /**
      * A reverted player is vouched for only while one of this creature's
      * same-category bonded escorts is physically nearby.
      */
     public static boolean hasBondedEscortFor(ChangedEntity mob, ServerPlayer player) {
-        return player.level().getEntitiesOfClass(
-                        ChangedEntity.class,
-                        player.getBoundingBox().inflate(ESCORT_RADIUS),
-                        candidate -> candidate.isAlive()
-                                && candidate != mob
-                                && isSocialLatex(candidate)
-                                && isBonded(candidate, player))
-                .stream()
-                .anyMatch(escort -> LatexSocialRelation.sameCategory(mob, escort));
+        if (hasNoIndexedBonds(player)) {
+            return false;
+        }
+        for (ChangedEntity escort : nearbySocialForEscort(player)) {
+            if (escort.isAlive()
+                    && escort != mob
+                    && isBonded(escort, player)
+                    && LatexSocialRelation.sameCategory(mob, escort)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -546,36 +562,29 @@ public final class LatexSocialMemory {
     public static boolean hasTrustedEscortFor(
             ChangedEntity mob,
             ServerPlayer player) {
-        return player.level().getEntitiesOfClass(
-                        ChangedEntity.class,
-                        player.getBoundingBox().inflate(ESCORT_RADIUS),
-                        candidate -> candidate.isAlive()
-                                && candidate != mob
-                                && isSocialLatex(candidate)
-                                && !isBonded(candidate, player)
-                                && !isPetOwner(candidate, player)
-                                && !(candidate instanceof TamableLatexEntity nativePet
-                                        && nativePet.isTame()
-                                        && player.getUUID().equals(
-                                                nativePet.getOwnerUUID()))
-                                && !isProvoked(candidate, player)
-                                && CreaturePersonality.hasTrustedRelationship(
-                                        candidate, player))
-                .stream()
-                .anyMatch(escort ->
-                        LatexSocialRelation.sameCategory(mob, escort));
+        for (ChangedEntity escort : nearbySocialForEscort(player)) {
+            if (escort.isAlive()
+                    && escort != mob
+                    && !isOwnedOrBonded(escort, player)
+                    && !isProvoked(escort, player)
+                    && CreaturePersonality.hasTrustedRelationship(escort, player)
+                    && LatexSocialRelation.sameCategory(mob, escort)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public static boolean hasNearbyBondedCreature(ServerPlayer player) {
-        return player.level().getEntitiesOfClass(
-                        ChangedEntity.class,
-                        player.getBoundingBox().inflate(ESCORT_RADIUS),
-                        candidate -> candidate.isAlive()
-                                && isSocialLatex(candidate)
-                                && isBonded(candidate, player))
-                .stream()
-                .findAny()
-                .isPresent();
+        if (hasNoIndexedBonds(player)) {
+            return false;
+        }
+        for (ChangedEntity candidate : nearbySocialForEscort(player)) {
+            if (candidate.isAlive() && isBonded(candidate, player)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -590,6 +599,15 @@ public final class LatexSocialMemory {
     /** Returns every currently loaded creature that still carries this player's bond. */
     public static List<ChangedEntity> loadedBondedCreatures(ServerPlayer player) {
         List<ChangedEntity> bonded = new ArrayList<>();
+        if (PlayerPersistentData.get(player).getBoolean(PLAYER_BONDS_SCANNED)) {
+            for (UUID creatureUuid : bondedCreatureUuids(player)) {
+                ChangedEntity candidate = findLoadedBondedCreature(player, creatureUuid);
+                if (candidate != null && isBonded(candidate, player)) {
+                    bonded.add(candidate);
+                }
+            }
+            return bonded;
+        }
         for (net.minecraft.server.level.ServerLevel level : player.server.getAllLevels()) {
             for (Entity entity : level.getAllEntities()) {
                 if (entity instanceof ChangedEntity candidate
@@ -861,15 +879,19 @@ public final class LatexSocialMemory {
     }
 
     private static void removeCreatureBondState(ChangedEntity mob, UUID ownerUuid) {
-        CreaturePersonality.recognizeBond(mob, ownerUuid);
         CompoundTag social = data(mob);
-        child(mob, BONDS).remove(ownerUuid.toString());
+        CompoundTag bonds = child(mob, BONDS);
+        boolean hadBondRecord = bonds.contains(ownerUuid.toString());
+        boolean wasPetOwner = social.hasUUID(PET_OWNER)
+                && ownerUuid.equals(social.getUUID(PET_OWNER));
+        if (hadBondRecord || wasPetOwner) {
+            CreaturePersonality.recognizeBond(mob, ownerUuid);
+        }
+        bonds.remove(ownerUuid.toString());
         child(mob, PROVOKED).remove(ownerUuid.toString());
         child(mob, FRIENDLY_HITS).remove(ownerUuid.toString());
         child(mob, JEALOUS_FORMS).remove(ownerUuid.toString());
 
-        boolean wasPetOwner = social.hasUUID(PET_OWNER)
-                && ownerUuid.equals(social.getUUID(PET_OWNER));
         if (wasPetOwner) {
             social.remove(PET_OWNER);
             social.remove(FOLLOW_OWNER);
@@ -1111,7 +1133,10 @@ public final class LatexSocialMemory {
         if (hasRelationshipBetrayal(mob, player)) {
             return true;
         }
-        CompoundTag provoked = child(mob, PROVOKED);
+        CompoundTag provoked = existingChild(mob, PROVOKED);
+        if (provoked == null) {
+            return false;
+        }
         String key = player.getUUID().toString();
         if (provoked.contains(key, Tag.TAG_BYTE)) {
             if (!provoked.getBoolean(key)) {
@@ -1129,7 +1154,10 @@ public final class LatexSocialMemory {
             return true;
         }
         provoked.remove(key);
-        child(mob, FRIENDLY_HITS).remove(key);
+        CompoundTag friendlyHits = existingChild(mob, FRIENDLY_HITS);
+        if (friendlyHits != null) {
+            friendlyHits.remove(key);
+        }
         return false;
     }
 
@@ -1147,6 +1175,44 @@ public final class LatexSocialMemory {
         }
         child(mob, PROVOKED).remove(player.getUUID().toString());
         child(mob, FRIENDLY_HITS).remove(player.getUUID().toString());
+        clearPillarAlertHostility(mob, player);
+    }
+
+    /** Temporarily suspends stranger polite neutrality during a White Latex Pillar capture alert. */
+    public static void markPillarAlertHostility(ChangedEntity mob, ServerPlayer player, long durationTicks) {
+        if (isBonded(mob, player) || isOrganic(mob)) {
+            return;
+        }
+        long until = mob.level().getGameTime() + Math.max(1L, durationTicks);
+        CompoundTag entries = child(mob, PILLAR_ALERT_HOSTILITY);
+        String key = player.getUUID().toString();
+        long current = entries.contains(key, Tag.TAG_LONG) ? entries.getLong(key) : 0L;
+        if (until > current) {
+            entries.putLong(key, until);
+        }
+    }
+
+    public static boolean hasPillarAlertHostility(ChangedEntity mob, ServerPlayer player) {
+        CompoundTag entries = existingChild(mob, PILLAR_ALERT_HOSTILITY);
+        if (entries == null) {
+            return false;
+        }
+        String key = player.getUUID().toString();
+        if (!entries.contains(key, Tag.TAG_LONG)) {
+            return false;
+        }
+        if (entries.getLong(key) > mob.level().getGameTime()) {
+            return true;
+        }
+        entries.remove(key);
+        return false;
+    }
+
+    public static void clearPillarAlertHostility(ChangedEntity mob, ServerPlayer player) {
+        CompoundTag entries = existingChild(mob, PILLAR_ALERT_HOSTILITY);
+        if (entries != null) {
+            entries.remove(player.getUUID().toString());
+        }
     }
 
     public static boolean hasHostilityToward(ChangedEntity mob, ServerPlayer player) {
@@ -1190,6 +1256,7 @@ public final class LatexSocialMemory {
         }
         boolean wasHostile = hasHostilityToward(mob, player)
                 || CreatureCacheGuardService.isDefendingAgainst(mob, player);
+        clearPillarAlertHostility(mob, player);
         CreatureCacheGuardService.standDownTowards(mob, player);
         if (representsPlayer(mob.getTarget(), player)) {
             mob.setTarget(null);
@@ -1263,9 +1330,13 @@ public final class LatexSocialMemory {
         if (incompatible.isEmpty()) {
             return;
         }
-        SUPPRESSED_MOVEMENT_GOALS
-                .computeIfAbsent(mob.getUUID(), ignored -> new ArrayList<>())
-                .addAll(incompatible);
+        List<SuppressedMovementGoal> stored = SUPPRESSED_MOVEMENT_GOALS
+                .computeIfAbsent(mob.getUUID(), ignored -> new ArrayList<>());
+        for (SuppressedMovementGoal entry : incompatible) {
+            if (stored.stream().noneMatch(existing -> existing.goal() == entry.goal())) {
+                stored.add(entry);
+            }
+        }
         incompatible.stream()
                 .map(SuppressedMovementGoal::goal)
                 .forEach(mob.goalSelector::removeGoal);
@@ -1283,6 +1354,7 @@ public final class LatexSocialMemory {
 
     public static void clearServerCaches() {
         SUPPRESSED_MOVEMENT_GOALS.clear();
+        ESCORT_SCAN_CACHE.clear();
     }
 
     private static void applySuppressedGoalRestoration(ChangedEntity mob) {
@@ -1732,6 +1804,7 @@ public final class LatexSocialMemory {
         data.putLong(TRUCE_UNTIL, mob.level().getGameTime() + Math.max(1L, durationTicks));
         data.putBoolean(TRUCE_FROM_PAT, fromPat);
         clearHostilityToward(mob, player);
+        LatexCreatureCombatRules.disengageAlliesFor(player, mob);
     }
 
     public static boolean isPatTruced(ChangedEntity mob, ServerPlayer player) {
@@ -1832,6 +1905,8 @@ public final class LatexSocialMemory {
     }
 
     public static boolean shouldRemainNeutral(ChangedEntity mob, ServerPlayer player) {
+        if (net.parkabird.changedsynergy.npc.AreaZeroSubject.isSubject(mob)
+                && !isProvoked(mob, player) && !hasBetrayedPatTruce(mob, player)) return true;
         if (net.parkabird.changedsynergy.compat.TrueTransfurCompat.isInstinctShell(player)) return true;
         if (net.parkabird.changedsynergy.origin.NativeOriginService.pending(player)
                 || net.parkabird.changedsynergy.origin.NativeOriginService.protectedMember(mob, player)
@@ -1877,6 +1952,9 @@ public final class LatexSocialMemory {
         if (FactionReputation.isRecognized(mob, player)
                 && !isProvoked(mob, player)) {
             return true;
+        }
+        if (hasPillarAlertHostility(mob, player)) {
+            return false;
         }
         if (PoliteHumanInteraction.shouldWithholdHostility(mob, player)) {
             return true;

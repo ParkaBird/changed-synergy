@@ -1687,7 +1687,7 @@ def main():
 
     story["profiles"]["manul_chief"] = {
         "template": "burrow",
-        "species": "changed_synergy:latex_manul",
+        "species": "changed_synergy:latex_manul_male",
         "trait": "CALM",
         "chief": True,
         "equipment": [],

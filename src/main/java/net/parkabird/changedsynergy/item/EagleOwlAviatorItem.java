@@ -6,6 +6,7 @@ import net.ltxprogrammer.changed.data.*;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
 import net.ltxprogrammer.changed.init.ChangedAccessorySlots;
 import net.ltxprogrammer.changed.item.*;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.*;
@@ -44,5 +45,5 @@ public final class EagleOwlAviatorItem extends ShirtItem {
     }
     @Override public void accessoryInteract(AccessorySlotContext<?> context){super.accessoryInteract(context);setClothingState(context.stack(),getClothingState(context.stack()).cycle(CLOSED));context.wearer().playSound(getEquipSound(context.stack()),1,1);}
     @Override public ResourceLocation getTexture(ItemStack stack,Entity entity){return ResourceLocation.parse("changed_synergy:textures/models/eagle_owl_aviator_outfit.png");}
-    @Override public void appendHoverText(ItemStack stack,@Nullable Level level,List<Component> lines,TooltipFlag flags){super.appendHoverText(stack,level,lines,flags);if(level!=null&&level.isClientSide)addInteractInstructions(lines::add);lines.add(Component.translatable("item.changed_synergy.eagle_owl_aviator_outfit.desc"));}
+    @Override public void appendHoverText(ItemStack stack,@Nullable Level level,List<Component> lines,TooltipFlag flags){lines.add(Component.translatable("item.changed_synergy.eagle_owl_aviator_outfit.desc").withStyle(ChatFormatting.GRAY));if(level!=null&&level.isClientSide)addInteractInstructions(lines::add);super.appendHoverText(stack,level,lines,flags);}
 }

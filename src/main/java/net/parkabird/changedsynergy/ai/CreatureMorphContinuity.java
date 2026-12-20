@@ -72,8 +72,8 @@ public final class CreatureMorphContinuity {
             ChangedEntity replacement,
             ServerLevel level) {
         if (previous.getUnderlyingPlayer() != null || replacement.getUnderlyingPlayer() != null
-                || net.parkabird.changedsynergy.compat.TrueTransfurCompat.isInstinctBody(previous)
-                || net.parkabird.changedsynergy.compat.TrueTransfurCompat.isInstinctBody(replacement)) return;
+                || net.parkabird.changedsynergy.compat.TrueTransfurCompat.isExternalSpecialBody(previous)
+                || net.parkabird.changedsynergy.compat.TrueTransfurCompat.isExternalSpecialBody(replacement)) return;
         UUID previousId = previous.getUUID();
         CreaturePeerInteractionService.cancel(previous);
         boolean interruptedMeal=CompanionAutoEatGoal.active(previous);

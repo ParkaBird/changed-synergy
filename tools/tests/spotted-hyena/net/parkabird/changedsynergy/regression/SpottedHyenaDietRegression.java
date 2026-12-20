@@ -136,10 +136,10 @@ final class SpottedHyenaDietRegression {
                     "creative and full hunger supported without item loss");
             owner.getAbilities().instabuild = false; owner.removeAllEffects();
             Items.BONE.use(owner.level(), owner, InteractionHand.MAIN_HAND);
-            ProcessTransfur.setPlayerTransfurVariant(owner, ChangedSynergyTransfurVariants.LATEX_SILK_MOTH.get(), null, 1, false);
+            ProcessTransfur.setPlayerTransfurVariant(owner, ChangedSynergyTransfurVariants.LATEX_SILK_MOTH_MALE.get(), null, 1, false);
             for (int tick = 0; tick < 32; tick++) update.invoke(owner);
             check(owner.getItemInHand(InteractionHand.MAIN_HAND).getCount() == 1 && owner.getActiveEffects().isEmpty(), "changing species cancels bone benefit");
-            var moth = ChangedSynergyEntities.LATEX_SILK_MOTH.get().create(owner.level());
+            var moth = ChangedSynergyEntities.LATEX_SILK_MOTH_MALE.get().create(owner.level());
             check(!SpottedHyenaDiet.isSpeciesFood(new ItemStack(Items.BONE), moth)
                     && new ItemStack(Items.BONE, 2).finishUsingItem(owner.level(), moth).getCount() == 2, "other species cannot consume bones");
             check(new ItemStack(Items.BONE).getUseAnimation() == UseAnim.EAT && new ItemStack(Items.BONE).getUseDuration() == 32

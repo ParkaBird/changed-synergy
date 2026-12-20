@@ -58,12 +58,19 @@ public final class TakeoverOverlay {
     @Mod.EventBusSubscriber(modid = ChangedSynergyMod.MOD_ID, value = Dist.CLIENT)
     public static final class OverlayGuard {
         @SubscribeEvent public static void before(RenderGuiOverlayEvent.Pre event) {
-            if (!TakeoverClientState.active()) return;
             String id = event.getOverlay().id().toString();
-            if (id.equals("changed:grabbed") || id.equals("changed:ability")
-                    || id.equals("changed_synergy:hypnosis_qte")
-                    || id.equals("minecraft:experience_bar")
-                    || (!TakeoverClientState.normal() && id.equals("changed:variant_blindness"))) {
+            if (TakeoverClientState.active()) {
+                if (id.equals("changed:grabbed") || id.equals("changed:ability")
+                        || id.equals("changed_synergy:hypnosis_qte")
+                        || id.equals("minecraft:experience_bar")
+                        || (!TakeoverClientState.normal() && id.equals("changed:variant_blindness"))) {
+                    event.setCanceled(true);
+                }
+                return;
+            }
+            if (WhiteLatexPillarGrabClientState.active()
+                    && (id.equals("changed:grabbed") || id.equals("changed:ability")
+                            || id.equals("minecraft:experience_bar"))) {
                 event.setCanceled(true);
             }
         }
@@ -84,8 +91,24 @@ public final class TakeoverOverlay {
             }
             if (wakeFade > 0.0F) blackout(g, w, h, wakeFade,
                     TakeoverClientState.wakeTint());
+            var pillar = WhiteLatexPillarGrabClientState.current();
+            if (pillar != null && !Minecraft.getInstance().options.hideGui) {
+                RenderSystem.enableBlend();
+                RenderSystem.defaultBlendFunc();
+                GrabQteOverlayRenderer.renderPillarGrab(g, w, h, pillar.sessionId(),
+                        pillar.expectedKey(), pillar.grabStrength(), pillar.pursuerAlerted());
+                Component caption = Component.translatable(pillar.pursuerAlerted()
+                        ? "overlay.changed_synergy.white_latex_pillar.alerted"
+                        : "overlay.changed_synergy.white_latex_pillar.trapped");
+                g.drawCenteredString(Minecraft.getInstance().font, caption,
+                        w / 2, h / 2 + 20, pillar.pursuerAlerted() ? 0xFFFFDFD6 : 0xFFF5F7FA);
+                RenderSystem.setShaderColor(1, 1, 1, 1);
+            } else {
+                GrabQteOverlayRenderer.endPillarGrab();
+            }
             return;
         }
+        GrabQteOverlayRenderer.endPillarGrab();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         float fade = TakeoverClientState.fade(partial);

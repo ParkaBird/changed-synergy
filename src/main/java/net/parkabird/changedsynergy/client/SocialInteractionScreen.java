@@ -316,11 +316,14 @@ public final class SocialInteractionScreen
                 if (!menu.hasTrustedRelationship() && menu.getProgression().getBoolean("Balanced"))
                     hints.add(Component.translatable("message.changed_synergy.relationship.first_gift_requires_care", menu.getProgression().getInt("StrangerLimit")));
                 if (menu.getProgression().getBoolean("TokenRequired") && !menu.isBondedMode()) {
-                    var token = net.minecraft.world.item.ItemStack.of(menu.getProgression().getCompound("Token"));
-                    hints.add(Component.translatable("menu.changed_synergy.social.bond_token_hint", token.getCount(), token.getHoverName()));
-                    if (menu.getProgression().getBoolean("TokenReserved")) hints.add(Component.translatable("menu.changed_synergy.social.bond_token_reserved"));
-                    else if (menu.getProgression().getBoolean("Recognized")) hints.add(Component.translatable("menu.changed_synergy.social.bond_recognized"));
-                    else if (menu.getProgression().getBoolean("ReservedElsewhere")) hints.add(Component.translatable("message.changed_synergy.relationship.reserved_elsewhere"));
+                    if (menu.getProgression().getBoolean("Recognized")) {
+                        hints.add(Component.translatable("menu.changed_synergy.social.bond_recognized"));
+                    } else {
+                        var token = net.minecraft.world.item.ItemStack.of(menu.getProgression().getCompound("Token"));
+                        hints.add(Component.translatable("menu.changed_synergy.social.bond_token_hint", token.getCount(), token.getHoverName()));
+                        if (menu.getProgression().getBoolean("TokenReserved")) hints.add(Component.translatable("menu.changed_synergy.social.bond_token_reserved"));
+                        else if (menu.getProgression().getBoolean("ReservedElsewhere")) hints.add(Component.translatable("message.changed_synergy.relationship.reserved_elsewhere"));
+                    }
                 }
             }
             return hints;

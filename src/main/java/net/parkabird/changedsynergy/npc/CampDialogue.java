@@ -87,8 +87,11 @@ public final class CampDialogue extends SimpleJsonResourceReloadListener {
             case "camp_donate" -> {
                 var kind=CampLifeService.supply(offered,npc);
                 if(kind==null){body.add(line(voice+".choose_item"));break;}
+                int heldCount=Math.min(64,CampLifeService.countMatchingInInventory(player,offered));
+                int maxGive=Math.min(heldCount,CampLifeService.availableSpace(npc,offered,heldCount));
+                if(maxGive<=0){body.add(line(voice+".changed"));break;}
                 body.add(line(voice+".donate"));
-                for(int amount:new TreeSet<>(List.of(1,Math.min(8,offered.getCount()),Math.min(64,offered.getCount()))))if(amount>0)choices.add(choice("camp_give_"+amount,"give","camp_thanks","camp_donate"));
+                for(int amount:new TreeSet<>(List.of(1,Math.min(8,maxGive),maxGive)))if(amount>0&&amount<=maxGive)choices.add(choice("camp_give_"+amount,"give","camp_thanks","camp_donate"));
             }
             case "camp_transfer" -> {body.add(line(voice+".transfer"));if(pending)choices.add(choice("camp_confirm_transfer","confirm_transfer","root","camp_transfer"));choices.add(choice("camp_cancel_transfer","keep_home",root,"camp_cancel_transfer"));}
             case "camp_reverse_rite" -> {body.add(line(voice+".reverse_rite"));choices.add(choice("camp_confirm_reverse_rite","confirm_reverse_rite","root","reverse_rite"));}
@@ -114,7 +117,12 @@ public final class CampDialogue extends SimpleJsonResourceReloadListener {
         if(key.equals(PREFIX+"status.beds.0")){var beds=NaturalCampService.sites(npc).beds();long free=beds.stream().filter(p->PlayerOutpostRestGoal.free(npc,(net.minecraft.server.level.ServerLevel)npc.level(),p)).count();args=List.of(Component.literal(""+free),Component.literal(""+beds.size()));}
         if(key.endsWith("request.0")||key.equals(PREFIX+"choice.request")){
             String id=choice.startsWith("camp_req_")?choice.substring(9):requestId;var request=CampLifeService.request(npc,id);
-            if(request!=null){String kind=request.getString("Kind");args=List.of(Component.literal(""+request.getInt("Count")),Component.translatable(kind.equals("WATCH")?PREFIX+"supply.watch":CampLifeService.Supply.valueOf(kind).label()));}
+            if(request!=null){
+                String kind=request.getString("Kind");
+                String labelKey=PREFIX+"supply.watch";
+                if(!kind.equals("WATCH")){try{labelKey=CampLifeService.Supply.valueOf(kind).label();}catch(IllegalArgumentException ignored){}}
+                args=List.of(Component.literal(""+request.getInt("Count")),Component.translatable(labelKey));
+            }
         }
         if(key.endsWith(".donate.0"))args=List.of(offered.getHoverName());
         if(key.equals(PREFIX+"choice.give"))args=List.of(Component.literal(choice.substring("camp_give_".length())),offered.getHoverName());

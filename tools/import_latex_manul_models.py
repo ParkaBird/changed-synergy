@@ -147,9 +147,9 @@ def main() -> None:
     male_body, male_report = convert(folder / "bbmodel" / "latex_manul.bbmodel")
     female_body, female_report = convert(folder / "bbmodel" / "latex_manul_female.bbmodel")
     textures = {
-        "latex_manul.png": copy_texture(tex / "latex_manul.png", "latex_manul.png"),
+        "latex_manul_male.png": copy_texture(tex / "latex_manul.png", "latex_manul_male.png"),
         "latex_manul_female.png": copy_texture(tex / "latex_manul_female.png", "latex_manul_female.png"),
-        "latex_manul_orange.png": copy_texture(tex / "latex_manul_orange.png", "latex_manul_orange.png"),
+        "latex_manul_male_orange.png": copy_texture(tex / "latex_manul_orange.png", "latex_manul_male_orange.png"),
         "latex_manul_female_orange.png": copy_texture(
             tex / "latex_manul_female_orange.png", "latex_manul_female_orange.png"
         ),

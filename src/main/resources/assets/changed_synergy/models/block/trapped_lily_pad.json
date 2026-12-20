@@ -1,0 +1,197 @@
+{
+  "credit": "Changed: Synergy \u2014 Swamp Lily Pad Block (Vanilla 2D Lily Pad + Exact 3D Swamp Lily Cat HeadLotus)",
+  "loader": "forge:composite",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "minecraft:block/lily_pad"
+  },
+  "children": {
+    "pad": {
+      "ambientocclusion": false,
+      "render_type": "minecraft:cutout",
+      "textures": {
+        "texture": "minecraft:block/lily_pad"
+      },
+      "elements": [
+        {
+          "from": [
+            0,
+            0.25,
+            0
+          ],
+          "to": [
+            16,
+            0.25,
+            16
+          ],
+          "faces": {
+            "down": {
+              "uv": [
+                0,
+                16,
+                16,
+                0
+              ],
+              "texture": "#texture",
+              "tintindex": 0
+            },
+            "up": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ],
+              "texture": "#texture",
+              "tintindex": 0
+            }
+          }
+        }
+      ]
+    },
+    "lotus": {
+      "loader": "forge:obj",
+      "model": "changed_synergy:models/block/trapped_lily_pad_lotus.obj",
+      "render_type": "minecraft:cutout",
+      "flip_v": true,
+      "automatic_culling": false,
+      "shade_quads": true,
+      "emissive_ambient": true,
+      "textures": {
+        "lotus": "changed_synergy:block/trapped_lily_pad_lotus"
+      }
+    }
+  },
+  "item_render_order": [
+    "pad",
+    "lotus"
+  ],
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.375,
+        0.375,
+        0.375
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.375,
+        0.375,
+        0.375
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        3.5,
+        0
+      ],
+      "scale": [
+        0.45,
+        0.45,
+        0.45
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        3.5,
+        0
+      ],
+      "scale": [
+        0.45,
+        0.45,
+        0.45
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.35,
+        0.35,
+        0.35
+      ]
+    },
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.75,
+        0.75,
+        0.75
+      ]
+    },
+    "head": {
+      "translation": [
+        0,
+        14.25,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        -90,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        -6.5
+      ],
+      "scale": [
+        0.8,
+        0.8,
+        0.8
+      ]
+    }
+  }
+}

@@ -98,7 +98,7 @@ def main():
     used = []
     for kind, target in [('changed:latex_deer', (4, 4)), ('changed:latex_deer', (22, 4)),
                          ('changed:latex_squirrel', (4, 19)), ('changed:latex_squirrel', (22, 19)),
-                         ('changed:gas_skunk', (7, 12)), ('changed_synergy:latex_silk_moth', (20, 12))]:
+                         ('changed:gas_skunk', (7, 12)), ('changed_synergy:latex_silk_moth_male', (20, 12))]:
         candidates = [p for p in safe if all((p[0]-q[0])**2+(p[1]-q[1])**2 >= 9 for q in used)]
         assert candidates, 'No safe ground for the forest group'
         x, z = min(candidates, key=lambda p: (p[0]-target[0])**2+(p[1]-target[1])**2)

@@ -1591,14 +1591,14 @@
           "id": "try_on_low",
           "text": "npc.changed_synergy.stiger_tailor.route_c.choice.try_on_low",
           "next": "try_on_low",
-          "condition": "low_familiarity",
+          "condition": "low_familiarity_human",
           "effect": "none"
         },
         {
           "id": "try_on_high",
           "text": "npc.changed_synergy.stiger_tailor.route_c.choice.try_on_high",
           "next": "try_on_high",
-          "condition": "high_familiarity",
+          "condition": "high_familiarity_human",
           "effect": "none"
         },
         {
@@ -1612,7 +1612,7 @@
           "id": "willing_tf",
           "text": "npc.changed_synergy.stiger_tailor.route_c.choice.willing_tf",
           "next": "willing_tf",
-          "condition": "high_familiarity",
+          "condition": "high_familiarity_human",
           "effect": "none"
         },
         {

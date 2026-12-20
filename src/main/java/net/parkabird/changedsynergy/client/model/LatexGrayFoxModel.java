@@ -14,7 +14,7 @@ import net.minecraft.world.entity.HumanoidArm;
 
 public final class LatexGrayFoxModel<T extends ChangedEntity> extends AdvancedHumanoidModel<T> {
     public static final ModelLayerLocation MALE_LAYER = new ModelLayerLocation(
-            ResourceLocation.fromNamespaceAndPath("changed_synergy", "latex_gray_fox"), "main");
+            ResourceLocation.fromNamespaceAndPath("changed_synergy", "latex_gray_fox_male"), "main");
     public static final ModelLayerLocation FEMALE_LAYER = new ModelLayerLocation(
             ResourceLocation.fromNamespaceAndPath("changed_synergy", "latex_gray_fox_female"), "main");
 

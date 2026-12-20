@@ -83,23 +83,37 @@ public final class TransfurConsciousness {
                         .map(form -> form.getChangedEntity() != body).orElse(true))) body.discard();
     }
 
-    @SubscribeEvent(priority = EventPriority.LOWEST)
+    /**
+     * Runs at NORMAL priority (strictly before Changed Addon Plus's LOW-priority FTKC listener)
+     * so Addon Plus's consciousness minigame can set shouldKeepConscious=true afterwards without
+     * being overwritten, while still blocking non-consensual causes (e.g. dropped syringes).
+     */
+    @SubscribeEvent(priority = EventPriority.NORMAL)
     public static void onKeepConscious(ProcessTransfur.KeepConsciousEvent event) {
         // Changed does not post this event for an explicitly safe conversion.
-        // Preserve the explicit rule while allowing Addon's protective totem.
+        // Preserve the explicit rule while allowing Addon's protective totem and FTKC minigame.
         if (!isKept(event.player)) {
             var player = event.player;
             var item = player.getUseItem().getItem();
             var cause = event.context == null ? null : event.context.cause();
             // Check the actual use action, not just a cause supplied by another
             // entity. A dropped syringe or a thrown flask is not player consent.
-            event.shouldKeepConscious = net.parkabird.changedsynergy.compat.ChangedAddonCompat.hasTransfurTotem(player)
-                    || player.isUsingItem() && event.context != null && event.context.source() == null
+            boolean selfSafeItem = player.isUsingItem() && event.context != null && event.context.source() == null
                     && ((cause == TransfurCause.SYRINGE || cause == TransfurCause.SYRINGE_LEFT_HAND)
                             && item instanceof net.ltxprogrammer.changed.item.LatexSyringe
                         || cause == TransfurCause.ATE_LATEX && item instanceof net.ltxprogrammer.changed.item.LatexFilledMug
                         || cause == TransfurCause.FACE_HAZARD && item instanceof net.ltxprogrammer.changed.item.LatexFlask);
+            event.shouldKeepConscious = resolveKeepConscious(
+                    false,
+                    net.parkabird.changedsynergy.compat.ChangedAddonCompat.isConsciousnessMinigameActive(player),
+                    net.parkabird.changedsynergy.compat.ChangedAddonCompat.hasTransfurTotem(player),
+                    selfSafeItem);
         }
+    }
+
+    public static boolean resolveKeepConscious(
+            boolean ruleKeepBrain, boolean minigameActive, boolean hasTotem, boolean selfSafeItem) {
+        return ruleKeepBrain || minigameActive || hasTotem || selfSafeItem;
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
@@ -122,6 +136,10 @@ public final class TransfurConsciousness {
         if (net.parkabird.changedsynergy.compat.ChangedAddonCompat.hasTransfurTotem(player)) {
             instance.willSurviveTransfur = true;
         } else if (!isKept(player)) {
+            if (net.parkabird.changedsynergy.compat.ChangedAddonCompat.tryStartConsciousnessMinigame(player)) {
+                instance.willSurviveTransfur = true;
+                return;
+            }
             instance.willSurviveTransfur = false;
             // Changed commits the real death/replacement when progression crosses
             // one. Starting at one would leave a living, non-conscious host forever.

@@ -4,6 +4,10 @@
     "changed_synergy:form_latex_gray_fox/male",
     "changed_synergy:form_latex_gray_fox/female",
     "changed_synergy:form_latex_manul/male",
-    "changed_synergy:form_latex_manul/female"
+    "changed_synergy:form_latex_manul/female",
+    "changed_synergy:form_latex_lily_cat/male",
+    "changed_synergy:form_latex_lily_cat/female",
+    "changed_synergy:form_latex_cattail/male",
+    "changed_synergy:form_latex_cattail/female"
   ]
 }

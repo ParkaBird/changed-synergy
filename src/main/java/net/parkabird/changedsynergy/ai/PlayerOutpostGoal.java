@@ -558,16 +558,19 @@ public final class PlayerOutpostGoal extends Goal {
 
     /** A bounded, ordinary-speed exit from a hot campfire; never teleport or boost attributes. */
     public static final class FireEscape extends Goal {
+        private static final double ESCAPE_SPEED = 0.45D;
         private final ChangedEntity mob;
         private BlockPos destination;
+        private boolean directStep;
         private int remaining;
         private int repath;
         public FireEscape(ChangedEntity mob) { this.mob = mob; setFlags(EnumSet.of(Flag.MOVE)); }
         @Override public boolean canUse() {
             if (!(mob.level() instanceof ServerLevel level) || !mob.isAlive() || mob.isNoAi()
-                    || !PlayerOutpostService.operational(mob)
-                    || !PlayerOutpostService.assigned(mob) || !onCampfire(mob) || mob.isLeashed()
+                    || !CreatureNavigationSafety.isManagedResidentOrCompanion(mob)
+                    || !onCampfire(mob) || mob.isLeashed()
                     || mob.isPassenger() && !PlayerOutpostRestGoal.isResting(mob) && !PlayerOutpostMealGoal.ownsSeat(mob)
+                        && !(mob.getVehicle() instanceof net.ltxprogrammer.changed.entity.SeatEntity)
                     || mob.isVehicle() || TakeoverService.carrying(mob) || CreatureGrabService.isGrabberBusy(mob)
                     || GrabEntityAbility.getGrabber(mob) != null) return false;
             BlockPos origin = mob.blockPosition();
@@ -576,13 +579,20 @@ public final class PlayerOutpostGoal extends Goal {
                 if (!level.hasChunkAt(pos) || !level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP)
                         || Idle.unsafe(level.getBlockState(pos)) || Idle.unsafe(level.getBlockState(pos.below()))) continue;
                 AABB body = mob.getBoundingBox().move(Vec3.atBottomCenterOf(pos).subtract(mob.position()));
-                if (!onCampfire(level, body.inflate(0.3D, 0.1D, 0.3D)) && level.noCollision(mob, body)
+                if (!onCampfire(level, body.inflate(0.25D, 0.1D, 0.25D)) && level.noCollision(mob, body)
                         && level.getBlockState(pos).getFluidState().isEmpty()) choices.add(pos.immutable());
             }
             choices.sort(Comparator.comparingDouble(pos -> mob.distanceToSqr(Vec3.atBottomCenterOf(pos))));
+            directStep = false;
             for (BlockPos pos : choices.stream().limit(8).toList()) {
                 var path = mob.getNavigation().createPath(pos, 0);
                 if (path != null && path.canReach()) { destination = pos; return true; }
+            }
+            // Starting inside a DAMAGE_FIRE=-1 block can make A* return null; step directly to the nearest safe cell.
+            if (!choices.isEmpty()) {
+                destination = choices.get(0);
+                directStep = true;
+                return true;
             }
             return false;
         }
@@ -590,18 +600,33 @@ public final class PlayerOutpostGoal extends Goal {
             CreatureTaskNavigation.clearFailure(mob);
             PlayerOutpostMealGoal.cleanup(mob);
             PlayerOutpostRestGoal.cleanup(mob);
+            CreatureComfortGoal.endSeatedActivity(mob);
+            if (mob.isPassenger() && mob.getVehicle() instanceof net.ltxprogrammer.changed.entity.SeatEntity) {
+                mob.stopRiding();
+            }
             if (mob.isSleeping()) mob.stopSleeping();
             remaining = 100; repath = 0;
         }
         @Override public boolean canContinueToUse() {
-            return remaining > 0 && destination != null && mob.isAlive() && PlayerOutpostService.assigned(mob)
-                    && mob.distanceToSqr(Vec3.atBottomCenterOf(destination)) > 1.0D;
+            return remaining > 0 && destination != null && mob.isAlive()
+                    && (onCampfire(mob) || mob.distanceToSqr(Vec3.atBottomCenterOf(destination)) > 1.0D);
         }
         @Override public void tick() {
             remaining--;
-            if (--repath <= 0) { repath = 10; walkTo(mob, destination, destination.getY(), SPEED); }
+            double tx = destination.getX() + 0.5D;
+            double ty = destination.getY();
+            double tz = destination.getZ() + 0.5D;
+            if (--repath <= 0) {
+                repath = 8;
+                boolean routed = !directStep && mob.getNavigation().moveTo(tx, ty, tz, ESCAPE_SPEED);
+                if (!routed) {
+                    mob.getMoveControl().setWantedPosition(tx, ty, tz, ESCAPE_SPEED);
+                }
+            } else if (directStep || (onCampfire(mob) && mob.getNavigation().isDone())) {
+                mob.getMoveControl().setWantedPosition(tx, ty, tz, ESCAPE_SPEED);
+            }
         }
-        @Override public void stop() { mob.getNavigation().stop(); destination = null; }
+        @Override public void stop() { mob.getNavigation().stop(); destination = null; directStep = false; }
     }
 
     public static boolean acceptsAny(Container container, ItemStack source) {
@@ -745,6 +770,20 @@ public final class PlayerOutpostGoal extends Goal {
     public static boolean acceptsAll(Container container,ItemStack source){
         if(container instanceof PlayerOutpostItemStorage storage)return storage.acceptsAll(source);
         int remaining=source.getCount();for(int i=0;i<container.getContainerSize();i++){var old=container.getItem(i);if(container.canPlaceItem(i,source)&&(old.isEmpty()||ItemStack.isSameItemSameTags(old,source)))remaining-=Math.max(0,Math.min(container.getMaxStackSize(),source.getMaxStackSize())-old.getCount());}return remaining<=0;
+    }
+    public static int freeSpace(Container container, ItemStack source, int limit) {
+        if (source == null || source.isEmpty() || limit <= 0) return 0;
+        if (container instanceof PlayerOutpostItemStorage storage) return storage.freeSpace(source, limit);
+        int free = 0;
+        int maxSlot = Math.min(container.getMaxStackSize(), source.getMaxStackSize());
+        for (int i = 0; i < container.getContainerSize() && free < limit; i++) {
+            var old = container.getItem(i);
+            if (container.canPlaceItem(i, source)
+                    && (old.isEmpty() || ItemStack.isSameItemSameTags(old, source))) {
+                free += Math.max(0, maxSlot - old.getCount());
+            }
+        }
+        return Math.min(free, limit);
     }
     public static ItemStack insert(Container container, ItemStack source) {
         if (container instanceof PlayerOutpostItemStorage storage) return storage.insert(source);

@@ -95,7 +95,7 @@ public final class SilkMothClientRegression {
 
     private static void run(Minecraft mc, Path directory) throws Exception {
         mc.resizeDisplay();
-        LatexSilkMoth moth = ChangedSynergyEntities.LATEX_SILK_MOTH.get().create(mc.level);
+        LatexSilkMoth moth = ChangedSynergyEntities.LATEX_SILK_MOTH_MALE.get().create(mc.level);
         var renderer = mc.getEntityRenderDispatcher().getRenderer(moth);
         check(renderer instanceof LatexSilkMothRenderer, "registered renderer");
         var model = ((LatexSilkMothRenderer) renderer).getModel();
@@ -107,7 +107,7 @@ public final class SilkMothClientRegression {
         check(!Arrays.equals(start, peak), "actual runtime wings and antennae move");
         for (int i = 0; i < start.length; i++) check(Math.abs(start[i] - end[i]) < 0.001F, "continuous runtime idle loop");
         motionRegression(mc, directory, model, moth);
-        var playerForm = TransfurVariantInstance.variantFor(ChangedSynergyTransfurVariants.LATEX_SILK_MOTH.get(), mc.player);
+        var playerForm = TransfurVariantInstance.variantFor(ChangedSynergyTransfurVariants.LATEX_SILK_MOTH_MALE.get(), mc.player);
         ((PlayerDataExtension) mc.player).setTransfurVariant(playerForm);
         playerForm.transfurProgressionO = playerForm.transfurProgression = 1;
         var surrogate = playerForm.getChangedEntity();

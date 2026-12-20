@@ -33,32 +33,27 @@ import net.parkabird.changedsynergy.item.HyenaTrailclothItem;
 @Mod.EventBusSubscriber(modid = ChangedSynergyMod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class HyenaTrailclothRenderer extends ClothingModelFit implements AccessoryRenderer {
     public static final ModelLayerLocation MALE_UPPER = layer("male_upper"), MALE_LOWER = layer("male_lower"),
-            FEMALE_UPPER = layer("female_upper"), FEMALE_LOWER = layer("female_lower");
-    public static final ModelLayerLocation SYNERGY_UPPER = layer("synergy_upper"), SYNERGY_LOWER = layer("synergy_lower"),
-            HYENA_UPPER = layer("hyena_upper"), HYENA_LOWER = layer("hyena_lower");
-    private final ModelPart synergyUpper, synergyLower, hyenaUpper, hyenaLower;
+            FEMALE_UPPER = layer("female_upper"), FEMALE_LOWER = layer("female_lower"),
+            SYNERGY_UPPER = layer("synergy_upper"), HYENA_UPPER = layer("hyena_upper");
+    private final ModelPart synergyUpper, hyenaUpper;
     private final ModelPart maleUpper, maleLower, femaleUpper, femaleLower, maleBody, femaleBody, humanBody;
 
     public HyenaTrailclothRenderer() {
-        var models = Minecraft.getInstance().getEntityModels();
-        maleUpper = models.bakeLayer(MALE_UPPER); maleLower = models.bakeLayer(MALE_LOWER);
-        femaleUpper = models.bakeLayer(FEMALE_UPPER); femaleLower = models.bakeLayer(FEMALE_LOWER);
-        synergyUpper = models.bakeLayer(SYNERGY_UPPER); synergyLower = models.bakeLayer(SYNERGY_LOWER);
-        hyenaUpper = models.bakeLayer(HYENA_UPPER); hyenaLower = models.bakeLayer(HYENA_LOWER);
-        maleBody = models.bakeLayer(LatexSpottedHyenaModel.MALE_LAYER);
-        femaleBody = models.bakeLayer(LatexSpottedHyenaModel.FEMALE_LAYER);
-        humanBody = models.bakeLayer(ModelLayers.PLAYER);
+        maleUpper = bake(MALE_UPPER); maleLower = bake(MALE_LOWER);
+        femaleUpper = bake(FEMALE_UPPER); femaleLower = bake(FEMALE_LOWER);
+        synergyUpper = bake(SYNERGY_UPPER); hyenaUpper = bake(HYENA_UPPER);
+        maleBody = bake(LatexSpottedHyenaModel.MALE_LAYER);
+        femaleBody = bake(LatexSpottedHyenaModel.FEMALE_LAYER);
+        humanBody = bake(ModelLayers.PLAYER);
     }
 
     private static ModelLayerLocation layer(String section) {
-        return new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath("changed_synergy", "hyena_trailcloth/" + section), "main");
+        return layerLocation("hyena_trailcloth/" + section);
     }
 
     @SubscribeEvent public static void layers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(SYNERGY_UPPER, net.parkabird.changedsynergy.client.model.SynergyFemaleOutfitLayers::trailclothUpper);
-        event.registerLayerDefinition(SYNERGY_LOWER, net.parkabird.changedsynergy.client.model.SynergyFemaleOutfitLayers::trailclothLower);
         event.registerLayerDefinition(HYENA_UPPER, net.parkabird.changedsynergy.client.model.SynergyFemaleOutfitLayers::hyenaTrailclothUpper);
-        event.registerLayerDefinition(HYENA_LOWER, net.parkabird.changedsynergy.client.model.SynergyFemaleOutfitLayers::hyenaTrailclothLower);
         event.registerLayerDefinition(MALE_UPPER, HyenaTrailclothLayers::maleUpper);
         event.registerLayerDefinition(MALE_LOWER, HyenaTrailclothLayers::maleLower);
         event.registerLayerDefinition(FEMALE_UPPER, HyenaTrailclothLayers::femaleUpper);
@@ -74,8 +69,7 @@ public final class HyenaTrailclothRenderer extends ClothingModelFit implements A
         return HyenaTrailclothItem.female(wearer) ? femaleUpper : maleUpper;
     }
     private ModelPart lower(LivingEntity wearer) {
-        if (HyenaTrailclothItem.synergyFemale(wearer)) return HyenaTrailclothItem.body(wearer) instanceof net.parkabird.changedsynergy.entity.LatexSpottedHyena ? hyenaLower : synergyLower;
-        return HyenaTrailclothItem.female(wearer) ? femaleLower : maleLower;
+        return (HyenaTrailclothItem.synergyFemale(wearer) || HyenaTrailclothItem.female(wearer)) ? femaleLower : maleLower;
     }
 
     @Override public <T extends LivingEntity, M extends EntityModel<T>> void render(AccessorySlotContext<T> context,
@@ -87,7 +81,7 @@ public final class HyenaTrailclothRenderer extends ClothingModelFit implements A
         var reference = female ? femaleBody : maleBody;
         upper.getAllParts().forEach(ModelPart::resetPose); lower.getAllParts().forEach(ModelPart::resetPose);
         boolean human = humanBody(context.wearer());
-        float outer=context.slotType()==net.ltxprogrammer.changed.init.ChangedAccessorySlots.FULL_BODY.get()?.12F:0;
+        float padding = outfitPadding(context);
         if (human) for (var side : new String[]{"Left", "Right"})
             lower.getChild(side + "Leg").getChild("Trailcloth_" + side + "SplitWrap_r1").xRot = 0;
         var item = ChangedSynergyItems.HYENA_TRAILCLOTH_OUTFIT.get();
@@ -95,10 +89,10 @@ public final class HyenaTrailclothRenderer extends ClothingModelFit implements A
         pose.pushPose();
         if (parent.getModel() instanceof AdvancedHumanoidModel<?> advanced) advanced.scaleForBody(pose);
         for (var name : new String[]{"Torso", "LeftArm", "RightArm"})
-            renderPart(upper.getChild(name), reference.getChild(name), part(parent.getModel(), name), pose, buffer, light, null, 0, (human ? .2F : 0)+outer);
+            renderPart(upper.getChild(name), reference.getChild(name), part(parent.getModel(), name), pose, buffer, light, null, 0, padding);
         if (HyenaTrailclothItem.hasLowerSection(context.wearer())) for (var name : new String[]{"Torso", "LeftLeg", "RightLeg"})
-            renderPart(lower.getChild(name), human && !name.equals("Torso") ? humanBody.getChild(name.equals("LeftLeg") ? "left_leg" : "right_leg") : reference.getChild(name), part(parent.getModel(), name), pose, buffer, light, null,
-                    name.equals("Torso") ? waistOffset(parent.getModel(), reference) : 0, (human ? .2F : 0)+outer);
+            renderPart(lower.getChild(name), human && !name.equals("Torso") ? humanLegReference(humanBody, name) : reference.getChild(name), part(parent.getModel(), name), pose, buffer, light, null,
+                    name.equals("Torso") ? waistOffset(parent.getModel(), reference) : 0, padding);
         pose.popPose();
     }
 
@@ -111,7 +105,6 @@ public final class HyenaTrailclothRenderer extends ClothingModelFit implements A
         var item = ChangedSynergyItems.HYENA_TRAILCLOTH_OUTFIT.get();
         var buffer = ItemRenderer.getArmorFoilBuffer(buffers, RenderType.entityCutoutNoCull(item.getTexture(context.stack(), context.wearer())), false, context.stack().hasFoil());
         // Human skin jackets, sleeves and trousers have an outer layer beyond the base limb.
-        renderPart(upper.getChild(name), reference.getChild(name), part(parent.getModel(), name), pose, buffer, light, armPose, 0,
-                (humanBody(context.wearer()) ? .2F : 0)+(context.slotType()==net.ltxprogrammer.changed.init.ChangedAccessorySlots.FULL_BODY.get()?.12F:0));
+        renderPart(upper.getChild(name), reference.getChild(name), part(parent.getModel(), name), pose, buffer, light, armPose, 0, outfitPadding(context));
     }
 }

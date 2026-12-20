@@ -11,6 +11,7 @@ import net.ltxprogrammer.changed.init.ChangedSounds;
 import net.ltxprogrammer.changed.init.ChangedTags;
 import net.ltxprogrammer.changed.item.ClothingItem;
 import net.ltxprogrammer.changed.item.ClothingState;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
@@ -118,8 +119,8 @@ public final class FieldCoatItem extends ClothingItem {
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> lines, TooltipFlag flags) {
+        lines.add(Component.translatable("item.changed_synergy.field_coat.desc").withStyle(ChatFormatting.GRAY));
         if (level != null && level.isClientSide()) addInteractInstructions(lines::add);
         super.appendHoverText(stack, level, lines, flags);
-        lines.add(Component.translatable("item.changed_synergy.field_coat.desc"));
     }
 }

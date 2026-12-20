@@ -142,7 +142,8 @@ public class LatexSpidtaur extends WhiteLatexKnight implements LatexTaur<LatexSp
     public void tick() {
         super.tick();
         if (!level().isClientSide) {
-            setClimbing(horizontalCollision);
+            setClimbing(horizontalCollision
+                    && !net.parkabird.changedsynergy.ai.CreatureNavigationSafety.shouldSuppressIndoorClimb(this));
         }
     }
 

@@ -2,7 +2,8 @@
   "replace": false,
   "values": [
     "changed_synergy:form_latex_eagle_owl",
-    "changed_synergy:form_latex_silk_moth",
+    "changed_synergy:form_latex_silk_moth/male",
+    "changed_synergy:form_latex_silk_moth/female",
     "changed_synergy:form_latex_jerboa",
     "changed_synergy:form_latex_swordfish",
     "changed_synergy:form_latex_muntjac/male",
@@ -14,9 +15,20 @@
     "changed_synergy:form_latex_spidtaur",
     "changed_synergy:form_pure_white_latex_wolf_partial",
     "changed_synergy:form_latex_grizzly",
+    "changed_synergy:form_latex_brown_bear",
     "changed_synergy:form_latex_manul/male",
     "changed_synergy:form_latex_manul/female",
     "changed_synergy:form_latex_gray_fox/male",
-    "changed_synergy:form_latex_gray_fox/female"
+    "changed_synergy:form_latex_gray_fox/female",
+    "changed_synergy:form_latex_lily_cat/male",
+    "changed_synergy:form_latex_lily_cat/female",
+    "changed_synergy:form_latex_cattail/male",
+    "changed_synergy:form_latex_cattail/female",
+    "changed_synergy:form_latex_duck/male",
+    "changed_synergy:form_latex_duck/female",
+    "changed_synergy:form_latex_dragonfly/male",
+    "changed_synergy:form_latex_dragonfly/female",
+    "changed_synergy:form_latex_firefly/male",
+    "changed_synergy:form_latex_firefly/female"
   ]
 }

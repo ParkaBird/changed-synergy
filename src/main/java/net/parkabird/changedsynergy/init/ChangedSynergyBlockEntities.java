@@ -8,6 +8,7 @@ import net.minecraftforge.registries.RegistryObject;
 import net.parkabird.changedsynergy.ChangedSynergyMod;
 import net.parkabird.changedsynergy.block.DarkLatexMaskBlockEntity;
 import net.parkabird.changedsynergy.block.SurveillanceCameraBlockEntity;
+import net.parkabird.changedsynergy.block.TrappedLilyPadBlockEntity;
 import net.parkabird.changedsynergy.block.TrappedPillowBlockEntity;
 
 public final class ChangedSynergyBlockEntities {
@@ -35,6 +36,13 @@ public final class ChangedSynergyBlockEntities {
                             ChangedSynergyBlocks.TRAPPED_PILLOWS.values().stream()
                                     .map(RegistryObject::get)
                                     .toArray(Block[]::new)
+                    ).build(null));
+
+    public static final RegistryObject<BlockEntityType<TrappedLilyPadBlockEntity>> TRAPPED_LILY_PAD =
+            REGISTRY.register("trapped_lily_pad",
+                    () -> BlockEntityType.Builder.of(
+                            TrappedLilyPadBlockEntity::new,
+                            ChangedSynergyBlocks.TRAPPED_LILY_PAD.get()
                     ).build(null));
 
     private ChangedSynergyBlockEntities() {}

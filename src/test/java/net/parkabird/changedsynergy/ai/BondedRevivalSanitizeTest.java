@@ -77,4 +77,43 @@ class BondedRevivalSanitizeTest {
         assertEquals("keep", result.getString("other:memory"));
         assertFalse(snapshot.contains("ChangedAccessorySlots"));
     }
+
+    @Test
+    void copyWornEquipmentStillClearsAccessorySlotsWithoutForgeCaps() {
+        CompoundTag snapshot = new CompoundTag();
+        CompoundTag nativeSlots = new CompoundTag();
+        nativeSlots.putString("changed:body", "coat");
+        snapshot.put("ChangedAccessorySlots", nativeSlots);
+
+        CompoundTag fresh = new CompoundTag();
+        BondedRevivalService.copyWornEquipment(snapshot, fresh);
+
+        assertFalse(snapshot.contains("ChangedAccessorySlots"));
+        assertFalse(snapshot.contains("ForgeCaps"));
+    }
+
+    @Test
+    void outpostRevivalTagClearsInventoryCargoAndSleepingCoords() {
+        CompoundTag tag = new CompoundTag();
+        ListTag inv = new ListTag();
+        CompoundTag stack = new CompoundTag();
+        stack.putString("id", "minecraft:iron_ingot");
+        inv.add(stack);
+        tag.put("Inventory", inv);
+        tag.putInt("SleepingX", 10);
+        tag.putInt("SleepingY", 64);
+        tag.putInt("SleepingZ", -5);
+        CompoundTag forgeData = new CompoundTag();
+        forgeData.putString("ChangedSynergyPlayerOutpostCargo", "wood");
+        tag.put("ForgeData", forgeData);
+
+        java.util.UUID id = java.util.UUID.randomUUID();
+        PlayerOutpostService.sanitizeRevivalTag(tag, id);
+
+        assertEquals(id, tag.getUUID("UUID"));
+        assertEquals(0, tag.getList("Inventory", Tag.TAG_COMPOUND).size());
+        assertFalse(tag.contains("SleepingX"));
+        assertFalse(tag.getCompound("ForgeData").contains("ChangedSynergyPlayerOutpostCargo"));
+        assertFalse(tag.getBoolean("NoAI"));
+    }
 }

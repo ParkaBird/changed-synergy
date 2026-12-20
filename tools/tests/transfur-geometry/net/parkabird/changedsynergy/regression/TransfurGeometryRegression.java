@@ -40,7 +40,7 @@ public final class TransfurGeometryRegression {
                         new LatexSwordfishModel(mc.getEntityModels().bakeLayer(LatexSwordfishModel.LAYER_LOCATION)),
                         new LatexMuntjacModel<>(mc.getEntityModels().bakeLayer(LatexMuntjacModel.LAYER_LOCATION)),
                         new LatexMuntjacFemaleModel<>(mc.getEntityModels().bakeLayer(LatexMuntjacFemaleModel.LAYER_LOCATION)),
-                        new LatexSilkMothModel<>(mc.getEntityModels().bakeLayer(LatexSilkMothModel.LAYER_LOCATION)));
+                        new LatexSilkMothModel<>(mc.getEntityModels().bakeLayer(LatexSilkMothModel.MALE_LAYER)));
                 for (var model : models) for (var limb : Limb.values()) {
                     if (!limb.isVanillaPart()) continue;
                     var before = limb.getModelPart(human);

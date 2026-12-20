@@ -32,10 +32,7 @@ public record OpenAbsorptionNegotiationPacket() {
     }
 
     private static void open(ServerPlayer player) {
-        if (!player.isAlive() || player.isSpectator()
-                || net.parkabird.changedsynergy.ai.TakeoverService.active(player)
-                || net.parkabird.changedsynergy.ai.HypnosisQteService.isPlayerControlLocked(player)
-                || net.parkabird.changedsynergy.origin.NativeOriginService.pending(player)
+        if (!net.parkabird.changedsynergy.ai.PlayerControlLocks.canInteract(player)
                 || !InvoluntaryTransfurNegotiation.hasAbsorptionClaim(player)) {
             return;
         }

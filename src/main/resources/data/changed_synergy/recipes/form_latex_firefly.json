@@ -1,0 +1,13 @@
+{
+  "type": "changed:infuser",
+  "gendered": true,
+  "form": "changed_synergy:form_latex_firefly",
+  "ingredients": [
+    {"item": "changed:latex_base"},
+    {"item": "changed:white_latex_goo"},
+    {"item": "minecraft:glowstone_dust"},
+    {"item": "minecraft:glow_ink_sac"},
+    {"item": "minecraft:honeycomb"},
+    {"item": "minecraft:lily_pad"}
+  ]
+}

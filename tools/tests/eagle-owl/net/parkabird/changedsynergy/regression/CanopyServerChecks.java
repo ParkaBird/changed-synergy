@@ -33,7 +33,7 @@ final class CanopyServerChecks {
     static void clothing(MinecraftServer server) {
         var item=ChangedSynergyItems.FOREST_CANOPY_OUTFIT.get();var stack=new ItemStack(item);
         check(!ArmorItem.class.isInstance(item),"native apparel");
-        for(var name:List.of("changed_synergy:latex_silk_moth","changed_synergy:latex_muntjac_female","changed:white_latex_wolf_male",
+        for(var name:List.of("changed_synergy:latex_silk_moth_male","changed_synergy:latex_muntjac_female","changed:white_latex_wolf_male",
                 "changed:latex_snake","changed:latex_mermaid_shark","changed:white_latex_centaur","changed:milk_pudding",
                 "changed:dark_latex_wolf_pup","changed:pure_white_latex_wolf_pup","changed:latex_human")) {
             var type=ForgeRegistries.ENTITY_TYPES.getValue(ResourceLocation.parse(name));

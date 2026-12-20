@@ -9,6 +9,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 import net.minecraftforge.common.ForgeSpawnEggItem;
 import net.parkabird.changedsynergy.ChangedSynergyMod;
+import net.parkabird.changedsynergy.block.TrappedLilyPadBlockItem;
 import net.parkabird.changedsynergy.block.TrappedPillowBlockItem;
 import net.parkabird.changedsynergy.item.BrokenDarkLatexMaskItem;
 import net.parkabird.changedsynergy.item.RepairedDarkLatexMaskItem;
@@ -41,26 +42,32 @@ public final class ChangedSynergyItems {
             REGISTRY.register("field_coat", net.parkabird.changedsynergy.item.FieldCoatItem::new);
     public static final RegistryObject<net.parkabird.changedsynergy.item.BurrowShawlItem> BURROW_SHAWL =
             REGISTRY.register("burrow_shawl", net.parkabird.changedsynergy.item.BurrowShawlItem::new);
+    public static final RegistryObject<net.parkabird.changedsynergy.item.HoneyVestOutfitItem> HONEY_VEST_OUTFIT =
+            REGISTRY.register("honey_vest_outfit", net.parkabird.changedsynergy.item.HoneyVestOutfitItem::new);
 
-    public static final RegistryObject<Item> LATEX_SILK_MOTH_SPAWN_EGG = REGISTRY.register(
-            "latex_silk_moth_spawn_egg", () -> new ForgeSpawnEggItem(
-                    ChangedSynergyEntities.LATEX_SILK_MOTH, 0xEADCC6, 0xB19B7A, new Item.Properties()));
+    public static final RegistryObject<Item> LATEX_SILK_MOTH_MALE_SPAWN_EGG = REGISTRY.register(
+            "latex_silk_moth_male_spawn_egg", () -> new ForgeSpawnEggItem(
+                    ChangedSynergyEntities.LATEX_SILK_MOTH_MALE, 0xEADCC6, 0xB19B7A, new Item.Properties()));
+
+    public static final RegistryObject<Item> LATEX_SILK_MOTH_FEMALE_SPAWN_EGG = REGISTRY.register(
+            "latex_silk_moth_female_spawn_egg", () -> new ForgeSpawnEggItem(
+                    ChangedSynergyEntities.LATEX_SILK_MOTH_FEMALE, 0xEADCC6, 0xB19B7A, new Item.Properties()));
 
     public static final RegistryObject<Item> LATEX_SWORDFISH_SPAWN_EGG = REGISTRY.register(
             "latex_swordfish_spawn_egg", () -> new ForgeSpawnEggItem(
                     ChangedSynergyEntities.LATEX_SWORDFISH, 0x294960, 0xB7CAD3, new Item.Properties()));
 
-    public static final RegistryObject<Item> LATEX_MUNTJAC_SPAWN_EGG = REGISTRY.register(
-            "latex_muntjac_spawn_egg", () -> new ForgeSpawnEggItem(
-                    ChangedSynergyEntities.LATEX_MUNTJAC, 0xB78A5D, 0xE6D4B4, new Item.Properties()));
+    public static final RegistryObject<Item> LATEX_MUNTJAC_MALE_SPAWN_EGG = REGISTRY.register(
+            "latex_muntjac_male_spawn_egg", () -> new ForgeSpawnEggItem(
+                    ChangedSynergyEntities.LATEX_MUNTJAC_MALE, 0xB78A5D, 0xE6D4B4, new Item.Properties()));
 
     public static final RegistryObject<Item> LATEX_MUNTJAC_FEMALE_SPAWN_EGG = REGISTRY.register(
             "latex_muntjac_female_spawn_egg", () -> new ForgeSpawnEggItem(
                     ChangedSynergyEntities.LATEX_MUNTJAC_FEMALE, 0xB78A5D, 0xE6D4B4, new Item.Properties()));
 
-    public static final RegistryObject<Item> LATEX_CERVINE_FUSION_TAUR_SPAWN_EGG = REGISTRY.register(
-            "latex_cervine_fusion_taur_spawn_egg", () -> new ForgeSpawnEggItem(
-                    ChangedSynergyEntities.LATEX_CERVINE_FUSION_TAUR, 0xC4A178, 0xEDE0C2, new Item.Properties()));
+    public static final RegistryObject<Item> LATEX_CERVINE_FUSION_TAUR_MALE_SPAWN_EGG = REGISTRY.register(
+            "latex_cervine_fusion_taur_male_spawn_egg", () -> new ForgeSpawnEggItem(
+                    ChangedSynergyEntities.LATEX_CERVINE_FUSION_TAUR_MALE, 0xC4A178, 0xEDE0C2, new Item.Properties()));
 
     public static final RegistryObject<Item> LATEX_CERVINE_FUSION_TAUR_FEMALE_SPAWN_EGG = REGISTRY.register(
             "latex_cervine_fusion_taur_female_spawn_egg", () -> new ForgeSpawnEggItem(
@@ -86,21 +93,95 @@ public final class ChangedSynergyItems {
             "latex_grizzly_spawn_egg", () -> new ForgeSpawnEggItem(
                     ChangedSynergyEntities.LATEX_GRIZZLY, 0x6E4931, 0xA8825E, new Item.Properties()));
 
-    public static final RegistryObject<Item> LATEX_MANUL_SPAWN_EGG = REGISTRY.register(
-            "latex_manul_spawn_egg", () -> new ForgeSpawnEggItem(
-                    ChangedSynergyEntities.LATEX_MANUL, 0x8E8E8E, 0xC9C3B4, new Item.Properties()));
+    public static final RegistryObject<Item> LATEX_BROWN_BEAR_SPAWN_EGG = REGISTRY.register(
+            "latex_brown_bear_spawn_egg", () -> new ForgeSpawnEggItem(
+                    ChangedSynergyEntities.LATEX_BROWN_BEAR, 0x6A4630, 0xA47A55, new Item.Properties()));
+
+    public static final RegistryObject<Item> LATEX_MANUL_MALE_SPAWN_EGG = REGISTRY.register(
+            "latex_manul_male_spawn_egg", () -> new ForgeSpawnEggItem(
+                    ChangedSynergyEntities.LATEX_MANUL_MALE, 0x8E8E8E, 0xC9C3B4, new Item.Properties()));
 
     public static final RegistryObject<Item> LATEX_MANUL_FEMALE_SPAWN_EGG = REGISTRY.register(
             "latex_manul_female_spawn_egg", () -> new ForgeSpawnEggItem(
                     ChangedSynergyEntities.LATEX_MANUL_FEMALE, 0x8E8E8E, 0xC9C3B4, new Item.Properties()));
 
-    public static final RegistryObject<Item> LATEX_GRAY_FOX_SPAWN_EGG = REGISTRY.register(
-            "latex_gray_fox_spawn_egg", () -> new ForgeSpawnEggItem(
-                    ChangedSynergyEntities.LATEX_GRAY_FOX, 0x7A7E85, 0xC7C9CC, new Item.Properties()));
+    public static final RegistryObject<Item> LATEX_GRAY_FOX_MALE_SPAWN_EGG = REGISTRY.register(
+            "latex_gray_fox_male_spawn_egg", () -> new ForgeSpawnEggItem(
+                    ChangedSynergyEntities.LATEX_GRAY_FOX_MALE, 0x7A7E85, 0xC7C9CC, new Item.Properties()));
 
     public static final RegistryObject<Item> LATEX_GRAY_FOX_FEMALE_SPAWN_EGG = REGISTRY.register(
             "latex_gray_fox_female_spawn_egg", () -> new ForgeSpawnEggItem(
                     ChangedSynergyEntities.LATEX_GRAY_FOX_FEMALE, 0x7A7E85, 0xC7C9CC, new Item.Properties()));
+
+    public static final RegistryObject<Item> LATEX_LILY_CAT_MALE_SPAWN_EGG = REGISTRY.register(
+            "latex_lily_cat_male_spawn_egg", () -> new ForgeSpawnEggItem(
+                    ChangedSynergyEntities.LATEX_LILY_CAT_MALE,
+                    net.parkabird.changedsynergy.entity.AbstractLatexLilyCat.PRIMARY_COLOR,
+                    net.parkabird.changedsynergy.entity.AbstractLatexLilyCat.SECONDARY_COLOR,
+                    new Item.Properties()));
+
+    public static final RegistryObject<Item> LATEX_LILY_CAT_FEMALE_SPAWN_EGG = REGISTRY.register(
+            "latex_lily_cat_female_spawn_egg", () -> new ForgeSpawnEggItem(
+                    ChangedSynergyEntities.LATEX_LILY_CAT_FEMALE,
+                    net.parkabird.changedsynergy.entity.AbstractLatexLilyCat.PRIMARY_COLOR,
+                    net.parkabird.changedsynergy.entity.AbstractLatexLilyCat.SECONDARY_COLOR,
+                    new Item.Properties()));
+
+    public static final RegistryObject<Item> LATEX_CATTAIL_MALE_SPAWN_EGG = REGISTRY.register(
+            "latex_cattail_male_spawn_egg", () -> new ForgeSpawnEggItem(
+                    ChangedSynergyEntities.LATEX_CATTAIL_MALE,
+                    net.parkabird.changedsynergy.entity.AbstractLatexCattail.PRIMARY_COLOR,
+                    net.parkabird.changedsynergy.entity.AbstractLatexCattail.SECONDARY_COLOR,
+                    new Item.Properties()));
+
+    public static final RegistryObject<Item> LATEX_CATTAIL_FEMALE_SPAWN_EGG = REGISTRY.register(
+            "latex_cattail_female_spawn_egg", () -> new ForgeSpawnEggItem(
+                    ChangedSynergyEntities.LATEX_CATTAIL_FEMALE,
+                    net.parkabird.changedsynergy.entity.AbstractLatexCattail.PRIMARY_COLOR,
+                    net.parkabird.changedsynergy.entity.AbstractLatexCattail.SECONDARY_COLOR,
+                    new Item.Properties()));
+
+    public static final RegistryObject<Item> LATEX_DUCK_MALE_SPAWN_EGG = REGISTRY.register(
+            "latex_duck_male_spawn_egg", () -> new ForgeSpawnEggItem(
+                    ChangedSynergyEntities.LATEX_DUCK_MALE,
+                    net.parkabird.changedsynergy.entity.LatexDuck.PRIMARY_COLOR,
+                    net.parkabird.changedsynergy.entity.LatexDuck.SECONDARY_COLOR,
+                    new Item.Properties()));
+
+    public static final RegistryObject<Item> LATEX_DUCK_FEMALE_SPAWN_EGG = REGISTRY.register(
+            "latex_duck_female_spawn_egg", () -> new ForgeSpawnEggItem(
+                    ChangedSynergyEntities.LATEX_DUCK_FEMALE,
+                    net.parkabird.changedsynergy.entity.LatexDuck.PRIMARY_COLOR,
+                    net.parkabird.changedsynergy.entity.LatexDuck.SECONDARY_COLOR,
+                    new Item.Properties()));
+
+    public static final RegistryObject<Item> LATEX_DRAGONFLY_MALE_SPAWN_EGG = REGISTRY.register(
+            "latex_dragonfly_male_spawn_egg", () -> new ForgeSpawnEggItem(
+                    ChangedSynergyEntities.LATEX_DRAGONFLY_MALE,
+                    net.parkabird.changedsynergy.entity.AbstractLatexDragonfly.PRIMARY_COLOR,
+                    net.parkabird.changedsynergy.entity.AbstractLatexDragonfly.SECONDARY_COLOR,
+                    new Item.Properties()));
+
+    public static final RegistryObject<Item> LATEX_DRAGONFLY_FEMALE_SPAWN_EGG = REGISTRY.register(
+            "latex_dragonfly_female_spawn_egg", () -> new ForgeSpawnEggItem(
+                    ChangedSynergyEntities.LATEX_DRAGONFLY_FEMALE,
+                    net.parkabird.changedsynergy.entity.AbstractLatexDragonfly.PRIMARY_COLOR,
+                    net.parkabird.changedsynergy.entity.AbstractLatexDragonfly.SECONDARY_COLOR,
+                    new Item.Properties()));
+
+    public static final RegistryObject<Item> LATEX_FIREFLY_MALE_SPAWN_EGG = REGISTRY.register(
+            "latex_firefly_male_spawn_egg", () -> new ForgeSpawnEggItem(
+                    ChangedSynergyEntities.LATEX_FIREFLY_MALE,
+                    net.parkabird.changedsynergy.entity.AbstractLatexFirefly.PRIMARY_COLOR,
+                    net.parkabird.changedsynergy.entity.AbstractLatexFirefly.SECONDARY_COLOR,
+                    new Item.Properties()));
+
+    public static final RegistryObject<Item> LATEX_FIREFLY_FEMALE_SPAWN_EGG = REGISTRY.register(
+            "latex_firefly_female_spawn_egg", () -> new ForgeSpawnEggItem(
+                    ChangedSynergyEntities.LATEX_FIREFLY_FEMALE,
+                    net.parkabird.changedsynergy.entity.AbstractLatexFirefly.PRIMARY_COLOR,
+                    net.parkabird.changedsynergy.entity.AbstractLatexFirefly.SECONDARY_COLOR,
+                    new Item.Properties()));
 
     public static final RegistryObject<Item> BROKEN_DARK_LATEX_MASK = REGISTRY.register(
             "broken_dark_latex_mask",
@@ -111,6 +192,12 @@ public final class ChangedSynergyItems {
     public static final RegistryObject<Item> REPAIRED_DARK_LATEX_MASK = REGISTRY.register(
             "repaired_dark_latex_mask",
             RepairedDarkLatexMaskItem::new);
+
+    public static final RegistryObject<TrappedLilyPadBlockItem> TRAPPED_LILY_PAD = REGISTRY.register(
+            "trapped_lily_pad",
+            () -> new TrappedLilyPadBlockItem(
+                    ChangedSynergyBlocks.TRAPPED_LILY_PAD.get(),
+                    new Item.Properties()));
 
     public static final EnumMap<DyeColor, RegistryObject<TrappedPillowBlockItem>> TRAPPED_PILLOWS = Util.make(
             new EnumMap<>(DyeColor.class),

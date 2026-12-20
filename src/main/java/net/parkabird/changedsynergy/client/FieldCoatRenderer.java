@@ -30,7 +30,9 @@ import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.parkabird.changedsynergy.ChangedSynergyMod;
 import net.parkabird.changedsynergy.client.model.FieldCoatLayers;
 import net.parkabird.changedsynergy.client.model.LatexGrizzlyModel;
+import net.parkabird.changedsynergy.client.model.OutfitReferenceLayers;
 import net.parkabird.changedsynergy.entity.LatexGrizzly;
+import net.parkabird.changedsynergy.entity.LatexBrownBear;
 import net.parkabird.changedsynergy.init.ChangedSynergyItems;
 import net.parkabird.changedsynergy.item.FieldCoatItem;
 import net.parkabird.changedsynergy.item.HyenaTrailclothItem;
@@ -46,19 +48,15 @@ public final class FieldCoatRenderer extends ClothingModelFit implements Accesso
     private final ModelPart bipedal = bake(layer("bipedal"));
     private final ModelPart female = bake(layer("female"));
     private final ModelPart grizzly = bake(layer("grizzly"));
-    private final ModelPart bipedalReference = bake(layer("bipedal_ref"));
-    private final ModelPart femaleReference = bake(layer("female_ref"));
+    private final ModelPart bipedalReference = bake(OutfitReferenceLayers.BIPEDAL);
+    private final ModelPart femaleReference = bake(OutfitReferenceLayers.FEMALE);
     private final ModelPart grizzlyReference = bake(LatexGrizzlyModel.LAYER_LOCATION);
     private final ModelPart humanReference = bake(ModelLayers.PLAYER);
 
     public FieldCoatRenderer() {}
 
-    private static ModelPart bake(ModelLayerLocation layer) {
-        return Minecraft.getInstance().getEntityModels().bakeLayer(layer);
-    }
-
     private static ModelLayerLocation layer(String name) {
-        return new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(ChangedSynergyMod.MOD_ID, "field_coat/" + name), "main");
+        return layerLocation("field_coat/" + name);
     }
 
     @SubscribeEvent
@@ -66,8 +64,6 @@ public final class FieldCoatRenderer extends ClothingModelFit implements Accesso
         event.registerLayerDefinition(layer("bipedal"), FieldCoatLayers::bipedal);
         event.registerLayerDefinition(layer("female"), FieldCoatLayers::female);
         event.registerLayerDefinition(layer("grizzly"), FieldCoatLayers::grizzly);
-        event.registerLayerDefinition(layer("bipedal_ref"), FieldCoatLayers::bipedalReference);
-        event.registerLayerDefinition(layer("female_ref"), FieldCoatLayers::femaleReference);
     }
 
     @SubscribeEvent
@@ -79,6 +75,7 @@ public final class FieldCoatRenderer extends ClothingModelFit implements Accesso
 
     private static Cut cut(LivingEntity wearer, net.minecraft.world.item.ItemStack stack) {
         if (HyenaTrailclothItem.body(wearer) instanceof LatexGrizzly
+                || HyenaTrailclothItem.body(wearer) instanceof LatexBrownBear
                 || (HyenaTrailclothItem.isArmorStand(wearer) && FieldCoatItem.isGrizzlyDisplay(stack))) {
             return Cut.GRIZZLY;
         }
@@ -120,7 +117,7 @@ public final class FieldCoatRenderer extends ClothingModelFit implements Accesso
         torso.getChild("State_Closed").visible = closed;
 
         boolean human = humanBody(wearer);
-        float padding = (human ? 0.2F : 0.0F) + (context.slotType() == ChangedAccessorySlots.FULL_BODY.get() ? 0.12F : 0.0F);
+        float padding = outfitPadding(context);
         EntityModel<?> model = parent.getModel();
 
         pose.pushPose();
@@ -131,16 +128,8 @@ public final class FieldCoatRenderer extends ClothingModelFit implements Accesso
         for (String armName : new String[]{"LeftArm", "RightArm"}) {
             renderPart(active.getChild(armName), ref.getChild(armName), part(model, armName), pose, buffer, light, null, 0, padding);
         }
-        if (model instanceof DoubleArmedModel<?> dbl) {
-            renderPart(active.getChild("LeftArm"), ref.getChild("LeftArm"), dbl.getOtherArm(HumanoidArm.LEFT), pose, buffer, light, null, 0, padding);
-            renderPart(active.getChild("RightArm"), ref.getChild("RightArm"), dbl.getOtherArm(HumanoidArm.RIGHT), pose, buffer, light, null, 0, padding);
-        }
-        if (model instanceof TripleArmedModel<?> triple) {
-            renderPart(active.getChild("LeftArm"), ref.getChild("LeftArm"), triple.getMiddleArm(HumanoidArm.LEFT), pose, buffer, light, null, 0, padding);
-            renderPart(active.getChild("RightArm"), ref.getChild("RightArm"), triple.getMiddleArm(HumanoidArm.RIGHT), pose, buffer, light, null, 0, padding);
-            renderPart(active.getChild("LeftArm"), ref.getChild("LeftArm"), triple.getOtherArm(HumanoidArm.LEFT), pose, buffer, light, null, 0, padding);
-            renderPart(active.getChild("RightArm"), ref.getChild("RightArm"), triple.getOtherArm(HumanoidArm.RIGHT), pose, buffer, light, null, 0, padding);
-        }
+        renderExtraArms(model, active.getChild("LeftArm"), ref.getChild("LeftArm"),
+                active.getChild("RightArm"), ref.getChild("RightArm"), pose, buffer, light, padding);
 
         if (FieldCoatItem.hasLowerSection(wearer)) {
             for (String legName : new String[]{"LeftLeg", "RightLeg"}) {
@@ -148,9 +137,7 @@ public final class FieldCoatRenderer extends ClothingModelFit implements Accesso
                 if (legPart.hasChild("State_Open")) legPart.getChild("State_Open").visible = !closed;
                 if (legPart.hasChild("State_Closed")) legPart.getChild("State_Closed").visible = closed;
                 if (human) legPart.getAllParts().forEach(part -> part.xRot = 0);
-                ModelPart base = human
-                        ? humanReference.getChild(legName.equals("LeftLeg") ? "left_leg" : "right_leg")
-                        : ref.getChild(legName);
+                ModelPart base = human ? humanLegReference(humanReference, legName) : ref.getChild(legName);
                 renderPart(legPart, base, part(model, legName), pose, buffer, light, null, 0, padding);
             }
         }
@@ -174,8 +161,7 @@ public final class FieldCoatRenderer extends ClothingModelFit implements Accesso
         active.getAllParts().forEach(ModelPart::resetPose);
 
         String armName = arm == HumanoidArm.LEFT ? "LeftArm" : "RightArm";
-        float padding = (humanBody(wearer) ? 0.2F : 0.0F) + (context.slotType() == ChangedAccessorySlots.FULL_BODY.get() ? 0.12F : 0.0F);
         renderPart(active.getChild(armName), ref.getChild(armName), part(parent.getModel(), armName),
-                pose, buffers.getBuffer(RenderType.entityCutoutNoCull(TEXTURE)), light, armPose, 0, padding);
+                pose, buffers.getBuffer(RenderType.entityCutoutNoCull(TEXTURE)), light, armPose, 0, outfitPadding(context));
     }
 }

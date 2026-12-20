@@ -22,22 +22,6 @@ public final class SynergyFemaleOutfitLayers {
         PartDefinition RightLeg = root.addOrReplaceChild("RightLeg", CubeListBuilder.create(), PartPose.offsetAndRotation(-2.4F, 10.5F, 0.0F, 0.0F, 0.0F, 0.0F));
         return LayerDefinition.create(mesh, 128, 128);
     }
-    public static LayerDefinition trailclothLower() {
-        MeshDefinition mesh = new MeshDefinition();
-        PartDefinition root = mesh.getRoot();
-        PartDefinition Torso = root.addOrReplaceChild("Torso", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, -1.7F, 0.0F, 0.0F, 0.0F, 0.0F));
-        PartDefinition Plantoids = Torso.addOrReplaceChild("Plantoids", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 0.0F, -2.0F, 0.0F, 0.0F, 0.0F));
-        Torso.addOrReplaceChild("Trailcloth_WaistBelt_r1", CubeListBuilder.create().texOffs(19, 19).addBox(-4.0F, 10.3F, -2.0F, 8.0F, 2.0F, 4.0F, new CubeDeformation(0.42F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
-        Torso.addOrReplaceChild("Trailcloth_IvoryClasp_r1", CubeListBuilder.create().texOffs(81, 19).addBox(-1.0F, 9.95F, -3.1F, 2.0F, 2.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
-        Torso.addOrReplaceChild("Trailcloth_HipPouch_r1", CubeListBuilder.create().texOffs(89, 19).addBox(-5.1F, 12.1F, 2.3F, 2.0F, 2.0F, 2.0F, new CubeDeformation(0.06F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
-        PartDefinition LeftArm = root.addOrReplaceChild("LeftArm", CubeListBuilder.create(), PartPose.offsetAndRotation(5.3F, 0.3F, 0.0F, 0.0F, 0.0F, 0.0F));
-        PartDefinition RightArm = root.addOrReplaceChild("RightArm", CubeListBuilder.create(), PartPose.offsetAndRotation(-5.3F, 0.3F, 0.0F, 0.0F, 0.0F, 0.0F));
-        PartDefinition LeftLeg = root.addOrReplaceChild("LeftLeg", CubeListBuilder.create(), PartPose.offsetAndRotation(2.4F, 10.5F, 0.0F, 0.0F, 0.0F, 0.0F));
-        LeftLeg.addOrReplaceChild("Trailcloth_LeftSplitWrap_r1", CubeListBuilder.create().texOffs(45, 19).addBox(-2.1F, 0.0F, -2.0F, 4.0F, 6.0F, 4.0F, new CubeDeformation(0.38F)), PartPose.offsetAndRotation(0.1F, 0.0F, 0.0F, -0.218166F, 0.0F, 0.0F));
-        PartDefinition RightLeg = root.addOrReplaceChild("RightLeg", CubeListBuilder.create(), PartPose.offsetAndRotation(-2.4F, 10.5F, 0.0F, 0.0F, 0.0F, 0.0F));
-        RightLeg.addOrReplaceChild("Trailcloth_RightSplitWrap_r1", CubeListBuilder.create().texOffs(63, 19).addBox(-1.9F, 0.0F, -2.0F, 4.0F, 6.0F, 4.0F, new CubeDeformation(0.38F)), PartPose.offsetAndRotation(-0.1F, 0.0F, 0.0F, -0.218166F, 0.0F, 0.0F));
-        return LayerDefinition.create(mesh, 128, 128);
-    }
     public static LayerDefinition hyenaTrailclothUpper() {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
@@ -54,82 +38,6 @@ public final class SynergyFemaleOutfitLayers {
         RightArm.addOrReplaceChild("Trailcloth_RightWristWrap_r1", CubeListBuilder.create().texOffs(105, 1).addBox(-4.0F, -2.0F, -2.0F, 4.0F, 12.0F, 4.0F, new CubeDeformation(0.29F)), PartPose.offsetAndRotation(1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
         PartDefinition LeftLeg = root.addOrReplaceChild("LeftLeg", CubeListBuilder.create(), PartPose.offsetAndRotation(2.4F, 10.5F, 0.0F, 0.0F, 0.0F, 0.0F));
         PartDefinition RightLeg = root.addOrReplaceChild("RightLeg", CubeListBuilder.create(), PartPose.offsetAndRotation(-2.4F, 10.5F, 0.0F, 0.0F, 0.0F, 0.0F));
-        return LayerDefinition.create(mesh, 128, 128);
-    }
-    public static LayerDefinition hyenaTrailclothLower() {
-        MeshDefinition mesh = new MeshDefinition();
-        PartDefinition root = mesh.getRoot();
-        PartDefinition Torso = root.addOrReplaceChild("Torso", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, -1.7F, 0.0F, 0.0F, 0.0F, 0.0F));
-        PartDefinition Plantoids = Torso.addOrReplaceChild("Plantoids", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 0.0F, -2.0F, 0.0F, 0.0F, 0.0F));
-        Torso.addOrReplaceChild("Trailcloth_WaistBelt_r1", CubeListBuilder.create().texOffs(19, 19).addBox(-4.0F, 10.3F, -2.0F, 8.0F, 2.0F, 4.0F, new CubeDeformation(0.42F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
-        Torso.addOrReplaceChild("Trailcloth_IvoryClasp_r1", CubeListBuilder.create().texOffs(81, 19).addBox(-1.0F, 9.95F, -3.1F, 2.0F, 2.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
-        Torso.addOrReplaceChild("Trailcloth_HipPouch_r1", CubeListBuilder.create().texOffs(89, 19).addBox(-5.1F, 12.1F, 2.3F, 2.0F, 2.0F, 2.0F, new CubeDeformation(0.06F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
-        PartDefinition LeftArm = root.addOrReplaceChild("LeftArm", CubeListBuilder.create(), PartPose.offsetAndRotation(5.3F, 0.3F, 0.0F, 0.0F, 0.0F, 0.0F));
-        PartDefinition RightArm = root.addOrReplaceChild("RightArm", CubeListBuilder.create(), PartPose.offsetAndRotation(-5.3F, 0.3F, 0.0F, 0.0F, 0.0F, 0.0F));
-        PartDefinition LeftLeg = root.addOrReplaceChild("LeftLeg", CubeListBuilder.create(), PartPose.offsetAndRotation(2.4F, 10.5F, 0.0F, 0.0F, 0.0F, 0.0F));
-        LeftLeg.addOrReplaceChild("Trailcloth_LeftSplitWrap_r1", CubeListBuilder.create().texOffs(45, 19).addBox(-2.1F, 0.0F, -2.0F, 4.0F, 6.0F, 4.0F, new CubeDeformation(0.38F)), PartPose.offsetAndRotation(0.1F, 0.0F, 0.0F, -0.218166F, 0.0F, 0.0F));
-        PartDefinition RightLeg = root.addOrReplaceChild("RightLeg", CubeListBuilder.create(), PartPose.offsetAndRotation(-2.4F, 10.5F, 0.0F, 0.0F, 0.0F, 0.0F));
-        RightLeg.addOrReplaceChild("Trailcloth_RightSplitWrap_r1", CubeListBuilder.create().texOffs(63, 19).addBox(-1.9F, 0.0F, -2.0F, 4.0F, 6.0F, 4.0F, new CubeDeformation(0.38F)), PartPose.offsetAndRotation(-0.1F, 0.0F, 0.0F, -0.218166F, 0.0F, 0.0F));
-        return LayerDefinition.create(mesh, 128, 128);
-    }
-    public static LayerDefinition canopyUpper() {
-        MeshDefinition mesh = new MeshDefinition();
-        PartDefinition root = mesh.getRoot();
-        PartDefinition Head = root.addOrReplaceChild("Head", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, -0.5F, 0.0F, 0.0F, 0.0F, 0.0F));
-        PartDefinition Outfit_Circlet = Head.addOrReplaceChild("Outfit_Circlet", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, -5.8F, 0.0F, 0.0F, 0.0F, 0.0F));
-        Outfit_Circlet.addOrReplaceChild("Canopy_BrowCirclet_r1", CubeListBuilder.create().texOffs(56, 30).addBox(-4.0F, -6.3F, -4.0F, 8.0F, 1.0F, 8.0F, new CubeDeformation(0.42F)), PartPose.offsetAndRotation(0.0F, 5.8F, 0.0F, 0.0F, 0.0F, 0.0F));
-        Outfit_Circlet.addOrReplaceChild("Canopy_BrowGem_r1", CubeListBuilder.create().texOffs(92, 30).addBox(-1.0F, -7.0F, -4.75F, 2.0F, 2.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 5.8F, 0.0F, 0.0F, 0.0F, 0.0F));
-        Outfit_Circlet.addOrReplaceChild("Canopy_CircletKnotRibbon_r1", CubeListBuilder.create().texOffs(104, 30).addBox(-1.5F, -0.2F, -0.75F, 3.0F, 4.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, 4.6F, 0.10472F, 0.0F, 0.0F));
-        PartDefinition Torso = root.addOrReplaceChild("Torso", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, -0.5F, 0.0F, 0.0F, 0.0F, 0.0F));
-        PartDefinition Outfit_Tunic = Torso.addOrReplaceChild("Outfit_Tunic", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
-        Outfit_Tunic.addOrReplaceChild("Canopy_Bodice_Upper_r1", ((net.ltxprogrammer.changed.client.CubeListBuilderExtender)CubeListBuilder.create().texOffs(0, 64).addBox(-4.0F, 0.0F, -2.0F, 8.0F, 6.0F, 4.0F, new CubeDeformation(0.42F))).removeLastFaces(net.minecraft.core.Direction.DOWN).finish(), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
-        Outfit_Tunic.addOrReplaceChild("Canopy_Bodice_Waist_r1", ((net.ltxprogrammer.changed.client.CubeListBuilderExtender)CubeListBuilder.create().texOffs(0, 69).addBox(-4.0F, 5.0F, -2.0F, 8.0F, 7.0F, 4.0F, new CubeDeformation(-0.08F))).removeLastFaces(net.minecraft.core.Direction.UP).finish(), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
-        Outfit_Tunic.addOrReplaceChild("Canopy_ShawlCollar_r1", CubeListBuilder.create().texOffs(24, 64).addBox(-4.0F, 0.0F, -2.0F, 8.0F, 4.0F, 4.0F, new CubeDeformation(0.5F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
-        Outfit_Tunic.addOrReplaceChild("Canopy_CrossBaldric_Upper_r1", ((net.ltxprogrammer.changed.client.CubeListBuilderExtender)CubeListBuilder.create().texOffs(88, 64).addBox(-4.0F, 1.0F, -2.0F, 8.0F, 5.0F, 4.0F, new CubeDeformation(0.48F))).removeLastFaces(net.minecraft.core.Direction.DOWN).finish(), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
-        Outfit_Tunic.addOrReplaceChild("Canopy_CrossBaldric_Waist_r1", ((net.ltxprogrammer.changed.client.CubeListBuilderExtender)CubeListBuilder.create().texOffs(88, 68).addBox(-4.0F, 5.0F, -2.0F, 8.0F, 5.0F, 4.0F, new CubeDeformation(-0.02F))).removeLastFaces(net.minecraft.core.Direction.UP).finish(), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
-        Outfit_Tunic.addOrReplaceChild("Canopy_AmberBrooch_r1", CubeListBuilder.create().texOffs(72, 0).addBox(-1.0F, 3.7F, -2.65F, 2.0F, 2.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
-        PartDefinition Outfit_Belt = Torso.addOrReplaceChild("Outfit_Belt", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 10.3F, 0.0F, 0.0F, 0.0F, 0.0F));
-        PartDefinition Outfit_HipPeplum = Torso.addOrReplaceChild("Outfit_HipPeplum", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 11.5F, 0.0F, 0.0F, 0.0F, 0.0F));
-        PartDefinition Outfit_Plantoids = Torso.addOrReplaceChild("Outfit_Plantoids", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 0.0F, -2.0F, 0.0F, 0.0F, 0.0F));
-        PartDefinition LeftArm = root.addOrReplaceChild("LeftArm", CubeListBuilder.create(), PartPose.offsetAndRotation(5.0F, 1.5F, 0.0F, 0.0F, 0.0F, 0.0F));
-        PartDefinition Outfit_ArmL = LeftArm.addOrReplaceChild("Outfit_ArmL", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
-        Outfit_ArmL.addOrReplaceChild("Canopy_LeftEpaulette_r1", CubeListBuilder.create().texOffs(24, 18).addBox(-1.0F, -2.0F, -2.0F, 4.0F, 3.0F, 4.0F, new CubeDeformation(0.36F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, -0.069813F));
-        Outfit_ArmL.addOrReplaceChild("Canopy_LeftBracer_r1", CubeListBuilder.create().texOffs(48, 44).addBox(-1.0F, 5.0F, -2.0F, 4.0F, 4.0F, 4.0F, new CubeDeformation(0.26F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
-        PartDefinition RightArm = root.addOrReplaceChild("RightArm", CubeListBuilder.create(), PartPose.offsetAndRotation(-5.0F, 1.5F, 0.0F, 0.0F, 0.0F, 0.0F));
-        PartDefinition Outfit_ArmR = RightArm.addOrReplaceChild("Outfit_ArmR", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
-        Outfit_ArmR.addOrReplaceChild("Canopy_RightEpaulette_r1", CubeListBuilder.create().texOffs(40, 18).addBox(-3.0F, -2.0F, -2.0F, 4.0F, 3.0F, 4.0F, new CubeDeformation(0.36F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.069813F));
-        Outfit_ArmR.addOrReplaceChild("Canopy_RightBracer_r1", CubeListBuilder.create().texOffs(64, 44).addBox(-3.0F, 5.0F, -2.0F, 4.0F, 4.0F, 4.0F, new CubeDeformation(0.26F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
-        PartDefinition LeftLeg = root.addOrReplaceChild("LeftLeg", CubeListBuilder.create(), PartPose.offsetAndRotation(2.5F, 10.5F, 0.0F, 0.0F, 0.0F, 0.0F));
-        PartDefinition Outfit_ThighL = LeftLeg.addOrReplaceChild("Outfit_ThighL", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
-        PartDefinition RightLeg = root.addOrReplaceChild("RightLeg", CubeListBuilder.create(), PartPose.offsetAndRotation(-2.5F, 10.5F, 0.0F, 0.0F, 0.0F, 0.0F));
-        PartDefinition Outfit_ThighR = RightLeg.addOrReplaceChild("Outfit_ThighR", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
-        return LayerDefinition.create(mesh, 128, 128);
-    }
-    public static LayerDefinition canopyLower() {
-        MeshDefinition mesh = new MeshDefinition();
-        PartDefinition root = mesh.getRoot();
-        PartDefinition Head = root.addOrReplaceChild("Head", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, -0.5F, 0.0F, 0.0F, 0.0F, 0.0F));
-        PartDefinition Outfit_Circlet = Head.addOrReplaceChild("Outfit_Circlet", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, -5.8F, 0.0F, 0.0F, 0.0F, 0.0F));
-        PartDefinition Torso = root.addOrReplaceChild("Torso", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, -0.5F, 0.0F, 0.0F, 0.0F, 0.0F));
-        PartDefinition Outfit_Tunic = Torso.addOrReplaceChild("Outfit_Tunic", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
-        PartDefinition Outfit_Belt = Torso.addOrReplaceChild("Outfit_Belt", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 10.3F, 0.0F, 0.0F, 0.0F, 0.0F));
-        Outfit_Belt.addOrReplaceChild("Canopy_WaistBelt_r1", CubeListBuilder.create().texOffs(80, 0).addBox(-4.0F, 9.1F, -2.0F, 8.0F, 2.0F, 4.0F, new CubeDeformation(0.42F)), PartPose.offsetAndRotation(0.0F, -10.3F, 0.0F, 0.0F, 0.0F, 0.0F));
-        Outfit_Belt.addOrReplaceChild("Canopy_BeltBuckle_r1", CubeListBuilder.create().texOffs(104, 0).addBox(-1.0F, 9.1F, -2.75F, 2.0F, 2.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, -10.3F, 0.0F, 0.0F, 0.0F, 0.0F));
-        Outfit_Belt.addOrReplaceChild("Canopy_CocoonLantern_r1", CubeListBuilder.create().texOffs(32, 30).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 3.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-2.8F, -0.2F, -2.25F, 0.0F, 0.20944F, -0.10472F));
-        Outfit_Belt.addOrReplaceChild("Canopy_HerbSatchel_r1", CubeListBuilder.create().texOffs(44, 30).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 3.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(2.8F, -0.4F, -2.15F, 0.0F, -0.20944F, 0.087266F));
-        PartDefinition Outfit_HipPeplum = Torso.addOrReplaceChild("Outfit_HipPeplum", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 11.5F, 0.0F, 0.0F, 0.0F, 0.0F));
-        Outfit_HipPeplum.addOrReplaceChild("Canopy_HipPeplum_r1", CubeListBuilder.create().texOffs(0, 18).addBox(-4.0F, 10.0F, -2.0F, 8.0F, 3.0F, 4.0F, new CubeDeformation(0.34F)), PartPose.offsetAndRotation(0.0F, -11.5F, 0.0F, 0.0F, 0.0F, 0.0F));
-        PartDefinition Outfit_Plantoids = Torso.addOrReplaceChild("Outfit_Plantoids", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 0.0F, -2.0F, 0.0F, 0.0F, 0.0F));
-        PartDefinition LeftArm = root.addOrReplaceChild("LeftArm", CubeListBuilder.create(), PartPose.offsetAndRotation(5.0F, 1.5F, 0.0F, 0.0F, 0.0F, 0.0F));
-        PartDefinition Outfit_ArmL = LeftArm.addOrReplaceChild("Outfit_ArmL", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
-        PartDefinition RightArm = root.addOrReplaceChild("RightArm", CubeListBuilder.create(), PartPose.offsetAndRotation(-5.0F, 1.5F, 0.0F, 0.0F, 0.0F, 0.0F));
-        PartDefinition Outfit_ArmR = RightArm.addOrReplaceChild("Outfit_ArmR", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
-        PartDefinition LeftLeg = root.addOrReplaceChild("LeftLeg", CubeListBuilder.create(), PartPose.offsetAndRotation(2.5F, 10.5F, 0.0F, 0.0F, 0.0F, 0.0F));
-        PartDefinition Outfit_ThighL = LeftLeg.addOrReplaceChild("Outfit_ThighL", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
-        Outfit_ThighL.addOrReplaceChild("Canopy_LeftThighWrap_r1", CubeListBuilder.create().texOffs(0, 30).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.0F, 4.0F, new CubeDeformation(0.25F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, -0.218166F, 0.0F, 0.0F));
-        PartDefinition RightLeg = root.addOrReplaceChild("RightLeg", CubeListBuilder.create(), PartPose.offsetAndRotation(-2.5F, 10.5F, 0.0F, 0.0F, 0.0F, 0.0F));
-        PartDefinition Outfit_ThighR = RightLeg.addOrReplaceChild("Outfit_ThighR", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
-        Outfit_ThighR.addOrReplaceChild("Canopy_RightThighWrap_r1", CubeListBuilder.create().texOffs(16, 30).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.0F, 4.0F, new CubeDeformation(0.25F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, -0.218166F, 0.0F, 0.0F));
         return LayerDefinition.create(mesh, 128, 128);
     }
     public static LayerDefinition legacyAviator() {

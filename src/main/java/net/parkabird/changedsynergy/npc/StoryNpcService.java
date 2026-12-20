@@ -32,15 +32,29 @@ public final class StoryNpcService {
         String template=resident.getString("Template");
         String species=BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).toString();
         boolean legacyStigerTailor="stiger_hut".equals(template)&&"changed:latex_stiger".equals(species);
-        if(!resident.getBoolean("Character")&&!legacyStigerTailor)return null;
+        if(!resident.getBoolean("Character")&&!legacyStigerTailor
+                && !("area_zero".equals(template) && AreaZeroSubject.SPECIES.equals(species)))return null;
         return NpcDefinitions.all().stream().filter(p->p.template().equals(template)&&p.species().equals(species)).findFirst().orElse(null);
     }
     public static boolean isNpc(ChangedEntity mob){return profile(mob)!=null;}
     private static boolean isExcludedResident(ChangedEntity mob){return CreatureCommunityData.isPlayerCompanion(mob)||PlayerOutpostService.hasAssignment(mob);}
+    private static boolean isAreaZeroResident(CompoundTag r){
+        return "area_zero".equals(r.getString("Template"))&&r.getBoolean("Resolved")&&!r.getBoolean("Character");
+    }
     private static boolean isBuiltInCampResident(ChangedEntity mob){
         var r=mob.getPersistentData().getCompound(StructureResidentGoal.DATA);
-        return mob.getUnderlyingPlayer()==null&&r.getBoolean("Resolved")&&r.getBoolean("Camp")
+        if(mob.getUnderlyingPlayer()!=null||!r.getBoolean("Resolved"))return false;
+        if(isAreaZeroResident(r))return true;
+        return r.getBoolean("Camp")
                 &&(CampLifeService.mainCamp(mob)||NaturalCampService.smallCamp(mob)||r.getBoolean("ReserveOnly"));
+    }
+    public static boolean hasBuiltInResidentRecord(ServerLevel level, String speciesId, Vec3 home, BlockPos origin) {
+        String key = "resident:" + speciesId + "#" + BlockPos.containing(home.x, home.y, home.z).asLong()
+                + "@" + level.dimension().location() + ":" + origin.asLong();
+        var records = StoryNpcData.get(level.getServer()).records;
+        if (AreaZeroSubject.SPECIES.equals(speciesId)
+                && records.containsKey(AreaZeroSubject.ID + "@" + level.dimension().location() + ":" + origin.asLong())) return true;
+        return records.containsKey(key);
     }
     public static boolean keepsIdentityOnDeath(ChangedEntity mob){
         if(mob==null||mob.getUnderlyingPlayer()!=null)return false;
@@ -56,12 +70,21 @@ public final class StoryNpcService {
         if(!record.getString("Profile").isEmpty()||mob!=null&&isNpc(mob))return RETURN_DELAY;
         return record.getBoolean("SmallCamp")||mob!=null&&NaturalCampService.smallCamp(mob)?SMALL_CAMP_DELAY:CAMP_MEMBER_DELAY;
     }
+    private static CompoundTag currentRecord(StoryNpcData data, ChangedEntity mob) {
+        var record = data.records.get(key(mob));
+        int generation = mob.getPersistentData().getCompound(DATA).getInt("Generation");
+        return record != null && StoryNpcData.matchesActor(record, generation, mob.getUUID()) ? record : null;
+    }
+
     private static void retire(MinecraftServer server,ChangedEntity mob){
         if(profile(mob)!=null)return;
         String key=key(mob);
         if(!key.isEmpty()){
             var data=StoryNpcData.get(server);
-            if(data.records.remove(key)!=null)data.setDirty();
+            if (currentRecord(data, mob) != null) {
+                data.records.remove(key);
+                data.setDirty();
+            }
             mob.getPersistentData().remove(DATA);
         }
         AccessorySlots.getForEntity(mob).ifPresent(slots->slots.getSlotTypes().toList().forEach(slot->slots.getItem(slot).ifPresent(stack->{
@@ -115,72 +138,38 @@ public final class StoryNpcService {
     @SubscribeEvent(priority=EventPriority.LOWEST) public static void join(EntityJoinLevelEvent event) {
         if(!(event.getLevel() instanceof ServerLevel level)||!(event.getEntity() instanceof ChangedEntity mob))return;
         var profile=profile(mob);
-        if(profile!=null) {
-            if(profile.chief() && CreatureLifeMemory.role(mob) != CreatureLifeMemory.GroupRole.CHIEF) {
-                CreatureLifeMemory.setRole(mob, CreatureLifeMemory.GroupRole.CHIEF);
-            }
-            installConversationGoal(mob);
-            StructureResidentGoal.installOnJoin(mob);
-        } else {
-            if(mob.getUnderlyingPlayer()!=null||mob.getPersistentData().getCompound(StructureResidentGoal.DATA).isEmpty())return;
-            StructureResidentGoal.installOnJoin(mob);
-            if(isExcludedResident(mob)){retire(level.getServer(),mob);return;}
-            if(!isBuiltInCampResident(mob))return;
-        }
-        var resident=mob.getPersistentData().getCompound(StructureResidentGoal.DATA);
-        if(!resident.getBoolean("Resolved")) {
-            if (profile != null) {
-                initializeCustomNpcOnJoin(level, mob, profile);
-            }
+        var resident = mob.getPersistentData().getCompound(StructureResidentGoal.DATA);
+        if (mob.getUnderlyingPlayer() != null || profile == null && resident.isEmpty()) return;
+        if (!resident.isEmpty() && !resident.getBoolean("Resolved")) StructureResidentGoal.installOnJoin(mob);
+        if (profile == null) {
+            if (isExcludedResident(mob)) { retire(level.getServer(), mob); return; }
+            if (!isBuiltInCampResident(mob)) return;
+        } else if (!resident.getBoolean("Resolved")) {
+            registerCustomNpc(level, mob, profile, false);
             return;
         }
-        var tag=mob.getPersistentData().getCompound(DATA);
-        String key=tag.getString("Key");if(key.isEmpty())key=profile!=null?profile.id()+"@"+homeKey(mob):builtInKey(mob,resident);
-        var store=StoryNpcData.get(level.getServer());
-        var record=store.records.get(key);
-        if(record!=null && (tag.getInt("Generation")!=record.getInt("Generation")
-                || record.hasUUID("Actor")&&!record.getUUID("Actor").equals(mob.getUUID()))) {
-            event.setCanceled(true);mob.discard();return;
+        if (!registerResident(level, mob, resident, profile)) {
+            event.setCanceled(true);
+            mob.discard();
         }
-        if(profile!=null)tag.putString("Profile",profile.id());
-        tag.putString("Key",key);mob.getPersistentData().put(DATA,tag);
-        if(profile!=null) {
-            applyProfileMetadata(mob, profile, key, tag, true);
-            installConversationGoal(mob);
-        } else if(tag.getInt("BoundOutfitVersion")<1) {
-            var outfits=new HashSet<String>();
-            for(String f:List.of("Outfit","NeckOutfit","LegsOutfit")){String item=resident.getString(f);if(!item.isEmpty())outfits.add(item);}
-            bindEquipment(mob,key,outfits);
-            if(outfits.isEmpty()||resident.getBoolean("OutfitApplied")||resident.getBoolean("NeckOutfitApplied")||resident.getBoolean("LegsOutfitApplied"))tag.putInt("BoundOutfitVersion",1);
-        }
-        if(record==null){record=new CompoundTag();record.putString("Key",key);record.putString("Dimension",level.dimension().location().toString());record.putString("HomeKey",homeKey(mob));
-            if(profile!=null)record.putString("Profile",profile.id());
-            else{record.putBoolean("Resident",true);record.putBoolean("SmallCamp",NaturalCampService.smallCamp(mob)||!CampLifeService.mainCamp(mob)&&resident.getBoolean("ReserveOnly"));}
-            for(String axis:List.of("X","Y","Z")){record.putDouble("Home"+axis,resident.getDouble("Home"+axis));record.putDouble("Min"+axis,resident.getDouble("Min"+axis));record.putDouble("Max"+axis,resident.getDouble("Max"+axis));}
-            store.records.put(key,record);
-        }
-        record.putUUID("Actor",mob.getUUID());record.putLong("Due",0);record.putBoolean("ConfirmedGone",false);snapshot(mob,record);store.setDirty();
     }
 
-    /** Area Zero occupants are tagged after the structure already exists, so join will not see them. */
-    public static void trackBuiltInResident(ChangedEntity mob) {
-        if (!(mob.level() instanceof ServerLevel level) || mob.getUnderlyingPlayer() != null) return;
-        StructureResidentGoal.installOnJoin(mob);
-        if (isExcludedResident(mob) || !isBuiltInCampResident(mob)) return;
-        var resident = mob.getPersistentData().getCompound(StructureResidentGoal.DATA);
-        if (!resident.getBoolean("Resolved")) return;
+    private static boolean registerResident(ServerLevel level, ChangedEntity mob, CompoundTag resident, NpcDefinitions.Profile profile) {
         var tag = mob.getPersistentData().getCompound(DATA);
         String key = tag.getString("Key");
-        if (key.isEmpty()) key = builtInKey(mob, resident);
+        if (key.isEmpty() || profile != null && AreaZeroSubject.ID.equals(profile.id()) && key.startsWith("resident:")) {
+            key = profile != null ? profile.id() + "@" + homeKey(mob) : builtInKey(mob, resident);
+        }
         var store = StoryNpcData.get(level.getServer());
         var record = store.records.get(key);
-        if (record != null && record.hasUUID("Actor") && !record.getUUID("Actor").equals(mob.getUUID())) {
-            ChangedEntity live = actor(level.getServer(), record);
-            if (live != null && live != mob) return;
-        }
+        if (record != null && !StoryNpcData.matchesActor(record, tag.getInt("Generation"), mob.getUUID())) return false;
+        if (profile != null) tag.putString("Profile", profile.id());
         tag.putString("Key", key);
         mob.getPersistentData().put(DATA, tag);
-        if (tag.getInt("BoundOutfitVersion") < 1) {
+        if (profile != null) {
+            applyProfileMetadata(mob, profile, key, tag, true);
+            installConversationGoal(mob);
+        } else if (tag.getInt("BoundOutfitVersion") < 1) {
             var outfits = new HashSet<String>();
             for (String field : List.of("Outfit", "NeckOutfit", "LegsOutfit")) {
                 String item = resident.getString(field);
@@ -195,11 +184,15 @@ public final class StoryNpcService {
         if (record == null) {
             record = new CompoundTag();
             record.putString("Key", key);
-            record.putString("Dimension", level.dimension().location().toString());
+            String homeDimension = resident.getString("Dimension");
+            record.putString("Dimension", homeDimension.isEmpty() ? level.dimension().location().toString() : homeDimension);
             record.putString("HomeKey", homeKey(mob));
-            record.putBoolean("Resident", true);
-            record.putBoolean("SmallCamp", NaturalCampService.smallCamp(mob)
-                    || !CampLifeService.mainCamp(mob) && resident.getBoolean("ReserveOnly"));
+            if (profile != null) record.putString("Profile", profile.id());
+            else {
+                record.putBoolean("Resident", true);
+                record.putBoolean("SmallCamp", NaturalCampService.smallCamp(mob) || isAreaZeroResident(resident)
+                        || !CampLifeService.mainCamp(mob) && resident.getBoolean("ReserveOnly"));
+            }
             for (String axis : List.of("X", "Y", "Z")) {
                 record.putDouble("Home" + axis, resident.getDouble("Home" + axis));
                 record.putDouble("Min" + axis, resident.getDouble("Min" + axis));
@@ -207,6 +200,12 @@ public final class StoryNpcService {
             }
             store.records.put(key, record);
         }
+        record.putInt("Generation", tag.getInt("Generation"));
+        markPresent(store, mob, record);
+        return true;
+    }
+
+    private static void markPresent(StoryNpcData store, ChangedEntity mob, CompoundTag record) {
         record.putUUID("Actor", mob.getUUID());
         record.putLong("Due", 0);
         record.putBoolean("ConfirmedGone", false);
@@ -214,48 +213,33 @@ public final class StoryNpcService {
         store.setDirty();
     }
 
-    private static void initializeCustomNpcOnJoin(ServerLevel level, ChangedEntity mob, NpcDefinitions.Profile profile) {
-        var tag = mob.getPersistentData().getCompound(DATA);
-        String key = tag.getString("Key");
-        if (key.isEmpty()) {
-            key = profile.id() + "@custom:" + mob.getUUID();
-        }
-        tag.putString("Profile", profile.id());
-        tag.putString("Key", key);
-        mob.getPersistentData().put(DATA, tag);
-        applyProfileMetadata(mob, profile, key, tag, false);
-        installConversationGoal(mob);
-        mob.setPersistenceRequired();
-        var store = StoryNpcData.get(level.getServer());
-        var record = store.records.get(key);
-        if (record == null) {
-            record = new CompoundTag();
-            record.putString("Key", key);
-            record.putString("Profile", profile.id());
-            record.putBoolean("Custom", true);
-            record.putString("Dimension", level.dimension().location().toString());
-            store.records.put(key, record);
-        }
-        record.putUUID("Actor", mob.getUUID());
-        record.putLong("Due", 0);
-        record.putBoolean("ConfirmedGone", false);
-        snapshot(mob, record);
-        store.setDirty();
+    /** The terrain pass adopts already loaded, unassigned occupants. Never replace another actor. */
+    public static void trackBuiltInResident(ChangedEntity mob) {
+        if (!(mob.level() instanceof ServerLevel level) || mob.getUnderlyingPlayer() != null || isExcludedResident(mob)) return;
+        var resident = mob.getPersistentData().getCompound(StructureResidentGoal.DATA);
+        if (!resident.getBoolean("Resolved")) return;
+        var profile = profile(mob);
+        if (profile == null && !isBuiltInCampResident(mob)) return;
+        StructureResidentGoal.installOnJoin(mob);
+        registerResident(level, mob, resident, profile);
     }
 
     public static void applyProfileToEntity(ChangedEntity mob, NpcDefinitions.Profile profile) {
-        if (mob == null || profile == null || !(mob.level() instanceof ServerLevel level)) {
-            return;
+        if (mob != null && profile != null && mob.level() instanceof ServerLevel level) {
+            registerCustomNpc(level, mob, profile, true);
         }
+    }
+
+    private static void registerCustomNpc(ServerLevel level, ChangedEntity mob, NpcDefinitions.Profile profile, boolean reapply) {
         var tag = mob.getPersistentData().getCompound(DATA);
         String key = tag.getString("Key");
-        if (key.isEmpty()) {
-            key = profile.id() + "@custom:" + mob.getUUID();
-        }
+        if (key.isEmpty()) key = profile.id() + "@custom:" + mob.getUUID();
         tag.putString("Profile", profile.id());
         tag.putString("Key", key);
-        tag.remove("PresetVersion");
-        tag.remove("NameVersion");
+        if (reapply) {
+            tag.remove("PresetVersion");
+            tag.remove("NameVersion");
+        }
         mob.getPersistentData().put(DATA, tag);
         applyProfileMetadata(mob, profile, key, tag, false);
         installConversationGoal(mob);
@@ -270,11 +254,7 @@ public final class StoryNpcService {
             store.records.put(key, record);
         }
         record.putString("Profile", profile.id());
-        record.putUUID("Actor", mob.getUUID());
-        record.putLong("Due", 0);
-        record.putBoolean("ConfirmedGone", false);
-        snapshot(mob, record);
-        store.setDirty();
+        markPresent(store, mob, record);
     }
 
     public static boolean clearCustomProfile(ChangedEntity mob) {
@@ -304,6 +284,9 @@ public final class StoryNpcService {
             String key,
             CompoundTag tag,
             boolean builtInPreset) {
+        if (profile.chief() && CreatureLifeMemory.role(mob) != CreatureLifeMemory.GroupRole.CHIEF) {
+            CreatureLifeMemory.setRole(mob, CreatureLifeMemory.GroupRole.CHIEF);
+        }
         if (tag.getInt("NameVersion") < 1) {
             if (!profile.name().isEmpty()) {
                 mob.setCustomName(net.minecraft.network.chat.Component.translatable(profile.name()));
@@ -359,7 +342,7 @@ public final class StoryNpcService {
                 }
                 eyes.setLeftIrisColor(net.ltxprogrammer.changed.util.Color3.fromInt(iris));
                 eyes.setRightIrisColor(net.ltxprogrammer.changed.util.Color3.fromInt(iris));
-                mob.getEntityData().set(net.parkabird.changedsynergy.mixin.ChangedEntityAppearanceAccessor.changedSynergy$appearanceData(), eyes);
+                mob.getEntityData().set(net.parkabird.changedsynergy.mixin.ChangedEntityAccess.changedSynergy$appearanceData(), eyes);
             }
             equipMissingProfileGear(mob, profile.equipment());
             bindEquipment(mob, key, profile.equipment());
@@ -372,23 +355,31 @@ public final class StoryNpcService {
     }
     @SubscribeEvent public static void living(LivingEvent.LivingTickEvent event) {
         if(!(event.getEntity() instanceof ChangedEntity mob)||!(mob.level() instanceof ServerLevel level)||key(mob).isEmpty())return;
+        if (AreaZeroSubject.isSubject(mob)) {
+            AreaZeroSubject.tick(mob, level);
+            if (mob.isRemoved()) return;
+        }
         if(mob.tickCount%200==Math.floorMod(mob.getId(),200)) {
             if(isExcludedResident(mob)){retire(level.getServer(),mob);return;}
-            var data=StoryNpcData.get(level.getServer());var record=data.records.get(key(mob));
-            if(record!=null&&mob.isAlive()){snapshot(mob,record);record.putLong("Due",0);record.putBoolean("ConfirmedGone",false);data.setDirty();}
+            var data = StoryNpcData.get(level.getServer());
+            var record = currentRecord(data, mob);
+            if (record != null && mob.isAlive()) markPresent(data, mob, record);
         }
     }
     @SubscribeEvent(priority=EventPriority.LOWEST) public static void death(LivingDeathEvent event) {
         if(!event.isCanceled() && event.getEntity() instanceof ChangedEntity mob && mob.level() instanceof ServerLevel level && !key(mob).isEmpty()) {
             if(isExcludedResident(mob)){retire(level.getServer(),mob);return;}
-            var data=StoryNpcData.get(level.getServer());var record=data.records.get(key(mob));if(record==null)return;
+            var data = StoryNpcData.get(level.getServer());
+            var record = currentRecord(data, mob);
+            if (record == null) return;
             snapshot(mob,record);record.putLong("Due",level.getServer().overworld().getGameTime()+delay(record,mob));record.putBoolean("ConfirmedGone",true);data.setDirty();
         }
     }
     @SubscribeEvent(priority=EventPriority.LOWEST) public static void drops(LivingDropsEvent event) {
         if(!(event.getEntity() instanceof ChangedEntity mob)||!(mob.level() instanceof ServerLevel level)||key(mob).isEmpty())return;
         event.getDrops().removeIf(drop->bound(drop.getItem()));
-        var data=StoryNpcData.get(level.getServer());var record=data.records.get(key(mob));
+        var data = StoryNpcData.get(level.getServer());
+        var record = currentRecord(data, mob);
         // Curios may already have cleared the dying entity's clothing inventory.
         if(record!=null){stripDroppedItems(record.getCompound("Snapshot"));data.setDirty();}
     }
@@ -403,7 +394,29 @@ public final class StoryNpcService {
         if(!(event.getEntity() instanceof ChangedEntity mob)||!(event.getLevel() instanceof ServerLevel level)||key(mob).isEmpty())return;
         var reason=mob.getRemovalReason();
         if(isExcludedResident(mob)){if(reason!=null&&reason.shouldDestroy())retire(level.getServer(),mob);return;}
-        var data=StoryNpcData.get(level.getServer());var record=data.records.get(key(mob));if(record==null)return;
+        var data = StoryNpcData.get(level.getServer());
+        var record = currentRecord(data, mob);
+        if (record == null) return;
+        // Sharing removes the actor without killing it. Keep its inventory in the recovery snapshot.
+        if (AreaZeroSubject.isSubject(mob) && record.hasUUID("AbsorbedBy")) {
+            snapshot(mob, record);
+            data.setDirty();
+            return;
+        }
+        // A distant release is a transfer of the existing snapshot, even if the guest unloads first.
+        if (AreaZeroSubject.isSubject(mob) && AreaZeroSubject.pendingTransfer(mob)
+                && (reason == Entity.RemovalReason.DISCARDED || reason == Entity.RemovalReason.UNLOADED_TO_CHUNK)
+                && record.hasUUID("Actor") && record.getUUID("Actor").equals(mob.getUUID())) {
+            snapshot(mob, record);
+            var saved = record.getCompound("Snapshot").getCompound("ForgeData");
+            saved.remove(AreaZeroSubject.RETURN_AT);
+            record.putLong("Due", Math.max(1, mob.getPersistentData().getLong(AreaZeroSubject.RETURN_AT)));
+            record.putBoolean("ConfirmedGone", true);
+            // Invalidate the unloaded copy before it can rejoin, even while home is unloaded.
+            record.putInt("Generation", record.getInt("Generation") + 1);
+            data.setDirty();
+            return;
+        }
         if(reason==null||reason==Entity.RemovalReason.UNLOADED_TO_CHUNK||reason==Entity.RemovalReason.UNLOADED_WITH_PLAYER||reason==Entity.RemovalReason.CHANGED_DIMENSION){snapshot(mob,record);data.setDirty();return;}
         if(record.getLong("Due")==0){snapshot(mob,record);record.putLong("Due",level.getServer().overworld().getGameTime()+delay(record,mob));stripDroppedItems(record.getCompound("Snapshot"));}
         if(reason.shouldDestroy())record.putBoolean("ConfirmedGone",true);
@@ -439,7 +452,8 @@ public final class StoryNpcService {
         return record.getBoolean("Resident")&&!record.getCompound("Snapshot").getString("id").isEmpty();
     }
     public static boolean restore(MinecraftServer server,CompoundTag record) {
-        if(!canRestoreRecord(record)||actor(server,record)!=null
+        if(!canRestoreRecord(record)||actor(server,record)!=null || record.hasUUID("AbsorbedBy")
+                || InvoluntaryTransfurNegotiation.holdsStoryNpcKey(server,record.getString("Key"))
                 ||record.getLong("Due")==0||record.getLong("Due")>server.overworld().getGameTime())return false;
         var level=server.getLevel(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,ResourceLocation.parse(record.getString("Dimension"))));if(level==null)return false;
         if(!loaded(level,BlockPos.containing(record.getDouble("HomeX"),record.getDouble("HomeY"),record.getDouble("HomeZ"))))return false;
@@ -452,6 +466,7 @@ public final class StoryNpcService {
         tag.putShort("DeathTime",(short)0);tag.putShort("HurtTime",(short)0);tag.putBoolean("NoAI",false);tag.putBoolean("NoGravity",false);
         var id=UUID.randomUUID();tag.putUUID("UUID",id);int generation=record.getInt("Generation")+1;
         tag.getCompound("ForgeData").remove("ChangedSynergyNaturalCampBed");
+        tag.getCompound("ForgeData").remove(AreaZeroSubject.RETURN_AT);
         tag.getCompound("ForgeData").getCompound(DATA).putInt("Generation",generation);
         var entity=EntityType.loadEntityRecursive(tag,level,e->e);if(!(entity instanceof ChangedEntity mob))return false;
         mob.setHealth(mob.getMaxHealth());mob.setTarget(null);mob.setLastHurtByMob(null);mob.stopSleeping();

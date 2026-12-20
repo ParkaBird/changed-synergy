@@ -27,6 +27,12 @@ public final class ChangedSynergyAbilities {
     public static final RegistryObject<net.parkabird.changedsynergy.ability.ManulCrouchRestAbility> MANUL_CROUCH_REST =
             REGISTRY.register("manul_crouch_rest", net.parkabird.changedsynergy.ability.ManulCrouchRestAbility::new);
 
+    public static final RegistryObject<net.parkabird.changedsynergy.ability.InfuseLilyPadAbility> INFUSE_LILY_PAD =
+            REGISTRY.register("infuse_lily_pad", net.parkabird.changedsynergy.ability.InfuseLilyPadAbility::new);
+
+    public static final RegistryObject<net.parkabird.changedsynergy.ability.FireflyBioluminescenceAbility> FIREFLY_BIOLUMINESCENCE =
+            REGISTRY.register("firefly_bioluminescence", net.parkabird.changedsynergy.ability.FireflyBioluminescenceAbility::new);
+
     /** Share the existing flight ability and its tuning without requiring Addon Plus. */
     public static AbstractAbility<?> wingFlap(){return ChangedRegistry.ABILITY.get().getValue(net.minecraft.resources.ResourceLocation.parse("changed_addon:wing_flap"));}
 

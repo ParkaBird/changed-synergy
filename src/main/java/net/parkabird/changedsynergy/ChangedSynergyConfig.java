@@ -26,14 +26,14 @@ public final class ChangedSynergyConfig {
     private ChangedSynergyConfig() {
     }
 
-    /** Public server settings; migration bookkeeping is deliberately excluded. */
+    /** Public server settings exposed for runtime diagnostics and syncing. */
     public static java.util.Map<String, ForgeConfigSpec.ConfigValue<?>> options() { return OPTIONS; }
 
     private static void collectOptions(com.electronwill.nightconfig.core.UnmodifiableConfig node,
             java.util.Map<String, ForgeConfigSpec.ConfigValue<?>> result) {
         for (Object child : node.valueMap().values()) {
             if (child instanceof com.electronwill.nightconfig.core.UnmodifiableConfig nested) collectOptions(nested, result);
-            else if (child instanceof ForgeConfigSpec.ConfigValue<?> value && value != COMMON.behaviourConfigRevision)
+            else if (child instanceof ForgeConfigSpec.ConfigValue<?> value)
                 result.put(String.join(".", value.getPath()), value);
         }
     }
@@ -61,24 +61,6 @@ public final class ChangedSynergyConfig {
     private static boolean validResourceId(Object value) {
         return value instanceof String id && id.length() <= 256 && id.contains(":")
                 && net.minecraft.resources.ResourceLocation.tryParse(id) != null;
-    }
-
-    /** Rebalances installations that still use the original over-wide awareness defaults. */
-    public static void migrateBehaviourBalance(ModConfig config) {
-        if (COMMON.behaviourConfigRevision.get() >= 1) {
-            return;
-        }
-        if (Math.abs(COMMON.npcAwarenessRange.get() - 40.0D) < 1.0E-9D) {
-            COMMON.npcAwarenessRange.set(32.0D);
-        }
-        if (COMMON.huntSearchSeconds.get() == 12) {
-            COMMON.huntSearchSeconds.set(8);
-        }
-        if (Math.abs(COMMON.huntAlertRadius.get() - 20.0D) < 1.0E-9D) {
-            COMMON.huntAlertRadius.set(12.0D);
-        }
-        COMMON.behaviourConfigRevision.set(1);
-        config.save();
     }
 
     public static final class Common {
@@ -115,6 +97,13 @@ public final class ChangedSynergyConfig {
         public final ForgeConfigSpec.BooleanValue peacefulVillageRelations;
         public final ForgeConfigSpec.BooleanValue peacefulDarkWhiteRelations;
         public final ForgeConfigSpec.BooleanValue darkWhiteEnvironmentProtection;
+        public final ForgeConfigSpec.BooleanValue whiteLatexPillarGrab;
+        public final ForgeConfigSpec.DoubleValue whiteLatexPillarEscapeStep;
+        public final ForgeConfigSpec.DoubleValue whiteLatexPillarRegrabImmunitySeconds;
+        public final ForgeConfigSpec.DoubleValue whiteLatexPillarAlertRadius;
+        public final ForgeConfigSpec.BooleanValue whiteLatexPillarNeutralContagion;
+        public final ForgeConfigSpec.BooleanValue whiteLatexPillarPursuerPickoff;
+        public final ForgeConfigSpec.DoubleValue whiteLatexPillarTransfurPerSecond;
         public final ForgeConfigSpec.BooleanValue nonRivalCombatProtection;
         public final ForgeConfigSpec.BooleanValue factionPursuit;
         public final ForgeConfigSpec.BooleanValue factionPursuitOverworldOnly;
@@ -197,7 +186,6 @@ public final class ChangedSynergyConfig {
         public final ForgeConfigSpec.IntValue instinctConfinementSeconds;
         public final ForgeConfigSpec.ConfigValue<java.util.List<? extends String>> disabledOriginForms;
         public final ForgeConfigSpec.EnumValue<CreatureTransfurMethod> creatureTransfurMethod;
-        public final ForgeConfigSpec.IntValue behaviourConfigRevision;
 
         public final ForgeConfigSpec.BooleanValue performanceDiagnostics;
         public final ForgeConfigSpec.BooleanValue staggerBackgroundAi;
@@ -373,6 +361,30 @@ public final class ChangedSynergyConfig {
                             "This includes latex blocks, fluids, puddles and crystal contact; it does not block creature attacks or deliberate item use.",
                             "Independent of PeacefulDarkWhiteRelations.")
                     .define("DarkWhiteEnvironmentProtection", true);
+            whiteLatexPillarGrab = builder
+                    .comment("Turn extended White Latex Pillars into a struggle-escape grab hazard for human players instead of near-instant transfur.",
+                            "White-latex swimming forms and Respected+ players remain unaffected. Disable to restore vanilla pillar contact.")
+                    .define("WhiteLatexPillarGrab", true);
+            whiteLatexPillarEscapeStep = builder
+                    .comment("Base grip strength removed per correct WASD struggle input while pinned by a White Latex Pillar.",
+                            "Scaled by the player's grab struggle strength attribute.")
+                    .defineInRange("WhiteLatexPillarEscapeStep", 0.12D, 0.04D, 0.35D);
+            whiteLatexPillarRegrabImmunitySeconds = builder
+                    .comment("Seconds of White Latex Pillar re-grab immunity granted after breaking free or being rescued.")
+                    .defineInRange("WhiteLatexPillarRegrabImmunitySeconds", 4.0D, 1.0D, 15.0D);
+            whiteLatexPillarAlertRadius = builder
+                    .comment("Radius in blocks alerted when a White Latex Pillar pins a human player. Set to 0 to disable pillar alerts.")
+                    .defineInRange("WhiteLatexPillarAlertRadius", 24.0D, 0.0D, 48.0D);
+            whiteLatexPillarNeutralContagion = builder
+                    .comment("Allow a White Latex Pillar capture (and hostile witnesses seeing a trapped player) to temporarily suspend polite neutrality on nearby unacquainted latexes.",
+                            "Bonded companions, trusted friends, recognized+ reputation, organic species, and pacified creatures are never turned hostile.")
+                    .define("WhiteLatexPillarNeutralContagion", true);
+            whiteLatexPillarPursuerPickoff = builder
+                    .comment("Allow pursuing hostile grabbers to pull a pinned player off a White Latex Pillar into a native arm-grab even without Changed Addon.")
+                    .define("WhiteLatexPillarPursuerPickoff", true);
+            whiteLatexPillarTransfurPerSecond = builder
+                    .comment("Optional slow transfur progress added per second while pinned by a White Latex Pillar. Default 0.0 keeps the pillar pure restraint.")
+                    .defineInRange("WhiteLatexPillarTransfurPerSecond", 0.0D, 0.0D, 4.0D);
             peacefulVillageRelations = builder
                     .comment("Keep Changed creatures, including transformed players, peaceful with villagers, wandering traders and village protectors.",
                             "Player aggression and genuine village reputation penalties still allow retaliation.",
@@ -549,7 +561,7 @@ public final class ChangedSynergyConfig {
                             "Organic assimilation relies on physical grabs, so its default is higher.")
                     .defineInRange("OrganicHostileGrabAttemptChance", 0.85, 0.0, 1.0);
             allowMindlessMobTransfur = builder
-                    .comment("Allow mindless mobs such as zombies and skeletons to be fully transfurred.",
+                    .comment("Allow NPC latex creatures to fully transfur mindless mobs such as zombies and skeletons. Player attacks are unaffected.",
                             "Disabled by default: they are absorbed instead to avoid creating extra persistent entities.",
                             "Dedicated conversion forms supplied by supported addons are preserved.")
                     .define("AllowMindlessMobTransfur", false);
@@ -576,9 +588,6 @@ public final class ChangedSynergyConfig {
                             "TAKEOVER uses absorption and the usual faction-standing outcomes; other takeover settings still apply.",
                             "Organic, protected, fusion, and single-method encounters keep their native behavior.")
                     .defineEnum("CreatureTransfurMethod", CreatureTransfurMethod.NATIVE);
-            behaviourConfigRevision = builder
-                    .comment("Internal migration marker for perception and alert defaults.")
-                    .defineInRange("BehaviourConfigRevision", 0, 0, 1);
             builder.pop();
 
             builder.comment("Performance scheduling and diagnostics. Server authoritative.",

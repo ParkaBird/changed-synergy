@@ -1,0 +1,1345 @@
+{
+  "template": "area_zero",
+  "species": "changed:custom_latex",
+  "trait": "PLAYFUL",
+  "chief": false,
+  "shared_progress": false,
+  "dialogue": true,
+  "background_color": "#465562",
+  "foreground_color": "#FFCF80",
+  "nodes": {
+    "root": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.root.spoken_10_0",
+              "emotion": "excited",
+              "effect": "bounce",
+              "pause": 90,
+              "intensity": 0.88
+            },
+            {
+              "text": "npc.changed_synergy.area_zero_x112.root.spoken_10_1",
+              "emotion": "calm",
+              "effect": "none",
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.area_zero_x112.root.spoken_10_2",
+              "emotion": "happy",
+              "effect": "wave",
+              "pause": 170
+            }
+          ],
+          "condition": "human"
+        },
+        {
+          "channel": "mental",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.root.host_10_0",
+              "emotion": "excited",
+              "effect": "pulse",
+              "pause": 50
+            }
+          ],
+          "condition": "human"
+        },
+        {
+          "channel": "spoken",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.root.spoken_19_0",
+              "emotion": "excited",
+              "effect": "bounce",
+              "pause": 90,
+              "intensity": 0.88
+            },
+            {
+              "text": "npc.changed_synergy.area_zero_x112.root.spoken_19_1",
+              "emotion": "calm",
+              "effect": "none",
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.area_zero_x112.root.spoken_19_2",
+              "emotion": "happy",
+              "effect": "wave",
+              "pause": 170
+            }
+          ],
+          "condition": "transformed"
+        },
+        {
+          "channel": "mental",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.root.host_19_0",
+              "emotion": "calm",
+              "effect": "none",
+              "pause": 160
+            }
+          ],
+          "condition": "transformed"
+        },
+        {
+          "channel": "mental",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.root.wolf_19_1",
+              "emotion": "happy",
+              "effect": "bounce",
+              "pause": 50,
+              "intensity": 0.88
+            }
+          ],
+          "condition": "transformed"
+        }
+      ],
+      "choices": [
+        {
+          "id": "who_are_you",
+          "text": "npc.changed_synergy.area_zero_x112.choice.who_are_you",
+          "next": "who_are_you"
+        },
+        {
+          "id": "food_vents",
+          "text": "npc.changed_synergy.area_zero_x112.choice.food_vents",
+          "next": "food_vents"
+        },
+        {
+          "id": "ruined_facility",
+          "text": "npc.changed_synergy.area_zero_x112.choice.ruined_facility",
+          "next": "ruined_facility"
+        },
+        {
+          "id": "custom_latex",
+          "text": "npc.changed_synergy.area_zero_x112.choice.custom_latex",
+          "next": "custom_latex",
+          "condition": "clue:az_x112_disc"
+        },
+        {
+          "id": "borrow_shape",
+          "text": "npc.changed_synergy.area_zero_x112.choice.borrow_shape",
+          "next": "borrow_shape",
+          "condition": "x112_can_borrow"
+        },
+        {
+          "id": "try_body",
+          "text": "npc.changed_synergy.area_zero_x112.choice.try_body",
+          "next": "try_body",
+          "condition": "x112_can_share"
+        },
+        {
+          "id": "hear_voice",
+          "text": "npc.changed_synergy.area_zero_x112.choice.hear_voice",
+          "next": "hear_voice",
+          "condition": "understands"
+        },
+        {
+          "id": "clue_mike",
+          "text": "npc.changed_synergy.area_zero_x112.choice.clue_mike",
+          "next": "clue_mike",
+          "condition": "clue:az_mike_log"
+        },
+        {
+          "id": "clue_gas",
+          "text": "npc.changed_synergy.area_zero_x112.choice.clue_gas",
+          "next": "clue_gas",
+          "condition": "clue:az_gas_warning"
+        },
+        {
+          "id": "clue_mask",
+          "text": "npc.changed_synergy.area_zero_x112.choice.clue_mask",
+          "next": "clue_mask",
+          "condition": "clue:az_mask_note"
+        },
+        {
+          "id": "goodbye",
+          "text": "npc.changed_synergy.area_zero_x112.choice.goodbye",
+          "next": "goodbye"
+        }
+      ]
+    },
+    "return": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.return.spoken_41_0",
+              "emotion": "happy",
+              "effect": "bounce",
+              "pause": 90,
+              "intensity": 0.88
+            },
+            {
+              "text": "npc.changed_synergy.area_zero_x112.return.spoken_41_1",
+              "emotion": "calm",
+              "effect": "none",
+              "pause": 170
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.return.host_41_0",
+              "emotion": "sad",
+              "effect": "droop",
+              "pause": 160
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.return.wolf_41_1",
+              "emotion": "curious",
+              "effect": "wave",
+              "pause": 50
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "who_are_you",
+          "text": "npc.changed_synergy.area_zero_x112.choice.who_are_you",
+          "next": "who_are_you"
+        },
+        {
+          "id": "food_vents",
+          "text": "npc.changed_synergy.area_zero_x112.choice.food_vents",
+          "next": "food_vents"
+        },
+        {
+          "id": "ruined_facility",
+          "text": "npc.changed_synergy.area_zero_x112.choice.ruined_facility",
+          "next": "ruined_facility"
+        },
+        {
+          "id": "custom_latex",
+          "text": "npc.changed_synergy.area_zero_x112.choice.custom_latex",
+          "next": "custom_latex",
+          "condition": "clue:az_x112_disc"
+        },
+        {
+          "id": "borrow_shape",
+          "text": "npc.changed_synergy.area_zero_x112.choice.borrow_shape",
+          "next": "borrow_shape",
+          "condition": "x112_can_borrow"
+        },
+        {
+          "id": "reverse_shape",
+          "text": "npc.changed_synergy.area_zero_x112.choice.reverse_shape",
+          "next": "reverse_shape",
+          "condition": "x112_can_reverse"
+        },
+        {
+          "id": "try_body",
+          "text": "npc.changed_synergy.area_zero_x112.choice.try_body",
+          "next": "try_body",
+          "condition": "x112_can_share"
+        },
+        {
+          "id": "hear_voice",
+          "text": "npc.changed_synergy.area_zero_x112.choice.hear_voice",
+          "next": "hear_voice",
+          "condition": "understands"
+        },
+        {
+          "id": "clue_mike",
+          "text": "npc.changed_synergy.area_zero_x112.choice.clue_mike",
+          "next": "clue_mike",
+          "condition": "clue:az_mike_log"
+        },
+        {
+          "id": "clue_gas",
+          "text": "npc.changed_synergy.area_zero_x112.choice.clue_gas",
+          "next": "clue_gas",
+          "condition": "clue:az_gas_warning"
+        },
+        {
+          "id": "clue_mask",
+          "text": "npc.changed_synergy.area_zero_x112.choice.clue_mask",
+          "next": "clue_mask",
+          "condition": "clue:az_mask_note"
+        },
+        {
+          "id": "goodbye",
+          "text": "npc.changed_synergy.area_zero_x112.choice.goodbye",
+          "next": "goodbye"
+        }
+      ]
+    },
+    "who_are_you": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.who_are_you.spoken_53_0",
+              "emotion": "curious",
+              "effect": "wave",
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.area_zero_x112.who_are_you.spoken_53_1",
+              "emotion": "neutral",
+              "effect": "none",
+              "pause": 170
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.who_are_you.host_53_0",
+              "emotion": "determined",
+              "effect": "emphasis",
+              "pause": 160
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.who_are_you.wolf_53_1",
+              "emotion": "curious",
+              "effect": "wobble",
+              "pause": 50
+            }
+          ]
+        },
+        {
+          "channel": "spoken",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.who_are_you.spoken_62_0",
+              "emotion": "curious",
+              "effect": "none",
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.area_zero_x112.who_are_you.spoken_62_1",
+              "emotion": "calm",
+              "effect": "none",
+              "pause": 170
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.who_are_you.host_62_0",
+              "emotion": "angry",
+              "effect": "pulse",
+              "pause": 160
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.who_are_you.wolf_62_1",
+              "emotion": "angry",
+              "effect": "shout",
+              "pause": 50,
+              "intensity": 0.88
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "return",
+          "text": "npc.changed_synergy.area_zero_x112.choice.return",
+          "next": "return"
+        },
+        {
+          "id": "goodbye",
+          "text": "npc.changed_synergy.area_zero_x112.choice.goodbye",
+          "next": "goodbye"
+        }
+      ]
+    },
+    "food_vents": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.food_vents.spoken_75_0",
+              "emotion": "surprised",
+              "effect": "impact",
+              "pause": 90,
+              "intensity": 0.88
+            },
+            {
+              "text": "npc.changed_synergy.area_zero_x112.food_vents.spoken_75_1",
+              "emotion": "neutral",
+              "effect": "none",
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.area_zero_x112.food_vents.spoken_75_2",
+              "emotion": "curious",
+              "effect": "wave",
+              "pause": 90,
+              "beat": true
+            },
+            {
+              "text": "npc.changed_synergy.area_zero_x112.food_vents.spoken_75_3",
+              "emotion": "neutral",
+              "effect": "none",
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.area_zero_x112.food_vents.spoken_75_4",
+              "emotion": "happy",
+              "effect": "none",
+              "pause": 170,
+              "beat": true
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.food_vents.host_75_0",
+              "emotion": "sad",
+              "effect": "droop",
+              "pause": 160
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.food_vents.wolf_75_1",
+              "emotion": "calm",
+              "effect": "whisper",
+              "pause": 50
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "return",
+          "text": "npc.changed_synergy.area_zero_x112.choice.return",
+          "next": "return"
+        },
+        {
+          "id": "goodbye",
+          "text": "npc.changed_synergy.area_zero_x112.choice.goodbye",
+          "next": "goodbye"
+        }
+      ]
+    },
+    "ruined_facility": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.ruined_facility.spoken_88_0",
+              "emotion": "calm",
+              "effect": "none",
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.area_zero_x112.ruined_facility.spoken_88_1",
+              "emotion": "fearful",
+              "effect": "none",
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.area_zero_x112.ruined_facility.spoken_88_2",
+              "emotion": "neutral",
+              "effect": "none",
+              "pause": 90,
+              "beat": true
+            },
+            {
+              "text": "npc.changed_synergy.area_zero_x112.ruined_facility.spoken_88_3",
+              "emotion": "angry",
+              "effect": "impact",
+              "pause": 90,
+              "beat": true,
+              "intensity": 0.88
+            },
+            {
+              "text": "npc.changed_synergy.area_zero_x112.ruined_facility.spoken_88_4",
+              "emotion": "sad",
+              "effect": "none",
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.area_zero_x112.ruined_facility.spoken_88_5",
+              "emotion": "calm",
+              "effect": "none",
+              "pause": 170,
+              "beat": true
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.ruined_facility.host_88_0",
+              "emotion": "angry",
+              "effect": "shake",
+              "pause": 160,
+              "intensity": 0.88
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.ruined_facility.wolf_88_1",
+              "emotion": "happy",
+              "effect": "wobble",
+              "pause": 160
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.ruined_facility.host_88_2",
+              "emotion": "sad",
+              "effect": "droop",
+              "pause": 50
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "return",
+          "text": "npc.changed_synergy.area_zero_x112.choice.return",
+          "next": "return"
+        },
+        {
+          "id": "goodbye",
+          "text": "npc.changed_synergy.area_zero_x112.choice.goodbye",
+          "next": "goodbye"
+        }
+      ]
+    },
+    "custom_latex": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.custom_latex.spoken_101_0",
+              "emotion": "curious",
+              "effect": "wobble",
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.area_zero_x112.custom_latex.spoken_101_1",
+              "emotion": "neutral",
+              "effect": "none",
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.area_zero_x112.custom_latex.spoken_101_2",
+              "emotion": "happy",
+              "effect": "wave",
+              "pause": 170
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.custom_latex.host_101_0",
+              "emotion": "curious",
+              "effect": "none",
+              "pause": 160
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.custom_latex.wolf_101_1",
+              "emotion": "angry",
+              "effect": "shake",
+              "pause": 50,
+              "intensity": 0.88
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "custom_latex_details",
+          "text": "npc.changed_synergy.area_zero_x112.choice.custom_latex_details",
+          "next": "custom_latex_details"
+        },
+        {
+          "id": "return",
+          "text": "npc.changed_synergy.area_zero_x112.choice.return",
+          "next": "return"
+        },
+        {
+          "id": "goodbye",
+          "text": "npc.changed_synergy.area_zero_x112.choice.goodbye",
+          "next": "goodbye"
+        }
+      ]
+    },
+    "custom_latex_details": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.custom_latex_details.spoken_115_0",
+              "emotion": "happy",
+              "effect": "none",
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.area_zero_x112.custom_latex_details.spoken_115_1",
+              "emotion": "calm",
+              "effect": "none",
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.area_zero_x112.custom_latex_details.spoken_115_2",
+              "emotion": "curious",
+              "effect": "wave",
+              "pause": 170
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.custom_latex_details.host_115_0",
+              "emotion": "calm",
+              "effect": "none",
+              "pause": 160
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.custom_latex_details.wolf_115_1",
+              "emotion": "sad",
+              "effect": "wobble",
+              "pause": 50
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "borrow_shape",
+          "text": "npc.changed_synergy.area_zero_x112.choice.borrow_shape",
+          "next": "borrow_shape",
+          "condition": "x112_can_borrow"
+        },
+        {
+          "id": "return",
+          "text": "npc.changed_synergy.area_zero_x112.choice.return",
+          "next": "return"
+        },
+        {
+          "id": "goodbye",
+          "text": "npc.changed_synergy.area_zero_x112.choice.goodbye",
+          "next": "goodbye"
+        }
+      ]
+    },
+    "borrow_shape": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.borrow_shape.spoken_129_0",
+              "emotion": "happy",
+              "effect": "bounce",
+              "pause": 90,
+              "intensity": 0.88
+            },
+            {
+              "text": "npc.changed_synergy.area_zero_x112.borrow_shape.spoken_129_1",
+              "emotion": "determined",
+              "effect": "none",
+              "pause": 170
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.borrow_shape.host_129_0",
+              "emotion": "sad",
+              "effect": "droop",
+              "pause": 160
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.borrow_shape.wolf_129_1",
+              "emotion": "happy",
+              "effect": "wave",
+              "pause": 160
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.borrow_shape.host_129_2",
+              "emotion": "calm",
+              "effect": "whisper",
+              "pause": 50
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "borrow_shape_confirm",
+          "text": "npc.changed_synergy.area_zero_x112.choice.borrow_shape_confirm",
+          "next": "borrow_shape_confirm",
+          "condition": "x112_can_borrow"
+        },
+        {
+          "id": "later",
+          "text": "npc.changed_synergy.area_zero_x112.choice.later",
+          "next": "return"
+        }
+      ]
+    },
+    "borrow_shape_confirm": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.borrow_shape_confirm.spoken_141_0",
+              "emotion": "happy",
+              "effect": "none",
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.area_zero_x112.borrow_shape_confirm.spoken_141_1",
+              "emotion": "excited",
+              "effect": "bounce",
+              "pause": 170,
+              "intensity": 0.88
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.borrow_shape_confirm.host_141_0",
+              "emotion": "sad",
+              "effect": "droop",
+              "pause": 160
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.borrow_shape_confirm.wolf_141_1",
+              "emotion": "curious",
+              "effect": "wobble",
+              "pause": 50
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "continue",
+          "text": "npc.changed_synergy.area_zero_x112.choice.continue",
+          "effect": "x112_borrow"
+        }
+      ]
+    },
+    "reverse_shape": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.reverse_shape.spoken_153_0",
+              "emotion": "curious",
+              "effect": "wave",
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.area_zero_x112.reverse_shape.spoken_153_1",
+              "emotion": "calm",
+              "effect": "none",
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.area_zero_x112.reverse_shape.spoken_153_2",
+              "emotion": "happy",
+              "effect": "none",
+              "pause": 170
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.reverse_shape.host_153_0",
+              "emotion": "sad",
+              "effect": "whisper",
+              "pause": 160
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.reverse_shape.wolf_153_1",
+              "emotion": "determined",
+              "effect": "pulse",
+              "pause": 50
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "continue",
+          "text": "npc.changed_synergy.area_zero_x112.choice.continue",
+          "effect": "x112_reverse"
+        }
+      ]
+    },
+    "try_body": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.try_body.spoken_163_0",
+              "emotion": "calm",
+              "effect": "none",
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.area_zero_x112.try_body.spoken_163_1",
+              "emotion": "determined",
+              "effect": "none",
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.area_zero_x112.try_body.spoken_163_2",
+              "emotion": "curious",
+              "effect": "wave",
+              "pause": 170
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.try_body.host_163_0",
+              "emotion": "fearful",
+              "effect": "tremble",
+              "pause": 160
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.try_body.wolf_163_1",
+              "emotion": "calm",
+              "effect": "none",
+              "pause": 50
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "suit_confirm",
+          "text": "npc.changed_synergy.area_zero_x112.choice.suit_confirm",
+          "next": "suit_confirm",
+          "condition": "x112_can_share"
+        },
+        {
+          "id": "another_time",
+          "text": "npc.changed_synergy.area_zero_x112.choice.another_time",
+          "next": "return"
+        }
+      ]
+    },
+    "suit_confirm": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.suit_confirm.spoken_175_0",
+              "emotion": "excited",
+              "effect": "bounce",
+              "pause": 90,
+              "intensity": 0.88
+            },
+            {
+              "text": "npc.changed_synergy.area_zero_x112.suit_confirm.spoken_175_1",
+              "emotion": "happy",
+              "effect": "wave",
+              "pause": 170
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.suit_confirm.host_175_0",
+              "emotion": "sad",
+              "effect": "droop",
+              "pause": 50
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "continue",
+          "text": "npc.changed_synergy.area_zero_x112.choice.continue",
+          "effect": "x112_share"
+        }
+      ]
+    },
+    "hear_voice": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.hear_voice.spoken_186_0",
+              "emotion": "surprised",
+              "effect": "impact",
+              "pause": 170,
+              "intensity": 0.88
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.hear_voice.host_186_0",
+              "emotion": "surprised",
+              "effect": "impact",
+              "pause": 50,
+              "intensity": 0.88
+            }
+          ]
+        },
+        {
+          "channel": "spoken",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.hear_voice.spoken_195_0",
+              "emotion": "happy",
+              "effect": "wave",
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.area_zero_x112.hear_voice.spoken_195_1",
+              "emotion": "neutral",
+              "effect": "none",
+              "pause": 170
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.hear_voice.host_195_0",
+              "emotion": "calm",
+              "effect": "none",
+              "pause": 160
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.hear_voice.wolf_195_1",
+              "emotion": "excited",
+              "effect": "bounce",
+              "pause": 160,
+              "intensity": 0.88
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.hear_voice.host_195_2",
+              "emotion": "sad",
+              "effect": "droop",
+              "pause": 160
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.hear_voice.wolf_195_3",
+              "emotion": "happy",
+              "effect": "wave",
+              "pause": 160
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.hear_voice.host_195_4",
+              "emotion": "curious",
+              "effect": "wobble",
+              "pause": 160
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.hear_voice.wolf_195_5",
+              "emotion": "happy",
+              "effect": "impact",
+              "pause": 50,
+              "intensity": 0.88
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "return",
+          "text": "npc.changed_synergy.area_zero_x112.choice.return",
+          "next": "return"
+        },
+        {
+          "id": "goodbye",
+          "text": "npc.changed_synergy.area_zero_x112.choice.goodbye",
+          "next": "goodbye"
+        }
+      ]
+    },
+    "clue_mike": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.clue_mike.spoken_208_0",
+              "emotion": "curious",
+              "effect": "none",
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.area_zero_x112.clue_mike.spoken_208_1",
+              "emotion": "neutral",
+              "effect": "none",
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.area_zero_x112.clue_mike.spoken_208_2",
+              "emotion": "dreamy",
+              "effect": "float",
+              "pause": 170
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.clue_mike.host_208_0",
+              "emotion": "calm",
+              "effect": "none",
+              "pause": 160
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.clue_mike.wolf_208_1",
+              "emotion": "happy",
+              "effect": "bounce",
+              "pause": 160,
+              "intensity": 0.88
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.clue_mike.host_208_2",
+              "emotion": "sad",
+              "effect": "whisper",
+              "pause": 50
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "return",
+          "text": "npc.changed_synergy.area_zero_x112.choice.return",
+          "next": "return"
+        },
+        {
+          "id": "goodbye",
+          "text": "npc.changed_synergy.area_zero_x112.choice.goodbye",
+          "next": "goodbye"
+        }
+      ]
+    },
+    "clue_gas": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.clue_gas.spoken_218_0",
+              "emotion": "happy",
+              "effect": "wave",
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.area_zero_x112.clue_gas.spoken_218_1",
+              "emotion": "neutral",
+              "effect": "none",
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.area_zero_x112.clue_gas.spoken_218_2",
+              "emotion": "determined",
+              "effect": "emphasis",
+              "pause": 90,
+              "beat": true
+            },
+            {
+              "text": "npc.changed_synergy.area_zero_x112.clue_gas.spoken_218_3",
+              "emotion": "calm",
+              "effect": "none",
+              "pause": 170
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.clue_gas.host_218_0",
+              "emotion": "sad",
+              "effect": "wobble",
+              "pause": 160
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.clue_gas.wolf_218_1",
+              "emotion": "happy",
+              "effect": "bounce",
+              "pause": 50,
+              "intensity": 0.88
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "return",
+          "text": "npc.changed_synergy.area_zero_x112.choice.return",
+          "next": "return"
+        },
+        {
+          "id": "goodbye",
+          "text": "npc.changed_synergy.area_zero_x112.choice.goodbye",
+          "next": "goodbye"
+        }
+      ]
+    },
+    "clue_mask": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.clue_mask.spoken_228_0",
+              "emotion": "surprised",
+              "effect": "impact",
+              "pause": 90,
+              "intensity": 0.88
+            },
+            {
+              "text": "npc.changed_synergy.area_zero_x112.clue_mask.spoken_228_1",
+              "emotion": "neutral",
+              "effect": "none",
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.area_zero_x112.clue_mask.spoken_228_2",
+              "emotion": "calm",
+              "effect": "none",
+              "pause": 170
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.clue_mask.host_228_0",
+              "emotion": "sad",
+              "effect": "droop",
+              "pause": 160
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.clue_mask.wolf_228_1",
+              "emotion": "determined",
+              "effect": "pulse",
+              "pause": 50
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "return",
+          "text": "npc.changed_synergy.area_zero_x112.choice.return",
+          "next": "return"
+        },
+        {
+          "id": "goodbye",
+          "text": "npc.changed_synergy.area_zero_x112.choice.goodbye",
+          "next": "goodbye"
+        }
+      ]
+    },
+    "goodbye": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.goodbye.spoken_239_0",
+              "emotion": "happy",
+              "effect": "wave",
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.area_zero_x112.goodbye.spoken_239_1",
+              "emotion": "calm",
+              "effect": "none",
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.area_zero_x112.goodbye.spoken_239_2",
+              "emotion": "excited",
+              "effect": "bounce",
+              "pause": 170,
+              "intensity": 0.88
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.goodbye.host_239_0",
+              "emotion": "calm",
+              "effect": "whisper",
+              "pause": 160
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.area_zero_x112.goodbye.wolf_239_1",
+              "emotion": "excited",
+              "effect": "bounce",
+              "pause": 50,
+              "intensity": 0.88
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "close",
+          "text": "npc.changed_synergy.area_zero_x112.choice.close",
+          "effect": "close"
+        }
+      ]
+    }
+  }
+}

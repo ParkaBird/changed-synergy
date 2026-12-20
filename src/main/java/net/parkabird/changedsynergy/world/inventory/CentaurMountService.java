@@ -53,6 +53,9 @@ public final class CentaurMountService {
                 || !(entity instanceof LatexTaur<?>)) {
             return false;
         }
+        if (entity instanceof net.ltxprogrammer.changed.entity.beast.CustomLatexEntity custom) {
+            return custom.getLegType() == net.ltxprogrammer.changed.entity.beast.CustomLatexEntity.LegType.CENTAUR;
+        }
         ResourceLocation type = ForgeRegistries.ENTITY_TYPES
                 .getKey(entity.getType());
         // The headless knight happens to share Changed's taur base class, but
@@ -77,6 +80,7 @@ public final class CentaurMountService {
         if (!isCentaur(centaur)
                 || !centaur.isAlive()
                 || centaur.isRemoved()
+                || !net.parkabird.changedsynergy.ai.PlayerControlLocks.canInteract(player)
                 || centaur.level() != player.level()
                 || LatexSocialMemory.isProvoked(centaur, player)
                 || LatexSocialMemory.hasRelationshipBetrayal(centaur, player)) {
@@ -102,6 +106,7 @@ public final class CentaurMountService {
             ServerPlayer player,
             ChangedEntity centaur) {
         return hasAllowedRelationship(centaur, player)
+                && net.ltxprogrammer.changed.data.AccessorySlots.getForEntity(centaur).isPresent()
                 && player.distanceToSqr(centaur) <= 64.0D
                 && (isDefaultState(centaur)
                         || centaur.getFirstPassenger() == player);

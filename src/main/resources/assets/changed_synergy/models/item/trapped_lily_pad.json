@@ -1,0 +1,11 @@
+{
+  "parent": "changed_synergy:block/trapped_lily_pad",
+  "overrides": [
+    {
+      "predicate": {
+        "changed_synergy:pink": 1.0
+      },
+      "model": "changed_synergy:block/trapped_lily_pad_pink"
+    }
+  ]
+}

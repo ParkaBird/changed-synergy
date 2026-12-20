@@ -12,23 +12,39 @@ import net.minecraft.util.Mth;
 /** Small, entity-local ear rebound; the upright bind pose remains on each EarPivot child. */
 public final class MuntjacEarsAnimator<T extends ChangedEntity, M extends AdvancedHumanoidModel<T>>
         extends HumanoidAnimator.Animator<T, M> {
+    public enum Mode {
+        FULL,
+        YAW_ONLY,
+        /** Floppy drooping ears: vertical bounce (zRot) + forward/back sway (xRot), zero left/right yaw. */
+        DROOP_BOUNCE
+    }
+
     private final ModelPart left, right;
-    private final boolean yawOnly;
+    private final Mode mode;
     private final Map<T, TurnResponse> turns = new WeakHashMap<>();
 
     public MuntjacEarsAnimator(ModelPart left, ModelPart right) {
-        this(left, right, false);
+        this(left, right, Mode.FULL);
     }
 
     public MuntjacEarsAnimator(ModelPart left, ModelPart right, boolean yawOnly) {
+        this(left, right, yawOnly ? Mode.YAW_ONLY : Mode.FULL);
+    }
+
+    public MuntjacEarsAnimator(ModelPart left, ModelPart right, Mode mode) {
         this.left = left;
         this.right = right;
-        this.yawOnly = yawOnly;
+        this.mode = mode;
     }
 
     public static <T extends ChangedEntity, M extends AdvancedHumanoidModel<T>> MuntjacEarsAnimator<T, M> yawOnly(
             ModelPart left, ModelPart right) {
-        return new MuntjacEarsAnimator<>(left, right, true);
+        return new MuntjacEarsAnimator<>(left, right, Mode.YAW_ONLY);
+    }
+
+    public static <T extends ChangedEntity, M extends AdvancedHumanoidModel<T>> MuntjacEarsAnimator<T, M> droopBounce(
+            ModelPart left, ModelPart right) {
+        return new MuntjacEarsAnimator<>(left, right, Mode.DROOP_BOUNCE);
     }
 
     @Override public HumanoidAnimator.AnimateStage preferredStage() {
@@ -41,22 +57,38 @@ public final class MuntjacEarsAnimator<T extends ChangedEntity, M extends Advanc
         float vertical = entity.getSimulatedSpring(SpringType.LIGHT_NORMAL, SpringType.Direction.VERTICAL, partial);
         float forwards = entity.getSimulatedSpring(SpringType.LIGHT_NORMAL, SpringType.Direction.FORWARDS, partial);
         // World head yaw also catches a head-only turn while the body stays still.
-        float turn = turns.computeIfAbsent(entity, ignored -> new TurnResponse())
-                .sample(entity.tickCount, entity.yHeadRot, partial);
-        poseEars(left, right, vertical, forwards, turn, yawOnly);
+        float turn = mode == Mode.DROOP_BOUNCE
+                ? 0.0F
+                : turns.computeIfAbsent(entity, ignored -> new TurnResponse())
+                        .sample(entity.tickCount, entity.yHeadRot, partial);
+        poseEars(left, right, vertical, forwards, turn, mode);
     }
 
     static void poseEars(ModelPart left, ModelPart right, float vertical, float forwards, float turn) {
-        poseEars(left, right, vertical, forwards, turn, false);
+        poseEars(left, right, vertical, forwards, turn, Mode.FULL);
     }
 
     static void poseEars(ModelPart left, ModelPart right, float vertical, float forwards, float turn, boolean yawOnly) {
+        poseEars(left, right, vertical, forwards, turn, yawOnly ? Mode.YAW_ONLY : Mode.FULL);
+    }
+
+    static void poseEars(ModelPart left, ModelPart right, float vertical, float forwards, float turn, Mode mode) {
         left.resetPose();
         right.resetPose();
+        if (mode == Mode.DROOP_BOUNCE) {
+            // Vertical up/down flap (symmetric Z roll) + gentle forward/back sway (X pitch), zero left/right yaw.
+            float bounce = Mth.clamp(vertical * 0.22F, -0.17453F, 0.17453F);
+            float pitch = Mth.clamp(-vertical * 0.06F + forwards * 0.10F, -0.10472F, 0.10472F);
+            left.xRot += pitch;
+            right.xRot += pitch;
+            left.zRot += bounce;
+            right.zRot -= bounce;
+            return;
+        }
         float yaw = Mth.clamp(turn * 0.40F, -0.08727F, 0.08727F);
         left.yRot += yaw;
         right.yRot += yaw;
-        if (yawOnly) {
+        if (mode == Mode.YAW_ONLY) {
             return;
         }
         float pitch = Mth.clamp(-vertical * 0.16F + forwards * 0.05F, -0.10472F, 0.10472F);

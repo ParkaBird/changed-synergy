@@ -169,10 +169,28 @@ public final class StoryQuestDefinitions extends SimpleJsonResourceReloadListene
                 repeatable,
                 List.copyOf(requiresFlags),
                 List.copyOf(requiresQuests),
-                List.copyOf(objectives),
+                consumeItems ? combineCosts(objectives) : List.copyOf(objectives),
                 consumeItems,
                 rewards,
                 dialogue);
+    }
+
+    // Readiness and payment must see the same totals, including "apple" and "minecraft:apple".
+    private static List<Objective> combineCosts(List<Objective> objectives) {
+        var slots = new LinkedHashMap<ResourceLocation, Integer>();
+        var combined = new ArrayList<Objective>();
+        for (var objective : objectives) {
+            if (objective.type().equals("collect_item")) {
+                var slot = slots.putIfAbsent(ResourceLocation.parse(objective.target()), combined.size());
+                if (slot != null) {
+                    var old = combined.get(slot);
+                    combined.set(slot, new Objective(old.type(), old.target(), old.node(), old.count() + objective.count()));
+                    continue;
+                }
+            }
+            combined.add(objective);
+        }
+        return List.copyOf(combined);
     }
 
     private static Objective parseObjective(JsonObject obj) {

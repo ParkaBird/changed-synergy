@@ -5,11 +5,12 @@
     "changed_addon:snow_leopard_female_organic"
   ],
   "values": [
-    "changed_synergy:latex_silk_moth",
+    "changed_synergy:latex_silk_moth_male",
+    "changed_synergy:latex_silk_moth_female",
     "changed_synergy:latex_swordfish",
-    "changed_synergy:latex_muntjac",
+    "changed_synergy:latex_muntjac_male",
     "changed_synergy:latex_muntjac_female",
-    "changed_synergy:latex_cervine_fusion_taur",
+    "changed_synergy:latex_cervine_fusion_taur_male",
     "changed_synergy:latex_cervine_fusion_taur_female",
     "changed_synergy:latex_spotted_hyena_male",
     "changed_synergy:latex_spotted_hyena_female",
@@ -18,9 +19,20 @@
     "changed_synergy:latex_spidtaur",
     "changed_synergy:pure_white_latex_wolf_partial",
     "changed_synergy:latex_grizzly",
-    "changed_synergy:latex_manul",
+    "changed_synergy:latex_brown_bear",
+    "changed_synergy:latex_manul_male",
     "changed_synergy:latex_manul_female",
-    "changed_synergy:latex_gray_fox",
-    "changed_synergy:latex_gray_fox_female"
+    "changed_synergy:latex_gray_fox_male",
+    "changed_synergy:latex_gray_fox_female",
+    "changed_synergy:latex_lily_cat_male",
+    "changed_synergy:latex_lily_cat_female",
+    "changed_synergy:latex_cattail_male",
+    "changed_synergy:latex_cattail_female",
+    "changed_synergy:latex_duck_male",
+    "changed_synergy:latex_duck_female",
+    "changed_synergy:latex_dragonfly_male",
+    "changed_synergy:latex_dragonfly_female",
+    "changed_synergy:latex_firefly_male",
+    "changed_synergy:latex_firefly_female"
   ]
 }

@@ -30,7 +30,7 @@ final class WheelIconClientRegression {
                 ChangedTransfurVariants.WHITE_LATEX_WOLF_FEMALE,
                 ChangedTransfurVariants.DARK_LATEX_WOLF_MALE,
                 ChangedTransfurVariants.LATEX_HUMAN,
-                net.parkabird.changedsynergy.init.ChangedSynergyTransfurVariants.LATEX_SILK_MOTH);
+                net.parkabird.changedsynergy.init.ChangedSynergyTransfurVariants.LATEX_SILK_MOTH_MALE);
         for(int scale:new int[]{2,3}) {
             mc.options.guiScale().set(scale);mc.resizeDisplay();
             RenderSystem.setProjectionMatrix(new org.joml.Matrix4f().setOrtho(0,mc.getWindow().getGuiScaledWidth(),

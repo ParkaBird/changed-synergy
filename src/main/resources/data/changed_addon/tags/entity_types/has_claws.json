@@ -1,9 +1,13 @@
 {
   "replace": false,
   "values": [
-    "changed_synergy:latex_gray_fox",
+    "changed_synergy:latex_gray_fox_male",
     "changed_synergy:latex_gray_fox_female",
-    "changed_synergy:latex_manul",
-    "changed_synergy:latex_manul_female"
+    "changed_synergy:latex_manul_male",
+    "changed_synergy:latex_manul_female",
+    "changed_synergy:latex_lily_cat_male",
+    "changed_synergy:latex_lily_cat_female",
+    "changed_synergy:latex_cattail_male",
+    "changed_synergy:latex_cattail_female"
   ]
 }

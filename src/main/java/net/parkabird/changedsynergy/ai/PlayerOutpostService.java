@@ -21,6 +21,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.living.LivingDropsEvent;
 import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
@@ -243,10 +244,9 @@ public final class PlayerOutpostService {
                 mob.goalSelector.removeGoal(wrapped.getGoal());
             }
         }
-        if (mob.goalSelector.getAvailableGoals().stream()
-                .noneMatch(wrapped -> wrapped.getGoal() instanceof PlayerOutpostGoal.FireEscape)) {
-            mob.goalSelector.addGoal(0, new PlayerOutpostGoal.FireEscape(mob));
-        }
+        CreatureNavigationSafety.applySafetyMaluses(mob);
+        NaturalCampService.ensureDoorNavigation(mob);
+        NaturalCampService.ensureFireEscape(mob);
         if (mob.goalSelector.getAvailableGoals().stream()
                 .noneMatch(wrapped -> wrapped.getGoal() instanceof PlayerOutpostMealGoal)) {
             mob.goalSelector.addGoal(0, new PlayerOutpostMealGoal(mob));
@@ -450,14 +450,33 @@ public final class PlayerOutpostService {
     public static void onDeath(LivingDeathEvent event) {
         if (event.isCanceled() || !(event.getEntity() instanceof ChangedEntity mob)
                 || !(mob.level() instanceof ServerLevel level)) return;
+        // Bonded companions revive through BondedRevivalService and transfer their outpost slot on completion.
+        if (!LatexSocialMemory.bondedPlayerUuids(mob).isEmpty()) return;
         PlayerOutpostData data = PlayerOutpostData.get(level.getServer());
         data.byMember(mob.getUUID()).ifPresent(outpost -> scheduleRevival(data, outpost, mob, level));
+    }
+
+    /** Curios and clothing drop during this event. Keep only stacks still worn on the body. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onDrops(LivingDropsEvent event) {
+        if (!(event.getEntity() instanceof ChangedEntity mob)
+                || !(mob.level() instanceof ServerLevel level)) return;
+        PlayerOutpostData data = PlayerOutpostData.get(level.getServer());
+        data.byMember(mob.getUUID()).ifPresent(outpost -> {
+            Member member = outpost.members.get(mob.getUUID());
+            if (member == null || member.revival == null) return;
+            CompoundTag fresh = new CompoundTag();
+            mob.saveWithoutId(fresh);
+            BondedRevivalService.copyWornEquipment(member.revival, fresh);
+            data.setDirty();
+        });
     }
 
     /** Ordinary camp residents return after {@link net.parkabird.changedsynergy.npc.StoryNpcService#CAMP_MEMBER_DELAY}. */
     private static void scheduleRevival(PlayerOutpostData data, Outpost outpost, ChangedEntity mob, ServerLevel level) {
         Member member = outpost.members.get(mob.getUUID());
         if (member == null || member.reviveAt != 0L) return;
+        PlayerOutpostMealGoal.cleanup(mob);
         CompoundTag saved = new CompoundTag();
         mob.saveWithoutId(saved);
         saved.putString("id", BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).toString());
@@ -502,15 +521,12 @@ public final class PlayerOutpostService {
                 net.minecraft.core.registries.Registries.DIMENSION,
                 net.minecraft.resources.ResourceLocation.parse(outpost.dimension));
         ServerLevel level = server.getLevel(dimension);
-        if (level == null || level.getChunkSource().getChunkNow(outpost.marker.getX() >> 4, outpost.marker.getZ() >> 4) == null) return;
+        if (level == null
+                || level.getChunkSource().getChunkNow(outpost.marker.getX() >> 4, outpost.marker.getZ() >> 4) == null
+                || !level.areEntitiesLoaded(new net.minecraft.world.level.ChunkPos(outpost.marker).toLong())) return;
         CompoundTag tag = member.revival.copy();
-        for (String field : java.util.List.of("UUID", "Passengers", "Leash", "Brain", "ActiveEffects",
-                "SleepingX", "SleepingY", "SleepingZ", "Health", "Fire", "FallDistance", "Air", "Motion",
-                "PortalCooldown", "HurtByTimestamp", "TicksFrozen", "HandItems", "ArmorItems")) tag.remove(field);
         java.util.UUID id = java.util.UUID.randomUUID();
-        tag.putUUID("UUID", id);
-        tag.putShort("DeathTime", (short)0);
-        tag.putShort("HurtTime", (short)0);
+        sanitizeRevivalTag(tag, id);
         var entity = EntityType.loadEntityRecursive(tag, level, loaded -> loaded);
         if (!(entity instanceof ChangedEntity mob)) return;
         mob.setHealth(mob.getMaxHealth());
@@ -534,6 +550,18 @@ public final class PlayerOutpostService {
         if (owner != null) applyRole(mob, owner, member.role, false);
     }
 
+    static void sanitizeRevivalTag(CompoundTag tag, java.util.UUID newId) {
+        BondedRevivalService.sanitizeSnapshot(tag);
+        for (String field : java.util.List.of("SleepingX", "SleepingY", "SleepingZ", "TicksFrozen")) {
+            tag.remove(field);
+        }
+        tag.putUUID("UUID", newId);
+        tag.putShort("DeathTime", (short)0);
+        tag.putShort("HurtTime", (short)0);
+        tag.putBoolean("NoAI", false);
+        tag.putBoolean("NoGravity", false);
+    }
+
     private static net.minecraft.world.phys.Vec3 reviveSpot(ServerLevel level, net.minecraft.core.BlockPos marker) {
         for (int radius = 0; radius <= 2; radius++) {
             for (int dx = -radius; dx <= radius; dx++) {
@@ -541,8 +569,10 @@ public final class PlayerOutpostService {
                     if (Math.max(Math.abs(dx), Math.abs(dz)) != radius) continue;
                     var floor = marker.offset(dx, 0, dz);
                     var above = floor.above();
-                    if (!level.getFluidState(above).isEmpty()) continue;
+                    var head = above.above();
+                    if (!level.getFluidState(above).isEmpty() || !level.getFluidState(head).isEmpty()) continue;
                     if (!level.getBlockState(above).getCollisionShape(level, above).isEmpty()) continue;
+                    if (!level.getBlockState(head).getCollisionShape(level, head).isEmpty()) continue;
                     if (level.getBlockState(floor).getCollisionShape(level, floor).isEmpty()) continue;
                     return new net.minecraft.world.phys.Vec3(floor.getX() + 0.5D, above.getY(), floor.getZ() + 0.5D);
                 }

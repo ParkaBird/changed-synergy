@@ -10,7 +10,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 
 /** Mountain bird; inherits Crow locomotion, replication and powder-snow handling. */
-public final class LatexEagleOwl extends LatexCrow {
+public final class LatexEagleOwl extends LatexCrow implements WingFlapper {
     public LatexEagleOwl(EntityType<? extends ChangedEntity> type, Level level) {super(type,level);}
     @Override protected void registerGoals(){super.registerGoals();goalSelector.addGoal(0,new net.parkabird.changedsynergy.ai.EagleOwlAirGrabGoal(this));}
     @Override protected void setAttributes(AttributeMap attributes) {

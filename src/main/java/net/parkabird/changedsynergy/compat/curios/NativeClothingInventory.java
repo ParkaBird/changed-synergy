@@ -39,7 +39,8 @@ public final class NativeClothingInventory extends AbstractMap<AccessorySlotType
     }
     public static AccessorySlotType type(String identifier) {
         if(!identifier.startsWith("changed_clothing_"))return null;
-        return ChangedRegistry.ACCESSORY_SLOTS.get().getValue(ResourceLocation.fromNamespaceAndPath("changed",identifier.substring(17)));
+        var id=ResourceLocation.tryBuild("changed",identifier.substring(17));
+        return id==null?null:ChangedRegistry.ACCESSORY_SLOTS.get().getValue(id);
     }
     private ICuriosItemHandler inventory() {return CuriosApi.getCuriosInventory(owner).orElse(null);}
     private ICurioStacksHandler handler(AccessorySlotType type) {
@@ -49,7 +50,7 @@ public final class NativeClothingInventory extends AbstractMap<AccessorySlotType
     public void reconcile() {
         if(reconciling)return;
         var inventory=inventory();if(inventory==null)return;
-        if(!dirty&&pending.isEmpty()&&reconciledInventory==inventory)return;
+        if(!dirty&&reconciledInventory==inventory&&(pending.isEmpty()||pending.keySet().stream().noneMatch(keys::contains)))return;
         reconciling=true;
         try {
             var curios=inventory.getCurios();
@@ -73,8 +74,14 @@ public final class NativeClothingInventory extends AbstractMap<AccessorySlotType
                 int desired=keys.contains(type)?1:0;
                 if(handler.getSlots()<desired)handler.grow(desired-handler.getSlots());
                 if(handler.getSlots()>desired) {
-                    var item=handler.getStacks().getStackInSlot(0);
-                    if(!item.isEmpty()) {pending.put(type,item.copy());handler.getStacks().setStackInSlot(0,ItemStack.EMPTY);}
+                    var stacks=handler.getStacks();
+                    for(int slot=desired;slot<handler.getSlots();slot++) {
+                        var item=stacks.getStackInSlot(slot);
+                        if(item.isEmpty())continue;
+                        stacks.setStackInSlot(slot,ItemStack.EMPTY);
+                        if(desired==0&&!pending.containsKey(type))pending.put(type,item.copy());
+                        else if(!owner.level().isClientSide)AccessorySlots.defaultInvalidHandler(owner).accept(item.copy());
+                    }
                     handler.shrink(handler.getSlots()-desired);
                 }
                 if(desired==0)continue;

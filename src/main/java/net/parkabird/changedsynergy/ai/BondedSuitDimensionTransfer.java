@@ -18,6 +18,7 @@ import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.parkabird.changedsynergy.ChangedSynergyMod;
+import net.parkabird.changedsynergy.compat.TrueTransfurCompat;
 
 /** Carries a bonded suit through the player's dimension change. */
 @Mod.EventBusSubscriber(modid = ChangedSynergyMod.MOD_ID)
@@ -30,6 +31,10 @@ public final class BondedSuitDimensionTransfer {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void beforeTravel(EntityTravelToDimensionEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (TrueTransfurCompat.isVoidDimension(event.getDimension())) {
+            PENDING.remove(player.getUUID());
+            return;
+        }
         ChangedEntity pet = BondedSuitService.getFriendlySuitPet(player);
         if (pet != null && LatexSocialMemory.isPetOwner(pet, player)) {
             PENDING.put(player.getUUID(), new PendingSuit(pet.getUUID(),
@@ -70,17 +75,18 @@ public final class BondedSuitDimensionTransfer {
         PENDING.clear();
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player
-                && PENDING.remove(player.getUUID()) != null
-                && BondedSuitService.getFriendlySuitPet(player) == null) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        boolean transferring = PENDING.remove(player.getUUID()) != null;
+        if (TakeoverService.active(player)) return;
+        if (!BondedSuitService.detachOnLogout(player) && transferring) {
             BondedSuitService.clearStaleOwnerStateAfterDeath(player);
         }
     }
 
     private static boolean restore(ServerPlayer player, UUID petId) {
-        if (!player.isAlive()) return true;
+        if (!player.isAlive() || TrueTransfurCompat.isInVoid(player)) return true;
         ChangedEntity pet = null;
         for (ServerLevel level : player.server.getAllLevels()) {
             Entity found = level.getEntity(petId);

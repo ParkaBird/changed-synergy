@@ -520,6 +520,11 @@ public final class HuntAIEvents {
     @SubscribeEvent
     public static void onBlockBroken(BlockEvent.BreakEvent event) {
         if (event.getPlayer() instanceof ServerPlayer player) {
+            long now = player.level().getGameTime();
+            if (now - player.getPersistentData().getLong(LAST_NOISE_TICK) < 12L) {
+                return;
+            }
+            player.getPersistentData().putLong(LAST_NOISE_TICK, now);
             alertByNoise(player, Vec3.atCenterOf(event.getPos()), 18.0);
         }
     }
@@ -527,6 +532,11 @@ public final class HuntAIEvents {
     @SubscribeEvent
     public static void onBlockPlaced(BlockEvent.EntityPlaceEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            long now = player.level().getGameTime();
+            if (now - player.getPersistentData().getLong(LAST_NOISE_TICK) < 12L) {
+                return;
+            }
+            player.getPersistentData().putLong(LAST_NOISE_TICK, now);
             alertByNoise(player, Vec3.atCenterOf(event.getPos()), 10.0);
         }
     }

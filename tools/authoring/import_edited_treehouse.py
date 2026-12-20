@@ -40,6 +40,8 @@ def main():
     moths = 0
     for entity in template['entities']:
         tag = entity['nbt']
+        if str(tag['id']) == 'changed_synergy:latex_silk_moth':
+            tag['id'] = nbt.String('changed_synergy:latex_silk_moth_male')
         persistent = tag.get('ForgeData', {})
         flags = deepcopy(persistent.get('SynergyEditorOriginalFlags', {}))
         fixed = bool(persistent.get('ChangedSynergyStructureResident', {}).get('Character'))
@@ -56,7 +58,7 @@ def main():
             if 'LocalVariantInfo' not in source and not fixed:
                 tag.pop('LocalVariantInfo', None)
             if fixed:
-                assert str(tag['id']) == 'changed_synergy:latex_silk_moth'
+                assert str(tag['id']) == 'changed_synergy:latex_silk_moth_male'
                 tag['ForgeData']['ChangedSynergyStructureResident'] = nbt.Compound({'Character':nbt.Byte(1)})
                 info = tag['LocalVariantInfo']
                 info['eyeStyle'] = nbt.Int(2)  # Changed EyeStyle.TALL

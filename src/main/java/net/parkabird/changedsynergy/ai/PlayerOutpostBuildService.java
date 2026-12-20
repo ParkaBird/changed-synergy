@@ -354,9 +354,7 @@ public final class PlayerOutpostBuildService {
                 }
             }
         }
-        if (!player.getInventory().add(stack)) {
-            player.drop(stack, false);
-        }
+        player.getInventory().placeItemBackInInventory(stack);
     }
 
     private static void fail(ServerPlayer player, String key) {

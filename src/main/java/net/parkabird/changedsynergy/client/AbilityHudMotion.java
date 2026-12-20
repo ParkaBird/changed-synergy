@@ -5,7 +5,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
-import net.ltxprogrammer.changed.Changed;
 import net.ltxprogrammer.changed.ability.AbstractAbilityInstance;
 import net.ltxprogrammer.changed.client.gui.AbstractRadialScreen;
 import net.ltxprogrammer.changed.entity.variant.TransfurVariantInstance;
@@ -19,9 +18,18 @@ public final class AbilityHudMotion {
     private static final AbstractAbilityInstance[] HIGHLIGHT_FOR = new AbstractAbilityInstance[2];
     private static final int[] LAST_ACTIVE_HEIGHT = new int[2];
     private static final long[] LAST_DRAWN_AT = new long[2];
-    private static final ResourceLocation BACKGROUND = Changed.modResource("textures/gui/ability_backgrounds.png");
+    private static final ResourceLocation BACKGROUND = ResourceLocation.fromNamespaceAndPath("changed", "textures/gui/ability_backgrounds.png");
     private static Object variant, level;
     private AbilityHudMotion() {}
+    public static void clear() {
+        variant = null;
+        level = null;
+        for (int i = 0; i < HIGHLIGHT_FOR.length; i++) {
+            HIGHLIGHT_FOR[i] = null;
+            LAST_ACTIVE_HEIGHT[i] = 0;
+        }
+    }
+
     public static void beginFrame() {
         var mc = Minecraft.getInstance();
         var current = mc.player == null ? null : ProcessTransfur.getPlayerTransfurVariant(mc.player);

@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
+    "changed_synergy:latex_duck_male",
+    "changed_synergy:latex_duck_female",
     {
       "id": "changedvanilla:latex_chicken",
       "required": false

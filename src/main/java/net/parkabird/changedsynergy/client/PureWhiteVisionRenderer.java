@@ -57,6 +57,11 @@ public final class PureWhiteVisionRenderer {
             closeChain();
             return;
         }
+        if (reloadRequested) {
+            closeChain();
+            reloadRequested = false;
+            loadFailed = false;
+        }
         if (!PureWhiteVisionClientState.active()) {
             historyReady = false;
             return;
@@ -170,6 +175,7 @@ public final class PureWhiteVisionRenderer {
             height = -1;
             return true;
         } catch (IOException | RuntimeException exception) {
+            closeChain();
             loadFailed = true;
             ChangedSynergyMod.LOGGER.error(
                     "Unable to load pure-white consensus vision", exception);

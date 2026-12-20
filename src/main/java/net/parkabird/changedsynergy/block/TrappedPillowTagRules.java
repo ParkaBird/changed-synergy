@@ -18,6 +18,7 @@ public final class TrappedPillowTagRules {
             return "";
         }
         return switch (raw) {
+            case "changed_synergy:form_latex_silk_moth" -> "changed_synergy:form_latex_silk_moth/male";
             case "changed_synergy:form_latex_muntjac" -> "changed_synergy:form_latex_muntjac/male";
             case "changed_synergy:form_latex_muntjac_female" -> "changed_synergy:form_latex_muntjac/female";
             case "changed_synergy:form_white_latex_wolf_partial" ->

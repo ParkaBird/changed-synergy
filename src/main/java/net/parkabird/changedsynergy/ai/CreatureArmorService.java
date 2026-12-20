@@ -266,7 +266,7 @@ public final class CreatureArmorService {
             ItemStack removed = creature.getMainHandItem();
             if (!isMeleeWeapon(removed)) return true;
             creature.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
-            if (!player.getInventory().add(removed)) player.drop(removed, false);
+            player.getInventory().placeItemBackInInventory(removed);
             return true;
         }
         EquipmentSlot slot = weapon
@@ -321,7 +321,7 @@ public final class CreatureArmorService {
         if (hand.isEmpty()) player.setItemInHand(event.getHand(), extracted);
         else if (ItemStack.isSameItemSameTags(hand, extracted)
                 && hand.getCount() < hand.getMaxStackSize()) hand.grow(extracted.getCount());
-        else if (!player.getInventory().add(extracted)) player.drop(extracted, false);
+        else player.getInventory().placeItemBackInInventory(extracted);
     }
 
     private static void tell(ServerPlayer player, boolean weapon, String reason) {

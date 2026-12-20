@@ -68,7 +68,11 @@ public final class HyenaTrailclothItem extends ShirtItem {
     }
 
     public static boolean female(LivingEntity wearer) {
-        return body(wearer) instanceof GenderedEntity gendered && gendered.getGender() == Gender.FEMALE;
+        var body = body(wearer);
+        if (body instanceof net.ltxprogrammer.changed.entity.beast.CustomLatexEntity custom) {
+            return custom.getTorsoType() == net.ltxprogrammer.changed.entity.beast.CustomLatexEntity.TorsoType.FEMALE;
+        }
+        return body instanceof GenderedEntity gendered && gendered.getGender() == Gender.FEMALE;
     }
 
     /** Keep the legacy feminine cut for Changed and addon females. */
@@ -99,7 +103,7 @@ public final class HyenaTrailclothItem extends ShirtItem {
     }
 
     @Override public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> lines, TooltipFlag flags) {
-        super.appendHoverText(stack, level, lines, flags);
         lines.add(Component.translatable("item.changed_synergy.hyena_trailcloth_outfit.desc").withStyle(ChatFormatting.GRAY));
+        super.appendHoverText(stack, level, lines, flags);
     }
 }

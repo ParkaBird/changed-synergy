@@ -145,6 +145,13 @@ public final class StoryClueService {
             BlockEntity be = event.getLevel().getBlockEntity(event.getPos());
             if (be instanceof TextBlockEntity textBe) {
                 inspectText(player, textBe.getText());
+            } else if (be instanceof net.minecraft.world.level.block.entity.SignBlockEntity sign) {
+                var side = sign.getText(sign.isFacingFrontText(player));
+                var lines = new java.util.StringJoiner(" ");
+                for (var message : side.getMessages(player.isTextFilteringEnabled())) {
+                    if (!message.getString().isBlank()) lines.add(message.getString().strip());
+                }
+                inspectText(player, lines.toString());
             } else if (be instanceof LecternBlockEntity lectern && lectern.hasBook()) {
                 scanItem(player, lectern.getBook());
             } else if (be != null && be.getClass().getName().toLowerCase(Locale.ROOT).contains("computer")) {

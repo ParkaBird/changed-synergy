@@ -72,7 +72,8 @@ public abstract class EagleOwlGrabMixin {
     @Inject(method="releaseEntity",at=@At("HEAD"))
     private void changedSynergy$dropFromCurrentPosition(boolean debuffs,CallbackInfo c){
         var grab=(GrabEntityAbilityInstance)(Object)this;var actor=grab.entity.getEntity();
-        changedSynergy$airReleased=grab.grabbedEntity!=null&&!grab.suited&&!grab.grabbedHasControl&&!actor.onGround()&&!actor.isInWaterOrBubble()&&!actor.isPassenger()?grab.grabbedEntity:null;
+        changedSynergy$airReleased=grab.grabbedEntity!=null&&grab.grabbedEntity.isAlive()&&!grab.grabbedEntity.isRemoved()
+                &&EagleOwlTraits.body(actor)!=null&&!grab.suited&&!grab.grabbedHasControl&&!actor.onGround()&&!actor.isInWaterOrBubble()&&!actor.isPassenger()?grab.grabbedEntity:null;
         if(changedSynergy$airReleased!=null&&changedSynergy$airReleased.level()==actor.level())
             net.ltxprogrammer.changed.entity.variant.TransfurVariantInstance.syncEntityPosRotWithEntity(changedSynergy$airReleased,actor);
     }

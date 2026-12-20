@@ -1,5 +1,6 @@
 package net.parkabird.changedsynergy.mixin;
 
+import java.nio.file.Files;
 import java.util.List;
 import java.util.Set;
 import org.objectweb.asm.Opcodes;
@@ -29,10 +30,14 @@ public final class ChangedSynergyMixinPlugin implements IMixinConfigPlugin {
     @Override public boolean shouldApplyMixin(String target, String mixin) {
         if (target == null) return true;
         if (target.startsWith("net.foxyas.changedaddon.")) return isModLoaded("changed_addon");
-        if (target.startsWith("top.theillusivec4.curios.")) return isModLoaded("curios");
+        if (target.startsWith("top.theillusivec4.curios.")) {
+            return isModLoaded("curios")
+                    && !isModLoaded("cclayer")
+                    && isModClassPresent("curios", target);
+        }
         if (target.startsWith("com.github.alexthe668.domesticationinnovation.")) return isModLoaded("domesticationinnovation");
         if (target.startsWith("com.katt.changedextras.")) return isModLoaded("changedextras");
-        if (target.startsWith("com.lugert.true_transfur.")) return isModLoaded("true_transfur");
+        if (target.startsWith("com.lugert.true_transfur.")) return isModClassPresent("true_transfur", target);
         if (target.startsWith("net.stonenibbler.changed_survive_protocol.")) return isModLoaded("changed_survive_protocol");
         if (target.startsWith("mezz.jei.")) return isModLoaded("jei");
         if (target.startsWith("net.bettercombat.")) return isModLoaded("bettercombat");
@@ -47,6 +52,26 @@ public final class ChangedSynergyMixinPlugin implements IMixinConfigPlugin {
     private static boolean isModLoaded(String modId) {
         var loading = FMLLoader.getLoadingModList();
         return loading != null && loading.getModFileById(modId) != null;
+    }
+
+    /** Checks both mod presence and exact target class so 2.1.x-only hooks stay silent on 2.0.x. */
+    static boolean isModClassPresent(String modId, String targetClassName) {
+        var loading = FMLLoader.getLoadingModList();
+        if (loading == null) return false;
+        var modFileInfo = loading.getModFileById(modId);
+        if (modFileInfo == null) return false;
+        String resourcePath = targetClassName.replace('.', '/') + ".class";
+        try {
+            var file = modFileInfo.getFile();
+            if (file != null) {
+                String[] segments = resourcePath.split("/");
+                var found = file.findResource(segments);
+                if (found != null && Files.exists(found)) return true;
+            }
+        } catch (RuntimeException | LinkageError ignored) {
+            // Fall through to classloader check when mod file lookup is unavailable.
+        }
+        return ChangedSynergyMixinPlugin.class.getClassLoader().getResource(resourcePath) != null;
     }
     @Override public void acceptTargets(Set<String> mine, Set<String> others) {}
     @Override public List<String> getMixins() { return null; }

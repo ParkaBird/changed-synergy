@@ -56,7 +56,7 @@ public final class MothLightRegression {
             var level = server.overworld();
             if (stage == 0 && ++ticks >= 80) {
                 for (int i = 0; i < 4; i++) {
-                    var moth = ChangedSynergyEntities.LATEX_SILK_MOTH.get().create(level);
+                    var moth = ChangedSynergyEntities.LATEX_SILK_MOTH_MALE.get().create(level);
                     moth.setId(32000 + i); moth.moveTo(i * 32 + 4.5, 80, 6.5); level.addFreshEntity(moth);
                     CreatureLifeMemory.setRole(moth, CreatureLifeMemory.GroupRole.WANDERER); moths.add(moth);
                     check(moth.goalSelector.getAvailableGoals().size() > 4, "native and social goals remain installed");

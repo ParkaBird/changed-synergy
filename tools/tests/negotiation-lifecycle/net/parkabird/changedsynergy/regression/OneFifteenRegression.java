@@ -119,7 +119,7 @@ final class OneFifteenRegression {
         player.discard();cow.discard();
     }
     private static void moth(MinecraftServer server) {
-        var level=server.overworld();var type=ChangedSynergyEntities.LATEX_SILK_MOTH.get();var form=ChangedSynergyTransfurVariants.LATEX_SILK_MOTH.get();
+        var level=server.overworld();var type=ChangedSynergyEntities.LATEX_SILK_MOTH_MALE.get();var form=ChangedSynergyTransfurVariants.LATEX_SILK_MOTH_MALE.get();
         var moth=type.create(level);moth.setPos(128.5,160,128.5);
         check(moth.getSelfVariant()==form&&HunterFaction.of(moth)==HunterFaction.LIGHT,"moth form and faction resolve to own species");
         check(LightFactionGroup.nativeRegions(level.registryAccess(),type).equals(List.of("forest")),"moth has a stable forest affiliation");
@@ -133,7 +133,7 @@ final class OneFifteenRegression {
             var stack=Syringe.setPureVariant(new ItemStack(item),form.getFormId());
             check(Syringe.getVariant(stack)==form,"native variant-bearing item resolves silk moth: "+ForgeRegistries.ITEMS.getKey(item));
         }
-        check(ChangedEntities.getEntityColorBack(ResourceLocation.parse("changed_synergy:latex_silk_moth"))==0xEADCC6,"native item renderer uses moth cream palette");
+        check(ChangedEntities.getEntityColorBack(ResourceLocation.parse("changed_synergy:latex_silk_moth_male"))==0xEADCC6,"native item renderer uses moth cream palette");
         moth.discard();
     }
     private static void totem(MinecraftServer server)throws Exception {

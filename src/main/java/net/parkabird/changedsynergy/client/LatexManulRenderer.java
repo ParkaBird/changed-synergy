@@ -15,9 +15,9 @@ import net.parkabird.changedsynergy.entity.AbstractLatexManul;
 public final class LatexManulRenderer<T extends AbstractLatexManul>
         extends AdvancedHumanoidRenderer<T, LatexManulModel<T>> {
     private static final ResourceLocation GREY_MALE = ResourceLocation.fromNamespaceAndPath(
-            ChangedSynergyMod.MOD_ID, "textures/latex_manul.png");
+            ChangedSynergyMod.MOD_ID, "textures/latex_manul_male.png");
     private static final ResourceLocation ORANGE_MALE = ResourceLocation.fromNamespaceAndPath(
-            ChangedSynergyMod.MOD_ID, "textures/latex_manul_orange.png");
+            ChangedSynergyMod.MOD_ID, "textures/latex_manul_male_orange.png");
     private static final ResourceLocation GREY_FEMALE = ResourceLocation.fromNamespaceAndPath(
             ChangedSynergyMod.MOD_ID, "textures/latex_manul_female.png");
     private static final ResourceLocation ORANGE_FEMALE = ResourceLocation.fromNamespaceAndPath(

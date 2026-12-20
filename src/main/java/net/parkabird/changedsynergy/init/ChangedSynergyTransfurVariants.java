@@ -11,8 +11,17 @@ import net.minecraft.resources.ResourceLocation;
 import net.parkabird.changedsynergy.ChangedSynergyMod;
 import net.parkabird.changedsynergy.entity.LatexSilkMoth;
 import net.parkabird.changedsynergy.entity.LatexSwordfish;
+import net.parkabird.changedsynergy.entity.LatexCattail;
+import net.parkabird.changedsynergy.entity.LatexCattailFemale;
+import net.parkabird.changedsynergy.entity.LatexDuck;
+import net.parkabird.changedsynergy.entity.LatexDragonfly;
+import net.parkabird.changedsynergy.entity.LatexDragonflyFemale;
+import net.parkabird.changedsynergy.entity.LatexFirefly;
+import net.parkabird.changedsynergy.entity.LatexFireflyFemale;
 import net.parkabird.changedsynergy.entity.LatexGrayFox;
 import net.parkabird.changedsynergy.entity.LatexGrayFoxFemale;
+import net.parkabird.changedsynergy.entity.LatexLilyCat;
+import net.parkabird.changedsynergy.entity.LatexLilyCatFemale;
 import net.parkabird.changedsynergy.entity.LatexManul;
 import net.parkabird.changedsynergy.entity.LatexManulFemale;
 import net.parkabird.changedsynergy.entity.LatexMuntjac;
@@ -35,9 +44,19 @@ public final class ChangedSynergyTransfurVariants {
                     .<net.parkabird.changedsynergy.entity.LatexEagleOwl>of(ChangedSynergyEntities.LATEX_EAGLE_OWL)
                     .addAbility(ChangedSynergyAbilities::wingFlap).extraJumps(4).glide().nightVision().addAbility(net.ltxprogrammer.changed.init.ChangedAbilities.TOGGLE_NIGHT_VISION).build());
 
-    public static final RegistryObject<TransfurVariant<LatexSilkMoth>> LATEX_SILK_MOTH =
-            REGISTRY.register("form_latex_silk_moth", () -> TransfurVariant.Builder
-                    .<LatexSilkMoth>of(ChangedSynergyEntities.LATEX_SILK_MOTH)
+    public static final RegistryObject<TransfurVariant<LatexSilkMoth>> LATEX_SILK_MOTH_MALE =
+            REGISTRY.register("form_latex_silk_moth/male", () -> TransfurVariant.Builder
+                    .<LatexSilkMoth>of(ChangedSynergyEntities.LATEX_SILK_MOTH_MALE)
+                    .replicating()
+                    .extraJumps(6)
+                    .extraHands()
+                    .addAbility(ChangedSynergyAbilities.SPIN_SILK)
+                    .build());
+
+    public static final RegistryObject<TransfurVariant<LatexSilkMoth>> LATEX_SILK_MOTH_FEMALE =
+            REGISTRY.register("form_latex_silk_moth/female", () -> TransfurVariant.Builder
+                    .<LatexSilkMoth>of(ChangedSynergyEntities.LATEX_SILK_MOTH_FEMALE)
+                    .absorbing()
                     .extraJumps(6)
                     .extraHands()
                     .addAbility(ChangedSynergyAbilities.SPIN_SILK)
@@ -54,17 +73,17 @@ public final class ChangedSynergyTransfurVariants {
                     .<LatexSwordfish>of(ChangedSynergyEntities.LATEX_SWORDFISH)
                     .gills().absorbing().addAbility(ChangedSynergyAbilities.SWORDFISH_RUSH).build());
 
-    public static final RegistryObject<TransfurVariant<LatexMuntjac>> LATEX_MUNTJAC =
+    public static final RegistryObject<TransfurVariant<LatexMuntjac>> LATEX_MUNTJAC_MALE =
             REGISTRY.register("form_latex_muntjac/male", () -> TransfurVariant.Builder
-                    .<LatexMuntjac>of(ChangedSynergyEntities.LATEX_MUNTJAC).build());
+                    .<LatexMuntjac>of(ChangedSynergyEntities.LATEX_MUNTJAC_MALE).build());
 
     public static final RegistryObject<TransfurVariant<LatexMuntjacFemale>> LATEX_MUNTJAC_FEMALE =
             REGISTRY.register("form_latex_muntjac/female", () -> TransfurVariant.Builder
                     .<LatexMuntjacFemale>of(ChangedSynergyEntities.LATEX_MUNTJAC_FEMALE).build());
 
-    public static final RegistryObject<TransfurVariant<LatexCervineFusionTaur>> LATEX_CERVINE_FUSION_TAUR =
+    public static final RegistryObject<TransfurVariant<LatexCervineFusionTaur>> LATEX_CERVINE_FUSION_TAUR_MALE =
             REGISTRY.register("form_latex_cervine_fusion_taur/male", () -> TransfurVariant.Builder
-                    .<LatexCervineFusionTaur>of(ChangedSynergyEntities.LATEX_CERVINE_FUSION_TAUR)
+                    .<LatexCervineFusionTaur>of(ChangedSynergyEntities.LATEX_CERVINE_FUSION_TAUR_MALE)
                     .quadrupedal()
                     .cameraZOffset(7.0F / 16.0F)
                     .rideable()
@@ -110,9 +129,15 @@ public final class ChangedSynergyTransfurVariants {
                     .addAbility(ChangedSynergyAbilities.GRIZZLY_CLAWS)
                     .build());
 
-    public static final RegistryObject<TransfurVariant<LatexManul>> LATEX_MANUL =
+    public static final RegistryObject<TransfurVariant<net.parkabird.changedsynergy.entity.LatexBrownBear>> LATEX_BROWN_BEAR =
+            REGISTRY.register("form_latex_brown_bear", () -> TransfurVariant.Builder
+                    .<net.parkabird.changedsynergy.entity.LatexBrownBear>of(ChangedSynergyEntities.LATEX_BROWN_BEAR)
+                    .addAbility(ChangedSynergyAbilities.GRIZZLY_CLAWS)
+                    .build());
+
+    public static final RegistryObject<TransfurVariant<LatexManul>> LATEX_MANUL_MALE =
             REGISTRY.register("form_latex_manul/male", () -> TransfurVariant.Builder
-                    .<LatexManul>of(ChangedSynergyEntities.LATEX_MANUL)
+                    .<LatexManul>of(ChangedSynergyEntities.LATEX_MANUL_MALE)
                     .scares(Creeper.class)
                     .nightVision()
                     .addAbility(ChangedAbilities.TOGGLE_NIGHT_VISION)
@@ -129,9 +154,9 @@ public final class ChangedSynergyTransfurVariants {
                     .absorbing()
                     .build());
 
-    public static final RegistryObject<TransfurVariant<LatexGrayFox>> LATEX_GRAY_FOX =
+    public static final RegistryObject<TransfurVariant<LatexGrayFox>> LATEX_GRAY_FOX_MALE =
             REGISTRY.register("form_latex_gray_fox/male", () -> TransfurVariant.Builder
-                    .<LatexGrayFox>of(ChangedSynergyEntities.LATEX_GRAY_FOX)
+                    .<LatexGrayFox>of(ChangedSynergyEntities.LATEX_GRAY_FOX_MALE)
                     .canClimb()
                     .build());
 
@@ -142,10 +167,93 @@ public final class ChangedSynergyTransfurVariants {
                     .absorbing()
                     .build());
 
+    public static final RegistryObject<TransfurVariant<LatexLilyCat>> LATEX_LILY_CAT_MALE =
+            REGISTRY.register("form_latex_lily_cat/male", () -> TransfurVariant.Builder
+                    .<LatexLilyCat>of(ChangedSynergyEntities.LATEX_LILY_CAT_MALE)
+                    .gills()
+                    .replicating()
+                    .scares(Creeper.class)
+                    .addAbility(ChangedSynergyAbilities.INFUSE_LILY_PAD)
+                    .build());
+
+    public static final RegistryObject<TransfurVariant<LatexLilyCatFemale>> LATEX_LILY_CAT_FEMALE =
+            REGISTRY.register("form_latex_lily_cat/female", () -> TransfurVariant.Builder
+                    .<LatexLilyCatFemale>of(ChangedSynergyEntities.LATEX_LILY_CAT_FEMALE)
+                    .gills()
+                    .absorbing()
+                    .scares(Creeper.class)
+                    .addAbility(ChangedSynergyAbilities.INFUSE_LILY_PAD)
+                    .build());
+
+    public static final RegistryObject<TransfurVariant<LatexCattail>> LATEX_CATTAIL_MALE =
+            REGISTRY.register("form_latex_cattail/male", () -> TransfurVariant.Builder
+                    .<LatexCattail>of(ChangedSynergyEntities.LATEX_CATTAIL_MALE)
+                    .replicating()
+                    .scares(Creeper.class)
+                    .build());
+
+    public static final RegistryObject<TransfurVariant<LatexCattailFemale>> LATEX_CATTAIL_FEMALE =
+            REGISTRY.register("form_latex_cattail/female", () -> TransfurVariant.Builder
+                    .<LatexCattailFemale>of(ChangedSynergyEntities.LATEX_CATTAIL_FEMALE)
+                    .absorbing()
+                    .scares(Creeper.class)
+                    .build());
+
+    public static final RegistryObject<TransfurVariant<LatexDuck>> LATEX_DUCK_MALE =
+            REGISTRY.register("form_latex_duck/male", () -> TransfurVariant.Builder
+                    .<LatexDuck>of(ChangedSynergyEntities.LATEX_DUCK_MALE)
+                    .replicating()
+                    .extraJumps(3)
+                    .glide()
+                    .build());
+
+    public static final RegistryObject<TransfurVariant<LatexDuck>> LATEX_DUCK_FEMALE =
+            REGISTRY.register("form_latex_duck/female", () -> TransfurVariant.Builder
+                    .<LatexDuck>of(ChangedSynergyEntities.LATEX_DUCK_FEMALE)
+                    .absorbing()
+                    .extraJumps(3)
+                    .glide()
+                    .build());
+
+    public static final RegistryObject<TransfurVariant<LatexDragonfly>> LATEX_DRAGONFLY_MALE =
+            REGISTRY.register("form_latex_dragonfly/male", () -> TransfurVariant.Builder
+                    .<LatexDragonfly>of(ChangedSynergyEntities.LATEX_DRAGONFLY_MALE)
+                    .replicating()
+                    .extraJumps(6)
+                    .glide()
+                    .build());
+
+    public static final RegistryObject<TransfurVariant<LatexDragonflyFemale>> LATEX_DRAGONFLY_FEMALE =
+            REGISTRY.register("form_latex_dragonfly/female", () -> TransfurVariant.Builder
+                    .<LatexDragonflyFemale>of(ChangedSynergyEntities.LATEX_DRAGONFLY_FEMALE)
+                    .absorbing()
+                    .extraJumps(6)
+                    .glide()
+                    .build());
+
+    public static final RegistryObject<TransfurVariant<LatexFirefly>> LATEX_FIREFLY_MALE =
+            REGISTRY.register("form_latex_firefly/male", () -> TransfurVariant.Builder
+                    .<LatexFirefly>of(ChangedSynergyEntities.LATEX_FIREFLY_MALE)
+                    .replicating()
+                    .extraJumps(6)
+                    .extraHands()
+                    .addAbility(ChangedSynergyAbilities.FIREFLY_BIOLUMINESCENCE)
+                    .build());
+
+    public static final RegistryObject<TransfurVariant<LatexFireflyFemale>> LATEX_FIREFLY_FEMALE =
+            REGISTRY.register("form_latex_firefly/female", () -> TransfurVariant.Builder
+                    .<LatexFireflyFemale>of(ChangedSynergyEntities.LATEX_FIREFLY_FEMALE)
+                    .absorbing()
+                    .extraJumps(6)
+                    .extraHands()
+                    .addAbility(ChangedSynergyAbilities.FIREFLY_BIOLUMINESCENCE)
+                    .build());
+
     public static void registerAliases(RegisterEvent event) {
         if (!event.getRegistryKey().equals(ChangedRegistry.TRANSFUR_VARIANT.get().getRegistryKey())) return;
         var registry = (ForgeRegistry<TransfurVariant<?>>)event.<TransfurVariant<?>>getForgeRegistry();
-        registry.addAlias(ResourceLocation.parse("changed_synergy:form_latex_muntjac"), LATEX_MUNTJAC.getId());
+        registry.addAlias(ResourceLocation.parse("changed_synergy:form_latex_silk_moth"), LATEX_SILK_MOTH_MALE.getId());
+        registry.addAlias(ResourceLocation.parse("changed_synergy:form_latex_muntjac"), LATEX_MUNTJAC_MALE.getId());
         registry.addAlias(ResourceLocation.parse("changed_synergy:form_latex_muntjac_female"), LATEX_MUNTJAC_FEMALE.getId());
         registry.addAlias(
                 ResourceLocation.parse("changed_synergy:form_white_latex_wolf_partial"),
@@ -160,7 +268,8 @@ public final class ChangedSynergyTransfurVariants {
     public static void remapOldForms(MissingMappingsEvent event) {
         for (var mapping : event.<TransfurVariant<?>>getMappings(ChangedRegistry.TRANSFUR_VARIANT.get().getRegistryKey(), ChangedSynergyMod.MOD_ID)) {
             switch (mapping.getKey().getPath()) {
-                case "form_latex_muntjac" -> mapping.remap(LATEX_MUNTJAC.get());
+                case "form_latex_silk_moth" -> mapping.remap(LATEX_SILK_MOTH_MALE.get());
+                case "form_latex_muntjac" -> mapping.remap(LATEX_MUNTJAC_MALE.get());
                 case "form_latex_muntjac_female" -> mapping.remap(LATEX_MUNTJAC_FEMALE.get());
                 case "form_white_latex_wolf_partial" -> mapping.remap(PURE_WHITE_LATEX_WOLF_PARTIAL.get());
             }

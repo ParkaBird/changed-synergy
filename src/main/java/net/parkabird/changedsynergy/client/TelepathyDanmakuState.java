@@ -30,6 +30,11 @@ public final class TelepathyDanmakuState {
     private TelepathyDanmakuState() {
     }
 
+    public static void clear() {
+        LINES.clear();
+        nextScrollingLane = 0;
+    }
+
     @SubscribeEvent
     public static void filterUntranslatedChat(ClientChatReceivedEvent event) {
         if (!ChangedSynergyClientConfig.CLIENT.untranslatedVocalizations.get()

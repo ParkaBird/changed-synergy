@@ -30,17 +30,17 @@ public final class DesertOutfitRenderer extends ClothingModelFit implements Acce
     private final ModelPart[] top=new ModelPart[CUTS.length],bottom=new ModelPart[CUTS.length],reference=new ModelPart[5];
     private final ModelPart humanReference;
     public DesertOutfitRenderer(){
-        var models=Minecraft.getInstance().getEntityModels();for(int i=0;i<CUTS.length;i++){top[i]=models.bakeLayer(layer(i,"upper"));bottom[i]=models.bakeLayer(layer(i,"lower"));}
-        for(int i=0;i<reference.length;i++)reference[i]=models.bakeLayer(layer(i,"reference"));humanReference=models.bakeLayer(ModelLayers.PLAYER);
+        for(int i=0;i<CUTS.length;i++){top[i]=bake(layer(i,"upper"));bottom[i]=i==5?bottom[0]:bake(layer(i,"lower"));}
+        for(int i=0;i<reference.length;i++)reference[i]=bake(layer(i,"reference"));humanReference=bake(ModelLayers.PLAYER);
     }
-    private static ModelLayerLocation layer(int cut,String section){return new ModelLayerLocation(ResourceLocation.parse("changed_synergy:desert_outfit/"+CUTS[cut]+"/"+section),"main");}
+    private static ModelLayerLocation layer(int cut,String section){return layerLocation("desert_outfit/"+CUTS[cut]+"/"+section);}
     @SubscribeEvent public static void layers(EntityRenderersEvent.RegisterLayerDefinitions event){
         event.registerLayerDefinition(layer(0,"upper"),DesertOutfitLayers::bipedalUpper);event.registerLayerDefinition(layer(0,"lower"),DesertOutfitLayers::bipedalLower);event.registerLayerDefinition(layer(0,"reference"),DesertOutfitLayers::bipedalReference);
         event.registerLayerDefinition(layer(1,"upper"),DesertOutfitLayers::fourarmUpper);event.registerLayerDefinition(layer(1,"lower"),DesertOutfitLayers::fourarmLower);event.registerLayerDefinition(layer(1,"reference"),DesertOutfitLayers::fourarmReference);
         event.registerLayerDefinition(layer(2,"upper"),DesertOutfitLayers::tailUpper);event.registerLayerDefinition(layer(2,"lower"),DesertOutfitLayers::tailLower);event.registerLayerDefinition(layer(2,"reference"),DesertOutfitLayers::tailReference);
         event.registerLayerDefinition(layer(3,"upper"),DesertOutfitLayers::pupUpper);event.registerLayerDefinition(layer(3,"lower"),DesertOutfitLayers::pupLower);event.registerLayerDefinition(layer(3,"reference"),DesertOutfitLayers::pupReference);
         event.registerLayerDefinition(layer(4,"upper"),DesertOutfitLayers::jerboaUpper);event.registerLayerDefinition(layer(4,"lower"),DesertOutfitLayers::jerboaLower);event.registerLayerDefinition(layer(4,"reference"),DesertOutfitLayers::jerboaReference);
-        event.registerLayerDefinition(layer(5,"upper"),DesertOutfitLayers::synergyFemaleUpper);event.registerLayerDefinition(layer(5,"lower"),DesertOutfitLayers::synergyFemaleLower);
+        event.registerLayerDefinition(layer(5,"upper"),DesertOutfitLayers::synergyFemaleUpper);
         event.registerLayerDefinition(layer(6,"upper"),DesertOutfitLayers::legacyFemaleUpper);event.registerLayerDefinition(layer(6,"lower"),DesertOutfitLayers::legacyFemaleLower);
     }
     @SubscribeEvent public static void setup(FMLClientSetupEvent event){event.enqueueWork(()->{
@@ -60,15 +60,15 @@ public final class DesertOutfitRenderer extends ClothingModelFit implements Acce
         if(!DesertOutfitItem.fits(c.wearer()))return;int cut=cut(c.wearer(),parent.getModel());var ref=reference[cut>=5?0:cut];
         top[cut].getAllParts().forEach(ModelPart::resetPose);bottom[cut].getAllParts().forEach(ModelPart::resetPose);
         top[cut].getChild("Head").getChild("Outfit_Circlet").y-=cut==4?1.0F:1.25F;
-        boolean human=humanBody(c.wearer());float padding=(human?.2F:0)+(c.slotType()==ChangedAccessorySlots.FULL_BODY.get()?.12F:0);
+        boolean human=humanBody(c.wearer());float padding=outfitPadding(c);
         var buffer=buffers.getBuffer(RenderType.entityCutoutNoCull(texture(cut)));
-        if(parent.getModel() instanceof MilkPuddingModel pudding){var root=pudding.root();var middle=root.getChild("Middle");pose.pushPose();root.translateAndRotate(pose);renderPart(top[cut].getChild("Torso"),ref.getChild("Torso"),middle,pose,buffer,light,null,0,padding);middle.translateAndRotate(pose);renderPart(top[cut].getChild("Head"),ref.getChild("Head"),middle.getChild("Top"),pose,buffer,light,null,0,padding);pose.popPose();return;}
+        if(parent.getModel() instanceof MilkPuddingModel pudding){renderMilkPudding(pudding,top[cut].getChild("Torso"),ref.getChild("Torso"),top[cut].getChild("Head"),ref.getChild("Head"),pose,buffer,light,padding,true);return;}
         pose.pushPose();if(parent.getModel() instanceof AdvancedHumanoidModel<?> advanced)advanced.scaleForBody(pose);
         for(String name:new String[]{"Head","Torso","LeftArm","RightArm"})renderPart(top[cut].getChild(name),ref.getChild(name),part(parent.getModel(),name),pose,buffer,light,null,0,padding);
         if(parent.getModel() instanceof DoubleArmedModel<?>)for(String name:new String[]{"LeftArm2","RightArm2"})renderPart(top[1].getChild(name),reference[1].getChild(name),part(parent.getModel(),name),pose,buffers.getBuffer(RenderType.entityCutoutNoCull(texture(1))),light,null,0,padding);
         if(cut==2)renderPart(bottom[cut].getChild("Torso"),ref.getChild("Torso"),part(parent.getModel(),"Torso"),pose,buffer,light,null,0,padding);
         else if(HyenaTrailclothItem.hasLowerSection(c.wearer()))for(String name:new String[]{"Torso","LeftLeg","RightLeg"}){
-            var base=human&&!name.equals("Torso")?humanReference.getChild(name.equals("LeftLeg")?"left_leg":"right_leg"):ref.getChild(name);
+            var base=human&&!name.equals("Torso")?humanLegReference(humanReference,name):ref.getChild(name);
             if(human&&!name.equals("Torso"))bottom[cut].getChild(name).getAllParts().forEach(p->p.xRot=0);
             renderPart(bottom[cut].getChild(name),base,part(parent.getModel(),name),pose,buffer,light,null,name.equals("Torso")?waistOffset(parent.getModel(),ref):0,padding);
         }
@@ -76,6 +76,6 @@ public final class DesertOutfitRenderer extends ClothingModelFit implements Acce
     }
     @Override public <T extends LivingEntity,M extends EntityModel<T>> void renderFirstPersonOnArms(AccessorySlotContext<T> c,PoseStack pose,RenderLayerParent<T,M> parent,MultiBufferSource buffers,int light,HumanoidArm arm,PartPose armPose,float partial){
         if(!DesertOutfitItem.fits(c.wearer()))return;int cut=cut(c.wearer(),parent.getModel());String name=arm==HumanoidArm.LEFT?"LeftArm":"RightArm";
-        renderPart(top[cut].getChild(name),reference[cut>=5?0:cut].getChild(name),part(parent.getModel(),name),pose,buffers.getBuffer(RenderType.entityCutoutNoCull(texture(cut))),light,armPose,0,(humanBody(c.wearer())?.2F:0)+(c.slotType()==ChangedAccessorySlots.FULL_BODY.get()?.12F:0));
+        renderPart(top[cut].getChild(name),reference[cut>=5?0:cut].getChild(name),part(parent.getModel(),name),pose,buffers.getBuffer(RenderType.entityCutoutNoCull(texture(cut))),light,armPose,0,outfitPadding(c));
     }
 }

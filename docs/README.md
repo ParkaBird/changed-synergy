@@ -1,8 +1,8 @@
 # Changed: Synergy 1.1.5 — Player guides
 
-These guides describe the default 1.1.5 (`1.1.5-Beta.4`) rules. A server can change gameplay settings; check its settings page when an option behaves differently.
+These guides describe the default 1.1.5 (`1.1.5-Beta.4-pre.1`) rules. A server can change gameplay settings; check its settings page when an option behaves differently.
 
-**Supported pairing:** Synergy 1.1.5 (`1.1.5-Beta.4`), Changed 0.15.7 and TrueTransfur 2.x. TrueTransfur is optional for NPC relationships and camps. Its 2.x integration requires Mixin Args on both server and clients. TrueTransfur 1.0.1 compatibility is no longer maintained or tested.
+**Supported pairing:** Synergy 1.1.5 (`1.1.5-Beta.4-pre.1`), Changed 0.15.7 and TrueTransfur 2.x. TrueTransfur is optional for NPC relationships and camps. Its 2.x integration requires Mixin Args on both server and clients. TrueTransfur 1.0.1 compatibility is no longer maintained or tested.
 
 ## Playing
 
@@ -27,5 +27,7 @@ These guides describe the default 1.1.5 (`1.1.5-Beta.4`) rules. A server can cha
 | [World rules](GAMERULES.md) | Synergy gamerules and their effects |
 | [Performance controls](PERFORMANCE.md) | Scheduling, diagnostics and settings for busy servers |
 | [Datapack story authoring](DATAPACK_STORY_GUIDE.md) | Add custom Story NPCs, quests, flags and story clues via datapacks |
+| [Personality dialogue matrix](PERSONALITY_DIALOGUE_MATRIX.md) | Full reference of personality-differentiated dialogue lines, triggers, and new-trait template |
+| [Mechanics dialogue & UI catalog](MECHANICS_DIALOGUE_AND_UI_CATALOG.md) | Reference of non-personality mechanics dialogue, wheel options, abilities, overlays, and system text |
 
 See [compatibility and installation](../COMPATIBILITY.md) for supported mods, or the [combined 1.1.5 release notes](CHANGELOG-1.1.5.md) for changes since 1.1.4-hotfix.2. Return to the [project homepage](../README.md).

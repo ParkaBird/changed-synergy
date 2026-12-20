@@ -1,0 +1,13 @@
+{
+  "type": "changed:infuser",
+  "gendered": true,
+  "form": "changed_synergy:form_latex_cattail",
+  "ingredients": [
+    {"item":"changed:latex_base"},
+    {"item":"changed:white_latex_goo"},
+    {"item":"minecraft:mud"},
+    {"item":"minecraft:sugar_cane"},
+    {"item":"minecraft:moss_block"},
+    {"item":"minecraft:cod"}
+  ]
+}

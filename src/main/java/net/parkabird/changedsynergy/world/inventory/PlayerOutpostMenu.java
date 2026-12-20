@@ -67,6 +67,7 @@ public final class PlayerOutpostMenu extends AbstractContainerMenu {
     private final String facilities;
     private final SimpleContainerData live;
     private long lastSync;
+    private long lastRefreshTick = Long.MIN_VALUE;
     private int selected;
 
     public record MemberView(UUID id, String name, Role role, PlayerOutpostSupplyType supplyType, String dimension,
@@ -113,7 +114,10 @@ public final class PlayerOutpostMenu extends AbstractContainerMenu {
         facilities = buffer.readUtf(512);
         boolean meals = buffer.readBoolean();
         selected = buffer.readVarInt();
-        locationDimensions = buffer.readList(data -> data.readUtf(128));
+        int dimCount = Math.max(0, Math.min(256, buffer.readVarInt()));
+        List<String> dims = new ArrayList<>(dimCount);
+        for (int i = 0; i < dimCount; i++) dims.add(buffer.readUtf(128));
+        locationDimensions = dims;
         int count = PlayerRelationshipMenu.clampSyncedCount(buffer.readVarInt());
         members = new ArrayList<>(count);
         for (int i = 0; i < count; i++) {
@@ -165,7 +169,9 @@ public final class PlayerOutpostMenu extends AbstractContainerMenu {
         buffer.writeUtf(facilities(outpost), 512);
         buffer.writeBoolean(outpost.meals);
         buffer.writeVarInt(selected);
-        buffer.writeCollection(locationDimensions(player, outpost), (data, value) -> data.writeUtf(value, 128));
+        List<String> dims = locationDimensions(player, outpost);
+        if (dims.size() > 256) dims = dims.subList(0, 256);
+        buffer.writeCollection(dims, (data, value) -> data.writeUtf(value, 128));
         int count = Math.min(64, outpost.members.size());
         buffer.writeVarInt(count);
         int written = 0;
@@ -337,12 +343,16 @@ public final class PlayerOutpostMenu extends AbstractContainerMenu {
     @Override
     public boolean clickMenuButton(Player viewer, int id) {
         if (!(viewer instanceof ServerPlayer server) || viewer != player
+                || !stillValid(viewer)
                 || !net.parkabird.changedsynergy.ai.PlayerOutpostService.enabled(player.level())) return false;
         Outpost outpost = PlayerOutpostData.get(server.server).byOwner(server.getUUID()).orElse(null);
         if (outpost == null) return false;
         // Reject buttons from an old snapshot rather than ordering a different member.
         if (refreshRosterIfChanged(server, outpost)) return false;
         if (id == REFRESH) {
+            long now = server.level().getGameTime();
+            if (now - lastRefreshTick < 10L) return false;
+            lastRefreshTick = now;
             open(server, selected);
             return true;
         }
@@ -435,10 +445,6 @@ public final class PlayerOutpostMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player viewer) {
-        return viewer.isAlive() && !viewer.isRemoved() && !viewer.isSpectator()
-                && !(viewer instanceof ServerPlayer sp
-                        && (net.parkabird.changedsynergy.ai.TakeoverService.active(sp)
-                                || net.parkabird.changedsynergy.ai.HypnosisQteService.isPlayerControlLocked(sp)
-                                || net.parkabird.changedsynergy.origin.NativeOriginService.pending(sp)));
+        return net.parkabird.changedsynergy.ai.PlayerControlLocks.canInteract(viewer);
     }
 }

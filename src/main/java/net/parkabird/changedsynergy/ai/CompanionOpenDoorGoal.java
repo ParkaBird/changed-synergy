@@ -15,6 +15,7 @@ import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.FenceGateBlock;
+import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -71,7 +72,7 @@ public final class CompanionOpenDoorGoal extends OpenDoorGoal {
     }
 
     public static boolean isAutoCrouching(LivingEntity entity) {
-        if (!(entity instanceof ChangedEntity creature)) return false;
+        if (!(entity instanceof ChangedEntity creature) || creature.level().isClientSide) return false;
         AutoCrouchState state = AUTO_CROUCH_STATES.get(creature);
         return state != null && state.active && creature.getPose() == Pose.CROUCHING;
     }
@@ -293,6 +294,12 @@ public final class CompanionOpenDoorGoal extends OpenDoorGoal {
         if (state.getBlock() instanceof FenceGateBlock) return true;
         if (!(state.getBlock() instanceof TrapDoorBlock trapdoor)
                 || !trapdoor.type.canOpenByHand()) return false;
+        // A top-half hatch at the head of a ladder is a vertical exit.  It has
+        // no sturdy block directly beneath it, so the ordinary floor-hatch
+        // support check would reject it and strand walkers on the upper floor.
+        // Require an actual climbable ladder immediately below to avoid
+        // treating unsupported decorative hatches as routes.
+        if (level.getBlockState(pos.below()).getBlock() instanceof LadderBlock) return true;
         // A hatch used as a bridge or floor must not turn into an unsupported route.
         for (int depth = 1; depth <= Math.ceil(mob.getBbHeight()) + 1; depth++) {
             var below = pos.below(depth);
@@ -309,8 +316,17 @@ public final class CompanionOpenDoorGoal extends OpenDoorGoal {
         if (path == null || path.isDone()) return false;
         for (int i = Math.max(0, path.getNextNodeIndex() - 1); i < Math.min(path.getNodeCount(), path.getNextNodeIndex() + 2); i++) {
             var node = path.getNode(i);
+            // A path can advance while the mob still touches a panel. Once fully past
+            // it, don't immediately acquire the just-closed previous node from behind.
+            if (i < path.getNextNodeIndex()) {
+                var next = path.getNextNode();
+                if ((mob.getX() - node.x - .5) * (next.x - node.x)
+                        + (mob.getZ() - node.z - .5) * (next.z - node.z) > 0) continue;
+            }
+            // The node may sit on the closed hatch. Scan the walker's actual clearance.
+            int feet = Math.max(mob.getBlockY(), node.y - 1);
             for (int dy = 0; dy < Math.ceil(mob.getBbHeight()); dy++) {
-                var pos = new BlockPos(node.x, node.y + dy, node.z);
+                var pos = new BlockPos(node.x, feet + dy, node.z);
                 if (pos.getY() < mob.getBoundingBox().minY - .01 || !mob.level().hasChunkAt(pos)
                         || mob.distanceToSqr(pos.getX() + .5, mob.getY(), pos.getZ() + .5) > 2.25) continue;
                 var state = mob.level().getBlockState(pos);
@@ -337,19 +353,44 @@ public final class CompanionOpenDoorGoal extends OpenDoorGoal {
         if (!state.is(passage) || state.getValue(BlockStateProperties.OPEN) == open
                 || !open && (!openedPassage || state.getValue(BlockStateProperties.POWERED))) return;
         if (open && !openablePassage(level, doorPos, state, mob)) return;
-        if (passage instanceof FenceGateBlock && open && state.getValue(FenceGateBlock.FACING) == mob.getDirection().getOpposite()) {
+        if (open) openedPassage = changePassage(doorPos, state, true);
+        else closeWhenClear(doorPos, state, 100);
+    }
+
+    private void closeWhenClear(BlockPos pos, BlockState opened, int remaining) {
+        var level = mob.level();
+        if (!level.hasChunkAt(pos) || level.getBlockState(pos) != opened
+                || opened.getValue(BlockStateProperties.POWERED) || level.hasNeighborSignal(pos)) return;
+        var closed = opened.setValue(BlockStateProperties.OPEN, false);
+        var shape = closed.getCollisionShape(level, pos);
+        if (shape.isEmpty()) return;
+        // Check the actual closing panel (gates extend above the block), including other walkers.
+        var sweep = shape.bounds().move(pos).inflate(.05, 0, .05);
+        if (level.getEntitiesOfClass(LivingEntity.class, sweep, LivingEntity::isAlive).isEmpty()) {
+            changePassage(pos, opened, false);
+        } else if (remaining > 0) {
+            SafeEntityMutationQueue.queue(mob, "close_passage_" + pos.asLong(), () -> {
+                if (mob.level() == level) closeWhenClear(pos, opened, remaining - 1);
+            });
+        }
+    }
+
+    private boolean changePassage(BlockPos pos, BlockState state, boolean open) {
+        var level = mob.level();
+        Block block = state.getBlock();
+        if (block instanceof FenceGateBlock && open && state.getValue(FenceGateBlock.FACING) == mob.getDirection().getOpposite()) {
             state = state.setValue(FenceGateBlock.FACING, mob.getDirection());
         }
-        level.setBlock(doorPos, state.setValue(BlockStateProperties.OPEN, open), passage instanceof FenceGateBlock ? 10 : 2);
-        var sound = passage instanceof FenceGateBlock gate
+        if (!level.setBlock(pos, state.setValue(BlockStateProperties.OPEN, open), block instanceof FenceGateBlock ? 10 : 2)) return false;
+        var sound = block instanceof FenceGateBlock gate
                 ? open ? ((FenceGateSoundAccessor) gate).changedSynergy$openSound() : ((FenceGateSoundAccessor) gate).changedSynergy$closeSound()
-                : open ? ((TrapDoorBlock) passage).type.trapdoorOpen() : ((TrapDoorBlock) passage).type.trapdoorClose();
-        level.playSound(null, doorPos, sound, SoundSource.BLOCKS, 1, level.random.nextFloat() * .1F + .9F);
-        level.gameEvent(mob, open ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, doorPos);
+                : open ? ((TrapDoorBlock) block).type.trapdoorOpen() : ((TrapDoorBlock) block).type.trapdoorClose();
+        level.playSound(null, pos, sound, SoundSource.BLOCKS, 1, level.random.nextFloat() * .1F + .9F);
+        level.gameEvent(mob, open ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
         if (state.hasProperty(BlockStateProperties.WATERLOGGED) && state.getValue(BlockStateProperties.WATERLOGGED)) {
-            level.scheduleTick(doorPos, net.minecraft.world.level.material.Fluids.WATER, net.minecraft.world.level.material.Fluids.WATER.getTickDelay(level));
+            level.scheduleTick(pos, net.minecraft.world.level.material.Fluids.WATER, net.minecraft.world.level.material.Fluids.WATER.getTickDelay(level));
         }
-        if (open) openedPassage = true;
+        return true;
     }
 
     @Override public void start() {
@@ -376,10 +417,13 @@ public final class CompanionOpenDoorGoal extends OpenDoorGoal {
     }
 
     private void clearDoor() {
-        if (hasDoor && doorPos != null
-                && mob.level().getEntitiesOfClass(LivingEntity.class, new AABB(doorPos).inflate(.1),
-                        entity -> entity.isAlive() && !entity.isRemoved()).isEmpty()) {
-            super.stop();
+        if (hasDoor && doorPos != null && mob.level().hasChunkAt(doorPos)) {
+            if (passage != null) {
+                if (openedPassage) setOpen(false);
+            } else if (mob.level().getEntitiesOfClass(LivingEntity.class, new AABB(doorPos).inflate(.1),
+                    LivingEntity::isAlive).isEmpty()) {
+                super.stop();
+            }
         }
         hasDoor = false;
         passage = null;
@@ -390,6 +434,11 @@ public final class CompanionOpenDoorGoal extends OpenDoorGoal {
         if (!hasDoor || doorPos == null) return false;
         boolean approaching = approachX * (mob.getX() - doorPos.getX() - .5)
                 + approachZ * (mob.getZ() - doorPos.getZ() - .5) >= 0;
+        if (passage != null) {
+            double distance = mob.distanceToSqr(doorPos.getX() + .5, mob.getY(), doorPos.getZ() + .5);
+            return elapsed < 200 && mob.level().hasChunkAt(doorPos) && isOpen()
+                    && distance < 9 && (approaching || mob.getBoundingBox().intersects(new AABB(doorPos).inflate(.1)));
+        }
         return elapsed < 200 && isOpen() && mob.distanceToSqr(doorPos.getCenter()) < 16
                 && (approaching || elapsed < 20 || mob.getBoundingBox().intersects(new AABB(doorPos).inflate(.45)));
     }

@@ -83,7 +83,10 @@ public final class BondedOwnerDefenseGoal extends TargetGoal {
         if (candidate instanceof ChangedEntity other
                 && (LatexSocialMemory.hasSamePetOwner(pet, other)
                         || LatexCreatureCombatRules.areCompatriots(pet, other)
-                        || LatexCreatureCombatRules.sharePlayerAlliance(pet, other))) {
+                        || LatexCreatureCombatRules.sharePlayerAlliance(pet, other)
+                        || LatexCreatureCombatRules.isProtectedLowHealthNonRival(pet, other)
+                        || LatexCreatureCombatRules.isProtectedLowHealthNonRival(other, pet)
+                        || LatexCreatureCombatRules.isPacifiedForPlayer(other, owner))) {
             return false;
         }
         return allowsConfiguredDefense(pet, owner, candidate)

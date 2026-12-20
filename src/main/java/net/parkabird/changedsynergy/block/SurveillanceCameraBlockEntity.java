@@ -167,7 +167,6 @@ public final class SurveillanceCameraBlockEntity extends BlockEntity {
         }
 
         if (dirtySync) {
-            setChanged();
             level.sendBlockUpdated(pos, state, state, Block.UPDATE_CLIENTS);
         }
     }
@@ -342,8 +341,6 @@ public final class SurveillanceCameraBlockEntity extends BlockEntity {
     @Override
     protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
-        tag.putInt("TargetId", targetEntityId);
-        tag.putInt("LedState", ledState.ordinal());
         tag.putFloat("DefaultYaw", defaultYawDeg);
         tag.putFloat("DefaultPitch", defaultPitchDeg);
     }
@@ -366,6 +363,8 @@ public final class SurveillanceCameraBlockEntity extends BlockEntity {
     public CompoundTag getUpdateTag() {
         CompoundTag tag = super.getUpdateTag();
         saveAdditional(tag);
+        tag.putInt("TargetId", targetEntityId);
+        tag.putInt("LedState", ledState.ordinal());
         return tag;
     }
 

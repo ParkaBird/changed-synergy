@@ -15,7 +15,7 @@ import net.parkabird.changedsynergy.entity.LatexMuntjac;
 public final class LatexMuntjacRenderer
         extends AdvancedHumanoidRenderer<LatexMuntjac, LatexMuntjacModel<LatexMuntjac>> {
     public static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(
-            ChangedSynergyMod.MOD_ID, "textures/latex_muntjac.png");
+            ChangedSynergyMod.MOD_ID, "textures/latex_muntjac_male.png");
 
     public LatexMuntjacRenderer(EntityRendererProvider.Context context) {
         super(context, new LatexMuntjacModel<>(context.bakeLayer(LatexMuntjacModel.LAYER_LOCATION)),

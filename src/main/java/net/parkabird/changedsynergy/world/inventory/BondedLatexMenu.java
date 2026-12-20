@@ -77,7 +77,7 @@ public final class BondedLatexMenu extends AbstractContainerMenu implements Upda
         this.ownerTransfurred = extraData.readBoolean();
         this.canReverseOwner = extraData.readBoolean();
         this.suitingOwner = extraData.readBoolean();
-        this.seatAction = extraData.isReadable() ? extraData.readUtf() : "";
+        this.seatAction = extraData.isReadable() ? extraData.readUtf(32) : "";
     }
 
     @Nullable
@@ -184,11 +184,7 @@ public final class BondedLatexMenu extends AbstractContainerMenu implements Upda
     public boolean stillValid(Player viewer) {
         return pet != null && pet.isAlive() && !pet.isRemoved()
                 && pet.level() == viewer.level()
-                && !viewer.isSpectator()
-                && !(viewer instanceof ServerPlayer sp
-                        && (net.parkabird.changedsynergy.ai.TakeoverService.active(sp)
-                                || net.parkabird.changedsynergy.ai.HypnosisQteService.isPlayerControlLocked(sp)
-                                || net.parkabird.changedsynergy.origin.NativeOriginService.pending(sp)))
+                && net.parkabird.changedsynergy.ai.PlayerControlLocks.canInteract(viewer)
                 && LatexSocialMemory.petOwnerUuid(pet)
                         .map(viewer.getUUID()::equals)
                         .orElse(false)

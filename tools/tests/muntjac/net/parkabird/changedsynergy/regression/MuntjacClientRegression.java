@@ -96,7 +96,7 @@ public final class MuntjacClientRegression {
     }
     private static void server(Minecraft mc) {
         var server=mc.getSingleplayerServer();var level=server.overworld();var owner=server.getPlayerList().getPlayer(mc.player.getUUID());
-        var type=ChangedSynergyEntities.LATEX_MUNTJAC.get();var npc=type.create(level);var deer=ChangedEntities.LATEX_DEER.get().create(level);
+        var type=ChangedSynergyEntities.LATEX_MUNTJAC_MALE.get();var npc=type.create(level);var deer=ChangedEntities.LATEX_DEER.get().create(level);
         for(var attribute:java.util.List.of(Attributes.MAX_HEALTH,Attributes.ATTACK_DAMAGE,Attributes.ARMOR,Attributes.ARMOR_TOUGHNESS,Attributes.MOVEMENT_SPEED,net.minecraftforge.common.ForgeMod.SWIM_SPEED.get()))
             check(npc.getAttributeValue(attribute)==deer.getAttributeValue(attribute),"matches deer attribute "+attribute);
         System.out.println("MUNTJAC_ATTRIBUTES hp="+npc.getMaxHealth()+" attack="+npc.getAttributeValue(Attributes.ATTACK_DAMAGE)+" armour="+npc.getAttributeValue(Attributes.ARMOR)+" movement="+npc.getAttributeValue(Attributes.MOVEMENT_SPEED));
@@ -114,7 +114,7 @@ public final class MuntjacClientRegression {
         check(HunterFaction.of(npc)==HunterFaction.LIGHT&&LightFactionGroup.of(npc).equals("jungle"),"explicit jungle allegiance outside jungle habitat");
         var saved=new net.minecraft.nbt.CompoundTag();npc.saveWithoutId(saved);var loaded=type.create(level);loaded.load(saved);
         check(LightFactionGroup.of(loaded).equals("jungle"),"population survives save/load");
-        var variant=ChangedSynergyTransfurVariants.LATEX_MUNTJAC.get();
+        var variant=ChangedSynergyTransfurVariants.LATEX_MUNTJAC_MALE.get();
         check(npc.getSelfVariant()==variant,"NPC transfur resolves its own species");
         check(NativeOriginCatalog.allowed(variant),"selectable native origin");var entry=NativeOriginCatalog.find(level.registryAccess(),variant.getFormId());
         check(entry!=null&&entry.faction().equals("light")&&entry.region().equals("jungle"),"origin dossier faction");
@@ -134,16 +134,16 @@ public final class MuntjacClientRegression {
             menu.get().get(10).set(base.copy());
             for(boolean female:new boolean[]{false,true,false}) {
                 menu.guiState.put("changed:male_female_switch",female);menu.slotsChanged(null);menu.stillValid(owner);
-                var result=menu.getResultSlot().getItem();var expected=female?ChangedSynergyTransfurVariants.LATEX_MUNTJAC_FEMALE.get():ChangedSynergyTransfurVariants.LATEX_MUNTJAC.get();
+                var result=menu.getResultSlot().getItem();var expected=female?ChangedSynergyTransfurVariants.LATEX_MUNTJAC_FEMALE.get():ChangedSynergyTransfurVariants.LATEX_MUNTJAC_MALE.get();
                 check(!result.isEmpty()&&Syringe.getVariant(result)==expected,"native synthesizer gender toggle produces the correct "+base);
                 check(!result.getOrCreateTag().getBoolean("safe"),"synthesizer preserves native unsafe output flag");
             }
         }
-        for(var form:java.util.List.of(ChangedSynergyTransfurVariants.LATEX_MUNTJAC.get(),ChangedSynergyTransfurVariants.LATEX_MUNTJAC_FEMALE.get())) {
+        for(var form:java.util.List.of(ChangedSynergyTransfurVariants.LATEX_MUNTJAC_MALE.get(),ChangedSynergyTransfurVariants.LATEX_MUNTJAC_FEMALE.get())) {
             var instance=ProcessTransfur.setPlayerTransfurVariant(owner,form,null,1,false);
             check(instance.getAbilityInstance(net.ltxprogrammer.changed.init.ChangedAbilities.SWITCH_GENDER.get())==null,"muntjac has no white wolf gender-switch ability");
         }
-        ProcessTransfur.setPlayerTransfurVariant(owner,ChangedSynergyTransfurVariants.LATEX_MUNTJAC.get(),null,1,false);
+        ProcessTransfur.setPlayerTransfurVariant(owner,ChangedSynergyTransfurVariants.LATEX_MUNTJAC_MALE.get(),null,1,false);
         var female=ChangedSynergyEntities.LATEX_MUNTJAC_FEMALE.get().create(owner.serverLevel());
         check(female.getGender()==net.ltxprogrammer.changed.entity.Gender.FEMALE&&LightFactionGroup.of(female).equals("jungle"),"female uses native sex and jungle allegiance");
         check(SpawnPlacements.getPlacementType(female.getType())==SpawnPlacements.Type.ON_GROUND,"female ground spawn placement");
@@ -161,7 +161,7 @@ public final class MuntjacClientRegression {
         for(var item:java.util.List.of(ChangedItems.LATEX_SYRINGE.get(),ChangedItems.LATEX_FLASK.get(),ChangedItems.LATEX_TIPPED_ARROW.get())) {
             int found=-1,last=-1;
             for(int i=0;i<ordered.size();i++)if(ordered.get(i).is(item)){
-                last=i;if(Syringe.getVariant(ordered.get(i))==ChangedSynergyTransfurVariants.LATEX_MUNTJAC.get())found=i;
+                last=i;if(Syringe.getVariant(ordered.get(i))==ChangedSynergyTransfurVariants.LATEX_MUNTJAC_MALE.get())found=i;
             }
             check(found>0&&ordered.get(found-1).is(item)&&found+1<=last
                     &&Syringe.getVariant(ordered.get(found+1))==ChangedSynergyTransfurVariants.LATEX_MUNTJAC_FEMALE.get(),"male/female items stay together in their native creative group");
@@ -169,8 +169,8 @@ public final class MuntjacClientRegression {
             check((mc.getItemColors().getColor(stack,0)&0xFFFFFF)==0xB78A5D
                     &&(mc.getItemColors().getColor(stack,1)&0xFFFFFF)==0xE6D4B4,"own brown/cream item tint");
         }
-        for(var item:java.util.List.of(ChangedItems.LATEX_SYRINGE.get(),ChangedItems.LATEX_FLASK.get(),ChangedItems.LATEX_TIPPED_ARROW.get(),ChangedSynergyItems.LATEX_MUNTJAC_SPAWN_EGG.get())) {
-            var stack=item==ChangedSynergyItems.LATEX_MUNTJAC_SPAWN_EGG.get()?new ItemStack(item):Syringe.setPureVariant(new ItemStack(item),ChangedSynergyTransfurVariants.LATEX_MUNTJAC.getId());
+        for(var item:java.util.List.of(ChangedItems.LATEX_SYRINGE.get(),ChangedItems.LATEX_FLASK.get(),ChangedItems.LATEX_TIPPED_ARROW.get(),ChangedSynergyItems.LATEX_MUNTJAC_MALE_SPAWN_EGG.get())) {
+            var stack=item==ChangedSynergyItems.LATEX_MUNTJAC_MALE_SPAWN_EGG.get()?new ItemStack(item):Syringe.setPureVariant(new ItemStack(item),ChangedSynergyTransfurVariants.LATEX_MUNTJAC_MALE.getId());
             check(!stack.getHoverName().getString().contains("entity.changed_synergy"),"localized item name");
             check(mc.getItemRenderer().getModel(stack,mc.level,mc.player,0)!=mc.getModelManager().getMissingModel(),"item model baked");
         }
@@ -185,10 +185,10 @@ public final class MuntjacClientRegression {
                 InventoryScreen.renderEntityInInventory(graphics,x,y,h/9,new Quaternionf().rotationZ((float)Math.PI),new Quaternionf(),subject);
                 graphics.drawCenteredString(mc.font,(row==0?"NPC ":"Player ")+new String[]{"front","side","back"}[col],x,y+8,0xFFFFFF);
             }
-            int x=w/2-48;for(var item:java.util.List.of(ChangedItems.LATEX_SYRINGE.get(),ChangedItems.LATEX_FLASK.get(),ChangedItems.LATEX_TIPPED_ARROW.get())){graphics.renderItem(Syringe.setPureVariant(new ItemStack(item),ChangedSynergyTransfurVariants.LATEX_MUNTJAC.getId()),x,h-28);x+=32;}
+            int x=w/2-48;for(var item:java.util.List.of(ChangedItems.LATEX_SYRINGE.get(),ChangedItems.LATEX_FLASK.get(),ChangedItems.LATEX_TIPPED_ARROW.get())){graphics.renderItem(Syringe.setPureVariant(new ItemStack(item),ChangedSynergyTransfurVariants.LATEX_MUNTJAC_MALE.getId()),x,h-28);x+=32;}
             graphics.flush();capture(mc,target,"muntjac-gallery.png");
             target.clear(Minecraft.ON_OSX);target.bindWrite(true);var archive=new ArchiveOriginModels();
-            archive.renderPortrait(graphics,NativeOriginCatalog.find(mc.level.registryAccess(),ChangedSynergyTransfurVariants.LATEX_MUNTJAC.getId()),w/2-120,h/2-115,240,230);
+            archive.renderPortrait(graphics,NativeOriginCatalog.find(mc.level.registryAccess(),ChangedSynergyTransfurVariants.LATEX_MUNTJAC_MALE.getId()),w/2-120,h/2-115,240,230);
             graphics.flush();capture(mc,target,"muntjac-portrait.png");
             npc.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST,new ItemStack(Items.IRON_CHESTPLATE));
             npc.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD,new ItemStack(Items.IRON_HELMET));

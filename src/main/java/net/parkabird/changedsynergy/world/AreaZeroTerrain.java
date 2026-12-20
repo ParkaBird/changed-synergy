@@ -44,7 +44,10 @@ import net.minecraftforge.event.level.LevelEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.parkabird.changedsynergy.ChangedSynergyMod;
+import net.parkabird.changedsynergy.ai.CreatureCommunityData;
+import net.parkabird.changedsynergy.ai.PlayerOutpostService;
 import net.parkabird.changedsynergy.ai.StructureResidentGoal;
+import net.parkabird.changedsynergy.npc.StoryNpcService;
 
 /**
  * Area Zero ships with the landscaping dirt it was saved on. That shell is the terrace the build sits in,
@@ -98,7 +101,7 @@ final class AreaZeroTerrain {
         if (world > ocean) return;
         int naturalTop = world - 1;
         int target = blendTop(edgeTop, naturalTop, distance, SKIRT);
-        int low = Math.min(target, naturalTop) - 3;
+        int low = Math.max(target - 24, Math.min(target - 3, naturalTop));
         int high = Math.max(target, naturalTop) + 1;
         if (high < level.getMinBuildHeight() || low >= level.getMaxBuildHeight()) return;
         low = Math.max(low, level.getMinBuildHeight());
@@ -123,14 +126,19 @@ final class AreaZeroTerrain {
         if (snow && clip.isInside(cursor.set(x, target + 1, z)) && level.getBlockState(cursor).isAir()) {
             level.setBlock(cursor, Blocks.SNOW.defaultBlockState(), 2);
         }
-        for (int depth = 1; depth <= 3; depth++) {
-            if (!clip.isInside(cursor.set(x, target - depth, z))) continue;
+        for (int y = target - 1; y >= low; y--) {
+            if (!clip.isInside(cursor.set(x, y, z))) break;
             BlockState state = level.getBlockState(cursor);
-            if (state.isAir() || isNatural(state)) level.setBlock(cursor, Blocks.DIRT.defaultBlockState(), 2);
+            if (y < target - 3 && !state.isAir() && state.getFluidState().isEmpty()
+                    && state.isFaceSturdy(level, cursor, Direction.UP)) break;
+            if (state.isAir() || isNatural(state)) {
+                BlockState fill = y >= target - 3 ? Blocks.DIRT.defaultBlockState() : Blocks.STONE.defaultBlockState();
+                level.setBlock(cursor, fill, 2);
+            }
         }
     }
 
-    private static boolean isNatural(BlockState state) {
+    static boolean isNatural(BlockState state) {
         if (state.isAir()) return true;
         if (!state.getFluidState().isEmpty()) return false;
         var key = BuiltInRegistries.BLOCK.getKey(state.getBlock());
@@ -138,9 +146,6 @@ final class AreaZeroTerrain {
         return state.is(BlockTags.DIRT)
                 || state.is(BlockTags.BASE_STONE_OVERWORLD)
                 || state.is(BlockTags.SAND)
-                || state.is(BlockTags.LEAVES)
-                || state.is(BlockTags.LOGS)
-                || state.is(BlockTags.SAPLINGS)
                 || state.is(BlockTags.FLOWERS)
                 || state.is(BlockTags.REPLACEABLE)
                 || state.is(Blocks.SNOW_BLOCK)
@@ -205,8 +210,8 @@ final class AreaZeroTerrain {
         var iterator = pending.iterator();
         while (iterator.hasNext() && budget > 0) {
             ChunkPos pos = iterator.next();
-            if (level.getChunkSource().getChunkNow(pos.x, pos.z) == null) continue;
             iterator.remove();
+            if (level.getChunkSource().getChunkNow(pos.x, pos.z) == null) continue;
             budget--;
             maintain(level, pos);
         }
@@ -221,18 +226,20 @@ final class AreaZeroTerrain {
                 if (!(piece instanceof ResearchLabStructure.Piece lab) || !lab.areaZero()
                         || lab.placementRotation() != net.minecraft.world.level.block.Rotation.NONE) continue;
                 area = true;
-                Blended.remember(level, lab.templateOrigin(), lab.structureTemplate().getSize());
                 if (lab.footprintBox().intersects(clip)) {
                     healLasers(level, clip, lab.footprintBox());
                     primeLampClock(level, lab.templateOrigin(), clip);
                     adoptResidents(level, lab.templateOrigin(), lab.structureTemplate().getSize(), clip, lab.footprintBox());
                 }
-                if (!Blended.contains(level, pos) && skirtBox(lab).intersects(clip)) {
-                    blend(lab.structureTemplate(), lab.templateOrigin(), level, level.getChunkSource().getGenerator(),
-                            level.getChunkSource().randomState(), clip);
-                    Blended.mark(level, pos);
+                if (!lab.skirtBlended()) {
+                    Blended.remember(level, lab.templateOrigin(), lab.structureTemplate().getSize());
+                    if (!Blended.contains(level, pos) && skirtBox(lab).intersects(clip)) {
+                        blend(lab.structureTemplate(), lab.templateOrigin(), level, level.getChunkSource().getGenerator(),
+                                level.getChunkSource().randomState(), clip);
+                        Blended.mark(level, pos);
+                    }
+                    queueLoadedSkirt(level, lab);
                 }
-                queueLoadedSkirt(level, lab);
             }
         }
         if (!area && Blended.near(level, pos) && !Blended.contains(level, pos)) {
@@ -310,7 +317,7 @@ final class AreaZeroTerrain {
                     if (state.is(ChangedBlocks.AIR_CONDITIONER.get())) {
                         Block air = state.getBlock();
                         if (!level.getBlockTicks().hasScheduledTick(cursor, air)) {
-                            level.scheduleTick(cursor, air, 1);
+                            level.scheduleTick(cursor.immutable(), air, 1);
                         }
                     }
                     if (!state.is(ChangedBlocks.LASER_EMITTER.get()) || !state.getValue(LaserEmitterBlock.POWERED)) continue;
@@ -335,7 +342,7 @@ final class AreaZeroTerrain {
             new Occupant("changed:dark_latex_wolf_female", 55.5, 16.0, 37.8),
             new Occupant("changed:dark_latex_yufeng", 50.3, 3.3, 46.5),
             new Occupant("changed:dark_latex_double_yufeng", 53.7, 4.0, 50.5),
-            new Occupant("changed:custom_latex", 53.6, 27.0, 69.5),
+            new Occupant("changed:custom_latex", 50.84409404010061, 27.0, 69.73287663254034),
             new Occupant("changed:dark_latex_wolf_male", 63.9, 16.0, 16.2),
             new Occupant("changed:latex_squid_dog_female", 66.5, 26.0, 32.8),
             new Occupant("changed:latex_squid_dog_male", 69.6, 29.0, 31.4)
@@ -343,6 +350,14 @@ final class AreaZeroTerrain {
 
     private static void adoptResidents(ServerLevel level, BlockPos origin, net.minecraft.core.Vec3i size,
             BoundingBox clip, BoundingBox footprint) {
+        var missing = new ArrayList<Occupant>();
+        for (Occupant occupant : OCCUPANTS) {
+            Vec3 home = new Vec3(origin.getX() + occupant.x, origin.getY() + occupant.y, origin.getZ() + occupant.z);
+            if (!StoryNpcService.hasBuiltInResidentRecord(level, occupant.id, home, origin)) {
+                missing.add(occupant);
+            }
+        }
+        if (missing.isEmpty()) return;
         var room = new AABB(
                 Math.max(clip.minX(), footprint.minX()),
                 Math.max(clip.minY(), footprint.minY()),
@@ -352,36 +367,30 @@ final class AreaZeroTerrain {
                 Math.min(clip.maxZ(), footprint.maxZ()) + 1.0);
         var mobs = new ArrayList<>(level.getEntitiesOfClass(ChangedEntity.class, room,
                 mob -> mob.getUnderlyingPlayer() == null
-                        && !mob.getPersistentData().getCompound(StructureResidentGoal.DATA).getBoolean("Resolved")));
+                        && !mob.getPersistentData().getCompound(StructureResidentGoal.DATA).getBoolean("Resolved")
+                        && !CreatureCommunityData.isPlayerCompanion(mob)
+                        && !PlayerOutpostService.hasAssignment(mob)
+                        && !StoryNpcService.isNpc(mob)));
         if (mobs.isEmpty()) return;
         var claimed = new HashSet<ChangedEntity>();
-        for (Occupant occupant : OCCUPANTS) {
+        for (Occupant occupant : missing) {
             Vec3 home = new Vec3(origin.getX() + occupant.x, origin.getY() + occupant.y, origin.getZ() + occupant.z);
-            ChangedEntity only = null;
             ChangedEntity nearest = null;
-            int matches = 0;
             double bestDistance = Double.MAX_VALUE;
             for (ChangedEntity mob : mobs) {
                 if (claimed.contains(mob)) continue;
                 if (!occupant.id.equals(BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).toString())) continue;
-                matches++;
-                only = mob;
                 double distance = mob.position().distanceToSqr(home);
                 if (distance < bestDistance) {
                     nearest = mob;
                     bestDistance = distance;
                 }
             }
-            ChangedEntity best = matches == 1 ? only : bestDistance <= 24.0D * 24.0D ? nearest : null;
+            ChangedEntity best = bestDistance <= 16.0D * 16.0D ? nearest : null;
             if (best == null) continue;
             claimed.add(best);
             var resident = new CompoundTag();
             resident.putString("Template", "area_zero");
-            var local = new ListTag();
-            local.add(DoubleTag.valueOf(occupant.x));
-            local.add(DoubleTag.valueOf(occupant.y));
-            local.add(DoubleTag.valueOf(occupant.z));
-            resident.put("LocalPos", local);
             resident.putString("Dimension", level.dimension().location().toString());
             resident.putDouble("HomeX", home.x);
             resident.putDouble("HomeY", home.y);
@@ -395,48 +404,56 @@ final class AreaZeroTerrain {
             resident.putLong("PlacementOrigin", origin.asLong());
             resident.putInt("PlacementRotation", 0);
             resident.putBoolean("Resolved", true);
-            resident.putBoolean("Camp", true);
+            resident.putBoolean("Camp", false);
             resident.putBoolean("Character", false);
-            resident.putBoolean("ReserveOnly", true);
-            resident.putFloat("Yaw", best.getYRot());
+            resident.putBoolean("ReserveOnly", false);
             best.getPersistentData().put(StructureResidentGoal.DATA, resident);
-            net.parkabird.changedsynergy.npc.StoryNpcService.trackBuiltInResident(best);
+            StoryNpcService.trackBuiltInResident(best);
         }
     }
 
     enum ClockPulse { LEAVE, RESTART }
 
     /**
-     * A repeater loop keeps a short bright segment only while the repeaters behind it are off.
-     * Scheduling every repeater turns each unpowered one on, so the loop latches fully lit.
+     * A repeater loop keeps a short bright segment only while at least one repeater carries a pending tick
+     * and the repeaters behind it are off. Scheduling every repeater latches the whole loop lit.
      */
-    static ClockPulse clockPulse(int poweredRepeaters, boolean frontDustLit, boolean anyDustLit) {
-        if (poweredRepeaters >= 3) return ClockPulse.RESTART;
+    static ClockPulse clockPulse(int poweredRepeaters, boolean frontDustLit, boolean anyDustLit, boolean anyScheduledTick) {
+        if (poweredRepeaters >= 3 || !anyScheduledTick) return ClockPulse.RESTART;
         if (poweredRepeaters == 0) return anyDustLit ? ClockPulse.LEAVE : ClockPulse.RESTART;
         if (poweredRepeaters == 1 && !frontDustLit) return ClockPulse.RESTART;
         return ClockPulse.LEAVE;
     }
 
     private static void primeLampClock(ServerLevel level, BlockPos origin, BoundingBox clip) {
+        var clockBox = new BoundingBox(origin.getX() + 63, origin.getY() + 23, origin.getZ() + 36,
+                origin.getX() + 69, origin.getY() + 23, origin.getZ() + 39);
+        if (!clockBox.intersects(clip)) return;
+        if (!level.hasChunkAt(origin.offset(63, 23, 36))
+                || !level.hasChunkAt(origin.offset(69, 23, 36))
+                || !level.hasChunkAt(origin.offset(63, 23, 39))
+                || !level.hasChunkAt(origin.offset(69, 23, 39))) return;
         BlockPos anchor = origin.offset(68, 23, 38);
-        if (!clip.isInside(anchor)) return;
         var repeaters = new java.util.ArrayList<BlockPos>();
         var wires = new java.util.ArrayList<BlockPos>();
         BlockPos live = null;
         int powered = 0;
         boolean frontLit = false;
         boolean anyDust = false;
+        boolean anyScheduled = false;
         for (int x = 63; x <= 69; x++) {
             for (int z = 36; z <= 39; z++) {
                 BlockPos pos = origin.offset(x, 23, z);
                 BlockState state = level.getBlockState(pos);
                 if (state.is(Blocks.REPEATER)) {
                     repeaters.add(pos.immutable());
+                    if (level.getBlockTicks().hasScheduledTick(pos, Blocks.REPEATER)) anyScheduled = true;
                     if (state.getValue(BlockStateProperties.POWERED)) {
                         powered++;
                         live = pos.immutable();
-                        Direction facing = state.getValue(HorizontalDirectionalBlock.FACING);
-                        BlockState front = level.getBlockState(pos.relative(facing));
+                        // RepeaterBlock.FACING points to the input (back); output is the opposite face.
+                        Direction output = state.getValue(HorizontalDirectionalBlock.FACING).getOpposite();
+                        BlockState front = level.getBlockState(pos.relative(output));
                         if (front.is(Blocks.REDSTONE_WIRE) && front.getValue(BlockStateProperties.POWER) > 0) frontLit = true;
                     }
                 } else if (state.is(Blocks.REDSTONE_WIRE)) {
@@ -445,7 +462,7 @@ final class AreaZeroTerrain {
                 }
             }
         }
-        if (repeaters.isEmpty() || clockPulse(powered, frontLit, anyDust) == ClockPulse.LEAVE) return;
+        if (repeaters.isEmpty() || clockPulse(powered, frontLit, anyDust, anyScheduled) == ClockPulse.LEAVE) return;
         for (BlockPos pos : wires) {
             BlockState state = level.getBlockState(pos);
             if (state.getValue(BlockStateProperties.POWER) != 0) {

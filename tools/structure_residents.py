@@ -66,8 +66,8 @@ def bind_residents(template, name):
             outfit = 'changed:lab_coat'
             character = True
         elif name == 'forest_treehouse' and (kind == 'changed:latex_leaf'
-                or kind == 'changed_synergy:latex_silk_moth' and tag.get('ForgeData', {}).get('ChangedSynergyStructureResident', {}).get('Character')):
-            tag['id'] = nbt.String('changed_synergy:latex_silk_moth')
+                or kind == 'changed_synergy:latex_silk_moth_male' and tag.get('ForgeData', {}).get('ChangedSynergyStructureResident', {}).get('Character')):
+            tag['id'] = nbt.String('changed_synergy:latex_silk_moth_male')
             tag.pop('Attributes', None)
             outfit = 'changed_synergy:forest_canopy_outfit'
             character = True
@@ -75,7 +75,7 @@ def bind_residents(template, name):
             outfit = 'changed_synergy:eagle_owl_aviator_outfit'
             character = True
         elif name == 'burrow' and kind in (
-                'changed_synergy:latex_manul', 'changed_synergy:latex_manul_female', 'changed_synergy:latex_gray_fox_female'):
+                'changed_synergy:latex_manul_male', 'changed_synergy:latex_manul_female', 'changed_synergy:latex_gray_fox_female'):
             character = True
         camp = name in ('forest_treehouse', 'observatory', 'burrow') or name.startswith('hyena_')
         if not character and not (camp and kind.startswith(('changed:', 'changed_synergy:'))):
@@ -109,7 +109,7 @@ def bind_residents(template, name):
                 'hyena_hideout': 'hyena_chief',
                 'observatory': 'observatory_chief',
                 'green_lab': 'lab_researcher',
-                'burrow': 'manul_chief' if kind in ('changed_synergy:latex_manul', 'changed_synergy:latex_manul_female') else None,
+                'burrow': 'manul_chief' if kind in ('changed_synergy:latex_manul_male', 'changed_synergy:latex_manul_female') else None,
             }.get(name)
             if role:
                 tag['CustomName'] = nbt.String('{"translate":"npc.changed_synergy.' + role + '.title"}')

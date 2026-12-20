@@ -123,7 +123,9 @@ public final class CampMembershipService {
         if(be==null||be.saveWithFullMetadata().contains("LootTable"))return false;
         var state=npc.level().getBlockState(pos);
         if(state.getBlock() instanceof net.minecraft.world.level.block.ChestBlock&&state.getValue(net.minecraft.world.level.block.ChestBlock.TYPE)!=net.minecraft.world.level.block.state.properties.ChestType.SINGLE){
-            var mate=npc.level().getBlockEntity(pos.relative(net.minecraft.world.level.block.ChestBlock.getConnectedDirection(state)));
+            var matePos=pos.relative(net.minecraft.world.level.block.ChestBlock.getConnectedDirection(state));
+            if(!npc.level().hasChunkAt(matePos))return false;
+            var mate=npc.level().getBlockEntity(matePos);
             if(mate==null||mate.saveWithFullMetadata().contains("LootTable"))return false;
         }
         return true;

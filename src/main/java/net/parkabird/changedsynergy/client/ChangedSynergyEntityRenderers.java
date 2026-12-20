@@ -7,6 +7,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.parkabird.changedsynergy.ChangedSynergyMod;
 import net.parkabird.changedsynergy.init.ChangedSynergyEntities;
 import net.parkabird.changedsynergy.client.model.LatexSilkMothModel;
+import net.parkabird.changedsynergy.client.model.SilkMothModelLayers;
 import net.parkabird.changedsynergy.client.model.LatexSwordfishModel;
 import net.parkabird.changedsynergy.client.model.LatexMuntjacModel;
 import net.parkabird.changedsynergy.client.model.LatexMuntjacFemaleModel;
@@ -33,20 +34,32 @@ public final class ChangedSynergyEntityRenderers {
         event.registerEntityRenderer(
                 ChangedSynergyEntities.CREATURE_FISHING_HOOK.get(),
                 CreatureFishingHookRenderer::new);
-        event.registerEntityRenderer(ChangedSynergyEntities.LATEX_SILK_MOTH.get(), LatexSilkMothRenderer::new);
+        event.registerEntityRenderer(ChangedSynergyEntities.LATEX_SILK_MOTH_MALE.get(), context -> new LatexSilkMothRenderer(context, false));
+        event.registerEntityRenderer(ChangedSynergyEntities.LATEX_SILK_MOTH_FEMALE.get(), context -> new LatexSilkMothRenderer(context, true));
         event.registerEntityRenderer(ChangedSynergyEntities.LATEX_SWORDFISH.get(), LatexSwordfishRenderer::new);
-        event.registerEntityRenderer(ChangedSynergyEntities.LATEX_MUNTJAC.get(), LatexMuntjacRenderer::new);
+        event.registerEntityRenderer(ChangedSynergyEntities.LATEX_MUNTJAC_MALE.get(), LatexMuntjacRenderer::new);
         event.registerEntityRenderer(ChangedSynergyEntities.LATEX_MUNTJAC_FEMALE.get(), LatexMuntjacFemaleRenderer::new);
-        event.registerEntityRenderer(ChangedSynergyEntities.LATEX_CERVINE_FUSION_TAUR.get(), context -> new LatexCervineFusionTaurRenderer(context, false));
+        event.registerEntityRenderer(ChangedSynergyEntities.LATEX_CERVINE_FUSION_TAUR_MALE.get(), context -> new LatexCervineFusionTaurRenderer(context, false));
         event.registerEntityRenderer(ChangedSynergyEntities.LATEX_CERVINE_FUSION_TAUR_FEMALE.get(), context -> new LatexCervineFusionTaurRenderer(context, true));
         event.registerEntityRenderer(ChangedSynergyEntities.LATEX_SPOTTED_HYENA_MALE.get(), context -> new LatexSpottedHyenaRenderer(context, false));
         event.registerEntityRenderer(ChangedSynergyEntities.LATEX_SPOTTED_HYENA_FEMALE.get(), context -> new LatexSpottedHyenaRenderer(context, true));
         event.registerEntityRenderer(ChangedSynergyEntities.LATEX_SPIDTAUR.get(), LatexSpidtaurRenderer::new);
         event.registerEntityRenderer(ChangedSynergyEntities.LATEX_GRIZZLY.get(), LatexGrizzlyRenderer::new);
-        event.registerEntityRenderer(ChangedSynergyEntities.LATEX_MANUL.get(), context -> new LatexManulRenderer<>(context, false));
+        event.registerEntityRenderer(ChangedSynergyEntities.LATEX_BROWN_BEAR.get(), LatexBrownBearRenderer::new);
+        event.registerEntityRenderer(ChangedSynergyEntities.LATEX_MANUL_MALE.get(), context -> new LatexManulRenderer<>(context, false));
         event.registerEntityRenderer(ChangedSynergyEntities.LATEX_MANUL_FEMALE.get(), context -> new LatexManulRenderer<>(context, true));
-        event.registerEntityRenderer(ChangedSynergyEntities.LATEX_GRAY_FOX.get(), context -> new LatexGrayFoxRenderer<>(context, false));
+        event.registerEntityRenderer(ChangedSynergyEntities.LATEX_GRAY_FOX_MALE.get(), context -> new LatexGrayFoxRenderer<>(context, false));
         event.registerEntityRenderer(ChangedSynergyEntities.LATEX_GRAY_FOX_FEMALE.get(), context -> new LatexGrayFoxRenderer<>(context, true));
+        event.registerEntityRenderer(ChangedSynergyEntities.LATEX_LILY_CAT_MALE.get(), context -> new LatexLilyCatRenderer<>(context, false));
+        event.registerEntityRenderer(ChangedSynergyEntities.LATEX_LILY_CAT_FEMALE.get(), context -> new LatexLilyCatRenderer<>(context, true));
+        event.registerEntityRenderer(ChangedSynergyEntities.LATEX_CATTAIL_MALE.get(), context -> new LatexCattailRenderer<>(context, false));
+        event.registerEntityRenderer(ChangedSynergyEntities.LATEX_CATTAIL_FEMALE.get(), context -> new LatexCattailRenderer<>(context, true));
+        event.registerEntityRenderer(ChangedSynergyEntities.LATEX_DUCK_MALE.get(), context -> new LatexDuckRenderer(context, false));
+        event.registerEntityRenderer(ChangedSynergyEntities.LATEX_DUCK_FEMALE.get(), context -> new LatexDuckRenderer(context, true));
+        event.registerEntityRenderer(ChangedSynergyEntities.LATEX_DRAGONFLY_MALE.get(), context -> new LatexDragonflyRenderer<>(context, false));
+        event.registerEntityRenderer(ChangedSynergyEntities.LATEX_DRAGONFLY_FEMALE.get(), context -> new LatexDragonflyRenderer<>(context, true));
+        event.registerEntityRenderer(ChangedSynergyEntities.LATEX_FIREFLY_MALE.get(), context -> new LatexFireflyRenderer<>(context, false));
+        event.registerEntityRenderer(ChangedSynergyEntities.LATEX_FIREFLY_FEMALE.get(), context -> new LatexFireflyRenderer<>(context, true));
     }
 
     @SubscribeEvent
@@ -57,8 +70,10 @@ public final class ChangedSynergyEntityRenderers {
         net.parkabird.changedsynergy.client.model.SynergyFemaleArmor.SLIM.registerDefinitions(event::registerLayerDefinition);
         net.parkabird.changedsynergy.client.model.SynergyFemaleArmor.REGULAR.registerDefinitions(event::registerLayerDefinition);
         net.parkabird.changedsynergy.client.model.SynergyFemaleArmor.HYENA.registerDefinitions(event::registerLayerDefinition);
+        net.parkabird.changedsynergy.client.model.SynergyFemaleArmor.DOUBLE_ARM.registerDefinitions(event::registerLayerDefinition);
         event.registerLayerDefinition(net.parkabird.changedsynergy.client.model.LatexEagleOwlModel.LAYER,net.parkabird.changedsynergy.client.model.EagleOwlModelLayers::body);
-        event.registerLayerDefinition(LatexSilkMothModel.LAYER_LOCATION, LatexSilkMothModel::createBodyLayer);
+        event.registerLayerDefinition(LatexSilkMothModel.MALE_LAYER, SilkMothModelLayers::male);
+        event.registerLayerDefinition(LatexSilkMothModel.FEMALE_LAYER, SilkMothModelLayers::female);
         event.registerLayerDefinition(LatexSwordfishModel.LAYER_LOCATION, LatexSwordfishModel::createBodyLayer);
         event.registerLayerDefinition(LatexMuntjacModel.LAYER_LOCATION, LatexMuntjacModel::createBodyLayer);
         event.registerLayerDefinition(LatexMuntjacFemaleModel.LAYER_LOCATION, LatexMuntjacFemaleModel::createBodyLayer);
@@ -85,6 +100,42 @@ public final class ChangedSynergyEntityRenderers {
         event.registerLayerDefinition(
                 net.parkabird.changedsynergy.client.model.LatexGrayFoxModel.FEMALE_LAYER,
                 net.parkabird.changedsynergy.client.model.GrayFoxModelLayers::female);
+        event.registerLayerDefinition(
+                net.parkabird.changedsynergy.client.model.LatexLilyCatModel.MALE_REVEALED_LAYER,
+                net.parkabird.changedsynergy.client.model.LilyCatModelLayers::maleRevealed);
+        event.registerLayerDefinition(
+                net.parkabird.changedsynergy.client.model.LatexLilyCatModel.MALE_COVERED_LAYER,
+                net.parkabird.changedsynergy.client.model.LilyCatModelLayers::maleCovered);
+        event.registerLayerDefinition(
+                net.parkabird.changedsynergy.client.model.LatexLilyCatModel.FEMALE_REVEALED_LAYER,
+                net.parkabird.changedsynergy.client.model.LilyCatModelLayers::femaleRevealed);
+        event.registerLayerDefinition(
+                net.parkabird.changedsynergy.client.model.LatexLilyCatModel.FEMALE_COVERED_LAYER,
+                net.parkabird.changedsynergy.client.model.LilyCatModelLayers::femaleCovered);
+        event.registerLayerDefinition(
+                net.parkabird.changedsynergy.client.model.LatexCattailModel.MALE_LAYER,
+                net.parkabird.changedsynergy.client.model.CattailModelLayers::male);
+        event.registerLayerDefinition(
+                net.parkabird.changedsynergy.client.model.LatexCattailModel.FEMALE_LAYER,
+                net.parkabird.changedsynergy.client.model.CattailModelLayers::female);
+        event.registerLayerDefinition(
+                net.parkabird.changedsynergy.client.model.LatexDuckModel.MALE_LAYER,
+                net.parkabird.changedsynergy.client.model.DuckModelLayers::male);
+        event.registerLayerDefinition(
+                net.parkabird.changedsynergy.client.model.LatexDuckModel.FEMALE_LAYER,
+                net.parkabird.changedsynergy.client.model.DuckModelLayers::female);
+        event.registerLayerDefinition(
+                net.parkabird.changedsynergy.client.model.LatexDragonflyModel.MALE_LAYER,
+                net.parkabird.changedsynergy.client.model.DragonflyModelLayers::male);
+        event.registerLayerDefinition(
+                net.parkabird.changedsynergy.client.model.LatexDragonflyModel.FEMALE_LAYER,
+                net.parkabird.changedsynergy.client.model.DragonflyModelLayers::female);
+        event.registerLayerDefinition(
+                net.parkabird.changedsynergy.client.model.LatexFireflyModel.MALE_LAYER,
+                net.parkabird.changedsynergy.client.model.FireflyModelLayers::male);
+        event.registerLayerDefinition(
+                net.parkabird.changedsynergy.client.model.LatexFireflyModel.FEMALE_LAYER,
+                net.parkabird.changedsynergy.client.model.FireflyModelLayers::female);
         event.registerLayerDefinition(
                 net.parkabird.changedsynergy.client.model.WhiteLatexWolfPartialModel.LAYER_LOCATION_HUMAN,
                 () -> net.parkabird.changedsynergy.client.model.WhiteLatexWolfPartialModel.createHumanLayer(false));

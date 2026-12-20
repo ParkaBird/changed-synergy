@@ -18,7 +18,7 @@ final class MuntjacFormChecks {
     static void run(MinecraftServer server) {
         var registry=ChangedRegistry.TRANSFUR_VARIANT.get();
         var recipe=(InfuserRecipe)server.getRecipeManager().byKey(id("form_latex_muntjac")).orElseThrow();
-        var variants=List.of(ChangedSynergyTransfurVariants.LATEX_MUNTJAC.get(),ChangedSynergyTransfurVariants.LATEX_MUNTJAC_FEMALE.get());
+        var variants=List.of(ChangedSynergyTransfurVariants.LATEX_MUNTJAC_MALE.get(),ChangedSynergyTransfurVariants.LATEX_MUNTJAC_FEMALE.get());
         for(int i=0;i<2;i++) {
             var gender=i==0?Gender.MALE:Gender.FEMALE;var form=variants.get(i);
             var old=id(i==0?"form_latex_muntjac":"form_latex_muntjac_female");

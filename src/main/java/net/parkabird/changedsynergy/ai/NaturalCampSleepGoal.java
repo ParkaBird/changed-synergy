@@ -3,15 +3,20 @@ package net.parkabird.changedsynergy.ai;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
+import net.ltxprogrammer.changed.entity.beast.AbstractAquaticEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
 import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -29,11 +34,12 @@ public final class NaturalCampSleepGoal extends Goal {
     private static final double LIE_HORIZONTAL_SQR = 1.75D * 1.75D;
     private static final double ACCESS_ARRIVAL_SQR = 1.5D * 1.5D;
     private final ChangedEntity mob;
-    private BlockPos bed, access;
+    private BlockPos bed, access, failedBed;
+    private Path initialPath;
     private Vec3 lastPos;
     private long nextCheck;
-    private int ticks, stalledTicks, repathCooldown;
-    private boolean wasSleepTime;
+    private int ticks, stalledTicks, repathCooldown, failedAttempts;
+    private boolean wasSleepTime, shoreStage;
 
     public NaturalCampSleepGoal(ChangedEntity mob) {
         this.mob = mob;
@@ -46,15 +52,19 @@ public final class NaturalCampSleepGoal extends Goal {
         boolean sleepNow = PlayerOutpostRestGoal.sleepTime(mob);
         if (!sleepNow) {
             wasSleepTime = false;
+            failedBed = null;
+            failedAttempts = 0;
             return false;
         }
         if (!wasSleepTime) {
             wasSleepTime = true;
+            failedAttempts = 0;
             nextCheck = level.getGameTime() + (mob.getId() & 7) * 2L;
         }
         if (NaturalCampService.hasActiveMealCall(mob) || level.getGameTime() < nextCheck
                 || !SynergyPerformanceTracker.featureEnabled(SynergyPerformanceTracker.Feature.COMMUNITY)
                 || !NaturalCampService.available(mob) || mob.isSleeping()
+                || PlayerOutpostGoal.onCampfire(mob)
                 || (mob.isPassenger() && (!(mob.getVehicle() instanceof net.ltxprogrammer.changed.entity.SeatEntity)
                         || CompanionSeatingService.commandedSeat(mob)))
                 || mob.isUsingItem() || mob.getTarget() != null || !PlayerOutpostGoal.canNavigate(mob)) {
@@ -64,11 +74,18 @@ public final class NaturalCampSleepGoal extends Goal {
         Set<BlockPos> chiefBeds = CampBedDesignation.chiefBeds(mob, level);
         boolean chief = CampBedDesignation.isChiefOwner(mob);
         List<BlockPos> candidates = NaturalCampService.sites(mob).beds().stream()
-                .filter(p -> PlayerOutpostRestGoal.free(mob, level, p))
+                .filter(p -> PlayerOutpostRestGoal.free(mob, level, p)
+                        && CreatureNavigationSafety.hasSafeBedClearance(level, mob, p))
                 .sorted(Comparator.<BlockPos>comparingInt(p -> level.getBlockState(p).getBlock()
                                 instanceof net.parkabird.changedsynergy.block.PerchBlock ? 0 : 1)
                         .thenComparingDouble(p -> mob.distanceToSqr(Vec3.atCenterOf(p))))
                 .toList();
+        // A route may look reachable to the planner but stop at a shut door. Give another
+        // free bed one attempt before retrying that route, without blacklisting the only bed.
+        if (failedBed != null && candidates.size() > 1) {
+            candidates = candidates.stream().filter(p -> !p.equals(failedBed)).toList();
+        }
+        failedBed = null;
         List<BlockPos> primary;
         List<BlockPos> fallback;
         if (chiefBeds.isEmpty()) {
@@ -82,14 +99,18 @@ public final class NaturalCampSleepGoal extends Goal {
             fallback = candidates.stream().filter(chiefBeds::contains).toList();
         }
         if (selectBed(level, primary) || selectBed(level, fallback)) {
+            failedAttempts = 0;
             return true;
         }
-        nextCheck = level.getGameTime() + 40;
+        failedAttempts = Math.min(3, failedAttempts + 1);
+        nextCheck = level.getGameTime() + CreatureNavigationSafety.sleepRetryBackoffTicks(failedAttempts, mob.getId());
         return false;
     }
 
     private boolean selectBed(ServerLevel level, List<BlockPos> candidates) {
         if (candidates.isEmpty()) return false;
+        initialPath = null;
+        shoreStage = false;
         for (BlockPos pos : candidates) {
             if (closeEnoughToLieDown(pos)) {
                 bed = pos;
@@ -98,22 +119,50 @@ public final class NaturalCampSleepGoal extends Goal {
                 return true;
             }
         }
-        // Cap A* probes: large camps × every stand spot hitch the server when night falls.
-        int probes = 0;
-        for (BlockPos pos : candidates) {
-            if (probes >= 6) break;
-            List<BlockPos> stands = approachSpots(level, mob, pos);
-            if (stands.isEmpty()) stands = List.of(pos);
-            for (BlockPos stand : stands) {
-                if (probes >= 6) break;
-                probes++;
-                CreatureTaskNavigation.clearFailure(mob);
-                if (!CreatureTaskNavigation.moveTo(mob, stand, 1, WALK_SPEED)) continue;
-                bed = pos;
-                access = stand;
+        // Aquatic residents currently swimming in water cannot path onto dry land with WaterBoundPathNavigation.
+        if (mob instanceof AbstractAquaticEntity aquatic && mob.getNavigation() instanceof WaterBoundPathNavigation) {
+            BlockPos chosenBed = candidates.get(0);
+            BlockPos shore = CreatureNavigationSafety.findAquaticShoreLanding(
+                    level, aquatic, Vec3.atCenterOf(chosenBed), NaturalCampService.restBounds(mob));
+            if (shore != null) {
+                bed = chosenBed;
+                access = shore;
+                shoreStage = true;
                 nextCheck = level.getGameTime() + 200;
                 return true;
             }
+            return false;
+        }
+        // Single multi-target A* across all candidate bed approach stands instead of 6 sequential searches.
+        Map<BlockPos, BlockPos> standToBed = new LinkedHashMap<>();
+        for (BlockPos pos : candidates) {
+            List<BlockPos> stands = approachSpots(level, mob, pos);
+            if (stands.isEmpty()) stands = List.of(pos);
+            for (BlockPos stand : stands) {
+                if (standToBed.size() >= 32) break;
+                standToBed.putIfAbsent(stand, pos);
+            }
+            if (standToBed.size() >= 32) break;
+        }
+        if (standToBed.isEmpty()) return false;
+        Path path = NaturalCampService.pathAny(mob, standToBed.keySet(), 1);
+        if (NaturalCampService.canApproach(mob, path)) {
+            BlockPos pathTarget = path.getTarget();
+            BlockPos chosenStand = pathTarget;
+            BlockPos chosenBed = standToBed.get(pathTarget);
+            if (chosenBed == null) {
+                Map.Entry<BlockPos, BlockPos> nearest = standToBed.entrySet().stream()
+                        .min(Comparator.comparingDouble(e -> e.getKey().distSqr(pathTarget)))
+                        .orElse(null);
+                if (nearest == null) return false;
+                chosenStand = nearest.getKey();
+                chosenBed = nearest.getValue();
+            }
+            bed = chosenBed;
+            access = chosenStand;
+            initialPath = path;
+            nextCheck = level.getGameTime() + 200;
+            return true;
         }
         return false;
     }
@@ -132,20 +181,28 @@ public final class NaturalCampSleepGoal extends Goal {
         if (!PlayerOutpostRestGoal.reserve(mob, (ServerLevel) mob.level(), bed)) {
             bed = null;
             access = null;
+            initialPath = null;
+            shoreStage = false;
             mob.getNavigation().stop();
             return;
         }
-        if (!closeEnoughToLieDown(bed) && access != null) {
+        if (initialPath != null && !closeEnoughToLieDown(bed)) {
+            mob.getNavigation().moveTo(initialPath, WALK_SPEED);
+        } else if (shoreStage && access != null) {
+            mob.getNavigation().moveTo(access.getX() + 0.5D, access.getY(), access.getZ() + 0.5D, WALK_SPEED);
+        } else if (!closeEnoughToLieDown(bed) && access != null) {
             CreatureTaskNavigation.moveTo(mob, access, 1, WALK_SPEED);
         } else {
             mob.getNavigation().stop();
         }
+        initialPath = null;
     }
 
     @Override
     public boolean canContinueToUse() {
         if (bed == null || !(mob.level() instanceof ServerLevel level) || !PlayerOutpostRestGoal.sleepTime(mob)
                 || NaturalCampService.hasActiveMealCall(mob) || !NaturalCampService.available(mob)
+                || PlayerOutpostGoal.onCampfire(mob)
                 || mob.getTarget() != null || mob.isPassenger() || !level.hasChunkAt(bed)
                 || !PlayerOutpostRestGoal.reserved(mob, bed)) {
             return false;
@@ -162,6 +219,29 @@ public final class NaturalCampSleepGoal extends Goal {
     public void tick() {
         if (!canContinueToUse() || mob.isSleeping()) return;
         ticks++;
+        if (shoreStage) {
+            boolean onLand = !(mob.getNavigation() instanceof WaterBoundPathNavigation);
+            boolean reachedEdge = access != null && mob.distanceToSqr(Vec3.atCenterOf(access)) <= 4.0D;
+            if (onLand || reachedEdge) {
+                shoreStage = false;
+                ServerLevel level = (ServerLevel) mob.level();
+                access = approachSpots(level, mob, bed).stream().findFirst().orElse(bed);
+                repathCooldown = 0;
+                if (reachedEdge && !onLand && access != null) {
+                    mob.getMoveControl().setWantedPosition(
+                            access.getX() + 0.5D, access.getY(), access.getZ() + 0.5D, WALK_SPEED);
+                    return;
+                }
+            } else {
+                if (repathCooldown > 0) {
+                    repathCooldown--;
+                } else if (access != null) {
+                    mob.getNavigation().moveTo(access.getX() + 0.5D, access.getY(), access.getZ() + 0.5D, WALK_SPEED);
+                    repathCooldown = 20;
+                }
+                return;
+            }
+        }
         // Approach spots sit beside the foot; that can be >1.75 from the head — still lie down once arrived.
         if (arrivedForSleep()) {
             tryLieDown();
@@ -170,24 +250,24 @@ public final class NaturalCampSleepGoal extends Goal {
         if (ticks % 20 == 0) {
             double movedSqr = lastPos == null ? 1.0D : mob.position().distanceToSqr(lastPos);
             lastPos = mob.position();
-            // Require near-immobility while the navigator is also idle — slow stairs should not count as stuck.
-            if (movedSqr < 0.04D && mob.getNavigation().isDone()) stalledTicks += 20;
-            else if (movedSqr >= 0.04D) stalledTicks = 0;
+            // Repeatedly starting the same blocked route can keep navigation active indefinitely.
+            // Include vertical movement so climbing the stairs counts as progress.
+            stalledTicks = movedSqr < 0.04D ? stalledTicks + 20 : 0;
         }
         if (stalledTicks >= MAX_STALLED_TICKS) return;
         if (repathCooldown > 0) {
             repathCooldown--;
             return;
         }
-        if ((mob.getNavigation().isDone() || stalledTicks >= 40) && PlayerOutpostGoal.canNavigate(mob)) {
-            // Prefer a last step onto the mattress before repathing the stand cell.
-            if (access != null && nearBlock(access, ACCESS_ARRIVAL_SQR)
-                    && CreatureTaskNavigation.moveTo(mob, bed, 0, WALK_SPEED)) {
-                repathCooldown = 15;
-                return;
-            }
-            // Back off instead of accuracy-0 grinding into the same blocked cell.
-            if (!CreatureTaskNavigation.moveTo(mob, access, 1, WALK_SPEED)) {
+        if (stalledTicks >= 40 && PlayerOutpostGoal.canNavigate(mob) && retargetAlternateApproach()) {
+            repathCooldown = 20;
+            return;
+        }
+        if (mob.getNavigation().isDone() && PlayerOutpostGoal.canNavigate(mob)) {
+            // Wide walkers aim half a block past a node's center. With an extra block
+            // of tolerance the navigator can finish just outside the bedside radius.
+            int accuracy = mob.getBbWidth() > 1.0F && mob.distanceToSqr(Vec3.atBottomCenterOf(access)) < 9.0D ? 0 : 1;
+            if (!CreatureTaskNavigation.moveTo(mob, access, accuracy, WALK_SPEED)) {
                 if (!retargetAlternateApproach()) {
                     stalledTicks = MAX_STALLED_TICKS;
                     return;
@@ -205,7 +285,6 @@ public final class NaturalCampSleepGoal extends Goal {
             if (stand.equals(access)) continue;
             if (CreatureTaskNavigation.moveTo(mob, stand, 1, WALK_SPEED)) {
                 access = stand;
-                stalledTicks = 0;
                 return true;
             }
         }
@@ -259,7 +338,7 @@ public final class NaturalCampSleepGoal extends Goal {
         return dy > -0.35D && dy < 1.35D && dx * dx + dz * dz <= horizontalSqr;
     }
 
-    private static List<BlockPos> approachSpots(ServerLevel level, ChangedEntity mob, BlockPos bed) {
+    static List<BlockPos> approachSpots(ServerLevel level, ChangedEntity mob, BlockPos bed) {
         var result = new ArrayList<BlockPos>();
         var state = level.getBlockState(bed);
         if (state.getBlock() instanceof BedBlock) {
@@ -270,6 +349,13 @@ public final class NaturalCampSleepGoal extends Goal {
                     var adj = base.relative(dir);
                     if (adj.equals(bed) || adj.equals(foot) || result.contains(adj)) continue;
                     if (NaturalCampService.walkableSurface(level, mob, adj)) result.add(adj);
+                }
+            }
+            if (result.isEmpty() && mob.getBbWidth() > 1.0F) {
+                var feet = CreatureNavigationSafety.findSafeWakePosition(level, mob, bed);
+                if (feet != null) {
+                    var stand = BlockPos.containing(feet);
+                    if (stand.distManhattan(foot) == 1 || stand.distManhattan(bed) == 1) result.add(stand);
                 }
             }
         } else {
@@ -290,8 +376,12 @@ public final class NaturalCampSleepGoal extends Goal {
     @Override
     public void stop() {
         boolean mealInterrupt = NaturalCampService.hasActiveMealCall(mob);
-        boolean stalled = stalledTicks >= MAX_STALLED_TICKS;
+        boolean wasSleeping = mob.isSleeping();
+        boolean stalled = !wasSleeping && (stalledTicks >= MAX_STALLED_TICKS || ticks >= MAX_TRAVEL_TICKS);
+        if (stalled) failedBed = bed;
+        BlockPos wakeBed = mob.getSleepingPos().orElse(bed);
         PlayerOutpostRestGoal.cleanup(mob);
+        if (wasSleeping) CreatureNavigationSafety.ensureSafeWakePosition(mob, wakeBed);
         mob.getPersistentData().remove(SLEEP);
         mob.getNavigation().stop();
         CreatureTaskNavigation.clearFailure(mob);
@@ -301,10 +391,14 @@ public final class NaturalCampSleepGoal extends Goal {
         }
         bed = null;
         access = null;
+        initialPath = null;
+        shoreStage = false;
         lastPos = null;
         stalledTicks = 0;
         repathCooldown = 0;
-        nextCheck = mealInterrupt ? 0L : mob.level().getGameTime() + (stalled ? 200L : 60L);
+        if (stalled) failedAttempts = Math.min(3, failedAttempts + 1);
+        nextCheck = mealInterrupt ? 0L : mob.level().getGameTime() + (stalled
+                ? CreatureNavigationSafety.sleepRetryBackoffTicks(failedAttempts, mob.getId()) : 60L);
         if (!mealInterrupt) NaturalCampService.markWantsStation(mob);
     }
 

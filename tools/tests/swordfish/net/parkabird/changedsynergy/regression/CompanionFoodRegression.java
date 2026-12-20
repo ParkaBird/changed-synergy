@@ -66,7 +66,7 @@ final class CompanionFoodRegression {
                 mob.getPersistentData().remove("ChangedSynergyNextCompanionMeal");
                 goal=new CompanionAutoEatGoal(mob);check(goal.canUse(),"reload fixture ready");goal.start();
                 var snapshot=mob.saveWithoutId(new CompoundTag());
-                var reloaded=ChangedSynergyEntities.LATEX_SILK_MOTH.get().create(mob.level());reloaded.load(snapshot);reloaded.setUUID(UUID.randomUUID());
+                var reloaded=ChangedSynergyEntities.LATEX_SILK_MOTH_MALE.get().create(mob.level());reloaded.load(snapshot);reloaded.setUUID(UUID.randomUUID());
                 server.overworld().addFreshEntity(reloaded);
                 check(!CompanionAutoEatGoal.active(reloaded)&&count(reloaded,Items.BREAD)==1&&reloaded.getOffhandItem().is(Items.TORCH),"chunk reload restores the real reserved food and offhand");reloaded.discard();goal.stop();
                 ChangedSynergyConfig.COMMON.companionAutoEat.set(false);mob.getPersistentData().remove("ChangedSynergyNextCompanionMeal");
@@ -103,7 +103,7 @@ final class CompanionFoodRegression {
         } finally {ChangedSynergyConfig.COMMON.companionAutoEat.set(true);ChangedSynergyConfig.COMMON.bondedEmergencyRescue.set(rescue);players.remove(owner.getUUID());owner.discard();}
     }
     private static ChangedEntity create(MinecraftServer server,ServerPlayer owner,boolean bonded) {
-        ChangedEntity mob=bonded?ChangedEntities.DARK_LATEX_WOLF_MALE.get().create(server.overworld()):ChangedSynergyEntities.LATEX_SILK_MOTH.get().create(server.overworld());
+        ChangedEntity mob=bonded?ChangedEntities.DARK_LATEX_WOLF_MALE.get().create(server.overworld()):ChangedSynergyEntities.LATEX_SILK_MOTH_MALE.get().create(server.overworld());
         mob.moveTo(96.5,180,97.5);mob.setNoGravity(true);server.overworld().addFreshEntity(mob);
         if(bonded)LatexSocialMemory.addBond(mob,owner);else CreaturePersonality.establishRelationship(mob,owner);
         mob.goalSelector.removeAllGoals(goal->true);mob.targetSelector.removeAllGoals(goal->true);

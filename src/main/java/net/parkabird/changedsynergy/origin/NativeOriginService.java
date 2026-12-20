@@ -61,7 +61,7 @@ public final class NativeOriginService {
                 .map(ServerPlayer::getUUID).collect(java.util.stream.Collectors.toUnmodifiableSet());
         return new net.parkabird.changedsynergy.network.NativeOriginPolicyPacket(
                 server.overworld().getGameRules().getBoolean(ChangedSynergyGameRules.NATIVE_ORIGINS), natives,instinct,
-                server.getPlayerList().getPlayers().stream().filter(net.parkabird.changedsynergy.npc.NpcRites::reversible).map(ServerPlayer::getUUID).collect(java.util.stream.Collectors.toUnmodifiableSet()));
+                server.getPlayerList().getPlayers().stream().filter(NativeOriginPolicy::reversibleBody).map(ServerPlayer::getUUID).collect(java.util.stream.Collectors.toUnmodifiableSet()));
     }
     private static final class Selection {
         final UUID nonce = UUID.randomUUID();
@@ -216,7 +216,8 @@ public final class NativeOriginService {
     }
 
     private static void open(ServerPlayer player, boolean canCancel) {
-        if (!enabled(player) || !player.isAlive() || pending(player)) return;
+        if (!enabled(player) || !player.isAlive() || pending(player)
+                || TrueTransfurCompat.isVoidOrMindLossActive(player)) return;
         TrueTransfurCompat.ensurePlayerControl(player);
         Selection selection = new Selection(player, canCancel);
         SELECTING.put(player.getUUID(), selection);
@@ -231,6 +232,7 @@ public final class NativeOriginService {
     /** Operator-only migration: existing bodies and relationships are retained. */
     public static boolean reopen(ServerPlayer player) {
         if (!enabled(player) || pending(player) || !player.isAlive() || TakeoverService.active(player)
+                || TrueTransfurCompat.isNonInteractive(player)
                 || ProcessTransfur.getPlayerTransfurVariantSafe(player)
                         .map(instance -> instance.isTemporaryFromSuit()).orElse(false)) return false;
         net.parkabird.changedsynergy.npc.NpcRites.migratePermanent(player);
@@ -411,10 +413,18 @@ public final class NativeOriginService {
         restoreInternal(player, false);
     }
 
+    /** Restores a Native Origin player's original birth form after TrueTransfur MindLoss retry respawn. */
+    public static void onMindLossRespawn(ServerPlayer player) {
+        if (player != null && isNative(player) && enabled(player)
+                && !TrueTransfurCompat.isVoidOrMindLossActive(player)) {
+            restoreInternal(player, true);
+        }
+    }
+
     private static void restoreInternal(ServerPlayer player, boolean forceBirthForm) {
         Identity identity = identity(player);
         if (identity == null || !identity.state.equals("native") || !player.isAlive()
-                || TakeoverService.active(player) || TrueTransfurCompat.isRebirthing(player)
+                || TakeoverService.active(player) || TrueTransfurCompat.isNonInteractive(player)
                 || TrueTransfurCompat.isInstinctControlled(player)) return;
         ResourceLocation id = ResourceLocation.tryParse(
                 !forceBirthForm && !identity.current.isEmpty() ? identity.current : identity.form);
@@ -459,21 +469,26 @@ public final class NativeOriginService {
                         NativeOriginData.get(player.server).setDirty();
                     }
                 }
-            } else {
-                fallbackHuman(player);
+            } else if (MISSING_FORMS.add(player.getUUID())) {
+                ChangedSynergyMod.LOGGER.warn(
+                        "Native origin form restore returned false for {} ({}); keeping saved identity",
+                        player.getUUID(), form.getFormId());
             }
         } catch (RuntimeException exception) {
-            ChangedSynergyMod.LOGGER.error(
-                    forceBirthForm
-                            ? "Native origin birth-form respawn restore failed for {}"
-                            : "Native origin form restore failed for {}",
-                    player.getUUID(), exception);
-            fallbackHuman(player);
+            if (MISSING_FORMS.add(player.getUUID())) {
+                ChangedSynergyMod.LOGGER.error(
+                        forceBirthForm
+                                ? "Native origin birth-form respawn restore failed for {}; keeping saved identity"
+                                : "Native origin form restore failed for {}; keeping saved identity",
+                        player.getUUID(), exception);
+            }
         }
     }
 
     private static void remember(ServerPlayer player) {
-        if (!isNative(player) || TakeoverService.active(player)) return;
+        if (!isNative(player) || TakeoverService.active(player)
+                || net.parkabird.changedsynergy.ai.InvoluntaryTransfurNegotiation.sharingSubjectBody(player)
+                || TrueTransfurCompat.isVoidOrMindLossActive(player)) return;
         var instance = ProcessTransfur.getPlayerTransfurVariant(player);
         if (instance == null || instance.isTemporaryFromSuit()) return;
         Identity identity = identity(player);

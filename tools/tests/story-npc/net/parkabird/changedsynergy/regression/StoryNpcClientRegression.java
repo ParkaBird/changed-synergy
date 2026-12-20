@@ -262,7 +262,7 @@ public final class StoryNpcClientRegression {
         check(net.minecraft.client.resources.language.I18n.exists("menu.changed_synergy.relationship.camp_badge"),"camp badge is translated");
         for(int kind:List.of(0,1,2))for(int[] size:List.of(new int[]{640,360},new int[]{426,240},new int[]{320,180})) {
             boolean bond=kind>0,campmate=kind!=1;
-            var contact=new net.parkabird.changedsynergy.ai.PlayerRelationshipSettings.Contact(UUID.randomUUID(),-1,"Canopy Neighbor","changed_synergy:latex_silk_moth","minecraft:overworld",true,120,64,120,bond,false,true,false,false,bond?60:1,24,24,bond,campmate);
+            var contact=new net.parkabird.changedsynergy.ai.PlayerRelationshipSettings.Contact(UUID.randomUUID(),-1,"Canopy Neighbor","changed_synergy:latex_silk_moth_male","minecraft:overworld",true,120,64,120,bond,false,true,false,false,bond?60:1,24,24,bond,campmate);
             var menu=new net.parkabird.changedsynergy.world.inventory.PlayerRelationshipMenu(3,mc.player.getInventory(),List.of(contact));
             var screen=new net.parkabird.changedsynergy.client.PlayerRelationshipScreen(menu,mc.player.getInventory(),menu.TITLE);mc.setScreen(screen);screen.init(mc,size[0],size[1]);
             for(Class<?> type=screen.getClass();type!=null;type=type.getSuperclass())try{var field=type.getDeclaredField("changedSynergy$openedAtNanos");field.setAccessible(true);field.setLong(screen,System.nanoTime()-2_000_000_000L);break;}catch(NoSuchFieldException ignored){}

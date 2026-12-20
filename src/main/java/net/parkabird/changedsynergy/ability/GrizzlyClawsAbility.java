@@ -10,7 +10,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.parkabird.changedsynergy.entity.GrizzlyClawsService;
-import net.parkabird.changedsynergy.entity.LatexGrizzly;
 import net.parkabird.changedsynergy.init.ChangedSynergyAbilities;
 
 /** Toggles whether a Grizzly host's bare-handed iron-tier claws and boosted mining are active. */
@@ -32,14 +31,19 @@ public final class GrizzlyClawsAbility extends AbstractAbility<GrizzlyClawsAbili
     @Override
     public Component getAbilityName(IAbstractChangedEntity entity) {
         boolean on = isEnabled(entity);
-        return Component.translatable(on
-                ? "ability.changed_synergy.grizzly_claws.mode_on"
-                : "ability.changed_synergy.grizzly_claws.mode_off");
+        String key = GrizzlyClawsService.isBear(entity.getChangedEntity())
+                && entity.getChangedEntity() instanceof net.parkabird.changedsynergy.entity.LatexBrownBear
+                ? "ability.changed_synergy.brown_bear_claws.mode_on"
+                : "ability.changed_synergy.grizzly_claws.mode_on";
+        if (!on) key = key.replace("mode_on", "mode_off");
+        return Component.translatable(key);
     }
 
     @Override
     public Collection<Component> getAbilityDescription(IAbstractChangedEntity entity) {
-        return List.of(Component.translatable("ability.changed_synergy.grizzly_claws.desc"));
+        return List.of(Component.translatable(GrizzlyClawsService.isBear(entity.getChangedEntity())
+                && entity.getChangedEntity() instanceof net.parkabird.changedsynergy.entity.LatexBrownBear
+                ? "ability.changed_synergy.brown_bear_claws.desc" : "ability.changed_synergy.grizzly_claws.desc"));
     }
 
     public static boolean isEnabled(IAbstractChangedEntity entity) {
@@ -62,7 +66,7 @@ public final class GrizzlyClawsAbility extends AbstractAbility<GrizzlyClawsAbili
         @Override
         public boolean canUse() {
             LivingEntity living = entity.getEntity();
-            return entity.getChangedEntity() instanceof LatexGrizzly && living.isAlive() && !living.isSpectator();
+            return GrizzlyClawsService.isBear(entity.getChangedEntity()) && living.isAlive() && !living.isSpectator();
         }
 
         @Override
@@ -78,9 +82,10 @@ public final class GrizzlyClawsAbility extends AbstractAbility<GrizzlyClawsAbili
             LivingEntity living = entity.getEntity();
             if (living instanceof Player player) {
                 GrizzlyClawsService.refreshModifier(player);
-                player.displayClientMessage(Component.translatable(enabled
-                        ? "ability.changed_synergy.grizzly_claws.enabled"
-                        : "ability.changed_synergy.grizzly_claws.disabled"), true);
+                boolean brown = entity.getChangedEntity() instanceof net.parkabird.changedsynergy.entity.LatexBrownBear;
+                player.displayClientMessage(Component.translatable(brown
+                        ? (enabled ? "ability.changed_synergy.brown_bear_claws.enabled" : "ability.changed_synergy.brown_bear_claws.disabled")
+                        : (enabled ? "ability.changed_synergy.grizzly_claws.enabled" : "ability.changed_synergy.grizzly_claws.disabled")), true);
             }
         }
 

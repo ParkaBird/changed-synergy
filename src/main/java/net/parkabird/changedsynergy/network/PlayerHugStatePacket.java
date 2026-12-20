@@ -21,6 +21,10 @@ public record PlayerHugStatePacket(UUID carrier, int carrierId, UUID owner, UUID
         return new PlayerHugStatePacket(carrier, carrierId, owner, target, targetId, b.readBoolean() ? b.readUUID() : null, b.readBoolean(), b.readBoolean());
     }
     public static void handle(PlayerHugStatePacket p, Supplier<NetworkEvent.Context> supplier) {
-        var context = supplier.get(); context.enqueueWork(() -> PlayerHugService.receive(p)); context.setPacketHandled(true);
+        var context = supplier.get();
+        context.enqueueWork(() -> net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(
+                net.minecraftforge.api.distmarker.Dist.CLIENT,
+                () -> () -> PlayerHugService.receive(p)));
+        context.setPacketHandled(true);
     }
 }

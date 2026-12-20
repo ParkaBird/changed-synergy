@@ -1,0 +1,12 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": "#changed_synergy:brown_bear_spawns",
+  "spawners": [
+    {
+      "type": "changed_synergy:latex_brown_bear",
+      "weight": 6,
+      "minCount": 1,
+      "maxCount": 2
+    }
+  ]
+}

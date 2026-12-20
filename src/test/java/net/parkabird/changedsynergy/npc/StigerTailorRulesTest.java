@@ -220,4 +220,43 @@ class StigerTailorRulesTest {
             }
         }
     }
+
+    @Test
+    void stigerTransfurAndTryOnChoicesRequireHumanForm() throws Exception {
+        var json = com.google.gson.JsonParser.parseString(
+                java.nio.file.Files.readString(
+                        java.nio.file.Path.of("src/main/resources/data/changed_synergy/story_npcs/stiger_tailor.json"),
+                        java.nio.charset.StandardCharsets.UTF_8));
+        var diagnostics = new java.util.ArrayList<DatapackStoryDiagnostics.Entry>();
+        var parsed = NpcDefinitions.parseAll(
+                java.util.Map.of(net.minecraft.resources.ResourceLocation.parse("changed_synergy:stiger_tailor"), json),
+                diagnostics);
+        assertEquals(java.util.List.of(), diagnostics);
+        NpcDefinitions.Node routeC = parsed.get(StigerTailorService.PROFILE_ID).nodes().get("route_c");
+        assertNotNull(routeC);
+        var byId = routeC.choices().stream().collect(
+                java.util.stream.Collectors.toMap(NpcDefinitions.Choice::id, java.util.function.Function.identity()));
+        assertEquals("low_familiarity_human", byId.get("try_on_low").condition());
+        assertEquals("high_familiarity_human", byId.get("try_on_high").condition());
+        assertEquals("high_familiarity_human", byId.get("willing_tf").condition());
+    }
+
+    @Test
+    void contactHolderLocationKeysExistAcrossLocales() throws Exception {
+        for (String locale : new String[]{"en_us.json", "zh_cn.json", "ru_ru.json"}) {
+            try (var stream = StigerTailorRulesTest.class.getResourceAsStream("/assets/changed_synergy/lang/" + locale)) {
+                assertNotNull(stream, "Missing lang resource: " + locale);
+                var dict = com.google.gson.JsonParser.parseReader(
+                        new java.io.InputStreamReader(stream, java.nio.charset.StandardCharsets.UTF_8))
+                        .getAsJsonObject();
+                for (String key : new String[]{
+                        "menu.changed_synergy.relationship.controlled_by",
+                        "menu.changed_synergy.relationship.suiting_player"}) {
+                    assertTrue(dict.has(key), "Missing key " + key + " in " + locale);
+                    String value = dict.get(key).getAsString();
+                    assertTrue(value.contains("%s"), "Missing %s placeholder in " + key + " (" + locale + ")");
+                }
+            }
+        }
+    }
 }

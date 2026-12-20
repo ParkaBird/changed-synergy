@@ -1,0 +1,6574 @@
+{
+  "meta": {
+    "format_version": "4.10",
+    "model_format": "modded_entity",
+    "box_uv": true
+  },
+  "name": "LatexFireflyUnified",
+  "model_identifier": "latex_firefly",
+  "modded_entity_entity_class": "LatexFireflyModel",
+  "modded_entity_version": "forge_1.17_mojmap",
+  "modded_entity_flip_y": true,
+  "visible_box": [
+    1,
+    2,
+    0
+  ],
+  "variable_placeholders": "",
+  "resolution": {
+    "width": 128,
+    "height": 128
+  },
+  "elements": [
+    {
+      "name": "RightPad",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        0.5,
+        0.0,
+        -3.2
+      ],
+      "to": [
+        4.5,
+        2.0,
+        1.8
+      ],
+      "inflate": 0.0,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.5,
+        -2.5,
+        -0.75
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "uv_offset": [
+        0,
+        28
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "d9e90011-5706-4b64-b009-a8102d03e2bd"
+    },
+    {
+      "name": "RightToeClawOuter",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        3.05,
+        0.05,
+        -3.72
+      ],
+      "to": [
+        4.05,
+        1.05,
+        -2.72
+      ],
+      "inflate": -0.18,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        3.55,
+        0.55,
+        -3.2
+      ],
+      "rotation": [
+        12,
+        -8,
+        0
+      ],
+      "uv_offset": [
+        88,
+        36
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "e9ced006-a63d-4773-8b01-44c6ba3b4dd9"
+    },
+    {
+      "name": "RightToeClawInner",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        0.95,
+        0.05,
+        -3.72
+      ],
+      "to": [
+        1.95,
+        1.05,
+        -2.72
+      ],
+      "inflate": -0.18,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        1.45,
+        0.55,
+        -3.2
+      ],
+      "rotation": [
+        12,
+        8,
+        0
+      ],
+      "uv_offset": [
+        88,
+        36
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "0b8d218d-ab12-4649-8ef1-7a44ca0bac3d"
+    },
+    {
+      "name": "RightArch",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        0.5,
+        1.7,
+        -1.98
+      ],
+      "to": [
+        4.5,
+        7.7,
+        1.02
+      ],
+      "inflate": 0.005,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        2.5,
+        -0.75,
+        -1.25
+      ],
+      "rotation": [
+        20,
+        0,
+        0
+      ],
+      "uv_offset": [
+        64,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "c4c657a7-5d33-4df0-b19d-63dfdfa6d512"
+    },
+    {
+      "name": "RightCalf",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        0.49,
+        3.38,
+        -4.4
+      ],
+      "to": [
+        4.49,
+        9.38,
+        -0.4
+      ],
+      "inflate": 0.0,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        2.5,
+        9.25,
+        -1.5
+      ],
+      "rotation": [
+        -50,
+        0,
+        0
+      ],
+      "uv_offset": [
+        32,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "22434ca8-4b8f-42da-ae12-e56c8a01a354"
+    },
+    {
+      "name": "RightThigh",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        0.5,
+        6.5,
+        -2.0
+      ],
+      "to": [
+        4.5,
+        13.5,
+        2.0
+      ],
+      "inflate": 0.0,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        2.5,
+        13.5,
+        0.0
+      ],
+      "rotation": [
+        12.5,
+        0,
+        0
+      ],
+      "uv_offset": [
+        0,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "88d51d7a-b22f-4f34-a3c0-f487a475b1f6"
+    },
+    {
+      "name": "LeftPad",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        -4.5,
+        0.0,
+        -3.2
+      ],
+      "to": [
+        -0.5,
+        2.0,
+        1.8
+      ],
+      "inflate": 0.0,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        -0.5,
+        -2.5,
+        -0.75
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "uv_offset": [
+        20,
+        28
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "5812497e-8cbc-4445-a073-48939e90fad8"
+    },
+    {
+      "name": "LeftToeClawOuter",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        -4.05,
+        0.05,
+        -3.72
+      ],
+      "to": [
+        -3.05,
+        1.05,
+        -2.72
+      ],
+      "inflate": -0.18,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        -3.55,
+        0.55,
+        -3.2
+      ],
+      "rotation": [
+        12,
+        8,
+        0
+      ],
+      "uv_offset": [
+        88,
+        36
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "c8e77da3-909a-41c0-a18b-13ab31c1758f"
+    },
+    {
+      "name": "LeftToeClawInner",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        -1.95,
+        0.05,
+        -3.72
+      ],
+      "to": [
+        -0.95,
+        1.05,
+        -2.72
+      ],
+      "inflate": -0.18,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        -1.45,
+        0.55,
+        -3.2
+      ],
+      "rotation": [
+        12,
+        -8,
+        0
+      ],
+      "uv_offset": [
+        88,
+        36
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "73fd44ac-b466-4f85-a897-58e56b8c8581"
+    },
+    {
+      "name": "LeftArch",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        -4.5,
+        1.7,
+        -1.98
+      ],
+      "to": [
+        -0.5,
+        7.7,
+        1.02
+      ],
+      "inflate": 0.005,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        -2.5,
+        -0.75,
+        -1.25
+      ],
+      "rotation": [
+        20,
+        0,
+        0
+      ],
+      "uv_offset": [
+        78,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "e426184c-1889-496b-8dec-b3e4c0b1e263"
+    },
+    {
+      "name": "LeftCalf",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        -4.49,
+        3.38,
+        -4.4
+      ],
+      "to": [
+        -0.49,
+        9.38,
+        -0.4
+      ],
+      "inflate": 0.0,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        -2.5,
+        9.25,
+        -1.5
+      ],
+      "rotation": [
+        -50,
+        0,
+        0
+      ],
+      "uv_offset": [
+        48,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "ec51a414-f07a-4cc5-a0fd-6038a6979f43"
+    },
+    {
+      "name": "LeftThigh",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        -4.5,
+        6.5,
+        -2.0
+      ],
+      "to": [
+        -0.5,
+        13.5,
+        2.0
+      ],
+      "inflate": 0.0,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        -2.5,
+        13.5,
+        0.0
+      ],
+      "rotation": [
+        12.5,
+        0,
+        0
+      ],
+      "uv_offset": [
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "ccfe16ea-6f9b-4f0d-910d-10007218a6bf"
+    },
+    {
+      "name": "Head",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        -4.0,
+        24.5,
+        -4.0
+      ],
+      "to": [
+        4.0,
+        32.5,
+        4.0
+      ],
+      "inflate": 0.0,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        24.5,
+        0.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "uv_offset": [
+        0,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "60715e35-4191-452b-bdc3-79bbeb7097d6"
+    },
+    {
+      "name": "SnoutUpper",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        -2.0,
+        25.5,
+        -5.5
+      ],
+      "to": [
+        2.0,
+        27.5,
+        -3.5
+      ],
+      "inflate": 0.0,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        24.5,
+        0.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "uv_offset": [
+        80,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "ee52e472-d525-466c-ae38-59ec7dd133dd"
+    },
+    {
+      "name": "SnoutJaw",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        -1.5,
+        24.55,
+        -4.75
+      ],
+      "to": [
+        1.5,
+        25.55,
+        -3.75
+      ],
+      "inflate": 0.0,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        24.5,
+        0.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "uv_offset": [
+        80,
+        4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "a97c9b1a-6e11-4acd-b171-49258ca7e9d1"
+    },
+    {
+      "name": "InnerHairLayer",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        -4.0,
+        24.5,
+        -4.0
+      ],
+      "to": [
+        4.0,
+        32.5,
+        4.0
+      ],
+      "inflate": 0.2,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        24.5,
+        0.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "uv_offset": [
+        0,
+        64
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "b9289864-3837-4133-a3ad-5dec43d7a843"
+    },
+    {
+      "name": "OuterHairLayer",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        -4.0,
+        26.5,
+        -4.0
+      ],
+      "to": [
+        4.0,
+        32.5,
+        4.0
+      ],
+      "inflate": 0.3,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        24.5,
+        0.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "uv_offset": [
+        32,
+        64
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "cac879e8-2bbc-4561-affc-035d94b8d0e8"
+    },
+    {
+      "name": "RightAntSeg2",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        1.0,
+        34.18,
+        -2.05
+      ],
+      "to": [
+        2.0,
+        37.18,
+        -1.05
+      ],
+      "inflate": -0.3,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        1.5,
+        34.53,
+        -1.55
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "uv_offset": [
+        68,
+        36
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "36f47b73-83bf-4b72-be43-2b9d0d72b16a"
+    },
+    {
+      "name": "RightAntOrb",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        1.0,
+        36.51,
+        -2.05
+      ],
+      "to": [
+        2.0,
+        37.51,
+        -1.05
+      ],
+      "inflate": -0.06,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        1.5,
+        37.01,
+        -1.55
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "uv_offset": [
+        72,
+        36
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "21617613-f72c-49c0-8c51-f8e06e111612"
+    },
+    {
+      "name": "RightAntSeg1",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        1.0,
+        31.95,
+        -2.05
+      ],
+      "to": [
+        2.0,
+        34.95,
+        -1.05
+      ],
+      "inflate": -0.28,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        1.5,
+        32.35,
+        -1.55
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "uv_offset": [
+        64,
+        36
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "f2d9a21e-c1b0-4ced-86d9-982f4fdadc36"
+    },
+    {
+      "name": "LeftAntSeg2",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        -2.0,
+        34.18,
+        -2.05
+      ],
+      "to": [
+        -1.0,
+        37.18,
+        -1.05
+      ],
+      "inflate": -0.3,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        -1.5,
+        34.53,
+        -1.55
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "uv_offset": [
+        80,
+        36
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "2abea061-7316-4a04-900b-33294149797b"
+    },
+    {
+      "name": "LeftAntOrb",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        -2.0,
+        36.51,
+        -2.05
+      ],
+      "to": [
+        -1.0,
+        37.51,
+        -1.05
+      ],
+      "inflate": -0.06,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        -1.5,
+        37.01,
+        -1.55
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "uv_offset": [
+        84,
+        36
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "e986bbe5-c0a6-4432-bdc0-66d08f48082a"
+    },
+    {
+      "name": "LeftAntSeg1",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        -2.0,
+        31.95,
+        -2.05
+      ],
+      "to": [
+        -1.0,
+        34.95,
+        -1.05
+      ],
+      "inflate": -0.28,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        -1.5,
+        32.35,
+        -1.55
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "uv_offset": [
+        76,
+        36
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "44090ff7-8f25-4fe2-897c-669190d37bd9"
+    },
+    {
+      "name": "Torso",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        -4.0,
+        12.5,
+        -2.0
+      ],
+      "to": [
+        4.0,
+        24.5,
+        2.0
+      ],
+      "inflate": 0.0,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        24.5,
+        0.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "uv_offset": [
+        32,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "97124555-f869-4915-9f21-79b24a1fdb8b"
+    },
+    {
+      "name": "ChestFluffInner",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        -4.0,
+        19.5,
+        -2.0
+      ],
+      "to": [
+        4.0,
+        24.5,
+        2.0
+      ],
+      "inflate": 0.4,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        24.5,
+        0.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "uv_offset": [
+        56,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "95e5099f-67a7-4f9c-85fe-77d5a4caaaf3"
+    },
+    {
+      "name": "ChestFluffOuter",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        -4.0,
+        20.4,
+        -2.0
+      ],
+      "to": [
+        4.0,
+        24.4,
+        2.0
+      ],
+      "inflate": 0.7,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        24.5,
+        0.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "uv_offset": [
+        72,
+        96
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "76ff9cfb-71e8-4ebf-a7f7-fc9f6049789c"
+    },
+    {
+      "name": "RightWingRoot",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        0.52,
+        21.82,
+        1.24
+      ],
+      "to": [
+        3.52,
+        22.82,
+        2.24
+      ],
+      "inflate": 0.0,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        -5.23,
+        1.07,
+        -6.76
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "uv_offset": [
+        64,
+        42
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "239919fb-8c39-4630-9a7d-957326284dc7"
+    },
+    {
+      "name": "RightWingMain",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        0.52,
+        12.82,
+        2.24
+      ],
+      "to": [
+        5.52,
+        21.82,
+        2.24
+      ],
+      "inflate": 0.0,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        -5.23,
+        1.07,
+        -6.76
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "uv_offset": [
+        64,
+        45
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "64dde9c8-3dc5-482d-9c34-d772fd220d9d"
+    },
+    {
+      "name": "RightWingTip",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        0.52,
+        11.82,
+        2.24
+      ],
+      "to": [
+        4.52,
+        12.82,
+        2.24
+      ],
+      "inflate": 0.0,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        -5.23,
+        1.07,
+        -6.76
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "uv_offset": [
+        64,
+        55
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "3b8a929d-ee6f-4f1a-a471-c05cebe54a13"
+    },
+    {
+      "name": "RightWing2Root",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        0.12,
+        19.82,
+        1.44
+      ],
+      "to": [
+        3.12,
+        20.82,
+        2.44
+      ],
+      "inflate": 0.0,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        -5.63,
+        -0.93,
+        -6.56
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "uv_offset": [
+        86,
+        42
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "1c41ccd1-2ddf-4e1c-8081-5c5c8aaf3cff"
+    },
+    {
+      "name": "RightWing2Main",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        0.12,
+        12.82,
+        2.44
+      ],
+      "to": [
+        5.12,
+        19.82,
+        2.44
+      ],
+      "inflate": 0.0,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        -5.63,
+        -0.93,
+        -6.56
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "uv_offset": [
+        86,
+        45
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "0ea2d976-fe24-4320-bf52-85d0303a0f1f"
+    },
+    {
+      "name": "RightWing2Tip",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        0.12,
+        11.82,
+        2.44
+      ],
+      "to": [
+        4.12,
+        12.82,
+        2.44
+      ],
+      "inflate": 0.0,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        -5.63,
+        1.09,
+        -6.56
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "uv_offset": [
+        86,
+        53
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "c6169ba2-baec-4ef4-ae83-8ee1910f3fee"
+    },
+    {
+      "name": "LeftWingRoot",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        -3.52,
+        21.82,
+        1.24
+      ],
+      "to": [
+        -0.52,
+        22.82,
+        2.24
+      ],
+      "inflate": 0.0,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        5.23,
+        1.07,
+        -6.76
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "uv_offset": [
+        72,
+        42
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "f76881b7-8c09-40cf-8755-f2ddf82ffb9f"
+    },
+    {
+      "name": "LeftWingMain",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        -5.52,
+        12.82,
+        2.24
+      ],
+      "to": [
+        -0.52,
+        21.82,
+        2.24
+      ],
+      "inflate": 0.0,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        5.23,
+        1.07,
+        -6.76
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "uv_offset": [
+        75,
+        45
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "98f5ceb7-18bf-42a8-a385-eaf425de9ff0"
+    },
+    {
+      "name": "LeftWingTip",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        -4.52,
+        11.82,
+        2.24
+      ],
+      "to": [
+        -0.52,
+        12.82,
+        2.24
+      ],
+      "inflate": 0.0,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        5.23,
+        1.07,
+        -6.76
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "uv_offset": [
+        75,
+        55
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "24b59ab9-da16-4e73-b3c6-920bf4423d29"
+    },
+    {
+      "name": "LeftWing2Root",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        -3.12,
+        19.82,
+        1.44
+      ],
+      "to": [
+        -0.12,
+        20.82,
+        2.44
+      ],
+      "inflate": 0.0,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        5.63,
+        -0.93,
+        -6.56
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "uv_offset": [
+        94,
+        42
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "24b0a110-cad2-4d62-8c8c-ffcad94e1438"
+    },
+    {
+      "name": "LeftWing2Main",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        -5.12,
+        12.82,
+        2.44
+      ],
+      "to": [
+        -0.12,
+        19.82,
+        2.44
+      ],
+      "inflate": 0.0,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        5.63,
+        -0.93,
+        -6.56
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "uv_offset": [
+        97,
+        45
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "f1032484-bb81-442f-93e6-1cf5261fb1b5"
+    },
+    {
+      "name": "LeftWing2Tip",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        -4.12,
+        11.82,
+        2.44
+      ],
+      "to": [
+        -0.12,
+        12.82,
+        2.44
+      ],
+      "inflate": 0.0,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        5.63,
+        1.09,
+        -6.56
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "uv_offset": [
+        97,
+        53
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "51c7a981-d036-4d41-b359-a3e9ba38a342"
+    },
+    {
+      "name": "TailLanternCore",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        -3.0,
+        5.6,
+        1.5
+      ],
+      "to": [
+        3.0,
+        12.6,
+        7.5
+      ],
+      "inflate": -0.05,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        12.0,
+        4.0
+      ],
+      "rotation": [
+        -64,
+        0,
+        0
+      ],
+      "uv_offset": [
+        92,
+        8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "0ef9e7d5-1b08-437f-846e-b22558cd03ed"
+    },
+    {
+      "name": "TailLanternTaper",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        -2.0,
+        3.8,
+        2.5
+      ],
+      "to": [
+        2.0,
+        5.8,
+        6.5
+      ],
+      "inflate": 0.12,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        12.0,
+        4.0
+      ],
+      "rotation": [
+        -64,
+        0,
+        0
+      ],
+      "uv_offset": [
+        92,
+        22
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "8e42dd78-4837-4bc8-a152-c42c8c496771"
+    },
+    {
+      "name": "TailTipPoint",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        -1.0,
+        2.3,
+        3.5
+      ],
+      "to": [
+        1.0,
+        4.3,
+        5.5
+      ],
+      "inflate": -0.05,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        12.0,
+        4.0
+      ],
+      "rotation": [
+        -64,
+        0,
+        0
+      ],
+      "uv_offset": [
+        108,
+        22
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "bd623de0-9305-4bb2-9fee-3f3650299fd4"
+    },
+    {
+      "name": "TailBase",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        -2.0,
+        9.25,
+        -1.5
+      ],
+      "to": [
+        2.0,
+        13.25,
+        2.5
+      ],
+      "inflate": -0.15,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0.0,
+        14.0,
+        0.0
+      ],
+      "rotation": [
+        -56,
+        0,
+        0
+      ],
+      "uv_offset": [
+        92,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "8e013338-9a91-4744-938a-5f6b6aa61a8d"
+    },
+    {
+      "name": "RightArm",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        4.0,
+        12.5,
+        -2.0
+      ],
+      "to": [
+        8.0,
+        24.5,
+        2.0
+      ],
+      "inflate": 0.0,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        5.0,
+        22.5,
+        0.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "uv_offset": [
+        0,
+        36
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "bcb1149c-c1a7-4d67-9ba0-f54fc2d12e48"
+    },
+    {
+      "name": "RightArmClaw1",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        7.02,
+        11.98,
+        -1.65
+      ],
+      "to": [
+        8.02,
+        12.98,
+        -0.65
+      ],
+      "inflate": -0.26,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        7.52,
+        12.5,
+        -1.15
+      ],
+      "rotation": [
+        0,
+        0,
+        16.0
+      ],
+      "uv_offset": [
+        88,
+        36
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "a83672f2-8c92-4100-8582-f4ad14cd9467"
+    },
+    {
+      "name": "RightArmClaw2",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        7.02,
+        11.98,
+        -0.5
+      ],
+      "to": [
+        8.02,
+        12.98,
+        0.5
+      ],
+      "inflate": -0.26,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        7.52,
+        12.5,
+        0.0
+      ],
+      "rotation": [
+        0,
+        0,
+        16.0
+      ],
+      "uv_offset": [
+        88,
+        36
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "a46ec679-3ee4-47e4-becb-64b188d84e53"
+    },
+    {
+      "name": "RightArmClaw3",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        7.02,
+        11.98,
+        0.65
+      ],
+      "to": [
+        8.02,
+        12.98,
+        1.65
+      ],
+      "inflate": -0.26,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        7.52,
+        12.5,
+        1.15
+      ],
+      "rotation": [
+        0,
+        0,
+        16.0
+      ],
+      "uv_offset": [
+        88,
+        36
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "b1c11e92-49c4-49c2-b188-d2a32b906a61"
+    },
+    {
+      "name": "RightArm2",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        4.0,
+        8.5,
+        -2.0
+      ],
+      "to": [
+        8.0,
+        20.5,
+        2.0
+      ],
+      "inflate": -0.05,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        5.0,
+        18.5,
+        0.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "uv_offset": [
+        32,
+        36
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "0690b005-ab11-4a70-8bf7-fb78b8acf802"
+    },
+    {
+      "name": "RightArm2Claw1",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        7.02,
+        7.98,
+        -1.65
+      ],
+      "to": [
+        8.02,
+        8.98,
+        -0.65
+      ],
+      "inflate": -0.26,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        7.52,
+        8.5,
+        -1.15
+      ],
+      "rotation": [
+        0,
+        0,
+        16.0
+      ],
+      "uv_offset": [
+        88,
+        36
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "a3953ca0-641b-4a2c-80d6-a3377f41c991"
+    },
+    {
+      "name": "RightArm2Claw2",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        7.02,
+        7.98,
+        -0.5
+      ],
+      "to": [
+        8.02,
+        8.98,
+        0.5
+      ],
+      "inflate": -0.26,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        7.52,
+        8.5,
+        0.0
+      ],
+      "rotation": [
+        0,
+        0,
+        16.0
+      ],
+      "uv_offset": [
+        88,
+        36
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "dda30222-e10a-4105-8bcf-74c05e3560bc"
+    },
+    {
+      "name": "RightArm2Claw3",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        7.02,
+        7.98,
+        0.65
+      ],
+      "to": [
+        8.02,
+        8.98,
+        1.65
+      ],
+      "inflate": -0.26,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        7.52,
+        8.5,
+        1.15
+      ],
+      "rotation": [
+        0,
+        0,
+        16.0
+      ],
+      "uv_offset": [
+        88,
+        36
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "c1d6ad3e-688f-4923-aff1-dc4b4d9af3a2"
+    },
+    {
+      "name": "LeftArm",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        -8.0,
+        12.5,
+        -2.0
+      ],
+      "to": [
+        -4.0,
+        24.5,
+        2.0
+      ],
+      "inflate": 0.0,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        -5.0,
+        22.5,
+        0.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "uv_offset": [
+        16,
+        36
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "1e6e0b4d-632c-4568-920b-ac7abbafbcb8"
+    },
+    {
+      "name": "LeftArmClaw1",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        -8.02,
+        11.98,
+        -1.65
+      ],
+      "to": [
+        -7.02,
+        12.98,
+        -0.65
+      ],
+      "inflate": -0.26,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        -7.52,
+        12.5,
+        -1.15
+      ],
+      "rotation": [
+        0,
+        0,
+        -16.0
+      ],
+      "uv_offset": [
+        88,
+        36
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "891d32f4-9b9b-4ccf-bcb4-1998ee903198"
+    },
+    {
+      "name": "LeftArmClaw2",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        -8.02,
+        11.98,
+        -0.5
+      ],
+      "to": [
+        -7.02,
+        12.98,
+        0.5
+      ],
+      "inflate": -0.26,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        -7.52,
+        12.5,
+        0.0
+      ],
+      "rotation": [
+        0,
+        0,
+        -16.0
+      ],
+      "uv_offset": [
+        88,
+        36
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "8e1c012c-4245-4a27-b4ae-cca0c16acb88"
+    },
+    {
+      "name": "LeftArmClaw3",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        -8.02,
+        11.98,
+        0.65
+      ],
+      "to": [
+        -7.02,
+        12.98,
+        1.65
+      ],
+      "inflate": -0.26,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        -7.52,
+        12.5,
+        1.15
+      ],
+      "rotation": [
+        0,
+        0,
+        -16.0
+      ],
+      "uv_offset": [
+        88,
+        36
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "95615f9f-4cda-47c0-96e5-8cb49bd79e0a"
+    },
+    {
+      "name": "LeftArm2",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        -8.0,
+        8.5,
+        -2.0
+      ],
+      "to": [
+        -4.0,
+        20.5,
+        2.0
+      ],
+      "inflate": -0.05,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        -5.0,
+        18.5,
+        0.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "uv_offset": [
+        48,
+        36
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "577bab30-8328-4a39-9ee8-57ec3017b680"
+    },
+    {
+      "name": "LeftArm2Claw1",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        -8.02,
+        7.98,
+        -1.65
+      ],
+      "to": [
+        -7.02,
+        8.98,
+        -0.65
+      ],
+      "inflate": -0.26,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        -7.52,
+        8.5,
+        -1.15
+      ],
+      "rotation": [
+        0,
+        0,
+        -16.0
+      ],
+      "uv_offset": [
+        88,
+        36
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "9f5e3f93-806e-4ad4-b97f-2bd8506a991f"
+    },
+    {
+      "name": "LeftArm2Claw2",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        -8.02,
+        7.98,
+        -0.5
+      ],
+      "to": [
+        -7.02,
+        8.98,
+        0.5
+      ],
+      "inflate": -0.26,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        -7.52,
+        8.5,
+        0.0
+      ],
+      "rotation": [
+        0,
+        0,
+        -16.0
+      ],
+      "uv_offset": [
+        88,
+        36
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "ebbf764f-c257-4d6f-b043-50a183525d07"
+    },
+    {
+      "name": "LeftArm2Claw3",
+      "box_uv": true,
+      "rescale": false,
+      "locked": false,
+      "light_emission": 0,
+      "shade": true,
+      "from": [
+        -8.02,
+        7.98,
+        0.65
+      ],
+      "to": [
+        -7.02,
+        8.98,
+        1.65
+      ],
+      "inflate": -0.26,
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        -7.52,
+        8.5,
+        1.15
+      ],
+      "rotation": [
+        0,
+        0,
+        -16.0
+      ],
+      "uv_offset": [
+        88,
+        36
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "8663c836-bcd5-4f7c-ae54-7b133e30a681"
+    }
+  ],
+  "groups": [
+    {
+      "name": "RightPad",
+      "origin": [
+        2.5,
+        2.0,
+        -0.7
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": 0,
+      "uuid": "800bd81e-8bb6-4603-99bb-ee6f918a7c90",
+      "export": true,
+      "mirror_uv": false,
+      "isOpen": true,
+      "locked": false,
+      "visibility": true,
+      "autouv": 0
+    },
+    {
+      "name": "RightFoot",
+      "origin": [
+        2.5,
+        6.325,
+        3.725
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": 0,
+      "uuid": "208e2f02-8820-4211-b785-d8af6e0b6dfc",
+      "export": true,
+      "mirror_uv": false,
+      "isOpen": true,
+      "locked": false,
+      "visibility": true,
+      "autouv": 0
+    },
+    {
+      "name": "RightLowerLeg",
+      "origin": [
+        2.5,
+        7.125,
+        -3.45
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": 0,
+      "uuid": "b0b6f96b-b190-422c-9e77-377477bc3bdb",
+      "export": true,
+      "mirror_uv": false,
+      "isOpen": true,
+      "locked": false,
+      "visibility": true,
+      "autouv": 0
+    },
+    {
+      "name": "RightLeg",
+      "origin": [
+        2.5,
+        13.5,
+        0.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": 0,
+      "uuid": "f6ae2852-7e0c-4f13-a900-5d30e22e4dea",
+      "export": true,
+      "mirror_uv": false,
+      "isOpen": true,
+      "locked": false,
+      "visibility": true,
+      "autouv": 0
+    },
+    {
+      "name": "LeftPad",
+      "origin": [
+        -2.5,
+        2.0,
+        -0.7
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": 0,
+      "uuid": "9bc1522a-4989-4eb4-8eed-45b3b611a741",
+      "export": true,
+      "mirror_uv": false,
+      "isOpen": true,
+      "locked": false,
+      "visibility": true,
+      "autouv": 0
+    },
+    {
+      "name": "LeftFoot",
+      "origin": [
+        -2.5,
+        6.325,
+        3.725
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": 0,
+      "uuid": "c3068949-d55d-472a-91db-51099bc1df0c",
+      "export": true,
+      "mirror_uv": false,
+      "isOpen": true,
+      "locked": false,
+      "visibility": true,
+      "autouv": 0
+    },
+    {
+      "name": "LeftLowerLeg",
+      "origin": [
+        -2.5,
+        7.125,
+        -3.45
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": 0,
+      "uuid": "2a31de49-692f-464a-be3d-663ef583848e",
+      "export": true,
+      "mirror_uv": false,
+      "isOpen": true,
+      "locked": false,
+      "visibility": true,
+      "autouv": 0
+    },
+    {
+      "name": "LeftLeg",
+      "origin": [
+        -2.5,
+        13.5,
+        0.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": 0,
+      "uuid": "970432e0-56c5-4065-931d-0153c125a369",
+      "export": true,
+      "mirror_uv": false,
+      "isOpen": true,
+      "locked": false,
+      "visibility": true,
+      "autouv": 0
+    },
+    {
+      "name": "Hair",
+      "origin": [
+        0.0,
+        24.5,
+        0.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": 0,
+      "uuid": "39994256-7fa9-40d9-9752-a5e768b7482f",
+      "export": true,
+      "mirror_uv": false,
+      "isOpen": true,
+      "locked": false,
+      "visibility": true,
+      "autouv": 0
+    },
+    {
+      "name": "RightAntennaTip",
+      "origin": [
+        1.5,
+        34.53,
+        -1.55
+      ],
+      "rotation": [
+        22,
+        0,
+        -24.0
+      ],
+      "color": 0,
+      "uuid": "f2816594-ad57-4ac5-9582-05054fa6d037",
+      "export": true,
+      "mirror_uv": false,
+      "isOpen": true,
+      "locked": false,
+      "visibility": true,
+      "autouv": 0
+    },
+    {
+      "name": "RightAntennaTipMotion",
+      "origin": [
+        1.5,
+        34.53,
+        -1.55
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": 0,
+      "uuid": "7f2e77db-a26f-4ac5-8f65-6344ff241f7a",
+      "export": true,
+      "mirror_uv": false,
+      "isOpen": true,
+      "locked": false,
+      "visibility": true,
+      "autouv": 0
+    },
+    {
+      "name": "RightAntenna",
+      "origin": [
+        1.5,
+        32.35,
+        -1.55
+      ],
+      "rotation": [
+        14,
+        0,
+        -14.0
+      ],
+      "color": 0,
+      "uuid": "d6a5857e-a3df-4f7d-985f-67f09a0a5c15",
+      "export": true,
+      "mirror_uv": false,
+      "isOpen": true,
+      "locked": false,
+      "visibility": true,
+      "autouv": 0
+    },
+    {
+      "name": "RightAntennaMotion",
+      "origin": [
+        1.5,
+        32.35,
+        -1.55
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": 0,
+      "uuid": "261a1f99-af0a-4d03-924f-f5ac9ae7ab02",
+      "export": true,
+      "mirror_uv": false,
+      "isOpen": true,
+      "locked": false,
+      "visibility": true,
+      "autouv": 0
+    },
+    {
+      "name": "LeftAntennaTip",
+      "origin": [
+        -1.5,
+        34.53,
+        -1.55
+      ],
+      "rotation": [
+        22,
+        0,
+        24.0
+      ],
+      "color": 0,
+      "uuid": "e46ad9af-9fb7-4aac-9560-4b58d5e1fa33",
+      "export": true,
+      "mirror_uv": false,
+      "isOpen": true,
+      "locked": false,
+      "visibility": true,
+      "autouv": 0
+    },
+    {
+      "name": "LeftAntennaTipMotion",
+      "origin": [
+        -1.5,
+        34.53,
+        -1.55
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": 0,
+      "uuid": "43d77319-530a-4d0e-9224-ee658025ee97",
+      "export": true,
+      "mirror_uv": false,
+      "isOpen": true,
+      "locked": false,
+      "visibility": true,
+      "autouv": 0
+    },
+    {
+      "name": "LeftAntenna",
+      "origin": [
+        -1.5,
+        32.35,
+        -1.55
+      ],
+      "rotation": [
+        14,
+        0,
+        14.0
+      ],
+      "color": 0,
+      "uuid": "bfd78cf3-1110-4b2a-a355-4860c29f330a",
+      "export": true,
+      "mirror_uv": false,
+      "isOpen": true,
+      "locked": false,
+      "visibility": true,
+      "autouv": 0
+    },
+    {
+      "name": "LeftAntennaMotion",
+      "origin": [
+        -1.5,
+        32.35,
+        -1.55
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": 0,
+      "uuid": "c1bb9fcf-5bb0-423a-8ff8-e521961d1d8c",
+      "export": true,
+      "mirror_uv": false,
+      "isOpen": true,
+      "locked": false,
+      "visibility": true,
+      "autouv": 0
+    },
+    {
+      "name": "Head",
+      "origin": [
+        0.0,
+        24.5,
+        0.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": 0,
+      "uuid": "55506b16-f547-4a2d-88f4-f8d8d2123c42",
+      "export": true,
+      "mirror_uv": false,
+      "isOpen": true,
+      "locked": false,
+      "visibility": true,
+      "autouv": 0
+    },
+    {
+      "name": "RightWingFlap",
+      "origin": [
+        2.0157,
+        22.8211,
+        1.7367
+      ],
+      "rotation": [
+        -12.5,
+        12.5,
+        15.0
+      ],
+      "color": 0,
+      "uuid": "0ba5c3ab-4700-4012-8df5-007b82627d2a",
+      "export": true,
+      "mirror_uv": false,
+      "isOpen": true,
+      "locked": false,
+      "visibility": true,
+      "autouv": 0
+    },
+    {
+      "name": "RightWingPivot",
+      "origin": [
+        0.9,
+        22.0,
+        0.8
+      ],
+      "rotation": [
+        -7.5,
+        -12.5,
+        -2.5
+      ],
+      "color": 0,
+      "uuid": "79164c0a-5a3a-4ad5-8578-6702baa49bf6",
+      "export": true,
+      "mirror_uv": false,
+      "isOpen": true,
+      "locked": false,
+      "visibility": true,
+      "autouv": 0
+    },
+    {
+      "name": "RightWing",
+      "origin": [
+        0.5,
+        22.0,
+        0.8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": 0,
+      "uuid": "c66e25cd-4816-43f0-b78e-448d8f508300",
+      "export": true,
+      "mirror_uv": false,
+      "isOpen": true,
+      "locked": false,
+      "visibility": true,
+      "autouv": 0
+    },
+    {
+      "name": "RightWing2Flap",
+      "origin": [
+        1.6157,
+        20.8211,
+        1.9367
+      ],
+      "rotation": [
+        -12.5,
+        12.5,
+        15.0
+      ],
+      "color": 0,
+      "uuid": "c0df6853-4f67-46b7-9f6f-ea4ecfa9525c",
+      "export": true,
+      "mirror_uv": false,
+      "isOpen": true,
+      "locked": false,
+      "visibility": true,
+      "autouv": 0
+    },
+    {
+      "name": "RightWingPivot2",
+      "origin": [
+        0.5,
+        20.0,
+        1.0
+      ],
+      "rotation": [
+        -7.5,
+        0.0,
+        0.0
+      ],
+      "color": 0,
+      "uuid": "fcaf4d61-88ae-4d38-92fe-ad4687f65882",
+      "export": true,
+      "mirror_uv": false,
+      "isOpen": true,
+      "locked": false,
+      "visibility": true,
+      "autouv": 0
+    },
+    {
+      "name": "RightWing2",
+      "origin": [
+        0.5,
+        20.0,
+        1.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": 0,
+      "uuid": "56290c3e-84a6-4dac-a7ef-6d04a07b712d",
+      "export": true,
+      "mirror_uv": false,
+      "isOpen": true,
+      "locked": false,
+      "visibility": true,
+      "autouv": 0
+    },
+    {
+      "name": "LeftWingFlap",
+      "origin": [
+        -2.0157,
+        22.8211,
+        1.7367
+      ],
+      "rotation": [
+        -12.5,
+        -12.5,
+        -15.0
+      ],
+      "color": 0,
+      "uuid": "e7aabc72-4ff1-41b5-8b6f-fc543002954f",
+      "export": true,
+      "mirror_uv": false,
+      "isOpen": true,
+      "locked": false,
+      "visibility": true,
+      "autouv": 0
+    },
+    {
+      "name": "LeftWingPivot",
+      "origin": [
+        -0.9,
+        22.0,
+        0.8
+      ],
+      "rotation": [
+        -7.5,
+        12.5,
+        2.5
+      ],
+      "color": 0,
+      "uuid": "3d71380f-679e-457c-92c1-04700f0dc92e",
+      "export": true,
+      "mirror_uv": false,
+      "isOpen": true,
+      "locked": false,
+      "visibility": true,
+      "autouv": 0
+    },
+    {
+      "name": "LeftWing",
+      "origin": [
+        -0.9,
+        22.0,
+        0.8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": 0,
+      "uuid": "e2651629-543d-42c7-bab5-941327a04f95",
+      "export": true,
+      "mirror_uv": false,
+      "isOpen": true,
+      "locked": false,
+      "visibility": true,
+      "autouv": 0
+    },
+    {
+      "name": "LeftWing2Flap",
+      "origin": [
+        -1.6157,
+        20.8211,
+        1.9367
+      ],
+      "rotation": [
+        -12.5,
+        -12.5,
+        -15.0
+      ],
+      "color": 0,
+      "uuid": "c6f42d85-fcfe-4d5d-b985-958732c6e344",
+      "export": true,
+      "mirror_uv": false,
+      "isOpen": true,
+      "locked": false,
+      "visibility": true,
+      "autouv": 0
+    },
+    {
+      "name": "LeftWingPivot2",
+      "origin": [
+        -0.5,
+        20.0,
+        1.0
+      ],
+      "rotation": [
+        -7.5,
+        0.0,
+        0.0
+      ],
+      "color": 0,
+      "uuid": "a1775d06-9187-4f68-a4d8-44138447e3af",
+      "export": true,
+      "mirror_uv": false,
+      "isOpen": true,
+      "locked": false,
+      "visibility": true,
+      "autouv": 0
+    },
+    {
+      "name": "LeftWing2",
+      "origin": [
+        -0.5,
+        20.0,
+        1.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": 0,
+      "uuid": "3db23fb3-d8d3-4e5f-ae8d-2da57958c938",
+      "export": true,
+      "mirror_uv": false,
+      "isOpen": true,
+      "locked": false,
+      "visibility": true,
+      "autouv": 0
+    },
+    {
+      "name": "TailSecondary",
+      "origin": [
+        0.0,
+        12.4,
+        3.1
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": 0,
+      "uuid": "c6b58eb6-9d50-4484-a378-01aefc02e8ae",
+      "export": true,
+      "mirror_uv": false,
+      "isOpen": true,
+      "locked": false,
+      "visibility": true,
+      "autouv": 0
+    },
+    {
+      "name": "TailPrimary",
+      "origin": [
+        0.0,
+        14.0,
+        0.0
+      ],
+      "rotation": [
+        -7.5,
+        0,
+        0
+      ],
+      "color": 0,
+      "uuid": "16cb62cc-9546-49f7-ae2c-a44b44fabe8c",
+      "export": true,
+      "mirror_uv": false,
+      "isOpen": true,
+      "locked": false,
+      "visibility": true,
+      "autouv": 0
+    },
+    {
+      "name": "Tail",
+      "origin": [
+        0.0,
+        14.0,
+        0.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": 0,
+      "uuid": "54a78eae-d3da-45f5-876a-02dc3083feff",
+      "export": true,
+      "mirror_uv": false,
+      "isOpen": true,
+      "locked": false,
+      "visibility": true,
+      "autouv": 0
+    },
+    {
+      "name": "Torso",
+      "origin": [
+        0.0,
+        24.5,
+        0.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": 0,
+      "uuid": "008cddde-a469-483b-b45f-0ec3c6e7c8cd",
+      "export": true,
+      "mirror_uv": false,
+      "isOpen": true,
+      "locked": false,
+      "visibility": true,
+      "autouv": 0
+    },
+    {
+      "name": "RightArm",
+      "origin": [
+        5.0,
+        22.5,
+        0.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": 0,
+      "uuid": "f14bdc97-956f-44ce-ad81-8846247aec83",
+      "export": true,
+      "mirror_uv": false,
+      "isOpen": true,
+      "locked": false,
+      "visibility": true,
+      "autouv": 0
+    },
+    {
+      "name": "RightArm2",
+      "origin": [
+        5.0,
+        18.5,
+        0.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": 0,
+      "uuid": "e42d39e6-27a5-4889-a56e-cfb68d55a320",
+      "export": true,
+      "mirror_uv": false,
+      "isOpen": true,
+      "locked": false,
+      "visibility": true,
+      "autouv": 0
+    },
+    {
+      "name": "LeftArm",
+      "origin": [
+        -5.0,
+        22.5,
+        0.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": 0,
+      "uuid": "15f013be-8730-475f-94e6-d217a923f760",
+      "export": true,
+      "mirror_uv": false,
+      "isOpen": true,
+      "locked": false,
+      "visibility": true,
+      "autouv": 0
+    },
+    {
+      "name": "LeftArm2",
+      "origin": [
+        -5.0,
+        18.5,
+        0.0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": 0,
+      "uuid": "86cb0e15-7ea5-4486-97e3-dfef9334ca92",
+      "export": true,
+      "mirror_uv": false,
+      "isOpen": true,
+      "locked": false,
+      "visibility": true,
+      "autouv": 0
+    }
+  ],
+  "outliner": [
+    {
+      "uuid": "f6ae2852-7e0c-4f13-a900-5d30e22e4dea",
+      "isOpen": true,
+      "children": [
+        "88d51d7a-b22f-4f34-a3c0-f487a475b1f6",
+        {
+          "uuid": "b0b6f96b-b190-422c-9e77-377477bc3bdb",
+          "isOpen": true,
+          "children": [
+            "22434ca8-4b8f-42da-ae12-e56c8a01a354",
+            {
+              "uuid": "208e2f02-8820-4211-b785-d8af6e0b6dfc",
+              "isOpen": true,
+              "children": [
+                "c4c657a7-5d33-4df0-b19d-63dfdfa6d512",
+                {
+                  "uuid": "800bd81e-8bb6-4603-99bb-ee6f918a7c90",
+                  "isOpen": true,
+                  "children": [
+                    "d9e90011-5706-4b64-b009-a8102d03e2bd",
+                    "e9ced006-a63d-4773-8b01-44c6ba3b4dd9",
+                    "0b8d218d-ab12-4649-8ef1-7a44ca0bac3d"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "uuid": "970432e0-56c5-4065-931d-0153c125a369",
+      "isOpen": true,
+      "children": [
+        "ccfe16ea-6f9b-4f0d-910d-10007218a6bf",
+        {
+          "uuid": "2a31de49-692f-464a-be3d-663ef583848e",
+          "isOpen": true,
+          "children": [
+            "ec51a414-f07a-4cc5-a0fd-6038a6979f43",
+            {
+              "uuid": "c3068949-d55d-472a-91db-51099bc1df0c",
+              "isOpen": true,
+              "children": [
+                "e426184c-1889-496b-8dec-b3e4c0b1e263",
+                {
+                  "uuid": "9bc1522a-4989-4eb4-8eed-45b3b611a741",
+                  "isOpen": true,
+                  "children": [
+                    "5812497e-8cbc-4445-a073-48939e90fad8",
+                    "c8e77da3-909a-41c0-a18b-13ab31c1758f",
+                    "73fd44ac-b466-4f85-a897-58e56b8c8581"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "uuid": "55506b16-f547-4a2d-88f4-f8d8d2123c42",
+      "isOpen": true,
+      "children": [
+        "60715e35-4191-452b-bdc3-79bbeb7097d6",
+        "ee52e472-d525-466c-ae38-59ec7dd133dd",
+        "a97c9b1a-6e11-4acd-b171-49258ca7e9d1",
+        {
+          "uuid": "39994256-7fa9-40d9-9752-a5e768b7482f",
+          "isOpen": true,
+          "children": [
+            "b9289864-3837-4133-a3ad-5dec43d7a843",
+            "cac879e8-2bbc-4561-affc-035d94b8d0e8"
+          ]
+        },
+        {
+          "uuid": "261a1f99-af0a-4d03-924f-f5ac9ae7ab02",
+          "isOpen": true,
+          "children": [
+            {
+              "uuid": "d6a5857e-a3df-4f7d-985f-67f09a0a5c15",
+              "isOpen": true,
+              "children": [
+                "f2d9a21e-c1b0-4ced-86d9-982f4fdadc36",
+                {
+                  "uuid": "7f2e77db-a26f-4ac5-8f65-6344ff241f7a",
+                  "isOpen": true,
+                  "children": [
+                    {
+                      "uuid": "f2816594-ad57-4ac5-9582-05054fa6d037",
+                      "isOpen": true,
+                      "children": [
+                        "36f47b73-83bf-4b72-be43-2b9d0d72b16a",
+                        "21617613-f72c-49c0-8c51-f8e06e111612"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "uuid": "c1bb9fcf-5bb0-423a-8ff8-e521961d1d8c",
+          "isOpen": true,
+          "children": [
+            {
+              "uuid": "bfd78cf3-1110-4b2a-a355-4860c29f330a",
+              "isOpen": true,
+              "children": [
+                "44090ff7-8f25-4fe2-897c-669190d37bd9",
+                {
+                  "uuid": "43d77319-530a-4d0e-9224-ee658025ee97",
+                  "isOpen": true,
+                  "children": [
+                    {
+                      "uuid": "e46ad9af-9fb7-4aac-9560-4b58d5e1fa33",
+                      "isOpen": true,
+                      "children": [
+                        "2abea061-7316-4a04-900b-33294149797b",
+                        "e986bbe5-c0a6-4432-bdc0-66d08f48082a"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "uuid": "008cddde-a469-483b-b45f-0ec3c6e7c8cd",
+      "isOpen": true,
+      "children": [
+        "97124555-f869-4915-9f21-79b24a1fdb8b",
+        "95e5099f-67a7-4f9c-85fe-77d5a4caaaf3",
+        "76ff9cfb-71e8-4ebf-a7f7-fc9f6049789c",
+        {
+          "uuid": "c66e25cd-4816-43f0-b78e-448d8f508300",
+          "isOpen": true,
+          "children": [
+            {
+              "uuid": "79164c0a-5a3a-4ad5-8578-6702baa49bf6",
+              "isOpen": true,
+              "children": [
+                {
+                  "uuid": "0ba5c3ab-4700-4012-8df5-007b82627d2a",
+                  "isOpen": true,
+                  "children": [
+                    "239919fb-8c39-4630-9a7d-957326284dc7",
+                    "64dde9c8-3dc5-482d-9c34-d772fd220d9d",
+                    "3b8a929d-ee6f-4f1a-a471-c05cebe54a13"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "uuid": "56290c3e-84a6-4dac-a7ef-6d04a07b712d",
+          "isOpen": true,
+          "children": [
+            {
+              "uuid": "fcaf4d61-88ae-4d38-92fe-ad4687f65882",
+              "isOpen": true,
+              "children": [
+                {
+                  "uuid": "c0df6853-4f67-46b7-9f6f-ea4ecfa9525c",
+                  "isOpen": true,
+                  "children": [
+                    "1c41ccd1-2ddf-4e1c-8081-5c5c8aaf3cff",
+                    "0ea2d976-fe24-4320-bf52-85d0303a0f1f",
+                    "c6169ba2-baec-4ef4-ae83-8ee1910f3fee"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "uuid": "e2651629-543d-42c7-bab5-941327a04f95",
+          "isOpen": true,
+          "children": [
+            {
+              "uuid": "3d71380f-679e-457c-92c1-04700f0dc92e",
+              "isOpen": true,
+              "children": [
+                {
+                  "uuid": "e7aabc72-4ff1-41b5-8b6f-fc543002954f",
+                  "isOpen": true,
+                  "children": [
+                    "f76881b7-8c09-40cf-8755-f2ddf82ffb9f",
+                    "98f5ceb7-18bf-42a8-a385-eaf425de9ff0",
+                    "24b59ab9-da16-4e73-b3c6-920bf4423d29"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "uuid": "3db23fb3-d8d3-4e5f-ae8d-2da57958c938",
+          "isOpen": true,
+          "children": [
+            {
+              "uuid": "a1775d06-9187-4f68-a4d8-44138447e3af",
+              "isOpen": true,
+              "children": [
+                {
+                  "uuid": "c6f42d85-fcfe-4d5d-b985-958732c6e344",
+                  "isOpen": true,
+                  "children": [
+                    "24b0a110-cad2-4d62-8c8c-ffcad94e1438",
+                    "f1032484-bb81-442f-93e6-1cf5261fb1b5",
+                    "51c7a981-d036-4d41-b359-a3e9ba38a342"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "uuid": "54a78eae-d3da-45f5-876a-02dc3083feff",
+          "isOpen": true,
+          "children": [
+            {
+              "uuid": "16cb62cc-9546-49f7-ae2c-a44b44fabe8c",
+              "isOpen": true,
+              "children": [
+                "8e013338-9a91-4744-938a-5f6b6aa61a8d",
+                {
+                  "uuid": "c6b58eb6-9d50-4484-a378-01aefc02e8ae",
+                  "isOpen": true,
+                  "children": [
+                    "0ef9e7d5-1b08-437f-846e-b22558cd03ed",
+                    "8e42dd78-4837-4bc8-a152-c42c8c496771",
+                    "bd623de0-9305-4bb2-9fee-3f3650299fd4"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "uuid": "f14bdc97-956f-44ce-ad81-8846247aec83",
+      "isOpen": true,
+      "children": [
+        "bcb1149c-c1a7-4d67-9ba0-f54fc2d12e48",
+        "a83672f2-8c92-4100-8582-f4ad14cd9467",
+        "a46ec679-3ee4-47e4-becb-64b188d84e53",
+        "b1c11e92-49c4-49c2-b188-d2a32b906a61"
+      ]
+    },
+    {
+      "uuid": "e42d39e6-27a5-4889-a56e-cfb68d55a320",
+      "isOpen": true,
+      "children": [
+        "0690b005-ab11-4a70-8bf7-fb78b8acf802",
+        "a3953ca0-641b-4a2c-80d6-a3377f41c991",
+        "dda30222-e10a-4105-8bcf-74c05e3560bc",
+        "c1d6ad3e-688f-4923-aff1-dc4b4d9af3a2"
+      ]
+    },
+    {
+      "uuid": "15f013be-8730-475f-94e6-d217a923f760",
+      "isOpen": true,
+      "children": [
+        "1e6e0b4d-632c-4568-920b-ac7abbafbcb8",
+        "891d32f4-9b9b-4ccf-bcb4-1998ee903198",
+        "8e1c012c-4245-4a27-b4ae-cca0c16acb88",
+        "95615f9f-4cda-47c0-96e5-8cb49bd79e0a"
+      ]
+    },
+    {
+      "uuid": "86cb0e15-7ea5-4486-97e3-dfef9334ca92",
+      "isOpen": true,
+      "children": [
+        "577bab30-8328-4a39-9ee8-57ec3017b680",
+        "9f5e3f93-806e-4ad4-b97f-2bd8506a991f",
+        "ebbf764f-c257-4d6f-b043-50a183525d07",
+        "8663c836-bcd5-4f7c-ae54-7b133e30a681"
+      ]
+    }
+  ],
+  "textures": [
+    {
+      "path": "D:\\Minecraft Mods\\outputs\\latex-firefly-20261218\\textures\\latex_firefly.png",
+      "name": "latex_firefly.png",
+      "folder": "entity",
+      "namespace": "changed_synergy",
+      "id": "0",
+      "particle": true,
+      "use_as_default": true,
+      "render_mode": "default",
+      "render_sides": "auto",
+      "force_translucent": true,
+      "frame_time": 1,
+      "frame_order_type": "loop",
+      "frame_order": "",
+      "frame_interpolate": false,
+      "visible": true,
+      "mode": "bitmap",
+      "saved": true,
+      "uuid": "f213615d-14bf-4cf4-b6f3-0df6755ab9ab",
+      "relative_path": "../textures/latex_firefly.png",
+      "source": "data:image/png;base64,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"
+    },
+    {
+      "path": "D:\\Minecraft Mods\\outputs\\latex-firefly-20261218\\textures\\latex_firefly_emissive.png",
+      "name": "latex_firefly_emissive.png",
+      "folder": "entity",
+      "namespace": "changed_synergy",
+      "id": "1",
+      "particle": false,
+      "use_as_default": false,
+      "render_mode": "emissive",
+      "render_sides": "auto",
+      "force_translucent": false,
+      "frame_time": 1,
+      "frame_order_type": "loop",
+      "frame_order": "",
+      "frame_interpolate": false,
+      "visible": true,
+      "mode": "bitmap",
+      "saved": true,
+      "uuid": "497951ce-92cd-4dc5-8973-09bbda3bd458",
+      "relative_path": "../textures/latex_firefly_emissive.png",
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAABpklEQVR4nO3bMW6CUBgAYGw8g4NdGmcnj2E69mide4KOhmM4ORsXHThAV5pnWhsJtDwLiPJ9iVGeBF7w8b+fX0gSAAAAYChGSY/tV4s8vD8+r3vdzzblu5fjMSgaPb03ckzGl3SmqZ3/ZTqffX1aJ4M2WZ4vZ2ljm36IOhtDRybL05nZpq73N1S1I0AIw/vV6+BD8r2JmgK6nIvDvvJdasD1aQB07bDZXrsL/dDgnJ/EJn1h/i3LRH/7DoBbMNgCy7XsV4v8p75xnuvEtheT8rDt2ETdAOjYMWeqKuzEtpeILdL1+irgHh0222Q6TyvO9Nj28sgQQwS45QhQ0t5VmZ47MTpLTMKIanAUnUZ7lh7D05D/1atSrKMUw3jbx8wP0sMB8D23d3HSjIuXJk3utK3t0hw/yJWZAoZ8FZAVsvkay01n+SJAx/57c4tpFAAAAKBF+cfb8Q7oS9cPy+GV9FDtR8OGXqufzme1qnjF9U+1/iytfNATAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABIOvYJjxzkYmcwflQAAAAASUVORK5CYII="
+    },
+    {
+      "path": "D:\\Minecraft Mods\\outputs\\latex-firefly-20261218\\textures\\latex_firefly_translucent.png",
+      "name": "latex_firefly_translucent.png",
+      "folder": "entity",
+      "namespace": "changed_synergy",
+      "id": "2",
+      "particle": false,
+      "use_as_default": false,
+      "render_mode": "default",
+      "render_sides": "auto",
+      "force_translucent": true,
+      "frame_time": 1,
+      "frame_order_type": "loop",
+      "frame_order": "",
+      "frame_interpolate": false,
+      "visible": true,
+      "mode": "bitmap",
+      "saved": true,
+      "uuid": "5c407711-abc0-4e1b-9935-4ee59acc59df",
+      "relative_path": "../textures/latex_firefly_translucent.png",
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAABBUlEQVR4nO3YPWrDMBgGYNEjZMjgoWTsmDN06hF8gJIDZOjYA3TICTp47BEyde4ROuckQQGZoMgpBglK8jyT/EqfMfrBxiEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwC06fPfD+2Y9/AzPQ8piO2ax73xsKS/V1/bQ6saEsOhWp2noHpfjdKR26ruWl+prswEa+tjtw9v25SKPWez7K5+qr8kGaCgt3ufX75ildr6wpbxUX5sN0Fg8xa/903gd26XTP5Xn9bXZAHf+CqCx/Gt/Kps7FvjvDjNPdP4PoOWzAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGGGI1YOYYst4Nh3AAAAAElFTkSuQmCC"
+    }
+  ]
+}

@@ -16,12 +16,38 @@ import net.parkabird.changedsynergy.ChangedSynergyMod;
 public final class CuriosCompat {
     private static final ResourceLocation EMPTY_ICON =
             ResourceLocation.fromNamespaceAndPath("curios", "slot/empty_curio_slot");
+    private static final String REAL_CURIOS_HANDLER =
+            "top.theillusivec4.curios.common.inventory.CurioStacksHandler";
+    private static volatile Boolean cachedRealCurios;
 
     private CuriosCompat() {
     }
 
+    /**
+     * True only when genuine Curios (not Accessories' cclayer compat shim, which spoofs the
+     * "curios" mod ID without shipping Curios's internal CurioStacksHandler) is present.
+     */
     public static boolean isLoaded() {
-        return ModList.get().isLoaded("curios");
+        Boolean cached = cachedRealCurios;
+        if (cached != null) {
+            return cached;
+        }
+        boolean resolved = ModList.get().isLoaded("curios")
+                && !ModList.get().isLoaded("cclayer")
+                && hasClass(REAL_CURIOS_HANDLER);
+        cachedRealCurios = resolved;
+        return resolved;
+    }
+
+    public static boolean isGenuineCurios(
+            boolean curiosModLoaded, boolean cclayerLoaded, boolean handlerClassPresent) {
+        return curiosModLoaded && !cclayerLoaded && handlerClassPresent;
+    }
+
+    private static boolean hasClass(String className) {
+        String resource = className.replace('.', '/') + ".class";
+        ClassLoader loader = CuriosCompat.class.getClassLoader();
+        return loader != null && loader.getResource(resource) != null;
     }
     public static void registerClothing(){if(isLoaded())CuriosClothingIntegration.register();}
     public static net.ltxprogrammer.changed.data.AccessorySlotType clothingType(String identifier){return isLoaded()?NativeClothingInventory.type(identifier):null;}

@@ -1,0 +1,15 @@
+# Changed: Synergy — Swamp Lily Pad 3D HeadLotus Materials (Forge 1.20.1)
+# forge_TintIndex -1 keeps white petals & golden pollen untinted while vanilla lily_pad uses tintindex 0.
+# emissive_ambient: true in model JSON turns Ka 1 1 1 into native fullbright (LightTexture 15,15, shade=false).
+
+newmtl lotus_diffuse
+Ka 0.0000 0.0000 0.0000
+Kd 1.0000 1.0000 1.0000
+forge_TintIndex -1
+map_Kd #lotus
+
+newmtl lotus_emissive
+Ka 1.0000 1.0000 1.0000
+Kd 1.0000 1.0000 1.0000
+forge_TintIndex -1
+map_Kd #lotus

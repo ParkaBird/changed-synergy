@@ -158,7 +158,7 @@ public final class PlayerHugService {
         var carrierOwner = owner(carrier); var targetOwner = owner(target);
         if (carrierOwner != null && carrierOwner.getPersistentData().getLong("ChangedSynergyFriendlyHugAfter") > carrier.level().getGameTime()) return false;
         if (carrierOwner != null && targetOwner == carrierOwner) return false;
-        if (targetOwner != null && (TakeoverService.active(targetOwner) || TrueTransfurCompat.isRebirthing(targetOwner))) return false;
+        if (targetOwner != null && (TakeoverService.active(targetOwner) || TrueTransfurCompat.isNonInteractive(targetOwner))) return false;
         if (InvoluntaryTransfurNegotiation.isReleaseParticipant(target)
                 || target instanceof ChangedEntity body && TakeoverService.carrying(body)) return false;
         if (!(target instanceof Player || target instanceof ChangedEntity || target.getType().is(ChangedTags.EntityTypes.HUMANOIDS))) return false;
@@ -186,7 +186,7 @@ public final class PlayerHugService {
             return;
         }
         if (TakeoverService.active(player) || InvoluntaryTransfurNegotiation.isReleaseParticipant(player)
-                || TrueTransfurCompat.isRebirthing(player)) return;
+                || TrueTransfurCompat.isNonInteractive(player)) return;
         if (action == PlayerHugActionPacket.TOGGLE) {
             if (grab.grabbedEntity != null || GrabEntityAbility.getGrabberSafe(grab.entity.getEntity()).isPresent()) {
                 player.displayClientMessage(Component.translatable("message.changed_synergy.player_hug.release_first"), true); return;

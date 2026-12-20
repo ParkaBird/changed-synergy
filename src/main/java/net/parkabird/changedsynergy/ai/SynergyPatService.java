@@ -25,9 +25,9 @@ public final class SynergyPatService {
         if (!actor.isAlive()
                 || !target.isAlive()
                 || target == actor
-                || TrueTransfurCompat.isInstinctShell(actor) || TrueTransfurCompat.isRebirthing(actor)
+                || TrueTransfurCompat.isInstinctShell(actor) || TrueTransfurCompat.isNonInteractive(actor)
                 || target instanceof ServerPlayer recipientPlayer
-                        && (TrueTransfurCompat.isInstinctShell(recipientPlayer) || TrueTransfurCompat.isRebirthing(recipientPlayer))
+                        && (TrueTransfurCompat.isInstinctShell(recipientPlayer) || TrueTransfurCompat.isNonInteractive(recipientPlayer))
                 || target instanceof ChangedEntity body && TrueTransfurCompat.isInstinctBody(body)
                         && TrueTransfurCompat.bodyOwner(body) == null
                 || target instanceof ChangedEntity creature && TakeoverService.carrying(creature)

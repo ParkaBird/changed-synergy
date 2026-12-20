@@ -66,7 +66,8 @@ public final class BondedRevivalEvents {
         if (event.getEntity() instanceof ItemEntity item
                 && (BondedRevivalService.isRevivalMask(item.getItem())
                         || BondedRevivalService.isRevivalSample(item.getItem())
-                        || BondedRevivalService.isRevivalVessel(item.getItem()))) {
+                        || BondedRevivalService.isRevivalVessel(item.getItem())
+                        || net.parkabird.changedsynergy.block.TrappedLilyPadData.isRevivalLilyPad(item.getItem()))) {
             ItemStack normalized = BondedRevivalService.upgradeLegacyRepairedMask(item.getItem());
             if (normalized != item.getItem()) {
                 item.setItem(normalized);
@@ -74,7 +75,8 @@ public final class BondedRevivalEvents {
             BondedRevivalService.normalizeDisplayName(normalized);
             item.setGlowingTag(true);
             if (item.getItem().is(ChangedSynergyItems.BROKEN_DARK_LATEX_MASK.get())
-                    || BondedRevivalService.isRevivalSample(item.getItem())) {
+                    || BondedRevivalService.isRevivalSample(item.getItem())
+                    || net.parkabird.changedsynergy.block.TrappedLilyPadData.isRevivalLilyPad(item.getItem())) {
                 item.setUnlimitedLifetime();
             }
         }
@@ -154,9 +156,7 @@ public final class BondedRevivalEvents {
             player.setItemSlot(
                     net.minecraft.world.entity.EquipmentSlot.HEAD,
                     ItemStack.EMPTY);
-            if (!player.getInventory().add(worn)) {
-                player.drop(worn, false);
-            }
+            player.getInventory().placeItemBackInInventory(worn);
             player.sendSystemMessage(Component.translatable(
                     "message.changed_synergy.revival.wrong_owner", name));
             return;

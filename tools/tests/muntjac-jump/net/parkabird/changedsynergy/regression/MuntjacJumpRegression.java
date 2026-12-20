@@ -32,7 +32,7 @@ public final class MuntjacJumpRegression {
             var player = new ServerPlayer(server, server.overworld(), new GameProfile(UUID.randomUUID(), "MuntjacJump"));
             player.connection = new ServerGamePacketListenerImpl(server, new Connection(PacketFlow.SERVERBOUND), player);
             player.moveTo(0, 120, 0);
-            for (var type : List.of(ChangedSynergyEntities.LATEX_MUNTJAC.get(), ChangedSynergyEntities.LATEX_MUNTJAC_FEMALE.get())) {
+            for (var type : List.of(ChangedSynergyEntities.LATEX_MUNTJAC_MALE.get(), ChangedSynergyEntities.LATEX_MUNTJAC_FEMALE.get())) {
                 var body = type.create(server.overworld());
                 ProcessTransfur.setPlayerTransfurVariant(player, body.getSelfVariant(), null, 1, false);
                 check(MuntjacJumpService.refresh(player), "male/female native form eligible");

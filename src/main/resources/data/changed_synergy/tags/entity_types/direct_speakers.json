@@ -5,6 +5,10 @@
     "changed:latex_human",
     "changed_synergy:pure_white_latex_wolf_partial",
     {
+      "id": "changedvanilla:latex_fox_partial",
+      "required": false
+    },
+    {
       "id": "changed_addon:latex_snow_leopard_partial",
       "required": false
     }

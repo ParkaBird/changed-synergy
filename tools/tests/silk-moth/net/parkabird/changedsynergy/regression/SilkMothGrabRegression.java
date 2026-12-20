@@ -18,11 +18,11 @@ final class SilkMothGrabRegression {
         var grab = body.getAbilityInstance(ChangedAbilities.GRAB_ENTITY_ABILITY.get());
         check(grab != null, "player form has the original grab ability");
         var controller = grab.getController();
-        var idleBody = ChangedSynergyEntities.LATEX_SILK_MOTH.get().create(mc.level);
+        var idleBody = ChangedSynergyEntities.LATEX_SILK_MOTH_MALE.get().create(mc.level);
         for (var slot : new net.minecraft.world.entity.EquipmentSlot[]{
                 net.minecraft.world.entity.EquipmentSlot.MAINHAND, net.minecraft.world.entity.EquipmentSlot.OFFHAND})
             idleBody.setItemSlot(slot, body.getItemBySlot(slot).copy());
-        var idleModel = new LatexSilkMothModel<LatexSilkMoth>(LatexSilkMothModel.createBodyLayer().bakeRoot());
+        var idleModel = new LatexSilkMothModel<LatexSilkMoth>(net.parkabird.changedsynergy.client.model.SilkMothModelLayers.male().bakeRoot());
         controller.exchangeKeyState(false);
         controller.deactivateAbility();
         PartPose[] idle = frame(model, body, 600);

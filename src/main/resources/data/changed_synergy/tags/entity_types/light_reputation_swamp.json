@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "changed_synergy:latex_lily_cat_male",
+    "changed_synergy:latex_lily_cat_female",
+    "changed_synergy:latex_cattail_male",
+    "changed_synergy:latex_cattail_female",
+    "changed_synergy:latex_duck_male",
+    "changed_synergy:latex_duck_female",
+    "changed_synergy:latex_dragonfly_male",
+    "changed_synergy:latex_dragonfly_female",
+    "changed_synergy:latex_firefly_male",
+    "changed_synergy:latex_firefly_female"
+  ]
+}

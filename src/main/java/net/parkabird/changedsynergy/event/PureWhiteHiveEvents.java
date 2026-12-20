@@ -224,8 +224,7 @@ public final class PureWhiteHiveEvents {
             return false;
         }
         if (threat instanceof ServerPlayer player
-                && (LatexSocialMemory.isBonded(creature, player)
-                        || LatexSocialMemory.isPetOwner(creature, player)
+                && (LatexSocialMemory.isOwnedOrBonded(creature, player)
                         || CreaturePersonality.hasTrustedRelationship(
                                 creature, player))) {
             return false;
@@ -233,9 +232,7 @@ public final class PureWhiteHiveEvents {
         return !(threat instanceof ChangedEntity other)
                 || !LatexCreatureCombatRules.areCompatriots(
                         creature, other)
-                        && !LatexSocialMemory.isBonded(
-                                other, protectedPlayer)
-                        && !LatexSocialMemory.isPetOwner(
+                        && !LatexSocialMemory.isOwnedOrBonded(
                                 other, protectedPlayer)
                         && !CreaturePersonality.hasTrustedRelationship(
                                 other, protectedPlayer);

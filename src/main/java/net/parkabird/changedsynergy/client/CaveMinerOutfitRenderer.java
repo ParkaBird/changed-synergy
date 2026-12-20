@@ -58,12 +58,8 @@ public final class CaveMinerOutfitRenderer extends ClothingModelFit implements A
 
     public CaveMinerOutfitRenderer() {}
 
-    private static ModelPart bake(ModelLayerLocation layer) {
-        return Minecraft.getInstance().getEntityModels().bakeLayer(layer);
-    }
-
     private static ModelLayerLocation layer(String name) {
-        return new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(ChangedSynergyMod.MOD_ID, "cave_miner/" + name), "main");
+        return layerLocation("cave_miner/" + name);
     }
 
     @SubscribeEvent
@@ -92,26 +88,18 @@ public final class CaveMinerOutfitRenderer extends ClothingModelFit implements A
         boolean lit = CaveMinerOutfitItem.lit(context.stack());
         boolean young = EagleOwlAviatorItem.juvenile(wearer);
         boolean human = humanBody(wearer);
-        float padding = (human ? 0.2F : 0.0F) + (context.slotType() == ChangedAccessorySlots.FULL_BODY.get() ? 0.12F : 0.0F);
+        float padding = outfitPadding(context);
         EntityModel<?> model = parent.getModel();
 
         VertexConsumer buffer = buffers.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
 
         if (model instanceof MilkPuddingModel pudding) {
-            ModelPart root = pudding.root();
-            ModelPart middle = root.getChild("Middle");
             bipedal.getAllParts().forEach(ModelPart::resetPose);
             setPuddingParts(bipedal);
-            pose.pushPose();
-            root.translateAndRotate(pose);
-            if (!young) renderPart(bipedal.getChild("Torso"), koboldReference.getChild("Torso"), middle, pose, buffer, light, null, 0, padding);
-            middle.translateAndRotate(pose);
-            renderPart(bipedal.getChild("Head"), koboldReference.getChild("Head"), middle.getChild("Top"), pose, buffer, light, null, 0, padding);
-            if (lit) {
-                VertexConsumer glow = buffers.getBuffer(RenderType.eyes(EMISSIVE_TEXTURE));
-                renderPart(bipedal.getChild("Head"), koboldReference.getChild("Head"), middle.getChild("Top"), pose, glow, LightTexture.FULL_BRIGHT, null, 0, padding);
-            }
-            pose.popPose();
+            VertexConsumer glow = lit ? buffers.getBuffer(RenderType.eyes(EMISSIVE_TEXTURE)) : null;
+            renderMilkPudding(pudding, bipedal.getChild("Torso"), koboldReference.getChild("Torso"),
+                    bipedal.getChild("Head"), koboldReference.getChild("Head"),
+                    pose, buffer, glow, light, padding, !young);
             return;
         }
 
@@ -171,7 +159,7 @@ public final class CaveMinerOutfitRenderer extends ClothingModelFit implements A
         if (!CaveMinerOutfitItem.fits(wearer) || EagleOwlAviatorItem.juvenile(wearer)) return;
 
         EntityModel<?> model = parent.getModel();
-        float padding = (humanBody(wearer) ? 0.2F : 0.0F) + (context.slotType() == ChangedAccessorySlots.FULL_BODY.get() ? 0.12F : 0.0F);
+        float padding = outfitPadding(context);
         VertexConsumer buffer = buffers.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
 
         if (model instanceof LatexSpidtaurModel spidtaurModel) {
@@ -289,8 +277,7 @@ public final class CaveMinerOutfitRenderer extends ClothingModelFit implements A
 
             if (human || !targetLeg.hasChild(lowerName)) {
                 bipedalHumanLegs.getAllParts().forEach(ModelPart::resetPose);
-                ModelPart humanRef = humanReference.getChild(left ? "left_leg" : "right_leg");
-                renderPart(bipedalHumanLegs.getChild(legName), humanRef, targetLeg, pose, buffer, light, null, 0, padding);
+                renderPart(bipedalHumanLegs.getChild(legName), humanLegReference(humanReference, legName), targetLeg, pose, buffer, light, null, 0, padding);
             } else {
                 ModelPart activeLeg = active.getChild(legName);
                 ModelPart refLeg = ref.getChild(legName);

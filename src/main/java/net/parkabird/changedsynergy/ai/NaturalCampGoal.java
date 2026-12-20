@@ -44,6 +44,7 @@ public final class NaturalCampGoal extends Goal {
     public NaturalCampGoal(ChangedEntity mob) { this.mob=mob;setFlags(EnumSet.of(Flag.MOVE,Flag.LOOK)); }
     private boolean available() {
         return NaturalCampService.available(mob) && !mob.isSleeping()
+                && !PlayerOutpostGoal.onCampfire(mob)
                 && (!mob.isPassenger() || seated);
     }
     private static final int MAX_MEAL_TRAVEL_TICKS = 1200;
@@ -55,21 +56,15 @@ public final class NaturalCampGoal extends Goal {
     private Vec3 lastPos;
     private int stalledTicks;
     public void resetWait() { nextCheck = 0L; }
-    private static boolean mealSeatFree(ChangedEntity mob, BlockPos pos) {
-        ACTIVE_MEALS.entrySet().removeIf(e -> e.getKey() == null || !e.getKey().isAlive() || e.getKey().isRemoved());
-        for (var entry : ACTIVE_MEALS.entrySet()) {
-            if (entry.getKey() != mob && entry.getKey().level() == mob.level() && pos.equals(entry.getValue())) return false;
-        }
-        return true;
-    }
     @Override public boolean canUse() {
         boolean mealCall = NaturalCampService.hasActiveMealCall(mob);
-        if (!(mob.level() instanceof ServerLevel level) || (!mealCall && level.getGameTime()<nextCheck)) return false;
+        if (!(mob.level() instanceof ServerLevel level) || level.getGameTime() < nextCheck) return false;
         if (!mealCall && NaturalCampService.restsHere(mob) && PlayerOutpostRestGoal.sleepTime(mob)) return false;
         if(!available() || mob.getTarget()!=null || mob.isUsingItem() || !PlayerOutpostGoal.canNavigate(mob)
                 || (!mealCall && !SynergyPerformanceTracker.allowBackground(mob,SynergyPerformanceTracker.Feature.COMMUNITY,
                     SynergyPerformanceTracker.configuredBackgroundInterval())))return false;
-        if (!mealCall) nextCheck=level.getGameTime()+60+mob.getRandom().nextInt(61);
+        // A fresh invitation calls resetWait(). Back off if a closed route blocks the next attempt.
+        nextCheck = level.getGameTime() + (mealCall ? 40 + Math.floorMod(mob.getId(), 20) : 60 + mob.getRandom().nextInt(61));
         var cargo=PlayerOutpostCargoInventory.inventory(mob);
         pathProbes=0;
         if(!cargo.isEmpty()) {
@@ -82,7 +77,11 @@ public final class NaturalCampGoal extends Goal {
         var box=NaturalCampService.bounds(mob);
         boolean character=mob.getPersistentData().getCompound(StructureResidentGoal.DATA).getBoolean("Character");
         var area=character?box:NaturalCampService.activityBounds(mob);
-        if((NaturalCampService.hasActiveMealCall(mob) || level.getGameTime()>=mob.getPersistentData().getLong(NEXT_MEAL)) && selectMeal(level,box)) {work=Work.MEAL;return true;}
+        if ((mealCall || level.getGameTime() >= mob.getPersistentData().getLong(NEXT_MEAL)) && selectMeal(level, box, mealCall)) {
+            work = Work.MEAL;
+            return true;
+        }
+        if (mealCall) return false;
         for(var item:level.getEntitiesOfClass(ItemEntity.class,area,e->e.isAlive() && !e.hasPickUpDelay() && PlayerOutpostWorkGoal.unownedDrop(e))
                 .stream().sorted(Comparator.comparingDouble(mob::distanceToSqr)).limit(8).toList()) {
             if(reachable(item.blockPosition())) {drop=item;target=item.blockPosition();work=Work.PICKUP;return true;}
@@ -151,15 +150,16 @@ public final class NaturalCampGoal extends Goal {
         if(pathProbes++>=8)return false;
         var path=NaturalCampService.path(mob,pos,1);return path!=null && path.canReach();
     }
-    private boolean selectMeal(ServerLevel level,net.minecraft.world.phys.AABB bounds) {
-        boolean food=false;
-        for(var pos:orderedStorage()) {
-            var chest=PlayerOutpostData.container(level,pos);
-            if(chest!=null && foodSlot(chest)>=0){food=true;break;}
-        }
-        boolean mealCall = NaturalCampService.hasActiveMealCall(mob);
-        if(!food && !mealCall)return false;
-        var campBounds = NaturalCampService.bounds(mob);
+    private boolean selectMeal(ServerLevel level, net.minecraft.world.phys.AABB bounds, boolean mealCall) {
+        if (!mealCall && orderedStorage().stream().noneMatch(pos -> {
+            var chest = PlayerOutpostData.container(level, pos);
+            return chest != null && foodSlot(chest) >= 0;
+        })) return false;
+        // Take one snapshot for the whole search instead of rescanning every diner for each block.
+        var occupied = new HashSet<BlockPos>();
+        ACTIVE_MEALS.forEach((other, seat) -> {
+            if (other != mob && other.level() == level && other.isAlive() && !other.isRemoved()) occupied.add(seat);
+        });
         var preferredToFire = new java.util.LinkedHashMap<BlockPos, BlockPos>();
         var fallbackToFire = new java.util.LinkedHashMap<BlockPos, BlockPos>();
         var points = new ArrayList<>(NaturalCampService.mealPoints(mob));
@@ -168,10 +168,10 @@ public final class NaturalCampGoal extends Goal {
             boolean openFire=level.getBlockState(candidate).getBlock() instanceof CampfireBlock;
             var places=new ArrayList<BlockPos>();
             for(var p:BlockPos.betweenClosed(candidate.offset(-8,-2,-8),candidate.offset(8,2,8))) {
-                if((!bounds.contains(Vec3.atCenterOf(p)) && !campBounds.contains(Vec3.atCenterOf(p)))
+                if(!bounds.contains(Vec3.atCenterOf(p))
                         || (openFire && p.distSqr(candidate)<4) || !level.hasChunkAt(p))continue;
+                if (occupied.contains(p)) continue;
                 var immutable = p.immutable();
-                if(!mealSeatFree(mob, immutable))continue;
                 if(PlayerOutpostRestGoal.isRestPoint(level.getBlockState(p))) {
                     if(PlayerOutpostRestGoal.free(mob,level,p))places.add(immutable);
                 } else if(NaturalCampService.walkableSurface(level,mob,immutable)) {
@@ -198,7 +198,7 @@ public final class NaturalCampGoal extends Goal {
             }
         }
         var path=NaturalCampService.pathAny(mob, seatToFire.keySet(), 1);
-        if(path!=null && path.canReach()) {
+        if (NaturalCampService.canApproach(mob, path)) {
             var chosen=path.getTarget();
             var candidateFire=seatToFire.get(chosen);
             if(candidateFire==null)candidateFire=seatToFire.values().iterator().next();
@@ -268,7 +268,7 @@ public final class NaturalCampGoal extends Goal {
                     stalledTicks=movedSqr<0.09D?stalledTicks+20:0;
                 }
                 if(stalledTicks>=MAX_STALLED_TICKS)return;
-                if((mob.getNavigation().isDone() || stalledTicks>=40) && PlayerOutpostGoal.canNavigate(mob)) {
+                if ((mob.getNavigation().isDone() || stalledTicks >= 40) && ticks % 15 == 1 && PlayerOutpostGoal.canNavigate(mob)) {
                     // Ordinary walk + failure backoff — avoid accuracy-0 grinding into blocked cells.
                     if(!CreatureTaskNavigation.moveTo(mob,target,1,MEAL_WALK_SPEED))stalledTicks=Math.min(MAX_STALLED_TICKS,stalledTicks+20);
                 }

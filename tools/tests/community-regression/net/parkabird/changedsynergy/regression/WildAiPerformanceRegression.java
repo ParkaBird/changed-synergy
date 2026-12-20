@@ -255,7 +255,7 @@ final class WildAiPerformanceRegression {
             for (net.minecraft.world.entity.ai.goal.Goal goal : List.of(
                     new net.parkabird.changedsynergy.ai.BondedFollowGoal(mob),
                     new net.parkabird.changedsynergy.ai.SocialFollowGoal(mob))) {
-                var owner = goal.getClass().getDeclaredField("player"); owner.setAccessible(true); owner.set(goal, player);
+                var owner = goal.getClass().getSuperclass().getDeclaredField("player"); owner.setAccessible(true); owner.set(goal, player);
                 probe.moves = 0;
                 for (int tick = 0; tick < 40; tick++) goal.tick();
                 check(probe.moves == 8, goal.getClass().getSimpleName() + ": failed routes respect the five-tick follow retry");

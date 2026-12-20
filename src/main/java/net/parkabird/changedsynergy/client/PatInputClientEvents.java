@@ -115,7 +115,7 @@ public final class PatInputClientEvents {
     }
 
     private static void stop() {
-        if (activeTarget >= 0) {
+        if (activeTarget >= 0 && Minecraft.getInstance().getConnection() != null) {
             ChangedSynergyNetwork.CHANNEL.sendToServer(
                     new PatAnimationControlPacket(
                             activeTarget, false, false));

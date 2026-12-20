@@ -1,0 +1,13 @@
+{
+  "type": "changed:infuser",
+  "gendered": true,
+  "form": "changed_synergy:form_latex_lily_cat",
+  "ingredients": [
+    {"item":"changed:latex_base"},
+    {"item":"changed:white_latex_goo"},
+    {"item":"minecraft:lily_pad"},
+    {"item":"minecraft:kelp"},
+    {"item":"minecraft:cod"},
+    {"item":"minecraft:moss_block"}
+  ]
+}

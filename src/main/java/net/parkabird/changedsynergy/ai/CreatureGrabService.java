@@ -140,18 +140,21 @@ public final class CreatureGrabService {
     /** A late observer needs the native hold and its social marker in the same order. */
     @SubscribeEvent
     public static void onStartTracking(PlayerEvent.StartTracking event) {
-        if(event.getEntity() instanceof ServerPlayer observer && event.getTarget() instanceof net.parkabird.changedsynergy.entity.LatexEagleOwl owl){
-            var grab=ability(owl);
-            if(grab!=null&&grab.grabbedEntity!=null&&!grab.suited&&!isScriptedHold(grab)){
-                ChangedSynergyNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(()->observer),new RevivalGrabAbilityPacket(owl.getId()));
-                Changed.PACKET_HANDLER.send(PacketDistributor.PLAYER.with(()->observer),new GrabEntityPacket(owl,grab.grabbedEntity,GrabType.ARMS));
-            }
-        }
         if (!(event.getEntity() instanceof ServerPlayer observer)
                 || !(event.getTarget() instanceof ChangedEntity carrier)
                 || carrier.getUnderlyingPlayer() != null || TrueTransfurCompat.isInstinctBody(carrier)) return;
         var grab = ability(carrier);
-        if (grab == null || grab.grabbedEntity == null) return;
+        if (grab == null || grab.grabbedEntity == null || !grab.grabbedEntity.isAlive()
+                || grab.grabbedEntity.isRemoved() || grab.grabbedEntity.level() != carrier.level()) return;
+        if (!grab.suited && !isScriptedHold(grab)
+                && (carrier instanceof net.parkabird.changedsynergy.entity.LatexEagleOwl
+                        || !ChangedAddonCompat.isLoaded() && grab.grabbedEntity instanceof ServerPlayer)) {
+            ChangedSynergyNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> observer),
+                    new RevivalGrabAbilityPacket(carrier.getId()));
+            Changed.PACKET_HANDLER.send(PacketDistributor.PLAYER.with(() -> observer),
+                    new GrabEntityPacket(carrier, grab.grabbedEntity, GrabType.ARMS));
+            return;
+        }
         if (net.parkabird.changedsynergy.npc.StigerTailorService.isActiveHold(carrier, grab.grabbedEntity)) {
             net.parkabird.changedsynergy.npc.StigerTailorService.syncTrackingHold(carrier, observer);
             return;
@@ -185,6 +188,21 @@ public final class CreatureGrabService {
             return;
         }
         if (LatexSocialMemory.hasOrganicEvacuation(mob) && tickOrganicEvacuationHold(mob, ability)) return;
+        if (ability != null && ability.grabbedEntity != null && !ability.suited
+                && !ChangedAddonCompat.isLoaded() && !isScriptedHold(ability)
+                && (ability.grabbedEntity instanceof ServerPlayer human
+                        ? !PlayfulFriendTransfurGoal.active(mob, human)
+                        : mob instanceof net.parkabird.changedsynergy.entity.LatexEagleOwl)) {
+            if (ability.grabbedEntity instanceof ServerPlayer player
+                    && (!Changed.config.server.isGrabEnabled.get()
+                            || !LatexSocialMemory.mayInitiateHostileGrab(mob, player))) {
+                ability.releaseEntity(false);
+                return;
+            }
+            // A dynamically registered ability has no UseAbilityGoal to drive its idle tick.
+            ability.attackDown = ability.ticksGrabbed >= 20;
+            ((GrabAbilityTick) ability).changedSynergy$tickHoldIfNeeded();
+        }
         announceBondedCombatGrab(mob, ability);
         clearStaleNativeSuitSync(mob, ability);
         if (ability != null && ability.grabbedEntity instanceof ServerPlayer player

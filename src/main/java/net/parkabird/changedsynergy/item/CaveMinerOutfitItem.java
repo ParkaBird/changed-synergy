@@ -11,6 +11,7 @@ import net.ltxprogrammer.changed.init.ChangedAccessorySlots;
 import net.ltxprogrammer.changed.item.ClothingItem;
 import net.ltxprogrammer.changed.item.ClothingState;
 import net.ltxprogrammer.changed.item.ShirtItem;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
@@ -52,7 +53,7 @@ public final class CaveMinerOutfitItem extends ShirtItem {
     public static boolean isTaur(@Nullable LivingEntity wearer) {
         if (HyenaTrailclothItem.standShape(wearer) == EntityShape.TAUR) return true;
         var body = wearer == null ? null : HyenaTrailclothItem.body(wearer);
-        return body != null && (body instanceof net.ltxprogrammer.changed.entity.beast.LatexTaur<?>
+        return body != null && (net.parkabird.changedsynergy.world.inventory.CentaurMountService.isCentaur(body)
                 || body.getEntityShape() == EntityShape.TAUR);
     }
 
@@ -113,8 +114,8 @@ public final class CaveMinerOutfitItem extends ShirtItem {
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> lines, TooltipFlag flags) {
-        super.appendHoverText(stack, level, lines, flags);
+        lines.add(Component.translatable("item.changed_synergy.cave_miner_outfit.desc").withStyle(ChatFormatting.GRAY));
         if (level != null && level.isClientSide()) addInteractInstructions(lines::add);
-        lines.add(Component.translatable("item.changed_synergy.cave_miner_outfit.desc"));
+        super.appendHoverText(stack, level, lines, flags);
     }
 }

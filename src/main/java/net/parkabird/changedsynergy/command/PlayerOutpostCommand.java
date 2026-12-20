@@ -259,9 +259,13 @@ public final class PlayerOutpostCommand {
         }
         Member member = outpost.members.get(id);
         if (member == null) return error(source, "member");
+        Role oldRole = member.role;
         if (!PlayerOutpostData.get(player.server).crewJob(outpost, id, job)) return error(source, "crew_full");
         Entity entity = loaded(player, id);
-        if (entity instanceof ChangedEntity mob) PlayerOutpostService.applyRole(mob, player, Role.CREW);
+        if (entity instanceof ChangedEntity mob) {
+            if (oldRole == Role.SUPPLY) PlayerOutpostService.releaseCargo(mob);
+            PlayerOutpostService.applyRole(mob, player, Role.CREW);
+        }
         success(source, "crew_set", member.name, Component.translatable("menu.changed_synergy.player_outpost.crew."
                 + job.name().toLowerCase(java.util.Locale.ROOT)));
         return 1;
@@ -306,10 +310,7 @@ public final class PlayerOutpostCommand {
 
     private static ServerPlayer player(CommandSourceStack source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
-        if (!player.isAlive() || player.isSpectator()
-                || net.parkabird.changedsynergy.ai.TakeoverService.active(player)
-                || net.parkabird.changedsynergy.ai.HypnosisQteService.isPlayerControlLocked(player)
-                || net.parkabird.changedsynergy.origin.NativeOriginService.pending(player)) {
+        if (!net.parkabird.changedsynergy.ai.PlayerControlLocks.canInteract(player)) {
             throw new com.mojang.brigadier.exceptions.SimpleCommandExceptionType(
                     Component.translatable("command.changed_synergy.outpost.error.unavailable")).create();
         }

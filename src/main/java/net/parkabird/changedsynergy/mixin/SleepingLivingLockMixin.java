@@ -3,11 +3,14 @@ package net.parkabird.changedsynergy.mixin;
 import java.lang.reflect.Field;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
+import net.parkabird.changedsynergy.ai.CreatureNavigationSafety;
 import net.parkabird.changedsynergy.ai.PerchSleepService;
+import net.parkabird.changedsynergy.block.PerchBlock;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -30,6 +33,48 @@ public abstract class SleepingLivingLockMixin {
     private static Object changedSynergy$resolveWaitOperation() {
         Class<?> type = CHANGED_SYNERGY$MOVE_OP_FIELD.getType();
         return type.isEnum() ? Enum.valueOf((Class) type, "WAIT") : null;
+    }
+
+    @Unique
+    private BlockPos changedSynergy$wakingBed;
+
+    @Inject(method = {"stopSleeping", "m_5796_"}, at = @At("HEAD"), remap = false)
+    private void changedSynergy$captureWakingBed(CallbackInfo ci) {
+        if ((Object) this instanceof ChangedEntity entity
+                && !entity.level().isClientSide
+                && entity.getUnderlyingPlayer() == null) {
+            changedSynergy$wakingBed = entity.getSleepingPos().orElse(null);
+        } else {
+            changedSynergy$wakingBed = null;
+        }
+    }
+
+    @Inject(method = {"stopSleeping", "m_5796_"}, at = @At("TAIL"), remap = false)
+    private void changedSynergy$relocateWakingNpcSafely(CallbackInfo ci) {
+        BlockPos bedPos = changedSynergy$wakingBed;
+        changedSynergy$wakingBed = null;
+        if (bedPos != null && (Object) this instanceof ChangedEntity entity
+                && !entity.level().isClientSide
+                && entity.getUnderlyingPlayer() == null) {
+            CreatureNavigationSafety.ensureSafeWakePosition(entity, bedPos);
+        }
+    }
+
+    @Inject(method = {"setPosToBed", "m_21080_"}, at = @At("HEAD"), cancellable = true, remap = false, require = 1)
+    private void changedSynergy$onBeam(BlockPos pos, CallbackInfo ci) {
+        var entity = (LivingEntity) (Object) this;
+        if (entity.level().getBlockState(pos).getBlock() instanceof PerchBlock && PerchSleepService.bird(entity)) {
+            var point = PerchSleepService.position(entity.level(), pos);
+            entity.setPos(point.x, point.y, point.z);
+            ci.cancel();
+        }
+    }
+
+    @Inject(method = {"getBedOrientation", "m_21259_"}, at = @At("HEAD"), cancellable = true, remap = false, require = 1)
+    private void changedSynergy$uprightSleep(CallbackInfoReturnable<Direction> ci) {
+        if (PerchSleepService.perch((LivingEntity) (Object) this) != null) {
+            ci.setReturnValue(Direction.UP);
+        }
     }
 
     @Inject(method = {"isPushable", "m_6094_"}, at = @At("HEAD"), cancellable = true, remap = false)
@@ -89,6 +134,10 @@ public abstract class SleepingLivingLockMixin {
         }
         if (!entity.getNavigation().isDone()) {
             entity.getNavigation().stop();
+        }
+        if (entity.isInWall()) {
+            entity.stopSleeping();
+            return;
         }
         entity.getSleepingPos().ifPresent(bedPos -> {
             if (PerchSleepService.perch(entity) != null) {

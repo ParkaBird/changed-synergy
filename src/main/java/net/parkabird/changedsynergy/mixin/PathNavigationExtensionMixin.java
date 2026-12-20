@@ -6,8 +6,10 @@ import net.ltxprogrammer.changed.entity.ChangedEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.navigation.WallClimberNavigation;
+import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
 import net.minecraft.world.level.pathfinder.Path;
 import net.parkabird.changedsynergy.ai.CompanionOpenDoorGoal;
+import net.parkabird.changedsynergy.ai.CreatureNavigationSafety;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -46,7 +48,7 @@ public abstract class PathNavigationExtensionMixin {
         if (followRange > 40.0F) {
             changedSynergy$extendedRange = followRange;
             changedSynergy$savedMult = self.maxVisitedNodesMultiplier;
-            float scaled = Math.min(8.0F, (followRange / 40.0F) * 2.5F);
+            float scaled = CreatureNavigationSafety.computeExtendedNodeMultiplier(followRange);
             self.setMaxVisitedNodesMultiplier(Math.max(changedSynergy$savedMult, scaled));
         } else {
             changedSynergy$extendedRange = 0.0F;
@@ -74,6 +76,7 @@ public abstract class PathNavigationExtensionMixin {
         Path result = callback.getReturnValue();
         try {
             if ((result == null || !result.canReach())
+                    && !(self instanceof WaterBoundPathNavigation)
                     && self.mob instanceof ChangedEntity creature
                     && CompanionOpenDoorGoal.canAutoCrouch(creature)) {
                 Path savedPath = self.path;
@@ -123,7 +126,8 @@ public abstract class PathNavigationExtensionMixin {
         PathNavigation self = (PathNavigation) (Object) this;
         if (self.targetPos == null) return;
         long now = self.level.getGameTime();
-        if (now - self.timeLastRecompute > 20L) {
+        long minInterval = 60L + Math.floorMod(self.mob.getId(), 20);
+        if (now - self.timeLastRecompute > minInterval) {
             self.path = null;
             self.path = self.createPath(
                     ImmutableSet.of(self.targetPos), 8, false, self.reachRange, changedSynergy$extendedRange);

@@ -22,7 +22,6 @@ import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
-import net.minecraftforge.fml.event.config.ModConfigEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import org.slf4j.Logger;
@@ -46,7 +45,6 @@ public final class ChangedSynergyMod {
         FirearmCompat.registerOptionalEvents();
 
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
-        modBus.addListener(ChangedSynergyMod::onConfigLoading);
         modBus.addListener(ChangedSynergyMod::onCommonSetup);
         ChangedSynergyEntities.REGISTRY.register(modBus);
         modBus.addListener(ChangedSynergyEntities::registerAliases);
@@ -71,21 +69,27 @@ public final class ChangedSynergyMod {
         event.enqueueWork(net.parkabird.changedsynergy.compat.curios.CuriosCompat::registerClothing);
         event.enqueueWork(LatexTerritoryBiomes::register);
         event.enqueueWork(() -> net.ltxprogrammer.changed.init.ChangedTransfurVariants.Gendered.registerPair(
-                ChangedSynergyTransfurVariants.LATEX_MUNTJAC, ChangedSynergyTransfurVariants.LATEX_MUNTJAC_FEMALE));
+                ChangedSynergyTransfurVariants.LATEX_SILK_MOTH_MALE, ChangedSynergyTransfurVariants.LATEX_SILK_MOTH_FEMALE));
         event.enqueueWork(() -> net.ltxprogrammer.changed.init.ChangedTransfurVariants.Gendered.registerPair(
-                ChangedSynergyTransfurVariants.LATEX_CERVINE_FUSION_TAUR,
+                ChangedSynergyTransfurVariants.LATEX_MUNTJAC_MALE, ChangedSynergyTransfurVariants.LATEX_MUNTJAC_FEMALE));
+        event.enqueueWork(() -> net.ltxprogrammer.changed.init.ChangedTransfurVariants.Gendered.registerPair(
+                ChangedSynergyTransfurVariants.LATEX_CERVINE_FUSION_TAUR_MALE,
                 ChangedSynergyTransfurVariants.LATEX_CERVINE_FUSION_TAUR_FEMALE));
         event.enqueueWork(() -> net.ltxprogrammer.changed.init.ChangedTransfurVariants.Gendered.registerPair(
                 ChangedSynergyTransfurVariants.LATEX_SPOTTED_HYENA_MALE, ChangedSynergyTransfurVariants.LATEX_SPOTTED_HYENA_FEMALE));
         event.enqueueWork(() -> net.ltxprogrammer.changed.init.ChangedTransfurVariants.Gendered.registerPair(
-                ChangedSynergyTransfurVariants.LATEX_MANUL, ChangedSynergyTransfurVariants.LATEX_MANUL_FEMALE));
+                ChangedSynergyTransfurVariants.LATEX_MANUL_MALE, ChangedSynergyTransfurVariants.LATEX_MANUL_FEMALE));
         event.enqueueWork(() -> net.ltxprogrammer.changed.init.ChangedTransfurVariants.Gendered.registerPair(
-                ChangedSynergyTransfurVariants.LATEX_GRAY_FOX, ChangedSynergyTransfurVariants.LATEX_GRAY_FOX_FEMALE));
-    }
-
-    private static void onConfigLoading(ModConfigEvent.Loading event) {
-        if (event.getConfig().getSpec() == ChangedSynergyConfig.SPEC) {
-            ChangedSynergyConfig.migrateBehaviourBalance(event.getConfig());
-        }
+                ChangedSynergyTransfurVariants.LATEX_GRAY_FOX_MALE, ChangedSynergyTransfurVariants.LATEX_GRAY_FOX_FEMALE));
+        event.enqueueWork(() -> net.ltxprogrammer.changed.init.ChangedTransfurVariants.Gendered.registerPair(
+                ChangedSynergyTransfurVariants.LATEX_LILY_CAT_MALE, ChangedSynergyTransfurVariants.LATEX_LILY_CAT_FEMALE));
+        event.enqueueWork(() -> net.ltxprogrammer.changed.init.ChangedTransfurVariants.Gendered.registerPair(
+                ChangedSynergyTransfurVariants.LATEX_CATTAIL_MALE, ChangedSynergyTransfurVariants.LATEX_CATTAIL_FEMALE));
+        event.enqueueWork(() -> net.ltxprogrammer.changed.init.ChangedTransfurVariants.Gendered.registerPair(
+                ChangedSynergyTransfurVariants.LATEX_DUCK_MALE, ChangedSynergyTransfurVariants.LATEX_DUCK_FEMALE));
+        event.enqueueWork(() -> net.ltxprogrammer.changed.init.ChangedTransfurVariants.Gendered.registerPair(
+                ChangedSynergyTransfurVariants.LATEX_DRAGONFLY_MALE, ChangedSynergyTransfurVariants.LATEX_DRAGONFLY_FEMALE));
+        event.enqueueWork(() -> net.ltxprogrammer.changed.init.ChangedTransfurVariants.Gendered.registerPair(
+                ChangedSynergyTransfurVariants.LATEX_FIREFLY_MALE, ChangedSynergyTransfurVariants.LATEX_FIREFLY_FEMALE));
     }
 }

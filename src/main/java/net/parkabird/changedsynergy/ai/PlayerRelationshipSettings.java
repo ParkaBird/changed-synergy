@@ -12,6 +12,7 @@ import net.ltxprogrammer.changed.entity.ChangedEntity;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -180,6 +181,9 @@ public final class PlayerRelationshipSettings {
         Map<UUID, Contact> merged = new LinkedHashMap<>();
         CompoundTag stored = contactData(player);
         BondedCreatureDeathData deaths = BondedCreatureDeathData.get(player.server);
+        CreatureMorphAliasData aliases = CreatureMorphAliasData.get(player.server);
+        Map<UUID, HolderState> holders = activeHolders(player.server);
+        java.util.Set<UUID> bondedIds = LatexSocialMemory.bondedCreatureUuids(player);
         for (String key : new ArrayList<>(stored.getAllKeys())) {
             try {
                 UUID uuid = UUID.fromString(key);
@@ -194,8 +198,10 @@ public final class PlayerRelationshipSettings {
                     stored.remove(key);
                     continue;
                 }
-                tag.putBoolean("Bonded", LatexSocialMemory.bondedCreatureUuids(player).contains(uuid));
-                merged.put(uuid, Contact.fromStored(player,uuid, tag, BondTokenService.reservedFor(player, uuid)));
+                tag.putBoolean("Bonded", bondedIds.contains(uuid));
+                merged.put(uuid, Contact.fromStored(
+                        player, uuid, tag, BondTokenService.reservedFor(player, uuid),
+                        resolveHolder(holders, uuid, aliases)));
             } catch (IllegalArgumentException ignored) {
                 stored.remove(key);
             }
@@ -216,8 +222,12 @@ public final class PlayerRelationshipSettings {
                     continue;
                 }
                 rememberContact(player, creature, bonded);
+                HolderState holder = resolveHolder(holders, creature.getUUID(), aliases);
+                if (holder == null) {
+                    holder = directSuitHolder(creature);
+                }
                 merged.put(creature.getUUID(), Contact.fromLoaded(
-                        player, creature, bonded));
+                        player, creature, bonded, holder));
             }
         }
 
@@ -225,7 +235,7 @@ public final class PlayerRelationshipSettings {
                 .comparing(Contact::bonded).reversed()
                 .thenComparing(Comparator.comparing(Contact::campmate).reversed())
                 .thenComparing(Comparator.comparing(
-                        (Contact contact) -> contact.loaded()).reversed())
+                        (Contact contact) -> contact.loaded() || !contact.holderName().isEmpty()).reversed())
                 .thenComparing(Comparator.comparing(
                         (Contact contact) -> contact.following()).reversed())
                 .thenComparing(Comparator.comparingInt(Contact::familiarity).reversed())
@@ -236,12 +246,102 @@ public final class PlayerRelationshipSettings {
             boolean loaded=peer!=null&&NativeRoleplayService.validBody(peer,body);
             merged.put(id,new Contact(id,loaded?body.getId():-1,peer==null?pair.name(id):NativeRoleplayService.name(peer).getString(),
                     "minecraft:player",loaded?body.level().dimension().location().toString():"",false,0,0,0,false,loaded,loaded&&body.level()==player.level(),
-                    PlayerSocialService.isFollowing(id,player.getUUID()),false,pair.familiarity,loaded?body.getHealth():0,loaded?body.getMaxHealth():0,false,false));
+                    PlayerSocialService.isFollowing(id,player.getUUID()),false,pair.familiarity,loaded?body.getHealth():0,loaded?body.getMaxHealth():0,false,false,"",false));
         }
         return merged.values().stream()
                 .sorted(order)
                 .limit(MAX_CONTACTS)
                 .toList();
+    }
+
+    private record HolderState(String playerName, boolean playerControls) {}
+
+    private static Map<UUID, HolderState> activeHolders(MinecraftServer server) {
+        Map<UUID, HolderState> holders = new LinkedHashMap<>();
+        CreatureMorphAliasData aliases = CreatureMorphAliasData.get(server);
+        var npcStore = net.parkabird.changedsynergy.npc.StoryNpcData.get(server);
+        for (CompoundTag record : npcStore.records.values()) {
+            if (!record.hasUUID("AbsorbedBy") || !record.hasUUID("Actor")) {
+                continue;
+            }
+            UUID absorbedBy = record.getUUID("AbsorbedBy");
+            ServerPlayer online = server.getPlayerList().getPlayer(absorbedBy);
+            String holderName = online != null
+                    ? NativeRoleplayService.name(online).getString()
+                    : server.getProfileCache() == null ? ""
+                            : server.getProfileCache().get(absorbedBy)
+                                    .map(com.mojang.authlib.GameProfile::getName).orElse("");
+            if (!holderName.isEmpty()) {
+                recordHolder(holders, record.getUUID("Actor"), aliases, new HolderState(holderName, true));
+            }
+        }
+        for (ServerPlayer holder : server.getPlayerList().getPlayers()) {
+            String name = NativeRoleplayService.name(holder).getString();
+            UUID absorbed = InvoluntaryTransfurNegotiation.absorbedSourceUuid(holder);
+            if (absorbed != null) {
+                recordHolder(holders, absorbed, aliases, new HolderState(name, true));
+            }
+            String storyKey = InvoluntaryTransfurNegotiation.absorbedStoryNpcKey(holder);
+            if (!storyKey.isEmpty()) {
+                CompoundTag npcRecord = npcStore.records.get(storyKey);
+                if (npcRecord != null && npcRecord.hasUUID("Actor")) {
+                    recordHolder(holders, npcRecord.getUUID("Actor"), aliases, new HolderState(name, true));
+                }
+            }
+            ChangedEntity takeoverCarrier = TakeoverService.controllingCarrier(holder);
+            if (takeoverCarrier != null) {
+                recordHolder(holders, takeoverCarrier.getUUID(), aliases,
+                        new HolderState(name, TakeoverService.playerHasControl(holder)));
+            }
+            var grabber = net.ltxprogrammer.changed.ability.GrabEntityAbility.getGrabber(holder);
+            if (grabber != null && grabber.getEntity() instanceof ChangedEntity carrier) {
+                var grab = grabber.getAbilityInstanceSafe(
+                        net.ltxprogrammer.changed.init.ChangedAbilities.GRAB_ENTITY_ABILITY.get()).orElse(null);
+                if (grab != null && grab.grabbedEntity == holder && grab.suited) {
+                    boolean playerControls = grab.grabbedHasControl
+                            || BondedSuitService.getSuitController(carrier) == holder;
+                    recordHolder(holders, carrier.getUUID(), aliases,
+                            new HolderState(name, playerControls));
+                }
+            }
+        }
+        return holders;
+    }
+
+    private static void recordHolder(
+            Map<UUID, HolderState> holders,
+            UUID entityId,
+            CreatureMorphAliasData aliases,
+            HolderState state) {
+        holders.put(entityId, state);
+        UUID resolved = aliases.resolveAlias(entityId);
+        if (!resolved.equals(entityId)) {
+            holders.put(resolved, state);
+        }
+    }
+
+    @Nullable
+    private static HolderState resolveHolder(
+            Map<UUID, HolderState> holders,
+            UUID entityId,
+            CreatureMorphAliasData aliases) {
+        HolderState direct = holders.get(entityId);
+        if (direct != null) {
+            return direct;
+        }
+        UUID resolved = aliases.resolveAlias(entityId);
+        return resolved.equals(entityId) ? null : holders.get(resolved);
+    }
+
+    @Nullable
+    private static HolderState directSuitHolder(ChangedEntity creature) {
+        var grab = BondedSuitService.ability(creature);
+        if (grab == null || !grab.suited || !(grab.grabbedEntity instanceof ServerPlayer holder)) {
+            return null;
+        }
+        boolean playerControls = grab.grabbedHasControl
+                || BondedSuitService.getSuitController(creature) == holder;
+        return new HolderState(NativeRoleplayService.name(holder).getString(), playerControls);
     }
 
     @Nullable
@@ -268,14 +368,24 @@ public final class PlayerRelationshipSettings {
             for (Entity entity : level.getAllEntities()) {
                 if (entity instanceof ChangedEntity creature
                         && creature.isAlive()
-                        && (LatexSocialMemory.isBonded(creature, player)
-                                || LatexSocialMemory.isPetOwner(creature, player)
+                        && (LatexSocialMemory.isOwnedOrBonded(creature, player)
                                 || CreaturePersonality.hasTrustedRelationship(creature, player))) {
                     result.add(creature);
                 }
             }
         }
         return result;
+    }
+
+    public static List<ChangedEntity> nearbyRelated(ServerPlayer player, Entity origin, double radius) {
+        double radiusSqr = radius * radius;
+        return origin.level().getEntitiesOfClass(
+                ChangedEntity.class,
+                origin.getBoundingBox().inflate(radius),
+                creature -> creature.isAlive()
+                        && creature.distanceToSqr(origin) <= radiusSqr
+                        && (LatexSocialMemory.isOwnedOrBonded(creature, player)
+                                || CreaturePersonality.hasTrustedRelationship(creature, player)));
     }
 
     /** Shared by invitations and combat recovery, even when the follow goal cannot run. */
@@ -396,11 +506,29 @@ public final class PlayerRelationshipSettings {
             float health,
             float maxHealth,
             boolean tokenReserved,
-            boolean campmate) {
+            boolean campmate,
+            String holderName,
+            boolean holderControls) {
+        public Contact {
+            holderName = holderName == null ? "" : holderName;
+        }
+
+        public Contact(
+                UUID uuid, int entityId, String name, String typeId, String dimension,
+                boolean hasLastLocation, int lastX, int lastY, int lastZ,
+                boolean bonded, boolean loaded, boolean sameDimension, boolean following,
+                boolean pureWhiteAdapted, int familiarity, float health, float maxHealth,
+                boolean tokenReserved, boolean campmate) {
+            this(uuid, entityId, name, typeId, dimension, hasLastLocation, lastX, lastY, lastZ,
+                    bonded, loaded, sameDimension, following, pureWhiteAdapted, familiarity,
+                    health, maxHealth, tokenReserved, campmate, "", false);
+        }
+
         private static Contact fromLoaded(
                 ServerPlayer player,
                 ChangedEntity creature,
-                boolean bonded) {
+                boolean bonded,
+                @Nullable HolderState holder) {
             boolean following = bonded || LatexSocialMemory.isPetOwner(creature, player)
                     ? LatexSocialMemory.isFollowingOwner(creature)
                     : CreaturePersonality.isSocialFollowing(creature, player);
@@ -423,10 +551,17 @@ public final class PlayerRelationshipSettings {
                     CreaturePersonality.familiarity(creature, player),
                     creature.getHealth(),
                     creature.getMaxHealth(), BondTokenService.reservedFor(creature, player),
-                    net.parkabird.changedsynergy.npc.CampLifeService.mainCamp(creature)&&net.parkabird.changedsynergy.npc.CampMembershipService.member(creature,player));
+                    net.parkabird.changedsynergy.npc.CampLifeService.mainCamp(creature)&&net.parkabird.changedsynergy.npc.CampMembershipService.member(creature,player),
+                    holder == null ? "" : holder.playerName(),
+                    holder != null && holder.playerControls());
         }
 
-        private static Contact fromStored(ServerPlayer player,UUID uuid, CompoundTag tag, boolean tokenReserved) {
+        private static Contact fromStored(
+                ServerPlayer player,
+                UUID uuid,
+                CompoundTag tag,
+                boolean tokenReserved,
+                @Nullable HolderState holder) {
             return new Contact(
                     uuid,
                     -1,
@@ -444,7 +579,10 @@ public final class PlayerRelationshipSettings {
                     tag.getBoolean("PureWhiteAdapted"),
                     tag.getInt("Familiarity"),
                     0.0F,
-                    0.0F, tokenReserved,!tag.getString("CampHome").isEmpty()&&tag.getString("CampHome").equals(net.parkabird.changedsynergy.npc.CampMembershipService.membership(player).getString("HomeKey")));
+                    0.0F, tokenReserved,
+                    !tag.getString("CampHome").isEmpty()&&tag.getString("CampHome").equals(net.parkabird.changedsynergy.npc.CampMembershipService.membership(player).getString("HomeKey")),
+                    holder == null ? "" : holder.playerName(),
+                    holder != null && holder.playerControls());
         }
     }
 

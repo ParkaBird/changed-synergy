@@ -103,7 +103,17 @@ public final class LatexGrizzlyModel<T extends ChangedEntity> extends AdvancedHu
         RightArm.addOrReplaceChild("cube_32_r1", CubeListBuilder.create().texOffs(64, 0).addBox(-4.0F, -2.0F, -2.0F, 4.0F, 12.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
         PartDefinition LeftArm = root.addOrReplaceChild("LeftArm", CubeListBuilder.create(), PartPose.offsetAndRotation(4.5F, 3.5F, 0.0F, 0.0F, 0.0F, 0.0F));
         LeftArm.addOrReplaceChild("cube_33_r1", CubeListBuilder.create().texOffs(80, 0).addBox(0.0F, -2.0F, -2.0F, 4.0F, 12.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-1.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
-        return LayerDefinition.create(mesh, 128, 64);
+        addHandClaws(RightArm, -1);
+        addHandClaws(LeftArm, 1);
+        return LayerDefinition.create(mesh, 96, 96);
+    }
+
+    private static void addHandClaws(PartDefinition arm, int side) {
+        for (int i = -1; i <= 1; i++) {
+            arm.addOrReplaceChild("claw_" + (i + 2), CubeListBuilder.create().texOffs(34, 46)
+                            .addBox(-0.5F, -0.22F, -0.5F, 1, 1, 1, new CubeDeformation(-0.15F)),
+                    PartPose.offsetAndRotation(side * 2.42F, 10, i * 1.27F, 0, 0, -side * 14 * Mth.DEG_TO_RAD));
+        }
     }
 
     @Override public void setupAnim(T entity, float swing, float amount, float age, float yaw, float pitch) {

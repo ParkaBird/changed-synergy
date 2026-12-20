@@ -289,10 +289,10 @@ public final class PatAnimationService {
             LivingEntity actor,
             LivingEntity target) {
         return actor instanceof ServerPlayer actorPlayer
-                        && (TrueTransfurCompat.isInstinctShell(actorPlayer) || TrueTransfurCompat.isRebirthing(actorPlayer))
+                        && (TrueTransfurCompat.isInstinctShell(actorPlayer) || TrueTransfurCompat.isNonInteractive(actorPlayer))
                 || target instanceof ServerPlayer targetPlayer
                         && (TakeoverService.active(targetPlayer) || TrueTransfurCompat.isInstinctShell(targetPlayer)
-                                || TrueTransfurCompat.isRebirthing(targetPlayer))
+                                || TrueTransfurCompat.isNonInteractive(targetPlayer))
                 || target instanceof ChangedEntity body && TrueTransfurCompat.isInstinctBody(body)
                         && TrueTransfurCompat.bodyOwner(body) == null
                 || actor instanceof ChangedEntity changed

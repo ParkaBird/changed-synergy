@@ -28,10 +28,17 @@ public final class TelepathyService {
         return ChangedSynergyConfig.COMMON.telepathyEnabled.get();
     }
 
+    public static boolean isEligibleTransfur(
+            boolean hasInstance, boolean temporaryFromSuit, boolean willSurviveTransfur) {
+        return hasInstance && !temporaryFromSuit && willSurviveTransfur;
+    }
+
     public static void recordCompletedTransfur(
             ServerPlayer player,
             TransfurVariantInstance<?> instance) {
-        if (!enabled() || instance == null || instance.isTemporaryFromSuit()) {
+        if (!enabled()
+                || instance == null
+                || !isEligibleTransfur(true, instance.isTemporaryFromSuit(), instance.willSurviveTransfur)) {
             return;
         }
         CompoundTag data = data(player);

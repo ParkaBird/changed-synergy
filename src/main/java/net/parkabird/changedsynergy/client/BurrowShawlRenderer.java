@@ -25,9 +25,9 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.parkabird.changedsynergy.ChangedSynergyMod;
 import net.parkabird.changedsynergy.client.model.BurrowShawlLayers;
-import net.parkabird.changedsynergy.client.model.FieldCoatLayers;
 import net.parkabird.changedsynergy.client.model.LatexGrayFoxModel;
 import net.parkabird.changedsynergy.client.model.LatexManulModel;
+import net.parkabird.changedsynergy.client.model.OutfitReferenceLayers;
 import net.parkabird.changedsynergy.entity.LatexGrayFox;
 import net.parkabird.changedsynergy.entity.LatexGrayFoxFemale;
 import net.parkabird.changedsynergy.entity.LatexManul;
@@ -53,17 +53,13 @@ public final class BurrowShawlRenderer extends ClothingModelFit implements Acces
     private final ModelPart manulFemaleReference = bake(LatexManulModel.FEMALE_LAYER);
     private final ModelPart grayFoxMaleReference = bake(LatexGrayFoxModel.MALE_LAYER);
     private final ModelPart grayFoxFemaleReference = bake(LatexGrayFoxModel.FEMALE_LAYER);
-    private final ModelPart femaleReference = bake(layer("female_ref"));
-    private final ModelPart bipedalReference = bake(layer("bipedal_ref"));
+    private final ModelPart femaleReference = bake(OutfitReferenceLayers.FEMALE);
+    private final ModelPart bipedalReference = bake(OutfitReferenceLayers.BIPEDAL);
 
     public BurrowShawlRenderer() {}
 
-    private static ModelPart bake(ModelLayerLocation layer) {
-        return Minecraft.getInstance().getEntityModels().bakeLayer(layer);
-    }
-
     private static ModelLayerLocation layer(String name) {
-        return new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(ChangedSynergyMod.MOD_ID, "burrow_shawl/" + name), "main");
+        return layerLocation("burrow_shawl/" + name);
     }
 
     @SubscribeEvent
@@ -74,8 +70,6 @@ public final class BurrowShawlRenderer extends ClothingModelFit implements Acces
         event.registerLayerDefinition(layer("gray_fox_female"), BurrowShawlLayers::grayFoxFemale);
         event.registerLayerDefinition(layer("female"), BurrowShawlLayers::female);
         event.registerLayerDefinition(layer("bipedal"), BurrowShawlLayers::bipedal);
-        event.registerLayerDefinition(layer("female_ref"), FieldCoatLayers::femaleReference);
-        event.registerLayerDefinition(layer("bipedal_ref"), FieldCoatLayers::bipedalReference);
     }
 
     @SubscribeEvent

@@ -1,0 +1,8 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": "#changed_synergy:swamp_spawns",
+  "spawners": [
+    {"type": "changed_synergy:latex_duck_male", "weight": 3, "minCount": 1, "maxCount": 2},
+    {"type": "changed_synergy:latex_duck_female", "weight": 3, "minCount": 1, "maxCount": 2}
+  ]
+}

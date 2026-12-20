@@ -18,14 +18,24 @@ public final class GrabEscapeService {
     @SubscribeEvent public static void tick(LivingEvent.LivingTickEvent event) {
         var carrier = event.getEntity();
         if (!(carrier instanceof ChangedEntity || carrier instanceof Player)) return;
-        var grab = AbstractAbility.getAbilityInstance(carrier, ChangedAbilities.GRAB_ENTITY_ABILITY.get());
+        var grab = carrier instanceof net.parkabird.changedsynergy.entity.LatexEagleOwl owl
+                ? CreatureGrabService.ability(owl)
+                : AbstractAbility.getAbilityInstance(carrier, ChangedAbilities.GRAB_ENTITY_ABILITY.get());
         if (grab == null) return;
         tick(grab);
     }
 
     public static void tick(GrabEntityAbilityInstance grab) {
-        var player = PlayerHugService.escapePlayer(grab);
         var carrier = grab.entity.getEntity();
+        var held = grab.grabbedEntity;
+        // Scripted abilities can be registered without an idle goal. A consumed target may
+        // already be absent when RELEASE reaches a tracking client, so check both sides.
+        if (held != null && !(held instanceof Player)
+                && (held.isRemoved() || !held.isAlive() || held.level() != carrier.level())) {
+            grab.releaseEntity(false);
+            return;
+        }
+        var player = PlayerHugService.escapePlayer(grab);
         if (player == null || !player.isAlive() || player.isRemoved() || player.isSpectator()
                 || !carrier.isAlive() || carrier.isRemoved() || player.level() != carrier.level()
                 || grab.suited && grab.grabbedHasControl || TakeoverService.active(player)

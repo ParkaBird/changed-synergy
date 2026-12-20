@@ -12,7 +12,10 @@ public final class CampTemplateCatalog {
             "lush_cabin",
             "point_prometheus",
             "burrow",
-            "the_shoal");
+            "the_shoal",
+            "beehive",
+            "container_cabins",
+            "canopy_village");
 
     public static final Set<String> SMALL_CAMPS = Set.of(
             "oasis",
@@ -20,7 +23,8 @@ public final class CampTemplateCatalog {
             "hyena_camp_tropical",
             "hyena_camp_open",
             "hyena_camp_snowy",
-            "stiger_hut");
+            "stiger_hut",
+            "marsh_cabin");
 
     public static final Set<String> AUTHORED_STORAGE_CAMPS = Set.of(
             "desert_refuge",
@@ -28,12 +32,16 @@ public final class CampTemplateCatalog {
             "point_prometheus",
             "burrow",
             "the_shoal",
+            "beehive",
+            "container_cabins",
+            "canopy_village",
             "oasis",
             "muddy_campsite",
             "hyena_camp_tropical",
             "hyena_camp_open",
             "hyena_camp_snowy",
-            "stiger_hut");
+            "stiger_hut",
+            "marsh_cabin");
 
     private CampTemplateCatalog() {
     }
@@ -47,7 +55,7 @@ public final class CampTemplateCatalog {
         String path = colon >= 0 ? template.substring(colon + 1) : template;
         if (path.endsWith("_fd")) {
             String base = path.substring(0, path.length() - 3);
-            if (MAIN_CAMPS.contains(base) || SMALL_CAMPS.contains(base)) {
+            if (MAIN_CAMPS.contains(base) || SMALL_CAMPS.contains(base) || base.equals("area_zero")) {
                 path = base;
             }
         }

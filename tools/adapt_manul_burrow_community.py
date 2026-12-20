@@ -84,7 +84,7 @@ PILLOWS = [
 
 # (species, pos, chief) — cover pond / library / workshop / kitchen / farm / dorm + two chiefs.
 RESIDENTS = [
-    ("changed_synergy:latex_manul", (30.5, 13.0, 6.5), True),  # chief by kitchen stoves
+    ("changed_synergy:latex_manul_male", (30.5, 13.0, 6.5), True),  # chief by kitchen stoves
     ("changed_synergy:latex_gray_fox_female", (20.5, 15.0, 32.5), True),  # upper loft / second chief
     ("changed:latex_snow_leopard_male", (5.5, 8.0, 28.5), False),  # pond
     ("changed:latex_yuin", (20.5, 7.0, 9.5), False),  # library

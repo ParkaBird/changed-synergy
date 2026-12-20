@@ -1,0 +1,13 @@
+{
+  "type": "changed:infuser",
+  "gendered": true,
+  "form": "changed_synergy:form_latex_dragonfly",
+  "ingredients": [
+    {"item": "changed:latex_base"},
+    {"item": "changed:white_latex_goo"},
+    {"item": "minecraft:sugar_cane"},
+    {"item": "minecraft:spider_eye"},
+    {"item": "minecraft:lime_dye"},
+    {"item": "minecraft:lily_pad"}
+  ]
+}

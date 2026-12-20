@@ -358,6 +358,7 @@ public final class BondedRevivalService {
         var current = ProcessTransfur.getPlayerTransfurVariant(player);
         if (!player.isAlive()
                 || player.isSpectator()
+                || TrueTransfurCompat.isInVoid(player)
                 || current == null
                 || !canonicalFormId(record.getString("Form")).equals(
                         current.getParent().getFormId().toString())) {
@@ -611,6 +612,7 @@ public final class BondedRevivalService {
 
         UUID oldEntity = record.getUUID("OldEntity");
         CreatureMorphAliasData.get(server).record(oldEntity, revived.getUUID());
+        PlayerOutpostData.get(server).replaceMember(oldEntity, revived);
         for (UUID playerId : storedBonds(record)) {
             ServerPlayer bondedPlayer = server.getPlayerList().getPlayer(playerId);
             if (bondedPlayer != null) {
@@ -703,9 +705,7 @@ public final class BondedRevivalService {
         }
         if (record != null && returnMask) {
             ItemStack returned = repairedMask(record, token);
-            if (!returned.isEmpty() && !player.getInventory().add(returned)) {
-                player.drop(returned, false);
-            }
+            player.getInventory().placeItemBackInInventory(returned);
         }
         TrueTransfurCompat.removeOrKeepForm(player);
         player.sendSystemMessage(Component.translatable(
@@ -822,19 +822,20 @@ public final class BondedRevivalService {
     static void copyWornEquipment(CompoundTag snapshot, CompoundTag fresh) {
         CompoundTag freshCaps = fresh.contains("ForgeCaps", Tag.TAG_COMPOUND)
                 ? fresh.getCompound("ForgeCaps") : new CompoundTag();
-        if (!snapshot.contains("ForgeCaps", Tag.TAG_COMPOUND)) {
-            if (freshCaps.isEmpty()) return;
-            snapshot.put("ForgeCaps", new CompoundTag());
-        }
-        CompoundTag caps = snapshot.getCompound("ForgeCaps");
-        for (String key : new ArrayList<>(caps.getAllKeys())) {
-            if (!equipmentCapability(key)) continue;
-            if (freshCaps.contains(key, Tag.TAG_COMPOUND)) caps.put(key, freshCaps.getCompound(key).copy());
-            else caps.remove(key);
-        }
-        for (String key : freshCaps.getAllKeys()) {
-            if (equipmentCapability(key) && freshCaps.contains(key, Tag.TAG_COMPOUND)) {
-                caps.put(key, freshCaps.getCompound(key).copy());
+        if (snapshot.contains("ForgeCaps", Tag.TAG_COMPOUND) || !freshCaps.isEmpty()) {
+            if (!snapshot.contains("ForgeCaps", Tag.TAG_COMPOUND)) {
+                snapshot.put("ForgeCaps", new CompoundTag());
+            }
+            CompoundTag caps = snapshot.getCompound("ForgeCaps");
+            for (String key : new ArrayList<>(caps.getAllKeys())) {
+                if (!equipmentCapability(key)) continue;
+                if (freshCaps.contains(key, Tag.TAG_COMPOUND)) caps.put(key, freshCaps.getCompound(key).copy());
+                else caps.remove(key);
+            }
+            for (String key : freshCaps.getAllKeys()) {
+                if (equipmentCapability(key) && freshCaps.contains(key, Tag.TAG_COMPOUND)) {
+                    caps.put(key, freshCaps.getCompound(key).copy());
+                }
             }
         }
         if (fresh.contains("ChangedAccessorySlots", Tag.TAG_COMPOUND)) {

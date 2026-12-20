@@ -562,9 +562,13 @@ public final class SocialInteractionMenu extends AbstractContainerMenu
 
     @Override
     public boolean stillValid(Player viewer) {
-        if (viewer instanceof ServerPlayer server && net.parkabird.changedsynergy.compat.TrueTransfurCompat.isRebirthing(server)) return false;
+        if (!net.parkabird.changedsynergy.ai.PlayerControlLocks.canInteract(viewer)) {
+            return false;
+        }
+        if (viewer instanceof ServerPlayer server && net.parkabird.changedsynergy.compat.TrueTransfurCompat.isNonInteractive(server)) return false;
         if (isPlayerMode()) {
             if (socialPlayerBody == null || !socialPlayerBody.isAlive() || socialPlayerBody.isRemoved()
+                    || socialPlayerBody.level() != viewer.level()
                     || viewer.distanceToSqr(socialPlayerBody) > 64.0D) return false;
             if (!(viewer instanceof ServerPlayer server)) return true;
             ServerPlayer recipient = server.server.getPlayerList().getPlayer(socialPlayerId);
@@ -577,6 +581,7 @@ public final class SocialInteractionMenu extends AbstractContainerMenu
         }
         if (creature == null
                 || !creature.isAlive()
+                || creature.level() != viewer.level()
                 || (viewer instanceof ServerPlayer server ? net.parkabird.changedsynergy.compat.TrueTransfurCompat.interactionBody(server) : viewer).distanceToSqr(creature) > 64.0D) {
             return false;
         }
@@ -603,7 +608,7 @@ public final class SocialInteractionMenu extends AbstractContainerMenu
             LogicalSide receiver,
             @Nullable ServerPlayer origin) {
         String command = payload.getString("command");
-        if (receiver == LogicalSide.SERVER && origin != null && net.parkabird.changedsynergy.compat.TrueTransfurCompat.isRebirthing(origin)) return;
+        if (receiver == LogicalSide.SERVER && origin != null && net.parkabird.changedsynergy.compat.TrueTransfurCompat.isNonInteractive(origin)) return;
         if (receiver == LogicalSide.CLIENT) {
             if ("negotiation_state".equals(command)) {
                 negotiationView = readNegotiationView(payload);
@@ -635,6 +640,15 @@ public final class SocialInteractionMenu extends AbstractContainerMenu
             Approach.fromCommand(command).ifPresent(approach ->
                     InvoluntaryTransfurNegotiation.attemptAbsorption(
                             origin, approach));
+            return;
+        }
+        if (!negotiation && !bonded
+                && (!ChangedSynergyGameRules.enabled(origin.level(), ChangedSynergyGameRules.FRIENDSHIP_SYSTEM)
+                        || !RelationshipFavorService.canOpenBasicWheel(creature, origin))
+                && !"social_negotiation".equals(command)
+                && !"social_goodbye".equals(command)
+                && !"npc_dialogue".equals(command)
+                && !("social_talk".equals(command) && net.parkabird.changedsynergy.npc.NpcConversations.canOpen(creature))) {
             return;
         }
         if (!negotiation && java.util.Set.of("social_seat", "social_cancel_seat", "social_disembark").contains(command)) {
@@ -842,12 +856,7 @@ public final class SocialInteractionMenu extends AbstractContainerMenu
             boolean bonded) {
         if (!creature.isAlive()
                 || creature.isRemoved()
-                || !player.isAlive()
-                || player.isRemoved()
-                || player.isSpectator()
-                || net.parkabird.changedsynergy.ai.TakeoverService.active(player)
-                || HypnosisQteService.isPlayerControlLocked(player)
-                || net.parkabird.changedsynergy.origin.NativeOriginService.pending(player)
+                || !net.parkabird.changedsynergy.ai.PlayerControlLocks.canInteract(player)
                 || creature.level() != player.level()
                 || net.parkabird.changedsynergy.compat.TrueTransfurCompat.interactionBody(player).distanceToSqr(creature) > 64.0D) {
             return false;

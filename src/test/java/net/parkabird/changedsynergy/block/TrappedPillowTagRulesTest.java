@@ -34,6 +34,8 @@ class TrappedPillowTagRulesTest {
 
     @Test
     void canonicalizesLegacyFormIdsAndCopiesFlaskPayload() {
+        assertEquals("changed_synergy:form_latex_silk_moth/male",
+                TrappedPillowTagRules.canonicalFormId("changed_synergy:form_latex_silk_moth"));
         UUID owner = UUID.randomUUID();
         CompoundTag flaskTag = new CompoundTag();
         flaskTag.putString(TrappedPillowData.TAG_FORM, "changed_synergy:form_latex_muntjac");

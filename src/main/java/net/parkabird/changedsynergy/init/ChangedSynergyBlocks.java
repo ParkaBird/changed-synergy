@@ -13,6 +13,8 @@ import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.parkabird.changedsynergy.block.DarkLatexMaskBlock;
 import net.parkabird.changedsynergy.block.PerchBlock;
 import net.parkabird.changedsynergy.block.SurveillanceCameraBlock;
+import net.parkabird.changedsynergy.block.TrappedLilyPadBlock;
+import net.parkabird.changedsynergy.block.TrappedLilyPadData;
 import net.parkabird.changedsynergy.block.TrappedPillowBlock;
 import net.parkabird.changedsynergy.block.TrappedPillowData;
 
@@ -25,6 +27,8 @@ public final class ChangedSynergyBlocks {
             REGISTRY.register("surveillance_camera", SurveillanceCameraBlock::new);
     public static final RegistryObject<DarkLatexMaskBlock> DARK_LATEX_MASK =
             REGISTRY.register("dark_latex_mask", DarkLatexMaskBlock::new);
+    public static final RegistryObject<TrappedLilyPadBlock> TRAPPED_LILY_PAD =
+            REGISTRY.register("trapped_lily_pad", TrappedLilyPadBlock::new);
     public static final EnumMap<DyeColor, RegistryObject<TrappedPillowBlock>> TRAPPED_PILLOWS = Util.make(
             new EnumMap<>(DyeColor.class),
             map -> {
@@ -41,12 +45,16 @@ public final class ChangedSynergyBlocks {
             e.accept(ChangedSynergyItems.EAGLE_OWL_PERCH_STAND);
             e.accept(ChangedSynergyItems.EAGLE_OWL_PERCH_RAIL);
             e.accept(ChangedSynergyItems.SURVEILLANCE_CAMERA);
+            e.accept(TrappedLilyPadData.createStack(false, null));
+            e.accept(TrappedLilyPadData.createStack(true, null));
             for (DyeColor color : DyeColor.values()) {
                 e.accept(TrappedPillowData.createDefaultCreativeStack(
                         ChangedSynergyItems.TRAPPED_PILLOWS.get(color).get()));
             }
         }
         if (e.getTabKey().location().equals(ChangedTabs.TAB_CHANGED_BLOCKS.getId())) {
+            e.accept(TrappedLilyPadData.createStack(false, null));
+            e.accept(TrappedLilyPadData.createStack(true, null));
             for (DyeColor color : DyeColor.values()) {
                 e.accept(TrappedPillowData.createDefaultCreativeStack(
                         ChangedSynergyItems.TRAPPED_PILLOWS.get(color).get()));

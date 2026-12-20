@@ -164,7 +164,7 @@ public final class SwordfishServerRegression {
         // There are no connected players in this fixture; test movement without the distant-idle throttle.
         ChangedSynergyConfig.COMMON.distantAiThrottling.set(false);
         for(int x=30;x<40;x++)for(int z=30;z<40;z++)for(int y=79;y<84;y++)level.setBlock(new BlockPos(x,y,z),(y==79?Blocks.STONE:Blocks.AIR).defaultBlockState(),3);
-        var moth=ChangedSynergyEntities.LATEX_SILK_MOTH.get().create(level);moth.moveTo(34.5,80,34.5);level.addFreshEntity(moth);
+        var moth=ChangedSynergyEntities.LATEX_SILK_MOTH_MALE.get().create(level);moth.moveTo(34.5,80,34.5);level.addFreshEntity(moth);
         var goal=new MothLightRestGoal(moth);var safe=MothLightRestGoal.class.getDeclaredMethod("safeStand",BlockPos.class);safe.setAccessible(true);
         BlockPos feet=new BlockPos(35,80,35);
         check((boolean)safe.invoke(goal,feet),"safe solid floor accepted");

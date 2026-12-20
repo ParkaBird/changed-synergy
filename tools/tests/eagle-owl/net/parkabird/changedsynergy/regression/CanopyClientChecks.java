@@ -28,7 +28,7 @@ final class CanopyClientChecks {
         var canopy=ChangedSynergyItems.FOREST_CANOPY_OUTFIT.get();var renderer=AccessoryLayer.getRenderer(canopy).orElseThrow();
         check(renderer instanceof ForestCanopyRenderer,"Canopy native renderer registered");
         check(mc.getItemRenderer().getModel(new ItemStack(canopy),mc.level,mc.player,0)!=mc.getModelManager().getMissingModel(),"item icon resolves");
-        for(var name:List.of("changed_synergy:latex_silk_moth","changed_synergy:latex_muntjac_female","changed_synergy:latex_spotted_hyena_female","changed:white_latex_wolf_female","changed:white_latex_wolf_male","changed:latex_snake",
+        for(var name:List.of("changed_synergy:latex_silk_moth_male","changed_synergy:latex_muntjac_female","changed_synergy:latex_spotted_hyena_female","changed:white_latex_wolf_female","changed:white_latex_wolf_male","changed:latex_snake",
                 "changed:latex_mermaid_shark","changed:milk_pudding","changed:dark_latex_wolf_pup","changed:pure_white_latex_wolf_pup")){
             var mob=(LivingEntity)ForgeRegistries.ENTITY_TYPES.getValue(ResourceLocation.parse(name)).create(mc.level);equip(mob,canopy);
             var parent=(RenderLayerParent)mc.getEntityRenderDispatcher().getRenderer(mob);var pose=new PoseStack();var before=new Matrix4f(pose.last().pose());
@@ -57,7 +57,7 @@ final class CanopyClientChecks {
         var target=new TextureTarget(mc.getWindow().getWidth(),mc.getWindow().getHeight(),true,Minecraft.ON_OSX);var mv=RenderSystem.getModelViewStack();mv.pushPose();
         try{mv.setIdentity();mv.translate(0,0,-11000);RenderSystem.applyModelViewMatrix();RenderSystem.setProjectionMatrix(new Matrix4f().setOrtho(0,w,h,0,1000,21000),VertexSorting.ORTHOGRAPHIC_Z);
             target.setClearColor(.1F,.12F,.15F,1);target.clear(Minecraft.ON_OSX);target.bindWrite(true);var g=new GuiGraphics(mc,mc.renderBuffers().bufferSource());
-            var names=List.of("changed_synergy:latex_silk_moth","changed_synergy:latex_muntjac_female","changed_synergy:latex_spotted_hyena_female","changed:white_latex_wolf_female",
+            var names=List.of("changed_synergy:latex_silk_moth_male","changed_synergy:latex_muntjac_female","changed_synergy:latex_spotted_hyena_female","changed:white_latex_wolf_female",
                     "changed:white_latex_wolf_male","changed:latex_snake","changed:latex_mermaid_shark","changed:milk_pudding",
                     "changed:dark_latex_wolf_pup","changed:pure_white_latex_wolf_pup","changed:white_latex_centaur","changed_synergy:latex_eagle_owl");
             for(int i=0;i<names.size();i++){

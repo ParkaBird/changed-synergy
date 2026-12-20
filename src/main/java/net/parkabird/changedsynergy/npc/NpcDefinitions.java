@@ -67,7 +67,9 @@ public final class NpcDefinitions extends SimpleJsonResourceReloadListener {
             "human", "transformed", "day", "night_human", "night_transformed",
             "human_join", "transformed_join", "hardcore", "not_hardcore",
             "high_familiarity", "low_familiarity",
+            "high_familiarity_human", "low_familiarity_human",
             "high_familiarity_not_hardcore", "low_familiarity_not_hardcore",
+            "x112_can_borrow", "x112_can_reverse", "x112_can_share",
             "stiger_has_order", "stiger_can_deliver",
             "stiger_has_earned_outfits", "stiger_no_earned_outfits");
 
@@ -75,6 +77,7 @@ public final class NpcDefinitions extends SimpleJsonResourceReloadListener {
             "none", "close", "join", "reversible", "permanent", "leave", "reverse_rite",
             "stiger_fatal_absorb", "stiger_fatal_absorb_pitfall_reward",
             "stiger_player_control_absorb", "stiger_friendly_takeover",
+            "x112_borrow", "x112_reverse", "x112_share",
             "stiger_hug", "stiger_willing_tf",
             "stiger_select_order", "stiger_accept_order", "stiger_deliver_order");
 

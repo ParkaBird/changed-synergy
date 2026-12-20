@@ -25,4 +25,26 @@ class MenuBufferBoundsTest {
         oversized.writeVarInt(999);
         assertEquals(64, PlayerRelationshipMenu.clampSyncedCount(oversized.readVarInt()));
     }
+
+    @Test
+    void contactHolderStatusRoundTripsThroughBuffer() {
+        var id = java.util.UUID.randomUUID();
+        var controlled = new net.parkabird.changedsynergy.ai.PlayerRelationshipSettings.Contact(
+                id, -1, "Tailor", "changed:latex_stiger", "minecraft:overworld",
+                true, 328, -36, 647, false, false, false, false, false,
+                60, 0.0F, 0.0F, false, false, "Alex", true);
+        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+        PlayerRelationshipMenu.writeContact(buf, controlled);
+        var decoded = PlayerRelationshipMenu.readContact(buf);
+        assertEquals(controlled, decoded);
+        assertEquals("Alex", decoded.holderName());
+        assertEquals(true, decoded.holderControls());
+
+        var compat = new net.parkabird.changedsynergy.ai.PlayerRelationshipSettings.Contact(
+                id, 5, "Mica", "changed:dark_latex_wolf_male", "minecraft:overworld",
+                true, 0, 64, 0, true, true, true, true, false,
+                60, 24.0F, 24.0F, false, false);
+        assertEquals("", compat.holderName());
+        assertEquals(false, compat.holderControls());
+    }
 }

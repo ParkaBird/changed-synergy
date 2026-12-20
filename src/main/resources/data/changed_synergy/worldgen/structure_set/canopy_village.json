@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "changed_synergy:canopy_village",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 194812181,
+    "spacing": 40,
+    "separation": 14
+  }
+}

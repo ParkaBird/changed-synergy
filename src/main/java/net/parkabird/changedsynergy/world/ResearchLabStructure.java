@@ -4,11 +4,15 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Arrays;
 import java.util.Optional;
+import java.util.WeakHashMap;
 import net.ltxprogrammer.changed.world.features.structures.HangingBlockFixerProcessor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.util.RandomSource;
@@ -17,6 +21,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.Block;
@@ -114,7 +119,7 @@ public final class ResearchLabStructure extends Structure {
         // A snowy mountain, cave chamber, or broad snowy lab rarely aligns centered on the candidate chunk center.
         int[][] offsets = underground || snowyCamp()
                 ? new int[][]{{0, 0}, {-16, 0}, {16, 0}, {0, -16}, {0, 16}}
-                : mountainCamp() || redSandCamp() || shoalCamp() || taigaLandmark()
+                : mountainCamp() || redSandCamp() || shoalCamp() || taigaLandmark() || swampMainCamp() || jungleCamp()
                 ? new int[][]{{0, 0}, {0, -16}, {0, 16}, {-16, 0}, {-16, -16}, {-16, 16}, {16, 0}, {16, -16}, {16, 16}}
                 : new int[][]{{0, 0}};
         for (int[] offset : offsets) {
@@ -173,6 +178,9 @@ public final class ResearchLabStructure extends Structure {
     private boolean redSandCamp() { return template.getPath().equals("muddy_campsite"); }
     private boolean shoalCamp() { return template.getPath().equals("the_shoal"); }
     private boolean taigaLandmark() { return template.getPath().equals("area_zero"); }
+    private boolean swampMainCamp() { return CampPlacementRules.usesSwampGridRetry(template.getPath()); }
+    private boolean swampCamp() { return CampPlacementRules.isSwampCamp(template.getPath()); }
+    private boolean jungleCamp() { return CampPlacementRules.isJungleCamp(template.getPath()); }
 
     /**
      * Sit the authored living floor on a real cave floor inside an open chamber.
@@ -270,6 +278,9 @@ public final class ResearchLabStructure extends Structure {
 
     private boolean drySurface(GenerationContext context, BlockPos sample, int floor, int surface) {
         if (surface == floor) return true;
+        if (swampCamp()) {
+            return surface - floor <= 2 && surface <= context.chunkGenerator().getSeaLevel() + 1;
+        }
         if (!mountainCamp() && !snowyCamp() && !taigaLandmark() || surface - floor > 4) return false;
         var top = context.chunkGenerator().getBaseColumn(sample.getX(), sample.getZ(), context.heightAccessor(),
                 context.randomState()).getBlock(surface - 1);
@@ -313,7 +324,15 @@ public final class ResearchLabStructure extends Structure {
             }
         } else {
             if (sorted[8] - sorted[0] > maxTerrainSlope) return Optional.empty();
-            y = sorted[4] - 1 - groundLevel;
+            if (swampCamp()) {
+                // Require at least half the footprint to rest on solid swamp shoreline (not open deep pond).
+                if (sorted[4] < seaLevel) return Optional.empty();
+                y = CampPlacementRules.swampAnchorY(sorted[4], seaLevel, groundLevel);
+            } else if (jungleCamp()) {
+                y = CampPlacementRules.jungleAnchorY(ground[4], sorted[5], groundLevel);
+            } else {
+                y = sorted[4] - 1 - groundLevel;
+            }
         }
         if (y <= context.heightAccessor().getMinBuildHeight() + 1
                 || y + size.getY() >= context.heightAccessor().getMaxBuildHeight()) return Optional.empty();
@@ -384,7 +403,8 @@ public final class ResearchLabStructure extends Structure {
     private static boolean containsTreeOrigin(StructureStart start, BlockPos origin) {
         if (start == null || !start.isValid()) return false;
         for (var piece : start.getPieces()) {
-            var box = piece instanceof Piece lab && lab.areaZero() ? lab.footprintBox() : piece.getBoundingBox();
+            var box = piece instanceof Piece lab && (lab.areaZero() || lab.swampCamp())
+                    ? lab.footprintBox() : piece.getBoundingBox();
             if (origin.getX() >= box.minX() && origin.getX() <= box.maxX()
                     && origin.getZ() >= box.minZ() && origin.getZ() <= box.maxZ()
                     && origin.getY() >= box.minY() - 2 && origin.getY() <= box.maxY() + 8) {
@@ -395,10 +415,13 @@ public final class ResearchLabStructure extends Structure {
     }
 
     public static final class Piece extends TemplateStructurePiece {
+        private static final int SWAMP_SKIRT = 4;
+        private static final WeakHashMap<StructureTemplate, boolean[]> SWAMP_FOOTPRINTS = new WeakHashMap<>();
         private final boolean ocean;
         private final int clearingRadius;
         private final boolean underground;
         private final int groundLevel;
+        private final boolean skirtBlended;
         // Used only during placement; the piece saves its radius and rotation, not this processor.
         private static final BlockIgnoreProcessor RESTORE_CHANGED = new BlockIgnoreProcessor(java.util.List.of()) {
             @Override public StructureTemplate.StructureBlockInfo processBlock(LevelReader level, BlockPos origin, BlockPos pivot,
@@ -442,6 +465,7 @@ public final class ResearchLabStructure extends Structure {
             this.clearingRadius = clearingRadius;
             this.underground = underground;
             this.groundLevel = groundLevel;
+            this.skirtBlended = taigaLandmark();
             expandClearing();
             expandSkirt();
         }
@@ -452,6 +476,7 @@ public final class ResearchLabStructure extends Structure {
             this.clearingRadius = tag.getInt("Clearing");
             this.underground = tag.getBoolean("Underground");
             this.groundLevel = tag.getInt("GroundLevel");
+            this.skirtBlended = tag.getBoolean("SkirtBlended");
             expandClearing();
             expandSkirt();
         }
@@ -462,13 +487,15 @@ public final class ResearchLabStructure extends Structure {
         }
 
         private void expandSkirt() {
-            if (!taigaLandmark()) return;
-            int skirt = AreaZeroTerrain.SKIRT;
+            int skirt = taigaLandmark() ? AreaZeroTerrain.SKIRT : swampCamp() ? SWAMP_SKIRT : 0;
+            if (skirt <= 0) return;
             boundingBox = new BoundingBox(boundingBox.minX() - skirt, boundingBox.minY(), boundingBox.minZ() - skirt,
                     boundingBox.maxX() + skirt, boundingBox.maxY(), boundingBox.maxZ() + skirt);
         }
 
         boolean areaZero() { return taigaLandmark(); }
+
+        boolean skirtBlended() { return skirtBlended; }
 
         BlockPos templateOrigin() { return templatePosition; }
 
@@ -505,6 +532,15 @@ public final class ResearchLabStructure extends Structure {
             return templateName.equals("changed_synergy:area_zero")
                     || templateName.equals("changed_synergy:area_zero_fd");
         }
+        private boolean swampCamp() {
+            return templateName.equals("changed_synergy:container_cabins")
+                    || templateName.equals("changed_synergy:container_cabins_fd")
+                    || templateName.equals("changed_synergy:marsh_cabin");
+        }
+        private boolean jungleCamp() {
+            return templateName.equals("changed_synergy:canopy_village")
+                    || templateName.equals("changed_synergy:canopy_village_fd");
+        }
 
         private static final BlockIgnoreProcessor PRESERVE_TREES_IN_AIR = new BlockIgnoreProcessor(java.util.List.of()) {
             @Override
@@ -515,10 +551,32 @@ public final class ResearchLabStructure extends Structure {
             }
         };
 
-        private static StructurePlaceSettings settings(Rotation rotation) {
+        /**
+         * Skip placing baked-in jungle bamboo stalks inside pre-existing solid ground so sloped hills
+         * blend cleanly without 1x1 vertical shafts punched into the hillside.
+         */
+        private static final BlockIgnoreProcessor PRESERVE_GROUND_OVER_BAMBOO = new BlockIgnoreProcessor(java.util.List.of()) {
+            @Override
+            public StructureTemplate.StructureBlockInfo processBlock(LevelReader level, BlockPos origin, BlockPos pivot,
+                    StructureTemplate.StructureBlockInfo original, StructureTemplate.StructureBlockInfo placed, StructurePlaceSettings settings) {
+                if (placed != null && placed.state().is(Blocks.BAMBOO)) {
+                    BlockState current = level.getBlockState(placed.pos());
+                    if (!current.isAir() && current.getFluidState().isEmpty()
+                            && current.isFaceSturdy(level, placed.pos(), Direction.UP) && !isTreeBlock(current)) {
+                        return null;
+                    }
+                }
+                return placed;
+            }
+        };
+
+        private static final BlockIgnoreProcessor IGNORE_STRUCTURE_MARKERS =
+                new BlockIgnoreProcessor(java.util.List.of(Blocks.STRUCTURE_BLOCK, Blocks.STRUCTURE_VOID));
+
+        public static StructurePlaceSettings settings(Rotation rotation) {
             return new StructurePlaceSettings().setRotation(rotation).setMirror(Mirror.NONE)
                     .setKeepLiquids(false).setKnownShape(true).setIgnoreEntities(false)
-                    .addProcessor(BlockIgnoreProcessor.STRUCTURE_BLOCK)
+                    .addProcessor(IGNORE_STRUCTURE_MARKERS)
                     .addProcessor(HangingBlockFixerProcessor.INSTANCE)
                     .addProcessor(PRESERVE_TREES_IN_AIR)
                     .addProcessor(FIX_CREATE_BLOCK_ENTITIES)
@@ -533,15 +591,17 @@ public final class ResearchLabStructure extends Structure {
             tag.putInt("Clearing", clearingRadius);
             tag.putBoolean("Underground", underground);
             tag.putInt("GroundLevel", groundLevel);
+            tag.putBoolean("SkirtBlended", skirtBlended);
         }
 
         @Override
         public void postProcess(WorldGenLevel level, StructureManager manager, ChunkGenerator generator,
                                 RandomSource random, BoundingBox clip, ChunkPos chunk, BlockPos pivot) {
             // Neighbor shapes must wait until adjoining chunks finish their multipart furniture.
-            placeSettings.setBoundingBox(clip);
+            var localSettings = settings(placeSettings.getRotation()).setBoundingBox(clip);
+            if (jungleCamp()) localSettings.addProcessor(PRESERVE_GROUND_OVER_BAMBOO);
             if (hasClearing()) clearLandscape(level, clip, false);
-            template.placeInWorld(level, templatePosition, pivot, placeSettings, random,
+            template.placeInWorld(level, templatePosition, pivot, localSettings, random,
                     Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
             if (snowyCamp()) syncSnowyGrass(level, clip);
             // Cave shells already replace stone; do not pour deep foundations into neighboring voids.
@@ -568,7 +628,9 @@ public final class ResearchLabStructure extends Structure {
             // Fill only beneath actual load-bearing base blocks, inside the current chunk.
             // The blend skirt enlarges the piece box; foundations stay on the template footprint.
             boolean shoal = shoalCamp();
-            int skirt = taigaLandmark() ? AreaZeroTerrain.SKIRT : 0;
+            boolean swamp = swampCamp();
+            boolean jungle = jungleCamp();
+            int skirt = taigaLandmark() ? AreaZeroTerrain.SKIRT : swamp ? SWAMP_SKIRT : 0;
             int footMinX = boundingBox.minX() + skirt;
             int footMaxX = boundingBox.maxX() - skirt;
             int footMinZ = boundingBox.minZ() + skirt;
@@ -578,6 +640,10 @@ public final class ResearchLabStructure extends Structure {
                 for (int z = Math.max(clip.minZ(), footMinZ); z <= Math.min(clip.maxZ(), footMaxZ); z++) {
                     var top = new BlockPos(x, base, z);
                     var state = level.getBlockState(top);
+                    if (jungle) {
+                        groundJungleColumn(level, clip, top, state);
+                        continue;
+                    }
                     if (shoal) {
                         if (!state.is(BlockTags.FENCES)) continue;
                         var baseSupport = state.getBlock().defaultBlockState();
@@ -593,6 +659,25 @@ public final class ResearchLabStructure extends Structure {
                         }
                         continue;
                     }
+                    if (swamp) {
+                        if (!isInSwampFootprint(x, z)) continue;
+                        boolean mangrove = level.getBiome(top).is(Biomes.MANGROVE_SWAMP);
+                        if (mangrove && (state.is(Blocks.GRASS_BLOCK) || state.is(Blocks.DIRT))) {
+                            state = Blocks.MUD.defaultBlockState();
+                            level.setBlock(top, state, 2);
+                        }
+                        if (!state.isFaceSturdy(level, top, Direction.DOWN) || !state.getFluidState().isEmpty()) continue;
+                        var support = mangrove ? Blocks.MUD.defaultBlockState() : Blocks.DIRT.defaultBlockState();
+                        for (int depth = 1; depth <= 10; depth++) {
+                            var below = top.below(depth);
+                            if (below.getY() <= level.getMinBuildHeight() || !clip.isInside(below)) break;
+                            var old = level.getBlockState(below);
+                            if (!old.isAir() && old.getFluidState().isEmpty()
+                                    && old.isFaceSturdy(level, below, Direction.UP) && !isTreeBlock(old)) break;
+                            level.setBlock(below, support, 2);
+                        }
+                        continue;
+                    }
                     if (!state.isFaceSturdy(level, top, Direction.DOWN) || !state.getFluidState().isEmpty()) continue;
                     // Gravel/sand must not also serve as their own unsupported foundation.
                     var support = state.getBlock() instanceof FallingBlock ? Blocks.DIRT.defaultBlockState() : state;
@@ -605,9 +690,183 @@ public final class ResearchLabStructure extends Structure {
                     }
                 }
             }
+            if (swamp) {
+                var randomState = level.getLevel().getChunkSource().randomState();
+                blendSwampSkirt(level, generator, randomState, clip);
+            }
             if (taigaLandmark() && placeSettings.getRotation() == Rotation.NONE) {
                 var randomState = level.getLevel().getChunkSource().randomState();
                 AreaZeroTerrain.blend(template, templatePosition, level, generator, randomState, clip);
+            }
+        }
+
+        private void groundJungleColumn(WorldGenLevel level, BoundingBox clip, BlockPos top, BlockState state) {
+            boolean isLog = state.is(Blocks.JUNGLE_LOG);
+            boolean isFence = state.is(Blocks.OAK_FENCE);
+            boolean isBamboo = state.is(Blocks.BAMBOO);
+            boolean isEntranceStep = state.is(Blocks.BAMBOO_SLAB) || state.is(Blocks.JUNGLE_SLAB);
+            boolean isClimb = state.is(Blocks.LADDER)
+                    || "farmersdelight:rope".equals(BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString());
+            if (!isLog && !isFence && !isBamboo && !isEntranceStep && !isClimb) return;
+            BlockState fill = isEntranceStep
+                    ? Blocks.JUNGLE_PLANKS.defaultBlockState()
+                    : isBamboo ? Blocks.BAMBOO.defaultBlockState() : state;
+            int maxDepth = isEntranceStep ? 16 : 20;
+            for (int depth = 1; depth <= maxDepth; depth++) {
+                var below = top.below(depth);
+                if (below.getY() <= level.getMinBuildHeight() || !clip.isInside(below)) break;
+                var old = level.getBlockState(below);
+                boolean inFluid = !old.getFluidState().isEmpty();
+                if ((isBamboo || isClimb) && inFluid) break;
+                if (!old.isAir() && !inFluid && old.isFaceSturdy(level, below, Direction.UP) && !isTreeBlock(old)) {
+                    break;
+                }
+                BlockState placed = fill;
+                if (isFence && placed.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED)) {
+                    placed = placed.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED, inFluid);
+                }
+                level.setBlock(below, placed, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            }
+        }
+
+        private static Rotation inverseRotation(Rotation rot) {
+            return switch (rot) {
+                case NONE -> Rotation.NONE;
+                case CLOCKWISE_90 -> Rotation.COUNTERCLOCKWISE_90;
+                case CLOCKWISE_180 -> Rotation.CLOCKWISE_180;
+                case COUNTERCLOCKWISE_90 -> Rotation.CLOCKWISE_90;
+            };
+        }
+
+        private boolean[] swampFootprint() {
+            synchronized (SWAMP_FOOTPRINTS) {
+                var cached = SWAMP_FOOTPRINTS.get(template);
+                if (cached != null) return cached;
+            }
+            var size = template.getSize();
+            int sx = size.getX();
+            int sz = size.getZ();
+            boolean[] mask = new boolean[sx * sz];
+            CompoundTag saved = template.save(new CompoundTag());
+            ListTag palette = saved.getList("palette", Tag.TAG_COMPOUND);
+            if (palette.isEmpty() && saved.contains("palettes", Tag.TAG_LIST)) {
+                Tag first = saved.getList("palettes", Tag.TAG_LIST).get(0);
+                if (first instanceof ListTag list) palette = list;
+            }
+            ListTag blocks = saved.getList("blocks", Tag.TAG_COMPOUND);
+            for (int i = 0; i < blocks.size(); i++) {
+                CompoundTag block = blocks.getCompound(i);
+                ListTag pos = block.getList("pos", Tag.TAG_INT);
+                if (pos.size() != 3 || pos.getInt(1) != 0) continue;
+                int stateIdx = block.getInt("state");
+                if (stateIdx < 0 || stateIdx >= palette.size()) continue;
+                String name = palette.getCompound(stateIdx).getString("Name");
+                if ("minecraft:air".equals(name) || "minecraft:cave_air".equals(name)
+                        || "minecraft:structure_void".equals(name)) continue;
+                int lx = pos.getInt(0);
+                int lz = pos.getInt(2);
+                if (lx >= 0 && lx < sx && lz >= 0 && lz < sz) {
+                    mask[lx * sz + lz] = true;
+                }
+            }
+            synchronized (SWAMP_FOOTPRINTS) {
+                SWAMP_FOOTPRINTS.put(template, mask);
+            }
+            return mask;
+        }
+
+        private boolean isInSwampFootprint(int worldX, int worldZ) {
+            var size = template.getSize();
+            var local = StructureTemplate.transform(
+                    new BlockPos(worldX - templatePosition.getX(), 0, worldZ - templatePosition.getZ()),
+                    Mirror.NONE, inverseRotation(placeSettings.getRotation()), BlockPos.ZERO);
+            int lx = local.getX();
+            int lz = local.getZ();
+            if (lx < 0 || lx >= size.getX() || lz < 0 || lz >= size.getZ()) return false;
+            return swampFootprint()[lx * size.getZ() + lz];
+        }
+
+        /** Smoothly ramps adjacent dry swamp banks toward y=0 without filling open swamp water. */
+        private void blendSwampSkirt(WorldGenLevel level, ChunkGenerator generator,
+                                     net.minecraft.world.level.levelgen.RandomState randomState, BoundingBox clip) {
+            boolean[] mask = swampFootprint();
+            var size = template.getSize();
+            int sx = size.getX();
+            int sz = size.getZ();
+            Rotation inv = inverseRotation(placeSettings.getRotation());
+            int edgeTop = templatePosition.getY();
+            var cursor = new BlockPos.MutableBlockPos();
+            int minX = Math.max(clip.minX(), boundingBox.minX());
+            int maxX = Math.min(clip.maxX(), boundingBox.maxX());
+            int minZ = Math.max(clip.minZ(), boundingBox.minZ());
+            int maxZ = Math.min(clip.maxZ(), boundingBox.maxZ());
+            for (int x = minX; x <= maxX; x++) {
+                for (int z = minZ; z <= maxZ; z++) {
+                    var local = StructureTemplate.transform(
+                            new BlockPos(x - templatePosition.getX(), 0, z - templatePosition.getZ()),
+                            Mirror.NONE, inv, BlockPos.ZERO);
+                    int lx = local.getX();
+                    int lz = local.getZ();
+                    if (lx >= 0 && lx < sx && lz >= 0 && lz < sz && mask[lx * sz + lz]) continue;
+                    int bestD2 = Integer.MAX_VALUE;
+                    int x0 = Math.max(0, lx - SWAMP_SKIRT);
+                    int x1 = Math.min(sx - 1, lx + SWAMP_SKIRT);
+                    int z0 = Math.max(0, lz - SWAMP_SKIRT);
+                    int z1 = Math.min(sz - 1, lz + SWAMP_SKIRT);
+                    for (int nx = x0; nx <= x1; nx++) {
+                        for (int nz = z0; nz <= z1; nz++) {
+                            if (!mask[nx * sz + nz]) continue;
+                            int dx = nx - lx;
+                            int dz = nz - lz;
+                            int d2 = dx * dx + dz * dz;
+                            if (d2 < bestD2) bestD2 = d2;
+                        }
+                    }
+                    if (bestD2 == Integer.MAX_VALUE) continue;
+                    int dist = (int) Math.ceil(Math.sqrt(bestD2));
+                    if (dist <= 0 || dist > SWAMP_SKIRT) continue;
+                    int world = generator.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, level, randomState);
+                    int ocean = generator.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, randomState);
+                    // Preserve open swamp water, lily pads, and submerged banks untouched.
+                    if (world > ocean) continue;
+                    int naturalTop = world - 1;
+                    int target = AreaZeroTerrain.blendTop(edgeTop, naturalTop, dist, SWAMP_SKIRT);
+                    if (target == naturalTop) continue;
+                    int low = Math.max(level.getMinBuildHeight(), Math.min(target - 2, naturalTop));
+                    int high = Math.min(level.getMaxBuildHeight() - 1, Math.max(target, naturalTop) + 1);
+                    boolean allNatural = true;
+                    for (int y = low; y <= high; y++) {
+                        if (!clip.isInside(cursor.set(x, y, z))) continue;
+                        BlockState cur = level.getBlockState(cursor);
+                        if (!cur.isAir() && !AreaZeroTerrain.isNatural(cur)) {
+                            allNatural = false;
+                            break;
+                        }
+                    }
+                    if (!allNatural) continue;
+                    for (int y = high; y > target; y--) {
+                        if (!clip.isInside(cursor.set(x, y, z))) continue;
+                        BlockState cur = level.getBlockState(cursor);
+                        if (cur.isAir() || AreaZeroTerrain.isNatural(cur)) {
+                            level.setBlock(cursor, Blocks.AIR.defaultBlockState(), 2);
+                        }
+                    }
+                    cursor.set(x, target, z);
+                    boolean mangrove = clip.isInside(cursor) && level.getBiome(cursor).is(Biomes.MANGROVE_SWAMP);
+                    if (clip.isInside(cursor)) {
+                        level.setBlock(cursor, mangrove ? Blocks.MUD.defaultBlockState() : Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+                    }
+                    BlockState subFill = mangrove ? Blocks.MUD.defaultBlockState() : Blocks.DIRT.defaultBlockState();
+                    for (int y = target - 1; y >= low; y--) {
+                        if (!clip.isInside(cursor.set(x, y, z))) break;
+                        BlockState cur = level.getBlockState(cursor);
+                        if (!cur.isAir() && cur.getFluidState().isEmpty()
+                                && cur.isFaceSturdy(level, cursor, Direction.UP) && y < target - 2) break;
+                        if (cur.isAir() || AreaZeroTerrain.isNatural(cur)) {
+                            level.setBlock(cursor, subFill, 2);
+                        }
+                    }
+                }
             }
         }
 

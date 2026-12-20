@@ -68,6 +68,8 @@ public final class PlayerRelationshipMenu extends AbstractContainerMenu
     private String outpostAction = "outpost";
     private boolean rallyBoarding;
     @Nullable private BlockPos outpostTarget;
+    private long lastCommandTick = Long.MIN_VALUE;
+    private long lastHelpTick = Long.MIN_VALUE;
     @Nullable private UUID outpostInvitee;
 
     public PlayerRelationshipMenu(
@@ -177,11 +179,7 @@ public final class PlayerRelationshipMenu extends AbstractContainerMenu
 
     @Override
     public boolean stillValid(Player viewer) {
-        return viewer.isAlive() && !viewer.isRemoved() && !viewer.isSpectator()
-                && !(viewer instanceof ServerPlayer sp
-                        && (net.parkabird.changedsynergy.ai.TakeoverService.active(sp)
-                                || net.parkabird.changedsynergy.ai.HypnosisQteService.isPlayerControlLocked(sp)
-                                || net.parkabird.changedsynergy.origin.NativeOriginService.pending(sp)));
+        return net.parkabird.changedsynergy.ai.PlayerControlLocks.canInteract(viewer);
     }
 
     @Override
@@ -209,7 +207,14 @@ public final class PlayerRelationshipMenu extends AbstractContainerMenu
         if (origin == null || origin != player || !stillValid(origin)) {
             return;
         }
+        long now = origin.level().getGameTime();
+        if (now - lastCommandTick < 3L) {
+            return;
+        }
+        lastCommandTick = now;
 
+        boolean syncHeaderOnly = false;
+        boolean skipSync = false;
         switch (command) {
             case "toggle_contact_follow" ->
                     toggleContactFollow(origin, payload);
@@ -217,6 +222,7 @@ public final class PlayerRelationshipMenu extends AbstractContainerMenu
             case "withdraw_bond_token" -> {
                 if (payload.hasUUID("contact")) net.parkabird.changedsynergy.ai.BondTokenService.withdraw(origin, payload.getUUID("contact"));
                 origin.closeContainer();
+                skipSync = true;
             }
             case "toggle_group_follow" -> toggleGroupFollow(origin);
             case "cycle_formation" -> {
@@ -224,26 +230,53 @@ public final class PlayerRelationshipMenu extends AbstractContainerMenu
                 origin.displayClientMessage(Component.translatable(
                         "message.changed_synergy.relationship.formation",
                         Component.translatable(formation.translationKey())), true);
+                syncHeaderOnly = true;
             }
-            case "shared_activity" -> sharedActivity(origin);
-            case "social_signal" -> socialSignal(origin);
-            case "request_help" -> requestHelp(origin);
-            case "mediate" -> mediate(origin, payload);
+            case "shared_activity" -> {
+                sharedActivity(origin);
+                skipSync = true;
+            }
+            case "social_signal" -> {
+                socialSignal(origin);
+                skipSync = true;
+            }
+            case "request_help" -> {
+                requestHelp(origin);
+                skipSync = true;
+            }
+            case "mediate" -> {
+                mediate(origin, payload);
+                skipSync = true;
+            }
             case "cycle_damage_filter" -> {
                 damageFilter = PlayerRelationshipSettings.cycleDamageFilter(origin);
                 origin.displayClientMessage(Component.translatable(
                         "message.changed_synergy.relationship.damage_filter",
                         Component.translatable(damageFilter.translationKey())), true);
+                syncHeaderOnly = true;
             }
-            case "open_ability_wheel" -> openAbilityWheel(origin);
-            case "open_outpost" -> openOutpost(origin);
-            case "rally_boarding" -> net.parkabird.changedsynergy.ai.CompanionSeatingService.rally(origin);
+            case "open_ability_wheel" -> {
+                openAbilityWheel(origin);
+                skipSync = true;
+            }
+            case "open_outpost" -> {
+                openOutpost(origin);
+                syncHeaderOnly = true;
+            }
+            case "rally_boarding" -> {
+                net.parkabird.changedsynergy.ai.CompanionSeatingService.rally(origin);
+                syncHeaderOnly = true;
+            }
             default -> {
                 return;
             }
         }
-        if (origin.containerMenu == this && !"open_ability_wheel".equals(command)) {
-            synchronize(origin);
+        if (!skipSync && origin.containerMenu == this) {
+            if (syncHeaderOnly) {
+                synchronizeHeader(origin);
+            } else {
+                synchronize(origin);
+            }
         }
     }
 
@@ -307,14 +340,8 @@ public final class PlayerRelationshipMenu extends AbstractContainerMenu
         net.parkabird.changedsynergy.ai.BondTokenService.withdraw(origin, uuid);
         ChangedEntity creature = PlayerRelationshipSettings.findLoaded(origin, uuid);
         if (creature != null) {
-            if (selected.bonded() && LatexSocialMemory.isPetOwner(creature, origin)) {
-                LatexSocialMemory.unregisterBond(creature, origin);
-            }
             CreaturePersonality.forgetRelationship(creature, origin);
         } else {
-            if (selected.bonded()) {
-                LatexSocialMemory.queueManualRelease(origin, uuid);
-            }
             CreatureRelationshipForgetData.get(origin.server)
                     .queue(origin.getUUID(), uuid);
         }
@@ -412,11 +439,9 @@ public final class PlayerRelationshipMenu extends AbstractContainerMenu
         }
         boolean quietRest = origin.isShiftKeyDown();
         Emote emote = quietRest ? Emote.SLEEPY : Emote.CASUAL;
-        List<ChangedEntity> nearby = PlayerRelationshipSettings.loadedRelated(origin)
+        List<ChangedEntity> nearby = PlayerRelationshipSettings.nearbyRelated(origin, body, 14.0D)
                 .stream()
-                .filter(creature -> creature.level() == origin.level()
-                        && creature.distanceToSqr(body) <= 14.0D * 14.0D
-                        && creature.getTarget() == null)
+                .filter(creature -> creature.getTarget() == null)
                 .filter(creature -> net.parkabird.changedsynergy.ai.SocialAudienceGoal.beginResponse(
                         creature, origin, emote, quietRest ? 100L : 120L, !quietRest))
                 .limit(6)
@@ -457,9 +482,8 @@ public final class PlayerRelationshipMenu extends AbstractContainerMenu
                 origin, signals.length)];
         ProcessEmote.playerEmote(origin, emote);
         int responses = 0;
-        for (ChangedEntity creature : PlayerRelationshipSettings.loadedRelated(origin)) {
-            if (creature.level() == body.level() && creature.distanceToSqr(body) <= 12.0D * 12.0D
-                    && creature.hasLineOfSight(body)
+        for (ChangedEntity creature : PlayerRelationshipSettings.nearbyRelated(origin, body, 12.0D)) {
+            if (creature.hasLineOfSight(body)
                     && net.parkabird.changedsynergy.ai.SocialAudienceGoal.beginResponse(creature, origin,
                             emote == Emote.PAUSE ? Emote.CONFUSED : emote, 60L, false)
                     && ++responses >= 5) break;
@@ -467,6 +491,11 @@ public final class PlayerRelationshipMenu extends AbstractContainerMenu
     }
 
     private void requestHelp(ServerPlayer origin) {
+        long now = origin.level().getGameTime();
+        if (now - lastHelpTick < 20L) {
+            return;
+        }
+        lastHelpTick = now;
         LivingEntity threat = origin.getLastHurtByMob();
         if (threat == null
                 || !threat.isAlive()
@@ -489,19 +518,16 @@ public final class PlayerRelationshipMenu extends AbstractContainerMenu
             return;
         }
         int responders = 0;
-        for (ChangedEntity creature : PlayerRelationshipSettings.loadedRelated(origin)) {
-            if (creature.level() != origin.level()
-                    || creature.distanceToSqr(origin) > 32.0D * 32.0D
-                    || creature == threat
+        for (ChangedEntity creature : PlayerRelationshipSettings.nearbyRelated(origin, origin, 32.0D)) {
+            if (creature == threat
                     || !creature.canAttack(threat)
                     || threat instanceof ChangedEntity other
                             && (LatexCreatureCombatRules.areCompatriots(creature, other)
                                     || CreaturePersonality.hasTrustedRelationship(other, origin)
-                                    || LatexSocialMemory.isBonded(other, origin))) {
+                                    || LatexSocialMemory.isOwnedOrBonded(other, origin))) {
                 continue;
             }
-            boolean bonded = LatexSocialMemory.isBonded(creature, origin)
-                    || LatexSocialMemory.isPetOwner(creature, origin);
+            boolean bonded = LatexSocialMemory.isOwnedOrBonded(creature, origin);
             if (bonded) {
                 if (!BondedOwnerDefenseGoal.allowsConfiguredDefense(
                         creature, origin, threat)) {
@@ -526,11 +552,7 @@ public final class PlayerRelationshipMenu extends AbstractContainerMenu
     }
 
     private void mediate(ServerPlayer origin, CompoundTag payload) {
-        if (!origin.isAlive()
-                || origin.isSpectator()
-                || net.parkabird.changedsynergy.ai.TakeoverService.active(origin)
-                || net.parkabird.changedsynergy.ai.HypnosisQteService.isPlayerControlLocked(origin)
-                || net.parkabird.changedsynergy.origin.NativeOriginService.pending(origin)
+        if (!net.parkabird.changedsynergy.ai.PlayerControlLocks.canInteract(origin)
                 || net.ltxprogrammer.changed.process.ProcessTransfur.isPlayerTransfurred(origin)) return;
         long now = origin.level().getGameTime();
         long next = origin.getPersistentData().getLong(NEXT_MEDIATE);
@@ -595,6 +617,18 @@ public final class PlayerRelationshipMenu extends AbstractContainerMenu
                 AbilityRadialMenu.CONTAINER_TITLE));
     }
 
+    private void synchronizeHeader(ServerPlayer origin) {
+        CompoundTag payload = new CompoundTag();
+        payload.putString("command", "sync");
+        payload.putInt("formation", formation.ordinal());
+        payload.putInt("damage_filter", damageFilter.ordinal());
+        refreshOutpostAction(origin);
+        payload.putString("outpost_action", outpostAction);
+        rallyBoarding = net.parkabird.changedsynergy.ai.CompanionSeatingService.rallyAvailable(origin);
+        payload.putBoolean("rally_boarding", rallyBoarding);
+        setDirty(payload);
+    }
+
     private void synchronize(ServerPlayer origin) {
         contacts.clear();
         contacts.addAll(PlayerRelationshipSettings.contacts(origin));
@@ -622,6 +656,8 @@ public final class PlayerRelationshipMenu extends AbstractContainerMenu
             tag.putFloat("maxHealth", contact.maxHealth());
             tag.putInt("familiarity", contact.familiarity());
             tag.putBoolean("pureWhiteAdapted", contact.pureWhiteAdapted());
+            tag.putString("holderName", contact.holderName());
+            tag.putBoolean("holderControls", contact.holderControls());
             list.add(tag);
         }
         payload.put("contacts", list);
@@ -659,7 +695,8 @@ public final class PlayerRelationshipMenu extends AbstractContainerMenu
                         update.getBoolean("pureWhiteAdapted"),
                         update.getInt("familiarity"),
                         update.getFloat("health"),
-                        update.getFloat("maxHealth"), old.tokenReserved(),old.campmate()));
+                        update.getFloat("maxHealth"), old.tokenReserved(), old.campmate(),
+                        update.getString("holderName"), update.getBoolean("holderControls")));
                 break;
             }
         }
@@ -710,7 +747,7 @@ public final class PlayerRelationshipMenu extends AbstractContainerMenu
         return visibleAbilities < 8L;
     }
 
-    private static void writeContact(FriendlyByteBuf buffer, Contact contact) {
+    static void writeContact(FriendlyByteBuf buffer, Contact contact) {
         buffer.writeUUID(contact.uuid());
         buffer.writeVarInt(contact.entityId() + 1);
         buffer.writeUtf(contact.name(), 96);
@@ -730,9 +767,11 @@ public final class PlayerRelationshipMenu extends AbstractContainerMenu
         buffer.writeFloat(contact.maxHealth());
         buffer.writeBoolean(contact.tokenReserved());
         buffer.writeBoolean(contact.campmate());
+        buffer.writeUtf(contact.holderName(), 64);
+        buffer.writeBoolean(contact.holderControls());
     }
 
-    private static Contact readContact(FriendlyByteBuf buffer) {
+    static Contact readContact(FriendlyByteBuf buffer) {
         return new Contact(
                 buffer.readUUID(),
                 buffer.readVarInt() - 1,
@@ -750,7 +789,8 @@ public final class PlayerRelationshipMenu extends AbstractContainerMenu
                 buffer.readBoolean(),
                 buffer.readInt(),
                 buffer.readFloat(),
-                buffer.readFloat(), buffer.readBoolean(),buffer.readBoolean());
+                buffer.readFloat(), buffer.readBoolean(), buffer.readBoolean(),
+                buffer.readUtf(64), buffer.readBoolean());
     }
 
     private static <T> T enumByOrdinal(T[] values, int ordinal, T fallback) {

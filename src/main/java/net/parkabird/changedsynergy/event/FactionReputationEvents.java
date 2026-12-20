@@ -87,6 +87,10 @@ public final class FactionReputationEvents {
                 && event.getEntity() instanceof ChangedEntity creature
                 && event.getSource().getEntity() instanceof ServerPlayer player) {
             if (net.parkabird.changedsynergy.ai.PlayfulFriendTransfurGoal.isDefense(creature, player)) return;
+            if (LatexSocialEvents.isPlayerAttackProtected(creature, player)) {
+                event.setCanceled(true);
+                return;
+            }
             if (FactionHostilityGrace.damageLocked(creature, player)) {
                 event.setCanceled(true);
             } else {

@@ -57,9 +57,9 @@ public record ServerConfigSnapshotPacket(CompoundTag values) {
     }
     @SubscribeEvent public static void onTick(TickEvent.ServerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || event.getServer().getTickCount() % 20 != 0) return;
+        if (event.getServer().getPlayerList().getPlayers().isEmpty()) return;
         CompoundTag current = capture(event.getServer());
         if (current.equals(LAST_SENT.put(event.getServer(), current))) return;
-        for (ServerPlayer player : event.getServer().getPlayerList().getPlayers())
-            ChangedSynergyNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new ServerConfigSnapshotPacket(current));
+        ChangedSynergyNetwork.CHANNEL.send(PacketDistributor.ALL.noArg(), new ServerConfigSnapshotPacket(current));
     }
 }

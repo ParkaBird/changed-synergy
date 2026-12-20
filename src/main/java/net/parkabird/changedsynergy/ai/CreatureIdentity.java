@@ -61,7 +61,7 @@ public final class CreatureIdentity {
     }
 
     public static void ensure(ChangedEntity mob) {
-        if (net.parkabird.changedsynergy.compat.TrueTransfurCompat.isInstinctBody(mob)) return;
+        if (net.parkabird.changedsynergy.compat.TrueTransfurCompat.isExternalSpecialBody(mob)) return;
         boolean recognized = isRecognizedCompanion(mob)
                 || CreatureSocialProfile.allowsPersonalRelationship(mob)
                         && CreaturePersonality.hasAnyEstablishedRelationship(mob);
@@ -148,6 +148,8 @@ public final class CreatureIdentity {
 
     /** Groups real species by the kinds of sounds their anatomy can make. */
     public static String vocalizationProfile(ChangedEntity mob) {
+        // Both Addon and native chat use this family for audible calls.
+        if (CreatureSocialProfile.speaksDirectly(mob)) return "humanoid";
         if (mob instanceof net.parkabird.changedsynergy.entity.LatexSpottedHyena) return "canine";
         if (mob instanceof net.parkabird.changedsynergy.entity.LatexMuntjac
                 || mob instanceof net.parkabird.changedsynergy.entity.LatexMuntjacFemale) return "herbivore";
@@ -613,6 +615,14 @@ public final class CreatureIdentity {
         }
 
         private static SpeciesProfile of(ChangedEntity mob) {
+            if (mob instanceof net.ltxprogrammer.changed.entity.beast.CustomLatexEntity) {
+                return switch (HunterArchetype.of(mob)) {
+                    case FELINE -> CAT;
+                    case AQUATIC -> SHARK;
+                    case DRACONIC -> DRAGON;
+                    default -> WOLF;
+                };
+            }
             if (CreatureSocialProfile.isJuvenile(mob)) {
                 return JUVENILE;
             }
@@ -633,6 +643,7 @@ public final class CreatureIdentity {
             if (path.contains("siren")) return SIREN;
             if (containsAny(path, "wyvern", "pink_yuin")) return WYVERN;
             if (containsAny(path, "yufeng", "beifeng", "latex_yuin")) return YUFENG;
+            if (path.contains("dragonfly")) return INSECT;
             if (path.contains("dragon")) return DRAGON;
             if (containsAny(path, "kitsune", "fox", "puro_kind")) return FOX;
             if (containsAny(path, "wolfy", "dog", "collie", "gnoll", "hyena")) return DOG;
@@ -640,12 +651,12 @@ public final class CreatureIdentity {
             if (containsAny(path, "tiger", "leopard", "cheetah")) return BIG_CAT;
             if (containsAny(path, "cat", "lynx", "manul")) return CAT;
             if (containsAny(path, "grizzly", "bear")) return BEAR;
-            if (containsAny(path, "crow", "avali", "bird", "owl")) return AVIAN;
+            if (containsAny(path, "crow", "avali", "bird", "owl", "duck")) return AVIAN;
             if (containsAny(path, "deer", "muntjac")) return DEER;
             if (containsAny(path, "rabbit", "buny")) return RABBIT;
             if (containsAny(path, "raccoon", "panda", "skunk", "squirrel",
                     "otter", "fennec", "jerboa")) return SMALL_MAMMAL;
-            if (containsAny(path, "bee", "moth", "stiger", "insect")) {
+            if (containsAny(path, "bee", "moth", "stiger", "insect", "firefly")) {
                 return INSECT;
             }
             if (containsAny(path, "crocodile", "lizard", "snake", "kobold")) {

@@ -233,14 +233,14 @@ public final class BondCommand {
                                         "command.changed_synergy.help.click"))));
     }
 
+    private static boolean isControlUnavailable(ServerPlayer player) {
+        return !net.parkabird.changedsynergy.ai.PlayerControlLocks.canInteract(player);
+    }
+
     static int openRelationshipManager(CommandSourceStack source)
             throws CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
-        if (!player.isAlive()
-                || player.isSpectator()
-                || net.parkabird.changedsynergy.ai.TakeoverService.active(player)
-                || net.parkabird.changedsynergy.ai.HypnosisQteService.isPlayerControlLocked(player)
-                || net.parkabird.changedsynergy.origin.NativeOriginService.pending(player)) {
+        if (isControlUnavailable(player)) {
             source.sendFailure(Component.translatable(
                     "command.changed_synergy.relationship.unavailable"));
             return 0;
@@ -424,6 +424,11 @@ public final class BondCommand {
 
     private static int releaseOnly(CommandSourceStack source) throws CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
+        if (isControlUnavailable(player)) {
+            source.sendFailure(Component.translatable(
+                    "command.changed_synergy.relationship.unavailable"));
+            return 0;
+        }
         Set<UUID> bonds = LatexSocialMemory.bondedCreatureUuids(player);
         if (bonds.isEmpty()) {
             player.sendSystemMessage(Component.translatable(
@@ -441,6 +446,11 @@ public final class BondCommand {
     private static int release(CommandSourceStack source, UUID creatureUuid)
             throws CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
+        if (isControlUnavailable(player)) {
+            source.sendFailure(Component.translatable(
+                    "command.changed_synergy.relationship.unavailable"));
+            return 0;
+        }
         Result result = BondReleaseService.release(player, creatureUuid);
         switch (result) {
             case RELEASED_LOADED -> player.sendSystemMessage(Component.translatable(
@@ -455,6 +465,11 @@ public final class BondCommand {
 
     private static int releaseAll(CommandSourceStack source) throws CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
+        if (isControlUnavailable(player)) {
+            source.sendFailure(Component.translatable(
+                    "command.changed_synergy.relationship.unavailable"));
+            return 0;
+        }
         List<UUID> bonds = new ArrayList<>(LatexSocialMemory.bondedCreatureUuids(player));
         if (bonds.isEmpty()) {
             player.sendSystemMessage(Component.translatable(

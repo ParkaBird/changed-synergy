@@ -41,11 +41,6 @@ public final class ChangedAddonCompat {
     public static final ResourceLocation TRANSLATOR = id("translator");
     public static final ResourceLocation DARK_LATEX_COAT = id("dark_latex_coat");
     public static final ResourceLocation DARK_LATEX_COAT_CAP = id("dark_latex_coat_cap");
-    public static final ResourceLocation CROWBAR = id("crow_bar");
-    public static final ResourceLocation ELECTRIC_KATANA = id("electric_katana");
-    public static final ResourceLocation CRYSTAL_DAGGER_RED = id("crystal_dagger_red");
-    public static final ResourceLocation CRYSTAL_DAGGER_GREEN = id("crystal_dagger_green");
-    public static final ResourceLocation CRYSTAL_DAGGER_BLACK = id("crystal_dagger_black");
 
     private ChangedAddonCompat() {
     }
@@ -252,8 +247,66 @@ public final class ChangedAddonCompat {
         return value instanceof GrabEntityAbilityInstance ability ? ability : null;
     }
 
+    /** True while Changed Addon Plus's "Fight to keep conscious" minigame is currently active on this player. */
+    public static boolean isConsciousnessMinigameActive(net.minecraft.world.entity.player.Player player) {
+        if (!isLoaded() || player == null) {
+            return false;
+        }
+        try {
+            Class<?> varsClass = Class.forName(
+                    "net.foxyas.changedaddon.network.ChangedAddonVariables",
+                    false,
+                    ChangedAddonCompat.class.getClassLoader());
+            Method ofOrDefault = varsClass.getMethod(
+                    "ofOrDefault", net.minecraft.world.entity.player.Player.class);
+            Object vars = ofOrDefault.invoke(null, player);
+            if (vars == null) {
+                return false;
+            }
+            return vars.getClass().getField("FTKCminigameType").get(vars) != null;
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException ignored) {
+            return false;
+        }
+    }
+
+    /**
+     * When Changed Addon Plus's fightToKeepConsciousness gamerule is enabled on a server player,
+     * lets Addon Plus start (or continue) its consciousness minigame instead of killing them immediately.
+     */
+    public static boolean tryStartConsciousnessMinigame(net.minecraft.world.entity.player.Player player) {
+        if (!isLoaded() || !(player instanceof ServerPlayer serverPlayer)) {
+            return false;
+        }
+        try {
+            Class<?> rulesClass = Class.forName(
+                    "net.foxyas.changedaddon.init.ChangedAddonGameRules",
+                    false,
+                    ChangedAddonCompat.class.getClassLoader());
+            @SuppressWarnings("unchecked")
+            var ruleKey = (net.minecraft.world.level.GameRules.Key<net.minecraft.world.level.GameRules.BooleanValue>)
+                    rulesClass.getField("FIGHT_TO_KEEP_CONSCIOUSNESS").get(null);
+            if (ruleKey == null || !serverPlayer.level().getGameRules().getBoolean(ruleKey)) {
+                return false;
+            }
+            if (isConsciousnessMinigameActive(serverPlayer)) {
+                return true;
+            }
+            Class<?> ftkcClass = Class.forName(
+                    "net.foxyas.changedaddon.qte.FightToKeepConsciousness",
+                    false,
+                    ChangedAddonCompat.class.getClassLoader());
+            Method start = ftkcClass.getMethod("startFightToKeepConsciousness", ServerPlayer.class);
+            start.invoke(null, serverPlayer);
+            return true;
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException ignored) {
+            return false;
+        }
+    }
+
+    private static volatile boolean optionalEventsFailed;
+
     private static Object invokeOptional(String method, Class<?>[] parameters, Object... arguments) {
-        if (!isLoaded()) {
+        if (!isLoaded() || optionalEventsFailed) {
             return null;
         }
         try {
@@ -265,6 +318,9 @@ public final class ChangedAddonCompat {
                     name -> Optional.ofNullable(findMethod(optionalEventsClass, name, parameters))).orElse(null);
             return resolved == null ? null : resolved.invoke(null, arguments);
         } catch (ReflectiveOperationException | LinkageError | RuntimeException exception) {
+            if (optionalEventsClass == null) {
+                optionalEventsFailed = true;
+            }
             net.parkabird.changedsynergy.ChangedSynergyMod.LOGGER.debug(
                     "Changed Addon bridge method {} was unavailable", method, exception);
             return null;

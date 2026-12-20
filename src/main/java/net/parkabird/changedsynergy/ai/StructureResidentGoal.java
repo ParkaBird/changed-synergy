@@ -7,6 +7,7 @@ import net.ltxprogrammer.changed.entity.ChangedEntity;
 import net.ltxprogrammer.changed.entity.LivingEntityDataExtension;
 import net.ltxprogrammer.changed.init.ChangedAccessorySlots;
 import net.minecraft.core.BlockPos;
+import net.parkabird.changedsynergy.npc.AreaZeroSubject;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -73,12 +74,12 @@ public final class StructureResidentGoal extends Goal {
                 && info.getLeftIrisColor().toInt()==32767 && info.getRightIrisColor().toInt()==32767;
         if(saved.getBoolean("ChangedSynergyRandomStructureEyes") || legacyDefault) {
             var randomized=new net.ltxprogrammer.changed.entity.BasicPlayerInfo();
-            ((net.parkabird.changedsynergy.mixin.ChangedEntityAppearanceAccessor)mob)
+            ((net.parkabird.changedsynergy.mixin.ChangedEntityAccess)mob)
                     .changedSynergy$initializeAppearance(randomized,mob.getRandom());
             var updated=new net.ltxprogrammer.changed.entity.BasicPlayerInfo();updated.copyFrom(info);
             updated.setEyeStyle(randomized.getEyeStyle());
             updated.setLeftIrisColor(randomized.getLeftIrisColor());updated.setRightIrisColor(randomized.getRightIrisColor());
-            mob.getEntityData().set(net.parkabird.changedsynergy.mixin.ChangedEntityAppearanceAccessor.changedSynergy$appearanceData(),updated);
+            mob.getEntityData().set(net.parkabird.changedsynergy.mixin.ChangedEntityAccess.changedSynergy$appearanceData(),updated);
             saved.remove("ChangedSynergyRandomStructureEyes");
             saved.putBoolean("ChangedSynergyStructureEyesInitialized",true);
         } else if(!resident.isEmpty()) saved.putBoolean("ChangedSynergyStructureEyesInitialized",true);
@@ -99,7 +100,15 @@ public final class StructureResidentGoal extends Goal {
         if(mob.level().isClientSide)return false;
         var data = mob.getPersistentData().getCompound(DATA);
         if (data.isEmpty()) return false;
+        if (mob instanceof net.ltxprogrammer.changed.entity.beast.CustomLatexEntity) {
+            AreaZeroSubject.upgradeResident(data);
+        }
         if(!data.contains("Dimension"))data.putString("Dimension",mob.level().dimension().location().toString());
+        if ("area_zero".equals(data.getString("Template")) && !data.getBoolean("Character")
+                && (data.getBoolean("Camp") || data.getBoolean("ReserveOnly"))) {
+            data.putBoolean("Camp", false);
+            data.putBoolean("ReserveOnly", false);
+        }
         if (!data.getBoolean("Resolved")) {
             var pos = data.getList("LocalPos", Tag.TAG_DOUBLE);
             int[] size = data.getIntArray("Size");
@@ -214,7 +223,7 @@ public final class StructureResidentGoal extends Goal {
     }
 
     private boolean available() {
-        return mob.isAlive() && NaturalCampService.inHomeDimension(mob) && mob.getUnderlyingPlayer() == null && !mob.isNoAi() && !mob.isPassenger()
+        return mob.isAlive() && !AreaZeroSubject.pendingTransfer(mob) && NaturalCampService.inHomeDimension(mob) && mob.getUnderlyingPlayer() == null && !mob.isNoAi() && !mob.isPassenger()
                 && (character || !NaturalCampService.followingOwner(mob) && !PlayerOutpostService.hasAssignment(mob)
                     && (CreaturePersonality.socialPartner(mob)==null||!mayFollow(mob,CreaturePersonality.socialPartner(mob))))
                 && !mob.isLeashed() && !CreatureGrabService.isGrabberBusy(mob)
@@ -238,10 +247,20 @@ public final class StructureResidentGoal extends Goal {
             mob.setTarget(null);
             mob.getNavigation().stop();
         }
-        return !bounds.contains(mob.position());
+        return returningToCell() || !bounds.contains(mob.position());
     }
 
-    @Override public boolean canContinueToUse() { return available() && !bounds.deflate(.75, 0, .75).contains(mob.position()); }
+    // A released X-112 can be inside the usual roaming radius but still out in the corridor.
+    private boolean returningToCell() {
+        if (!character || !NaturalCampService.wantsStation(mob) || !AreaZeroSubject.isSubject(mob)) return false;
+        if (!NaturalCampService.atHomeAnchor(mob)) return true;
+        NaturalCampService.clearWantsStation(mob);
+        return false;
+    }
+
+    @Override public boolean canContinueToUse() {
+        return available() && (returningToCell() || !bounds.deflate(.75, 0, .75).contains(mob.position()));
+    }
     @Override public void start() {
         ticks = 0;
         stalledTicks = 0;

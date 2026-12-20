@@ -2,6 +2,7 @@ package net.parkabird.changedsynergy.ai;
 
 import java.util.EnumSet;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -15,15 +16,18 @@ import net.ltxprogrammer.changed.block.entity.ChairBlockEntity;
 import net.ltxprogrammer.changed.block.entity.PillowBlockEntity;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
 import net.ltxprogrammer.changed.entity.SeatEntity;
+import net.ltxprogrammer.changed.entity.beast.AbstractAquaticEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.parkabird.changedsynergy.ChangedSynergyConfig;
@@ -40,10 +44,14 @@ public final class PlayerOutpostRestGoal extends Goal {
     private final ChangedEntity mob;
     private Outpost outpost;
     private BlockPos bed;
+    private BlockPos access;
+    private Path initialPath;
     private int remaining;
     private int repath;
+    private int failedAttempts;
     private boolean seated;
     private boolean sleepingTime;
+    private boolean shoreStage;
     private long nextAttempt;
     private int restCursor;
 
@@ -76,30 +84,90 @@ public final class PlayerOutpostRestGoal extends Goal {
             if (mob.getRandom().nextInt(3) != 0) return false;
             bed = select(level, outpost.restPoints, true);
         }
-        if (bed == null) nextAttempt = level.getGameTime() + 100L;
+        if (bed == null) {
+            failedAttempts = Math.min(3, failedAttempts + 1);
+            nextAttempt = level.getGameTime() + CreatureNavigationSafety.sleepRetryBackoffTicks(failedAttempts, mob.getId());
+        } else {
+            failedAttempts = 0;
+        }
         return bed != null;
     }
 
     private BlockPos select(ServerLevel level, java.util.Collection<BlockPos> places, boolean nearWork) {
         Member member = outpost.members.get(mob.getUUID());
-        List<BlockPos> candidates = places.stream().filter(p -> free(level, p))
-                .sorted(Comparator.<BlockPos>comparingInt(p -> CreatureRestPlaces.rank(level,p))
-                        .thenComparingDouble(p -> mob.distanceToSqr(Vec3.atCenterOf(p)))).toList();
-        int start = candidates.isEmpty() ? 0 : Math.floorMod(restCursor, candidates.size());
-        int probes = 0;
-        for (int offset = 0; offset < candidates.size(); offset++) {
-            int index = (start + offset) % candidates.size();
-            BlockPos pos = candidates.get(index);
-            if (nearWork && member.role == Role.SUPPLY
-                    && !PlayerOutpostGoal.workArea(outpost, member).inflate(2).contains(Vec3.atCenterOf(pos))) continue;
-            if (mob.distanceToSqr(Vec3.atCenterOf(pos)) <= 6.0D) { restCursor = 0; return pos; }
-            // Large sets of blocked beds must not rebuild every route during the same server tick.
-            if (probes++ >= 8) { restCursor = index; break; }
-            var path = mob.getNavigation().createPath(pos, 1);
-            if (path != null && path.canReach()) { restCursor = 0; return pos; }
-            restCursor = index + 1;
+        access = null;
+        initialPath = null;
+        shoreStage = false;
+        List<BlockPos> candidates = places.stream()
+                .filter(p -> free(level, p)
+                        && (!isBed(level.getBlockState(p)) || CreatureNavigationSafety.hasSafeBedClearance(level, mob, p)))
+                .filter(p -> !nearWork || member.role != Role.SUPPLY
+                        || PlayerOutpostGoal.workArea(outpost, member).inflate(2).contains(Vec3.atCenterOf(p)))
+                .sorted(Comparator.<BlockPos>comparingInt(p -> CreatureRestPlaces.rank(level, p))
+                        .thenComparingDouble(p -> mob.distanceToSqr(Vec3.atCenterOf(p))))
+                .toList();
+        if (candidates.isEmpty()) return null;
+        for (BlockPos pos : candidates) {
+            if (nearBedOrSeat(pos)) {
+                access = NaturalCampSleepGoal.approachSpots(level, mob, pos).stream().findFirst().orElse(pos);
+                restCursor = 0;
+                return pos;
+            }
         }
+        if (mob instanceof AbstractAquaticEntity aquatic && mob.getNavigation() instanceof WaterBoundPathNavigation) {
+            BlockPos chosen = candidates.get(0);
+            BlockPos shore = CreatureNavigationSafety.findAquaticShoreLanding(
+                    level, aquatic, Vec3.atCenterOf(chosen), null);
+            if (shore != null) {
+                access = shore;
+                shoreStage = true;
+                return chosen;
+            }
+            return null;
+        }
+        // Single multi-target A* across walkable stand cells beside beds/seats instead of 8 single probes.
+        Map<BlockPos, BlockPos> standToPlace = new LinkedHashMap<>();
+        int start = Math.floorMod(restCursor, candidates.size());
+        for (int offset = 0; offset < candidates.size() && standToPlace.size() < 32; offset++) {
+            BlockPos pos = candidates.get((start + offset) % candidates.size());
+            List<BlockPos> stands = isBed(level.getBlockState(pos))
+                    ? NaturalCampSleepGoal.approachSpots(level, mob, pos)
+                    : List.of(pos);
+            if (stands.isEmpty()) stands = List.of(pos);
+            for (BlockPos stand : stands) {
+                if (standToPlace.size() >= 32) break;
+                standToPlace.putIfAbsent(stand, pos);
+            }
+        }
+        if (standToPlace.isEmpty()) return null;
+        Path path = mob.getNavigation().createPath(standToPlace.keySet(), 1);
+        if (path != null && path.canReach()) {
+            BlockPos pathTarget = path.getTarget();
+            BlockPos chosenStand = pathTarget;
+            BlockPos chosenPlace = standToPlace.get(pathTarget);
+            if (chosenPlace == null) {
+                Map.Entry<BlockPos, BlockPos> nearest = standToPlace.entrySet().stream()
+                        .min(Comparator.comparingDouble(e -> e.getKey().distSqr(pathTarget)))
+                        .orElse(null);
+                if (nearest == null) return null;
+                chosenStand = nearest.getKey();
+                chosenPlace = nearest.getValue();
+            }
+            access = chosenStand;
+            initialPath = path;
+            restCursor = 0;
+            return chosenPlace;
+        }
+        restCursor = (start + 8) % candidates.size();
         return null;
+    }
+
+    private boolean nearBedOrSeat(BlockPos pos) {
+        if (pos == null) return false;
+        double dx = mob.getX() - (pos.getX() + 0.5D);
+        double dy = mob.getY() - pos.getY();
+        double dz = mob.getZ() - (pos.getZ() + 0.5D);
+        return dy > -0.5D && dy < 1.5D && dx * dx + dz * dz <= 5.25D;
     }
 
     @Override public boolean canContinueToUse() {
@@ -121,11 +189,18 @@ public final class PlayerOutpostRestGoal extends Goal {
 
     @Override
     public void start() {
-        remaining = 500;
+        remaining = 600;
         repath = 0;
         seated = false;
         ACTIVE_RESTS.put(mob, bed);
-        mob.getNavigation().stop();
+        if (initialPath != null && !nearBedOrSeat(bed)) {
+            mob.getNavigation().moveTo(initialPath, 0.30D);
+        } else if (shoreStage && access != null) {
+            mob.getNavigation().moveTo(access.getX() + 0.5D, access.getY(), access.getZ() + 0.5D, 0.30D);
+        } else {
+            mob.getNavigation().stop();
+        }
+        initialPath = null;
     }
 
     @Override public void tick() {
@@ -139,10 +214,33 @@ public final class PlayerOutpostRestGoal extends Goal {
             return;
         }
         if (bed == null) return;
-        if (mob.distanceToSqr(Vec3.atCenterOf(bed)) > 6.0D) {
+        if (shoreStage) {
+            boolean onLand = !(mob.getNavigation() instanceof WaterBoundPathNavigation);
+            boolean reachedEdge = access != null && mob.distanceToSqr(Vec3.atCenterOf(access)) <= 4.0D;
+            if (onLand || reachedEdge) {
+                shoreStage = false;
+                ServerLevel level = (ServerLevel) mob.level();
+                access = NaturalCampSleepGoal.approachSpots(level, mob, bed).stream().findFirst().orElse(bed);
+                repath = 0;
+                if (reachedEdge && !onLand && access != null) {
+                    mob.getMoveControl().setWantedPosition(
+                            access.getX() + 0.5D, access.getY(), access.getZ() + 0.5D, 0.30D);
+                    return;
+                }
+            } else {
+                if (--repath <= 0 && access != null) {
+                    repath = 20;
+                    mob.getNavigation().moveTo(access.getX() + 0.5D, access.getY(), access.getZ() + 0.5D, 0.30D);
+                }
+                return;
+            }
+        }
+        boolean arrived = nearBedOrSeat(bed) || (access != null && nearBedOrSeat(access));
+        if (!arrived) {
             if (--repath <= 0) {
                 repath = 20;
-                if (!PlayerOutpostGoal.walkTo(mob, bed, bed.getY(), 0.27D)) remaining = 0;
+                BlockPos navTarget = access != null ? access : bed;
+                if (!CreatureTaskNavigation.moveTo(mob, navTarget, 1, 0.30D)) remaining = 0;
             }
             return;
         }
@@ -165,12 +263,18 @@ public final class PlayerOutpostRestGoal extends Goal {
     @Override
     public void stop() {
         mob.getNavigation().stop();
+        boolean wasSleeping = mob.isSleeping();
+        BlockPos wakeBed = mob.getSleepingPos().orElse(bed);
         cleanup(mob);
+        if (wasSleeping) CreatureNavigationSafety.ensureSafeWakePosition(mob, wakeBed);
         nextAttempt = mob.level().getGameTime() + 100L;
         Member member = outpost == null ? null : outpost.members.get(mob.getUUID());
         if (member != null && member.workStatus.equals("resting")) member.workStatus = "idle";
         remaining = 0;
         seated = false;
+        shoreStage = false;
+        initialPath = null;
+        access = null;
         bed = null;
         outpost = null;
     }

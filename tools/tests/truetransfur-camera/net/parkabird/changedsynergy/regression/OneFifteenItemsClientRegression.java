@@ -18,7 +18,7 @@ import net.parkabird.changedsynergy.init.ChangedSynergyTransfurVariants;
 /** Native item models, tint handlers and populated creative contents in the real client. */
 final class OneFifteenItemsClientRegression {
     static void run(Minecraft mc, Path directory)throws Exception {
-        var form=ChangedSynergyTransfurVariants.LATEX_SILK_MOTH.get();
+        var form=ChangedSynergyTransfurVariants.LATEX_SILK_MOTH_MALE.get();
         var spin=net.parkabird.changedsynergy.init.ChangedSynergyAbilities.SPIN_SILK.get();
         var model=mc.getModelManager().getModel(new net.minecraft.client.resources.model.ModelResourceLocation(
                 net.parkabird.changedsynergy.init.ChangedSynergyAbilities.SPIN_SILK.getId(),"ability"));

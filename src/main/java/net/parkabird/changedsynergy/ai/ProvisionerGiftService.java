@@ -358,10 +358,7 @@ public final class ProvisionerGiftService {
             ItemStack gift,
             long now) {
         ItemStack shownGift = gift.copy();
-        player.getInventory().add(gift);
-        if (!gift.isEmpty()) {
-            player.drop(gift, false);
-        }
+        player.getInventory().placeItemBackInInventory(gift);
         provider.swing(InteractionHand.MAIN_HAND);
         if (provider.level() instanceof ServerLevel level) {
             level.sendParticles(

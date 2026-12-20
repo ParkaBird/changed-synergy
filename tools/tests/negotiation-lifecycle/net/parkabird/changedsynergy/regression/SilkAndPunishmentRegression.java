@@ -35,7 +35,7 @@ final class SilkAndPunishmentRegression {
         System.out.println("SILK_AND_PUNISHMENT_REGRESSION_PASS: "+checks+" checks");
     }
     private static void silk(MinecraftServer server) {
-        var player=player(server);var form=ChangedSynergyTransfurVariants.LATEX_SILK_MOTH.get();
+        var player=player(server);var form=ChangedSynergyTransfurVariants.LATEX_SILK_MOTH_MALE.get();
         try {
             var transformed=ProcessTransfur.setPlayerTransfurVariant(player,form,null,1,false);
             var abstraction=IAbstractChangedEntity.forPlayer(player);var ability=ChangedSynergyAbilities.SPIN_SILK.get();

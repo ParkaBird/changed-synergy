@@ -7,6 +7,7 @@ import net.ltxprogrammer.changed.entity.variant.TransfurVariantInstance;
 import net.ltxprogrammer.changed.process.ProcessTransfur;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
+import net.parkabird.changedsynergy.compat.TrueTransfurCompat;
 import net.parkabird.changedsynergy.origin.NativeOriginService;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -23,6 +24,7 @@ public abstract class NativeOriginReversalMixin {
             Consumer<TransfurVariantInstance<?>> before,
             CallbackInfoReturnable<TransfurVariantInstance<?>> callback) {
         if (form == null && player instanceof ServerPlayer server && server.isAlive()
+                && !TrueTransfurCompat.isBypassingReversal()
                 && (NativeOriginService.isNative(server) && NativeOriginService.enabled(server)
                     || net.parkabird.changedsynergy.npc.NpcRites.permanent(server))) {
             callback.setReturnValue(ProcessTransfur.getPlayerTransfurVariant(player));

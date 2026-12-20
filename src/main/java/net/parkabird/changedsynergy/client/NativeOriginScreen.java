@@ -448,7 +448,8 @@ public final class NativeOriginScreen extends Screen {
         }
         if (page.detail == null) return null;
         ResourceLocation form = page.detail.form();
-        if (form.equals(net.parkabird.changedsynergy.init.ChangedSynergyTransfurVariants.LATEX_SILK_MOTH.getId())) {
+        if (form.equals(net.parkabird.changedsynergy.init.ChangedSynergyTransfurVariants.LATEX_SILK_MOTH_MALE.getId())
+                || form.equals(net.parkabird.changedsynergy.init.ChangedSynergyTransfurVariants.LATEX_SILK_MOTH_FEMALE.getId())) {
             return new LogNoteConfig("silk_moth_notes", List.of("science", "technology", "humanity", "society"));
         }
         if (form.equals(net.parkabird.changedsynergy.init.ChangedSynergyTransfurVariants.LATEX_SWORDFISH.getId())) {
@@ -457,7 +458,7 @@ public final class NativeOriginScreen extends Screen {
         if (form.equals(net.parkabird.changedsynergy.init.ChangedSynergyTransfurVariants.LATEX_EAGLE_OWL.getId())) {
             return new LogNoteConfig("eagle_owl_notes", List.of("science", "technology", "humanity", "society"));
         }
-        if (form.equals(net.parkabird.changedsynergy.init.ChangedSynergyTransfurVariants.LATEX_MUNTJAC.getId())) {
+        if (form.equals(net.parkabird.changedsynergy.init.ChangedSynergyTransfurVariants.LATEX_MUNTJAC_MALE.getId())) {
             return new LogNoteConfig("muntjac_male_notes", List.of("science", "technology", "humanity", "society"));
         }
         if (form.equals(net.parkabird.changedsynergy.init.ChangedSynergyTransfurVariants.LATEX_MUNTJAC_FEMALE.getId())) {

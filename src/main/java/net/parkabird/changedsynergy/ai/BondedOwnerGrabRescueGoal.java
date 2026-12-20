@@ -33,6 +33,7 @@ public final class BondedOwnerGrabRescueGoal extends Goal {
     private ServerPlayer owner;
     private LivingEntity grabberEntity;
     private GrabEntityAbilityInstance grabAbility;
+    private boolean pillarRescue;
     private int repathTicks;
 
     public BondedOwnerGrabRescueGoal(ChangedEntity pet) {
@@ -45,25 +46,34 @@ public final class BondedOwnerGrabRescueGoal extends Goal {
     public boolean canUse() {
         owner = LatexSocialMemory.getPetOwner(pet);
         GrabContext context = findHostileGrab(owner);
-        if (context == null || !canDefendAgainst(pet, owner, context.grabber())) {
-            clearState();
-            return false;
+        if (context != null && canDefendAgainst(pet, owner, context.grabber())) {
+            grabberEntity = context.grabber();
+            grabAbility = context.ability();
+            pillarRescue = false;
+            if (!BondedOwnerDefenseGoal.allowsConfiguredDefense(
+                            pet, owner, grabberEntity)) {
+                clearState();
+                return false;
+            }
+            LatexSocialMemory.authorizePetDefense(
+                    pet, grabberEntity, OWNER_DEFENSE_TICKS);
+            return true;
         }
-
-        grabberEntity = context.grabber();
-        grabAbility = context.ability();
-        if (!BondedOwnerDefenseGoal.allowsConfiguredDefense(
-                        pet, owner, grabberEntity)) {
-            clearState();
-            return false;
+        if (canRescueFromPillar(owner)) {
+            grabberEntity = null;
+            grabAbility = null;
+            pillarRescue = true;
+            return true;
         }
-        LatexSocialMemory.authorizePetDefense(
-                pet, grabberEntity, OWNER_DEFENSE_TICKS);
-        return true;
+        clearState();
+        return false;
     }
 
     @Override
     public boolean canContinueToUse() {
+        if (pillarRescue) {
+            return canRescueFromPillar(owner);
+        }
         GrabContext context = findHostileGrab(owner);
         if (context == null || context.grabber() != grabberEntity
                 || !canDefendAgainst(pet, owner, grabberEntity)) {
@@ -81,6 +91,11 @@ public final class BondedOwnerGrabRescueGoal extends Goal {
     public void start() {
         repathTicks = 0;
         followNavigation.reset();
+        if (pillarRescue) {
+            pet.setTarget(null);
+            NpcDialogue.emoteOnly(pet, Emote.STARTLED);
+            return;
+        }
         pet.setTarget(grabberEntity);
         NpcDialogue.emoteOnly(pet, Emote.ANGRY);
     }
@@ -88,6 +103,24 @@ public final class BondedOwnerGrabRescueGoal extends Goal {
     @Override
     public void tick() {
         if (!canContinueToUse()) {
+            return;
+        }
+
+        if (pillarRescue) {
+            pet.getLookControl().setLookAt(owner, 30.0F, 30.0F);
+            if (pet.getBoundingBox().inflate(0.8D).intersects(owner.getBoundingBox())
+                    || pet.distanceToSqr(owner) <= ATTACK_REACH_SQR) {
+                pet.getNavigation().stop();
+                pet.swing(InteractionHand.MAIN_HAND);
+                WhiteLatexPillarGrabService.rescueByCompanion(owner, pet);
+                NpcDialogue.emoteOnly(pet, Emote.HEART);
+                return;
+            }
+            followNavigation.tickProgress(true);
+            if (--repathTicks <= 0) {
+                repathTicks = 5;
+                followNavigation.moveToward(owner, RESCUE_SPEED);
+            }
             return;
         }
 
@@ -113,12 +146,14 @@ public final class BondedOwnerGrabRescueGoal extends Goal {
     public void stop() {
         pet.getNavigation().stop();
         followNavigation.reset();
-        if (canDefendAgainst(pet, owner, grabberEntity)
-                && BondedOwnerDefenseGoal.allowsConfiguredDefense(pet, owner, grabberEntity)) {
-            // The rescue ends the hold, not the fight.
-            pet.setTarget(grabberEntity);
-        } else if (grabberEntity != null) {
-            LatexSocialMemory.clearRejectedFollowingTarget(pet, grabberEntity);
+        if (!pillarRescue) {
+            if (canDefendAgainst(pet, owner, grabberEntity)
+                    && BondedOwnerDefenseGoal.allowsConfiguredDefense(pet, owner, grabberEntity)) {
+                // The rescue ends the hold, not the fight.
+                pet.setTarget(grabberEntity);
+            } else if (grabberEntity != null) {
+                LatexSocialMemory.clearRejectedFollowingTarget(pet, grabberEntity);
+            }
         }
         clearState();
     }
@@ -231,10 +266,21 @@ public final class BondedOwnerGrabRescueGoal extends Goal {
                 new GrabEntityPacket(grabberEntity, owner, GrabType.RELEASE));
     }
 
+    private boolean canRescueFromPillar(ServerPlayer player) {
+        return player != null
+                && player.isAlive()
+                && !player.isSpectator()
+                && pet.isAlive()
+                && pet.level() == player.level()
+                && BondedOwnerDefenseGoal.canProtectOwner(pet, player)
+                && WhiteLatexPillarGrabService.isGrabbed(player);
+    }
+
     private void clearState() {
         owner = null;
         grabberEntity = null;
         grabAbility = null;
+        pillarRescue = false;
         repathTicks = 0;
     }
 

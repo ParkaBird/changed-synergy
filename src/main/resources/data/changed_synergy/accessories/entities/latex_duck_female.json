@@ -1,0 +1,7 @@
+{
+  "entities": ["changed_synergy:latex_duck_female"],
+  "slots": [
+    "changed:body", "changed:hands", "changed:head", "changed:face",
+    "changed:full_body", "changed:legs", "changed:neck"
+  ]
+}

@@ -16,9 +16,6 @@ public record GrabQteSyncPacket(
         int ticksUnpressed,
         long escapeSeed,
         int escapeDraws) {
-    public GrabQteSyncPacket(int grabberId, int grabbedId, int currentKey, int lastKey, int ticksUnpressed) {
-        this(grabberId, grabbedId, currentKey, lastKey, ticksUnpressed, 0L, 0);
-    }
     public static void encode(GrabQteSyncPacket packet, FriendlyByteBuf buffer) {
         buffer.writeVarInt(packet.grabberId);
         buffer.writeVarInt(packet.grabbedId);

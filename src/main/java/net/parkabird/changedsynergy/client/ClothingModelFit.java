@@ -232,4 +232,66 @@ public abstract class ClothingModelFit {
         pose.popPose();
     }
 
+    protected static ModelPart bake(ModelLayerLocation layer) {
+        return net.minecraft.client.Minecraft.getInstance().getEntityModels().bakeLayer(layer);
+    }
+
+    protected static ModelLayerLocation layerLocation(String path) {
+        return new ModelLayerLocation(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+                net.parkabird.changedsynergy.ChangedSynergyMod.MOD_ID, path), "main");
+    }
+
+    protected static float outfitPadding(net.ltxprogrammer.changed.data.AccessorySlotContext<?> context) {
+        return (humanBody(context.wearer()) ? 0.2F : 0.0F)
+                + (context.slotType() == net.ltxprogrammer.changed.init.ChangedAccessorySlots.FULL_BODY.get() ? 0.12F : 0.0F);
+    }
+
+    protected static ModelPart humanLegReference(ModelPart humanReference, String legName) {
+        return humanReference.getChild("LeftLeg".equals(legName) ? "left_leg" : "right_leg");
+    }
+
+    protected void renderMilkPudding(
+            net.ltxprogrammer.changed.client.renderer.model.MilkPuddingModel pudding,
+            ModelPart torso, ModelPart torsoRef, ModelPart head, ModelPart headRef,
+            PoseStack pose, VertexConsumer buffer, int light, float padding, boolean renderTorso) {
+        renderMilkPudding(pudding, torso, torsoRef, head, headRef, pose, buffer, null, light, padding, renderTorso);
+    }
+
+    protected void renderMilkPudding(
+            net.ltxprogrammer.changed.client.renderer.model.MilkPuddingModel pudding,
+            ModelPart torso, ModelPart torsoRef, ModelPart head, ModelPart headRef,
+            PoseStack pose, VertexConsumer buffer, @Nullable VertexConsumer headEmissive,
+            int light, float padding, boolean renderTorso) {
+        ModelPart root = pudding.root();
+        ModelPart middle = root.getChild("Middle");
+        pose.pushPose();
+        root.translateAndRotate(pose);
+        if (renderTorso) {
+            renderPart(torso, torsoRef, middle, pose, buffer, light, null, 0, padding);
+        }
+        middle.translateAndRotate(pose);
+        ModelPart top = middle.getChild("Top");
+        renderPart(head, headRef, top, pose, buffer, light, null, 0, padding);
+        if (headEmissive != null) {
+            renderPart(head, headRef, top, pose, headEmissive, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT, null, 0, padding);
+        }
+        pose.popPose();
+    }
+
+    protected void renderExtraArms(
+            EntityModel<?> model,
+            ModelPart leftArm, ModelPart leftRef, ModelPart rightArm, ModelPart rightRef,
+            PoseStack pose, VertexConsumer buffer, int light, float padding) {
+        if (model instanceof net.ltxprogrammer.changed.client.renderer.model.DoubleArmedModel<?> dbl) {
+            renderPart(leftArm, leftRef, dbl.getOtherArm(HumanoidArm.LEFT), pose, buffer, light, null, 0, padding);
+            renderPart(rightArm, rightRef, dbl.getOtherArm(HumanoidArm.RIGHT), pose, buffer, light, null, 0, padding);
+        }
+        if (model instanceof net.ltxprogrammer.changed.client.renderer.model.TripleArmedModel<?> triple) {
+            renderPart(leftArm, leftRef, triple.getMiddleArm(HumanoidArm.LEFT), pose, buffer, light, null, 0, padding);
+            renderPart(rightArm, rightRef, triple.getMiddleArm(HumanoidArm.RIGHT), pose, buffer, light, null, 0, padding);
+            renderPart(leftArm, leftRef, triple.getOtherArm(HumanoidArm.LEFT), pose, buffer, light, null, 0, padding);
+            renderPart(rightArm, rightRef, triple.getOtherArm(HumanoidArm.RIGHT), pose, buffer, light, null, 0, padding);
+        }
+    }
+
 }

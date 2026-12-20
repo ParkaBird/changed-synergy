@@ -27,7 +27,7 @@ public final class EagleOwlAviatorRenderer extends ClothingModelFit implements A
     public static final ModelLayerLocation FEMALE_LAYER=new ModelLayerLocation(ResourceLocation.parse("changed_synergy:eagle_owl_aviator_synergy_female"),"main");
     public static final ModelLayerLocation LEGACY_FEMALE_LAYER=new ModelLayerLocation(ResourceLocation.parse("changed_synergy:eagle_owl_aviator_legacy_female"),"main");
     private final ModelPart outfit,femaleOutfit,legacyFemaleOutfit,reference,humanReference;
-    public EagleOwlAviatorRenderer(){var models=Minecraft.getInstance().getEntityModels();outfit=models.bakeLayer(LAYER);femaleOutfit=models.bakeLayer(FEMALE_LAYER);legacyFemaleOutfit=models.bakeLayer(LEGACY_FEMALE_LAYER);reference=models.bakeLayer(net.parkabird.changedsynergy.client.model.LatexEagleOwlModel.LAYER);humanReference=models.bakeLayer(ModelLayers.PLAYER);}
+    public EagleOwlAviatorRenderer(){outfit=bake(LAYER);femaleOutfit=bake(FEMALE_LAYER);legacyFemaleOutfit=bake(LEGACY_FEMALE_LAYER);reference=bake(net.parkabird.changedsynergy.client.model.LatexEagleOwlModel.LAYER);humanReference=bake(ModelLayers.PLAYER);}
     @SubscribeEvent public static void layer(EntityRenderersEvent.RegisterLayerDefinitions e){e.registerLayerDefinition(LAYER,EagleOwlModelLayers::outfit);e.registerLayerDefinition(FEMALE_LAYER,net.parkabird.changedsynergy.client.model.SynergyFemaleOutfitLayers::aviator);e.registerLayerDefinition(LEGACY_FEMALE_LAYER,net.parkabird.changedsynergy.client.model.SynergyFemaleOutfitLayers::legacyAviator);}
     @SubscribeEvent public static void setup(FMLClientSetupEvent e){e.enqueueWork(()->AccessoryLayer.registerRenderer(ChangedSynergyItems.EAGLE_OWL_AVIATOR_OUTFIT.get(),EagleOwlAviatorRenderer::new));}
     @SubscribeEvent public static void leglessLayer(EntityRenderersEvent.AddLayers e){
@@ -53,18 +53,14 @@ public final class EagleOwlAviatorRenderer extends ClothingModelFit implements A
             return;
         }
         boolean human=humanBody(c.wearer());
-        float padding=(human?.2F:0)+(c.slotType()==ChangedAccessorySlots.FULL_BODY.get()?.12F:0);
+        float padding=outfitPadding(c);
         if(human){
             torso.getChild("Outfit_BreechesWaist").y+=waistOffset(parent.getModel(),reference);
             for(var side:new String[]{"Left","Right"})outfit.getChild(side+"Leg").getChild("Outfit_Breeches"+side.charAt(0)).getAllParts().forEach(part->part.xRot=0);
         }
         if(parent.getModel() instanceof net.ltxprogrammer.changed.client.renderer.model.MilkPuddingModel pudding){
-            var root=pudding.root();var middle=root.getChild("Middle");
-            pose.pushPose();root.translateAndRotate(pose);
-            renderPart(torso,reference.getChild("Torso"),middle,pose,buffer,light,null,0,padding);
-            middle.translateAndRotate(pose);
-            renderPart(head,reference.getChild("Head"),middle.getChild("Top"),pose,buffer,light,null,0,padding);
-            pose.popPose();return;
+            renderMilkPudding(pudding,torso,reference.getChild("Torso"),head,reference.getChild("Head"),pose,buffer,light,padding,true);
+            return;
         }
         pose.pushPose();
         if(parent.getModel() instanceof net.ltxprogrammer.changed.client.renderer.model.AdvancedHumanoidModel<?> advanced)advanced.scaleForBody(pose);
@@ -74,7 +70,7 @@ public final class EagleOwlAviatorRenderer extends ClothingModelFit implements A
             if(parent.getModel() instanceof net.ltxprogrammer.changed.client.renderer.model.DoubleArmedModel<?>)for(var name:new String[]{"LeftArm","RightArm"})
                 renderPart(outfit.getChild(name),reference.getChild(name),part(parent.getModel(),name+"2"),pose,buffer,light,null,0,padding);
             if(HyenaTrailclothItem.hasLowerSection(c.wearer()))for(var name:new String[]{"LeftLeg","RightLeg"}){
-                var base=human?humanReference.getChild(name.equals("LeftLeg")?"left_leg":"right_leg"):reference.getChild(name);
+                var base=human?humanLegReference(humanReference,name):reference.getChild(name);
                 renderPart(outfit.getChild(name),base,part(parent.getModel(),name),pose,buffer,light,null,0,padding);
             }
         }
@@ -84,6 +80,6 @@ public final class EagleOwlAviatorRenderer extends ClothingModelFit implements A
         if(!EagleOwlAviatorItem.fits(c.wearer())||EagleOwlAviatorItem.juvenile(c.wearer()))return;String name=arm==HumanoidArm.LEFT?"LeftArm":"RightArm";
         var buffer=buffers.getBuffer(RenderType.entityCutoutNoCull(ChangedSynergyItems.EAGLE_OWL_AVIATOR_OUTFIT.get().getTexture(c.stack(),c.wearer())));
         var outfit=outfit(c.wearer());
-        renderPart(outfit.getChild(name),reference.getChild(name),part(parent.getModel(),name),pose,buffer,light,armPose,0,(humanBody(c.wearer())?.2F:0)+(c.slotType()==ChangedAccessorySlots.FULL_BODY.get()?.12F:0));
+        renderPart(outfit.getChild(name),reference.getChild(name),part(parent.getModel(),name),pose,buffer,light,armPose,0,outfitPadding(c));
     }
 }

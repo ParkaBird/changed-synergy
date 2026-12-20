@@ -9,6 +9,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
+import javax.annotation.Nullable;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
 import net.ltxprogrammer.changed.entity.Emote;
 import net.ltxprogrammer.changed.entity.TamableLatexEntity;
@@ -44,6 +45,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.parkabird.changedsynergy.ai.CreaturePersonality;
 import net.parkabird.changedsynergy.ai.CreatureIdentity;
+import net.parkabird.changedsynergy.ai.CreatureVoice;
 import net.parkabird.changedsynergy.ai.CreaturePersonality.Trait;
 import net.parkabird.changedsynergy.ai.CreatureSocialProfile;
 import net.parkabird.changedsynergy.network.ChangedSynergyNetwork;
@@ -63,9 +65,12 @@ public final class NpcDialogue {
     private static final Set<String> AVAILABLE_LINES = loadAvailableLines();
     private static final TagKey<EntityType<?>> SILENT_HUNTERS = tag("silent_hunters");
     private static final TagKey<EntityType<?>> EMOTELESS_HUNTERS = tag("emoteless_hunters");
-    private static final TagKey<EntityType<?>> DIRECT_SPEAKERS = tag("direct_speakers");
 
     private NpcDialogue() {
+    }
+
+    public static void clearServerCaches() {
+        LISTENER_COOLDOWNS.clear();
     }
 
     /** Exact situation feedback, without replacing it with unrelated personality chatter. */
@@ -84,15 +89,18 @@ public final class NpcDialogue {
         if (speaker.getPersistentData().getLong("SynergyContextLineAt") > now) return;
         DialogueVoice voice = DialogueVoice.of(speaker, HunterFaction.of(speaker));
         if(suffix.equals("camp_help_thanks")&&net.parkabird.changedsynergy.npc.CampLifeService.template(speaker).equals("desert_refuge"))suffix="desert_camp_help_thanks";
-        String key = canUnderstand(speaker, listener)
-                ? "dialogue.changed_synergy.context." + suffix
-                : vocalizationKey(speaker, listener, null,
-                        speaker.getRandom().nextInt(LINES_PER_CUE));
-        if (!hasText(key)) return;
+        Component line;
+        if (canUnderstand(speaker, listener)) {
+            String key = "dialogue.changed_synergy.context." + suffix;
+            if (!hasText(key)) return;
+            line = Component.translatable(key);
+        } else {
+            line = vocalization(speaker, listener);
+            if (line == null) return;
+        }
         speaker.getPersistentData().putLong("SynergyContextLineAt", now + 20L);
         speaker.getPersistentData().putLong(NEXT_PRIORITY_DIALOGUE, now + 60L);
         speaker.getPersistentData().putLong(NEXT_DIALOGUE, now + 60L);
-        Component line = Component.translatable(key);
         Component message = Component.translatable("message.changed_synergy.npc_dialogue",
                 speaker.getDisplayName(), line).withStyle(ChatFormatting.ITALIC);
         if (usesRelationshipChat(speaker, listener)) listener.sendSystemMessage(message);
@@ -247,13 +255,10 @@ public final class NpcDialogue {
                     // Result lines are sent after the hypnosis session is removed.
                     || isHypnosisCue(cue) && cue != Cue.HYPNOSIS_WELCOME) && listener == focus)
                     || canUnderstand(speaker, listener);
-            String visibleKey = understands
-                    ? personalityKey != null ? personalityKey : lineKey
-                    : vocalizationKey(speaker, listener, cue,
-                            speaker.getRandom().nextInt(LINES_PER_CUE));
-            if (!hasText(visibleKey)) continue;
-            MutableComponent visibleLine = Component.translatable(
-                    visibleKey, visibleArguments);
+            Component visibleLine = understands
+                    ? Component.translatable(lineIdentity, visibleArguments)
+                    : vocalization(speaker, listener, cue);
+            if (visibleLine == null) continue;
             Component message = Component.translatable(
                     "message.changed_synergy.npc_dialogue",
                     speaker.getDisplayName(), visibleLine)
@@ -429,7 +434,7 @@ public final class NpcDialogue {
     public static boolean canUnderstand(ChangedEntity speaker, ServerPlayer player) {
         if (net.parkabird.changedsynergy.npc.StoryNpcService.isNpc(speaker)) return true;
         // Spoken language does not require or unlock the listener's telepathy.
-        if (speaker.getType().is(DIRECT_SPEAKERS)) return true;
+        if (CreatureSocialProfile.speaksDirectly(speaker)) return true;
         boolean hypnoticSpeech = HypnosisProfile.isHypnoticCreature(speaker)
                 && (HypnosisProfile.of(speaker) != HypnosisProfile.HYPNO_CAT
                     || HypnosisQteService.isHypnotizing(speaker.getUnderlyingPlayer() == null
@@ -530,9 +535,7 @@ public final class NpcDialogue {
                     + cueName.substring("pat_part_".length()) + "." + index;
         }
         if (CreatureSocialProfile.isJuvenile(speaker)) {
-            return "dialogue.changed_synergy.juvenile_voice."
-                    + juvenileVoice(speaker) + "." + juvenileMood(cue)
-                    + "." + index;
+            return juvenileKey(speaker, cue, index);
         }
         if (cue == Cue.MEET_OUTSIDER
                 && LatexCreatureCombatRules.arePeacefulCompetitors(speaker, focus)) {
@@ -764,6 +767,12 @@ public final class NpcDialogue {
         };
     }
 
+    private static String juvenileKey(ChangedEntity speaker, Cue cue, int index) {
+        String mood = cue == null ? "quiet" : juvenileMood(cue);
+        return "dialogue.changed_synergy.juvenile_voice."
+                + juvenileVoice(speaker) + "." + mood + "." + (index % LINES_PER_CUE);
+    }
+
     private static String juvenileVoice(ChangedEntity speaker) {
         ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(speaker.getType());
         String path = id == null ? "" : id.getPath();
@@ -866,20 +875,29 @@ public final class NpcDialogue {
         return addressed;
     }
 
+    /** An untranslated line, or no message for a voiceless body. */
+    @Nullable
     public static Component vocalization(ChangedEntity speaker, ServerPlayer listener) {
-        String key = vocalizationKey(speaker, listener, null, speaker.getRandom().nextInt(LINES_PER_CUE));
-        return hasText(key) ? Component.translatable(key) : Component.literal("…");
+        return vocalization(speaker, listener, null);
     }
 
-    private static String vocalizationKey(
-            ChangedEntity speaker,
-            ServerPlayer listener,
-            Cue cue,
-            int index) {
-        return "dialogue.changed_synergy.vocalization."
-                + CreatureIdentity.vocalizationProfile(speaker)
-                + "." + vocalMood(speaker, listener, cue)
-                + "." + index;
+    @Nullable
+    private static Component vocalization(ChangedEntity speaker, ServerPlayer listener, @Nullable Cue cue) {
+        if (CreatureSocialProfile.speaksDirectly(speaker)) return null;
+        int index = speaker.getRandom().nextInt(LINES_PER_CUE);
+        if (CreatureSocialProfile.isJuvenile(speaker)) {
+            String key = juvenileKey(speaker, cue, index);
+            if (!hasText(key)) return null;
+            // Only the untranslated copy should be hidden by the client's animal-call filter.
+            return Component.translatableWithFallback("dialogue.changed_synergy.vocalization.juvenile",
+                    "%s", Component.translatable(key));
+        }
+
+        String mood = vocalMood(speaker, listener, cue);
+        String profile = CreatureVoice.forText(speaker, mood, index);
+        if ("silent".equals(profile)) return null;
+        String key = "dialogue.changed_synergy.vocalization." + profile + "." + mood + "." + index;
+        return hasText(key) ? Component.translatable(key) : Component.literal("…");
     }
 
     private static String vocalMood(

@@ -25,7 +25,9 @@ public final class SilkmothJumpAnimator<T extends ChangedEntity, M extends Advan
     @Override public void setupAnim(T entity, float limbSwing, float limbSwingAmount,
             float ageInTicks, float netHeadYaw, float headPitch) {
         float elapsed = entity instanceof LatexSilkMoth moth
-                ? moth.getWingFlapTime(core.partialTicks) : Float.POSITIVE_INFINITY;
+                ? moth.getWingFlapTime(core.partialTicks)
+                : entity instanceof net.parkabird.changedsynergy.entity.AbstractLatexFirefly firefly
+                ? firefly.getWingFlapTime(core.partialTicks) : Float.POSITIVE_INFINITY;
         flap(left, elapsed, 1, 1);
         flap(right, elapsed, -1, 1);
         flap(leftLower, elapsed - .75F, 1, .8F);

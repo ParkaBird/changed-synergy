@@ -140,7 +140,7 @@ public final class MuntjacJumpClientRegression {
         for (int x = 3; x <= 13; x++) for (int z = 3; z <= 13; z++)
             level.setBlock(new BlockPos(x, 79, z), Blocks.STONE.defaultBlockState(), 18);
         player.teleportTo(8.5, 80, 8.5);
-        var type = scenario % 2 == 0 ? ChangedSynergyEntities.LATEX_MUNTJAC.get() : ChangedSynergyEntities.LATEX_MUNTJAC_FEMALE.get();
+        var type = scenario % 2 == 0 ? ChangedSynergyEntities.LATEX_MUNTJAC_MALE.get() : ChangedSynergyEntities.LATEX_MUNTJAC_FEMALE.get();
         var body = type.create(level);
         if (scenario < 2) ProcessTransfur.setPlayerTransfurVariant(player, body.getSelfVariant(), null, 1, false);
         else {

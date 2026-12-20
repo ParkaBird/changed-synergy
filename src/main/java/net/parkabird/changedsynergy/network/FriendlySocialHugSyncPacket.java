@@ -31,17 +31,17 @@ public record FriendlySocialHugSyncPacket(
             FriendlySocialHugSyncPacket packet,
             Supplier<NetworkEvent.Context> supplier) {
         NetworkEvent.Context context = supplier.get();
-        context.enqueueWork(() -> {
-            FriendlySocialHugState.update(
-                packet.grabberId,
-                packet.grabbedId,
-                packet.active,
-                packet.durationTicks);
-            net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(
-                    net.minecraftforge.api.distmarker.Dist.CLIENT,
-                    () -> () -> net.parkabird.changedsynergy.client.RevivalGrabAbilityClient.socialHold(
-                            packet.grabberId, packet.grabbedId, packet.active));
-        });
+        context.enqueueWork(() -> net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(
+                net.minecraftforge.api.distmarker.Dist.CLIENT,
+                () -> () -> {
+                    FriendlySocialHugState.update(
+                            packet.grabberId,
+                            packet.grabbedId,
+                            packet.active,
+                            packet.durationTicks);
+                    net.parkabird.changedsynergy.client.RevivalGrabAbilityClient.socialHold(
+                            packet.grabberId, packet.grabbedId, packet.active);
+                }));
         context.setPacketHandled(true);
     }
 }

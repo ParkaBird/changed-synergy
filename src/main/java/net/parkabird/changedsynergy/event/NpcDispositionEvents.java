@@ -191,6 +191,9 @@ public final class NpcDispositionEvents {
             // Transfurred outsiders remain ordinary combat-capable targets.
             return transformedOrganicTarget;
         }
+        if (LatexSocialMemory.hasPillarAlertHostility(creature, player)) {
+            return true;
+        }
 
         LatexSocialRelation relation = LatexSocialRelation.between(creature, player);
         return relation == LatexSocialRelation.RIVAL

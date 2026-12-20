@@ -144,10 +144,6 @@ public final class FirearmCompat {
         if (stack.is(FIREARMS)) {
             return true;
         }
-        ResourceLocation id = ForgeRegistries.ITEMS.getKey(stack.getItem());
-        if (id != null && (TACZ.equals(id.getNamespace()) || SUPERB_WARFARE.equals(id.getNamespace()))) {
-            return true;
-        }
         try {
             if (taczGunGetter != null && taczGunGetter.invoke(null, stack) != null) {
                 return true;

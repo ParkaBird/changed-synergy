@@ -87,7 +87,7 @@ public final class NativeRoleplayService {
     }
     public static boolean validBody(ServerPlayer player,LivingEntity body) {
         return body!=null&&body.isAlive()&&!body.isRemoved()&&body.level()==player.level()
-                &&!(body==player&&TrueTransfurCompat.isInstinctShell(player))&&!TrueTransfurCompat.isRebirthing(player);
+                &&!(body==player&&TrueTransfurCompat.isInstinctShell(player))&&!TrueTransfurCompat.isNonInteractive(player);
     }
     @SubscribeEvent(priority=EventPriority.LOWEST)
     public static void onChat(ServerChatEvent event) {
@@ -110,6 +110,7 @@ public final class NativeRoleplayService {
             LivingEntity listenerBody=TrueTransfurCompat.interactionBody(listener);
             if(listener!=player&&(!validBody(listener,listenerBody)||listener.isSpectator()||body.distanceToSqr(listenerBody)>range*range))continue;
             Component line=listener==player||NpcDialogue.canUnderstand(voice,listener)?Component.literal(bounded):NpcDialogue.vocalization(voice,listener);
+            if (line == null) continue;
             Component message=Component.translatable("message.changed_synergy.npc_dialogue",speaker,line);
             ChangedSynergyNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(()->listener),new TelepathyDialoguePacket(message,speaker,line,color));
         }

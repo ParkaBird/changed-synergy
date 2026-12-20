@@ -29,6 +29,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.parkabird.changedsynergy.ai.CompanionOpenDoorGoal;
+import net.parkabird.changedsynergy.ai.CreatureNavigationSafety;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -59,8 +60,11 @@ public abstract class LabTablePathfindingMixin extends NodeEvaluator {
         if (!CompanionOpenDoorGoal.isCrouchPlanning()) return;
         // Standing height 2.0 already uses entityHeight=2; still shrink so 2-block doors clear.
         if (this.entityHeight >= 2) this.entityHeight = 2;
-        // bbWidth 1.0–1.25 still rounds to entityWidth=2; allow single-block doorways symmetrically in X/Z.
-        if (walker instanceof ChangedEntity creature && creature.getBbWidth() <= 1.25F && this.entityWidth > 1) {
+        // Only entities narrower than a 1-block doorway may shrink entityWidth to 1;
+        // wider bodies (taurs >= 1.0F) must keep entityWidth >= 2 so they never squeeze into walls.
+        if (walker instanceof ChangedEntity creature
+                && CreatureNavigationSafety.canShrinkPathWidthToSingleBlock(creature.getBbWidth())
+                && this.entityWidth > 1) {
             this.entityWidth = 1;
         }
         this.entityDepth = this.entityWidth;

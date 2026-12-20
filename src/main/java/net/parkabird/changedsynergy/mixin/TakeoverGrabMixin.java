@@ -66,6 +66,7 @@ public abstract class TakeoverGrabMixin implements net.parkabird.changedsynergy.
         // On a remote client the authoritative session map is intentionally empty;
         // TakeoverStatePacket maintains this marker on both rendered participants.
         if (participant.getPersistentData().getBoolean("SynergyTakeoverClient")) return true;
+        if (participant.level().isClientSide()) return false;
         return participant instanceof Player player && TakeoverService.active(player)
                 || participant instanceof ChangedEntity carrier && TakeoverService.carrying(carrier);
     }

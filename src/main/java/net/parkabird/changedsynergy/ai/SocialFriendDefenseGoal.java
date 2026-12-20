@@ -296,6 +296,11 @@ public final class SocialFriendDefenseGoal extends TargetGoal {
     private boolean remainsThreat(
             LivingEntity candidate,
             ServerPlayer supportedPlayer) {
+        if (candidate instanceof ChangedEntity changed
+                && (LatexCreatureCombatRules.isPacifiedForPlayer(changed, supportedPlayer)
+                        || LatexCreatureCombatRules.mustRejectTarget(friend, changed))) {
+            return false;
+        }
         LivingEntity body = TrueTransfurCompat.interactionBody(supportedPlayer);
         if (body.getLastHurtByMob() == candidate
                 && body.tickCount
@@ -333,6 +338,8 @@ public final class SocialFriendDefenseGoal extends TargetGoal {
         if (candidate instanceof ChangedEntity other
                 && (LatexCreatureCombatRules.areCompatriots(friend, other)
                         || LatexCreatureCombatRules.sharePlayerAlliance(friend, other)
+                        || LatexCreatureCombatRules.mustRejectTarget(friend, other)
+                        || LatexCreatureCombatRules.isPacifiedForPlayer(other, supportedPlayer)
                         || LatexSocialMemory.isBonded(other, supportedPlayer)
                         || LatexSocialMemory.isPetOwner(other, supportedPlayer)
                         || CreaturePersonality.hasTrustedRelationship(other, supportedPlayer)

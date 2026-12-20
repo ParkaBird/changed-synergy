@@ -39,8 +39,8 @@ public final class SilkMothServerRegression {
         if (!Boolean.getBoolean("silkmoth.server.regression")) return;
         try {
             var level = event.getServer().overworld();
-            var type = ChangedSynergyEntities.LATEX_SILK_MOTH.get();
-            var form = ChangedSynergyTransfurVariants.LATEX_SILK_MOTH.get();
+            var type = ChangedSynergyEntities.LATEX_SILK_MOTH_MALE.get();
+            var form = ChangedSynergyTransfurVariants.LATEX_SILK_MOTH_MALE.get();
             var moth = type.create(level);
             check(moth != null && moth.getSelfVariant() == form, "entity resolves its own transfur form");
             check(type != (Object) ChangedEntities.LATEX_MOTH.get(), "original moth remains a separate entity");
@@ -50,7 +50,7 @@ public final class SilkMothServerRegression {
             check(HunterFaction.of(moth) == HunterFaction.LIGHT
                     && HunterArchetype.of(moth) == HunterArchetype.INSECT
                     && CreatureSocialProfile.allowsSynergySystems(moth), "Synergy insect social profile");
-            var egg = (SpawnEggItem) ChangedSynergyItems.LATEX_SILK_MOTH_SPAWN_EGG.get();
+            var egg = (SpawnEggItem) ChangedSynergyItems.LATEX_SILK_MOTH_MALE_SPAWN_EGG.get();
             check(egg.getType(null) == type, "spawn egg resolves the new entity");
             check(form.extraJumpCharges == 6, "original moth jump allowance retained");
             check(form.abilities.stream().anyMatch(ability -> ability.apply(type) == ChangedAbilities.SWITCH_HANDS.get()),
@@ -89,7 +89,7 @@ public final class SilkMothServerRegression {
                 flapBuffer.release();
             }
             check(ForgeRegistries.ENTITY_TYPES.getKey(type).equals(
-                    ResourceLocation.parse("changed_synergy:latex_silk_moth")), "stable entity ID");
+                    ResourceLocation.parse("changed_synergy:latex_silk_moth_male")), "stable entity ID");
             System.out.println("SILK_MOTH_SERVER_REGRESSION_PASS");
         } catch (Throwable failure) {
             System.err.println("SILK_MOTH_SERVER_REGRESSION_FAIL");

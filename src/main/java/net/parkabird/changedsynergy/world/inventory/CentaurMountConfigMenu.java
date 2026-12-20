@@ -253,9 +253,11 @@ public final class CentaurMountConfigMenu extends AbstractContainerMenu {
             this.backing = AccessorySlots.getForEntity(centaur)
                     .orElseThrow(() -> new IllegalStateException(
                             "Changed taur has no accessory inventory"));
-            backing.initialize(
-                    type -> type == TYPES[0] || type == TYPES[1],
-                    ignored -> { });
+            if (!backing.hasSlot(TYPES[0]) || !backing.hasSlot(TYPES[1])) {
+                backing.initialize(
+                        type -> backing.hasSlot(type) || type == TYPES[0] || type == TYPES[1],
+                        stack -> centaur.spawnAtLocation(stack));
+            }
         }
 
         @Override

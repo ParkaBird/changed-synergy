@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "#changed_synergy:swamp_spawns",
+    "#minecraft:is_jungle"
+  ]
+}

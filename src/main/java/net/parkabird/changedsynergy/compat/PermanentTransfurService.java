@@ -26,51 +26,11 @@ public final class PermanentTransfurService {
     }
 
     public static boolean supportsPermanent() {
-        if (!TrueTransfurCompat.supportsNativeOrigin()) {
-            return false;
-        }
-        try {
-            Class.forName("com.lugert.true_transfur.transfur.TransfurData")
-                    .getMethod("setTransfurred", boolean.class);
-            Class.forName("com.lugert.true_transfur.transfur.TransfurController")
-                    .getMethod("setControlMode", ServerPlayer.class,
-                            Class.forName("com.lugert.true_transfur.transfur.ControlMode"));
-            Class.forName("com.lugert.true_transfur.transfur.TransfurCapabilities")
-                    .getField("TRANSFUR_DATA");
-            return true;
-        } catch (ReflectiveOperationException | LinkageError e) {
-            return false;
-        }
+        return TrueTransfurCompat.supportsPermanentBackend();
     }
 
-    @SuppressWarnings({"unchecked", "rawtypes"})
     public static boolean setTrueTransfurBackend(ServerPlayer player, boolean enabled) {
-        if (!ModList.get().isLoaded("true_transfur")) {
-            return !enabled;
-        }
-        try {
-            var cap = (Capability) Class.forName("com.lugert.true_transfur.transfur.TransfurCapabilities")
-                    .getField("TRANSFUR_DATA").get(null);
-            Object state = player.getCapability(cap).resolve().orElse(null);
-            if (state == null) {
-                return false;
-            }
-            state.getClass().getMethod("setTransfurred", boolean.class).invoke(state, enabled);
-            if (enabled) {
-                Class mode = Class.forName("com.lugert.true_transfur.transfur.ControlMode");
-                Class<?> controller = Class.forName("com.lugert.true_transfur.transfur.TransfurController");
-                controller.getMethod("setControlMode", ServerPlayer.class, mode)
-                        .invoke(null, player, Enum.valueOf(mode, "PLAYER"));
-                if (!controller.getMethod("getControlMode", ServerPlayer.class)
-                        .invoke(null, player).toString().equals("PLAYER")) {
-                    return false;
-                }
-            }
-            return Boolean.valueOf(enabled)
-                    .equals(state.getClass().getMethod("isTransfurred").invoke(state));
-        } catch (ReflectiveOperationException | LinkageError e) {
-            return false;
-        }
+        return TrueTransfurCompat.setPermanentBackend(player, enabled);
     }
 
     /**
@@ -95,6 +55,8 @@ public final class PermanentTransfurService {
         var origins = NativeOriginData.get(player.server);
         var previousIdentity = NativeOriginService.identity(player);
         var previousVariantInstance = ProcessTransfur.getPlayerTransfurVariant(player);
+        TransfurVariant<?> previousVariant = previousVariantInstance == null ? null : previousVariantInstance.getParent();
+        boolean wasTtPermanent = TrueTransfurCompat.isPermanentBackendEnabled(player);
         String form = variant.getFormId().toString();
 
         try {
@@ -128,9 +90,11 @@ public final class PermanentTransfurService {
             origins.setDirty();
             playerCampData.remove("PermanentForm");
             playerCampData.putString("ReversibleForm", form);
-            setTrueTransfurBackend(player, false);
+            setTrueTransfurBackend(player, wasTtPermanent);
             if (previousVariantInstance == null) {
                 ProcessTransfur.removePlayerTransfurVariant(player);
+            } else if (previousVariant != null) {
+                ProcessTransfur.setPlayerTransfurVariant(player, previousVariant, null, 1.0F, false);
             }
             store.players.put(player.getUUID(), previousCampData);
             store.setDirty();

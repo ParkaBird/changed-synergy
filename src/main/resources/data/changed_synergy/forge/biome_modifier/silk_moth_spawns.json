@@ -3,8 +3,14 @@
   "biomes": "#changed_synergy:silk_moth_spawns",
   "spawners": [
     {
-      "type": "changed_synergy:latex_silk_moth",
-      "weight": 8,
+      "type": "changed_synergy:latex_silk_moth_male",
+      "weight": 4,
+      "minCount": 1,
+      "maxCount": 2
+    },
+    {
+      "type": "changed_synergy:latex_silk_moth_female",
+      "weight": 4,
       "minCount": 1,
       "maxCount": 2
     }

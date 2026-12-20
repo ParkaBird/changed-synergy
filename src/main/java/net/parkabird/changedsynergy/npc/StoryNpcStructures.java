@@ -2,6 +2,8 @@ package net.parkabird.changedsynergy.npc;
 
 import net.minecraft.core.*;
 import net.minecraft.nbt.*;
+import net.minecraft.nbt.visitors.CollectFields;
+import net.minecraft.nbt.visitors.FieldSelector;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Mirror;
@@ -18,7 +20,7 @@ import net.parkabird.changedsynergy.world.ResearchLabStructure;
 @Mod.EventBusSubscriber(modid="changed_synergy")
 public final class StoryNpcStructures {
     @SubscribeEvent public static void load(ChunkEvent.Load event) {
-        if(!(event.getLevel() instanceof ServerLevel level))return;
+        if(!(event.getLevel() instanceof ServerLevel level)||event.getChunk().getAllStarts().isEmpty())return;
         level.getServer().execute(()->{
             for(var start:event.getChunk().getAllStarts().values())for(var piece:start.getPieces())
                 if(piece instanceof ResearchLabStructure.Piece research)register(level,research);
@@ -30,20 +32,29 @@ public final class StoryNpcStructures {
         for(var profile:NpcDefinitions.all()) {
             if(!canonical.equals("changed_synergy:"+profile.template()))continue;
             var settings=new StructurePlaceSettings().setRotation(piece.getRotation());var origin=piece.templatePosition();
+            if (AreaZeroSubject.ID.equals(profile.id()) && StoryNpcData.get(level.getServer()).records
+                    .containsKey(profile.id() + "@" + level.dimension().location() + ":" + origin.asLong())) continue;
             var model=level.getServer().getStructureManager().get(ResourceLocation.parse(template)).orElse(null);if(model==null)continue;
             var box=model.getBoundingBox(settings,origin);String homeKey=level.dimension().location()+":"+new BlockPos(box.minX(),box.minY(),box.minZ()).asLong();
             String key=profile.id()+"@"+homeKey;var store=StoryNpcData.get(level.getServer());if(store.records.containsKey(key))continue;
             CompoundTag raw;
             String bare=template.startsWith("changed_synergy:")?template.substring("changed_synergy:".length()):template;
             String resourceTemplate=bare.endsWith("_fd")?bare:profile.template();
-            try(var input=level.getServer().getResourceManager().open(ResourceLocation.parse("changed_synergy:structures/"+resourceTemplate+".nbt"))){raw=NbtIo.readCompressed(input);}
+            try(var input=level.getServer().getResourceManager().open(ResourceLocation.parse("changed_synergy:structures/"+resourceTemplate+".nbt"))){
+                // Large templates (especially Area Zero) need only the entity list for recovery.
+                var fields = new CollectFields(new FieldSelector(ListTag.TYPE, "entities"));
+                NbtIo.parseCompressed(input, fields);
+                if (!(fields.getResult() instanceof CompoundTag root)) continue;
+                raw = root;
+            }
             catch(java.io.IOException e){net.parkabird.changedsynergy.ChangedSynergyMod.LOGGER.warn("Cannot read NPC template {}",template,e);continue;}
             for(var value:raw.getList("entities",10)) {
                 var entity=(CompoundTag)value;var tag=entity.getCompound("nbt").copy();
                 if(!tag.getString("id").equals(profile.species())||!tag.getCompound("ForgeData").getCompound(StructureResidentGoal.DATA).getBoolean("Character"))continue;
                 var local=entity.getList("pos",6);var pos=StructureTemplate.transform(new Vec3(local.getDouble(0),local.getDouble(1),local.getDouble(2)),Mirror.NONE,piece.getRotation(),BlockPos.ZERO).add(Vec3.atLowerCornerOf(origin));
                 var position=new ListTag();position.add(DoubleTag.valueOf(pos.x));position.add(DoubleTag.valueOf(pos.y));position.add(DoubleTag.valueOf(pos.z));tag.put("Pos",position);tag.remove("UUID");
-                var rotation=tag.getList("Rotation",5);rotation.set(0,FloatTag.valueOf(rotation.getFloat(0)+piece.getRotation().ordinal()*90));
+                var rotation=tag.getList("Rotation",5);
+                if(!rotation.isEmpty())rotation.set(0,FloatTag.valueOf(rotation.getFloat(0)+piece.getRotation().ordinal()*90));
                 var res=tag.getCompound("ForgeData").getCompound(StructureResidentGoal.DATA);
                 res.putString("Dimension",level.dimension().location().toString());
                 res.putDouble("HomeX",pos.x);res.putDouble("HomeY",pos.y);res.putDouble("HomeZ",pos.z);

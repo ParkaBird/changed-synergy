@@ -50,6 +50,15 @@ public final class GrabQteOverlayRenderer {
     private static float takeoverDisplayedStrength = 1.0F;
     private static float takeoverTrailingStrength = 1.0F;
 
+    private static UUID pillarSession;
+    private static long pillarStartedAt;
+    private static long pillarKeyStartedAt;
+    private static long pillarLastFrameAt;
+    private static KeyReference pillarKey;
+    private static KeyReference pillarPreviousKey;
+    private static float pillarDisplayedStrength = 1.0F;
+    private static float pillarTrailingStrength = 1.0F;
+
     private GrabQteOverlayRenderer() {
     }
 
@@ -150,6 +159,103 @@ public final class GrabQteOverlayRenderer {
         takeoverSession = null;
         takeoverKey = null;
         takeoverPreviousKey = null;
+    }
+
+    /** Reuses Changed's grab-escape presentation for White Latex Pillar restraint grabs. */
+    public static void renderPillarGrab(GuiGraphics graphics, int screenWidth, int screenHeight,
+            UUID sessionId, int expectedKey, float grabStrength, boolean alerted) {
+        Minecraft minecraft = Minecraft.getInstance();
+        long now = QteAnimationUtil.now();
+        int color = alerted ? 0xFFF2ECEC : 0xFFF2F5F8;
+        int barX = screenWidth / 2 - 100;
+        int barY = screenHeight / 2 + 35;
+        float targetRemaining = Mth.clamp(grabStrength, 0.0F, 1.0F);
+        KeyReference key = switch (expectedKey) {
+            case 0 -> KeyReference.MOVE_FORWARD;
+            case 1 -> KeyReference.MOVE_BACKWARD;
+            case 2 -> KeyReference.MOVE_LEFT;
+            case 3 -> KeyReference.MOVE_RIGHT;
+            default -> null;
+        };
+        if (!sessionId.equals(pillarSession)) {
+            pillarSession = sessionId;
+            pillarStartedAt = pillarKeyStartedAt = pillarLastFrameAt = now;
+            pillarKey = key;
+            pillarPreviousKey = null;
+            pillarDisplayedStrength = targetRemaining;
+            pillarTrailingStrength = targetRemaining;
+        } else {
+            if (pillarKey != key) {
+                pillarPreviousKey = pillarKey;
+                pillarKey = key;
+                pillarKeyStartedAt = now;
+            }
+            float delta = Mth.clamp((now - pillarLastFrameAt) / 100.0F, 0.0F, 1.0F);
+            pillarDisplayedStrength = Mth.lerp(
+                    1.0F - (float) Math.pow(0.18F, delta),
+                    pillarDisplayedStrength, targetRemaining);
+            pillarTrailingStrength = Mth.lerp(
+                    1.0F - (float) Math.pow(0.52F, delta),
+                    pillarTrailingStrength, targetRemaining);
+            pillarLastFrameAt = now;
+        }
+        float entry = QteAnimationUtil.reducedMotion() ? 1.0F
+                : QteAnimationUtil.smooth(
+                        QteAnimationUtil.progress(pillarStartedAt, ENTRY_MILLIS));
+        float remaining = pillarDisplayedStrength;
+        int rgb = color & 0xFFFFFF;
+        Color3 foreground = Color3.fromInt(rgb);
+        Color3 background = Color3.fromInt(QteAnimationUtil.scaleRgb(rgb, 0.26F));
+        int centerX = screenWidth / 2;
+        int halfReveal = Math.max(1, Math.round(100.0F * entry));
+        graphics.enableScissor(centerX - halfReveal, barY, centerX + halfReveal, barY + 32);
+        GrabOverlay.renderBackground(graphics, PROGRESS_BAR, barX, barY, 200, 32, background);
+        GrabOverlay.renderForeground(graphics, PROGRESS_BAR, barX, barY, 200, 32,
+                remaining, foreground);
+        GrabOverlay.renderSuit(graphics, PROGRESS_BAR, barX, barY, 200, 32,
+                1.0F, foreground);
+        graphics.disableScissor();
+        int trailX = barX + 2 + Math.round(196.0F * pillarTrailingStrength);
+        graphics.fill(trailX - 1, barY + 29, trailX + 1, barY + 32,
+                QteAnimationUtil.withAlpha(
+                        QteAnimationUtil.brightenRgb(rgb, 0.65F), 0.58F * entry));
+        renderTensionBrackets(graphics, barX, barY, entry, remaining, rgb, 1.0F);
+        int x = screenWidth / 2 - 8;
+        int y = screenHeight / 2 - 5;
+        float keyRaw = QteAnimationUtil.progress(pillarKeyStartedAt, KEY_ENTRY_MILLIS);
+        if (pillarPreviousKey != null && keyRaw < 1.0F) {
+            float eased = QteAnimationUtil.easeOutCubic(keyRaw);
+            int travel = QteAnimationUtil.reducedMotion() ? 0 : Math.round(18.0F * eased);
+            renderKeyScaled(minecraft.gui, graphics,
+                    x + QteAnimationUtil.directionX(pillarPreviousKey) * travel,
+                    y + QteAnimationUtil.directionY(pillarPreviousKey) * travel,
+                    pillarPreviousKey, 0.9F + 0.2F * eased,
+                    (1.0F - QteAnimationUtil.smooth(keyRaw)) * entry);
+            int ripple = 11 + Math.round(13.0F * eased);
+            drawFrame(graphics, screenWidth / 2 - ripple, y + 8 - ripple,
+                    screenWidth / 2 + ripple, y + 8 + ripple, 1,
+                    QteAnimationUtil.withAlpha(rgb,
+                            (1.0F - QteAnimationUtil.smooth(keyRaw)) * 0.45F * entry));
+        }
+        if (key != null) {
+            float keyEntry = QteAnimationUtil.easeOutBack(keyRaw);
+            float pulse = QteAnimationUtil.reducedMotion() ? 1.0F
+                    : 1.0F + Mth.sin(now * 0.0052F) * 0.025F;
+            float pressure = Mth.clamp(remaining, 0.0F, 1.0F);
+            int halo = 3 + Math.round(2.0F * pressure);
+            drawFrame(graphics, x - halo, y - halo, x + 16 + halo, y + 16 + halo, 1,
+                    QteAnimationUtil.withAlpha(rgb,
+                            (0.30F + pressure * 0.30F) * entry));
+            renderKeyScaled(minecraft.gui, graphics, x, y, key,
+                    (0.78F + 0.22F * keyEntry) * pulse,
+                    entry * QteAnimationUtil.clamp(keyEntry));
+        }
+    }
+
+    public static void endPillarGrab() {
+        pillarSession = null;
+        pillarKey = null;
+        pillarPreviousKey = null;
     }
 
     /** Called once from Changed's root grab overlay before it draws either side. */
@@ -550,6 +656,7 @@ public final class GrabQteOverlayRenderer {
     public static void clear() {
         clearImmediately();
         endTakeover();
+        endPillarGrab();
     }
 
     private static void clearImmediately() {

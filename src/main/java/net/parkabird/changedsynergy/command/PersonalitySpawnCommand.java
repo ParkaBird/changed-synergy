@@ -46,7 +46,9 @@ final class PersonalitySpawnCommand {
     }
 
     private static int spawn(CommandSourceStack source, ResourceLocation id, String personalityName) {
-        EntityType<?> type = ForgeRegistries.ENTITY_TYPES.getValue(id);
+        EntityType<?> type = ForgeRegistries.ENTITY_TYPES.containsKey(id)
+                ? ForgeRegistries.ENTITY_TYPES.getValue(id)
+                : null;
         if (type == null) {
             source.sendFailure(Component.translatable("command.changed_synergy.spawn.invalid_type", id));
             return 0;

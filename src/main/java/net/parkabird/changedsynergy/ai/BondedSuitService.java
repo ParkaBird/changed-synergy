@@ -30,7 +30,7 @@ import net.parkabird.changedsynergy.dialogue.NpcDialogue.Cue;
 import net.parkabird.changedsynergy.event.LatexSocialEvents;
 import net.parkabird.changedsynergy.network.ChangedSynergyNetwork;
 import net.parkabird.changedsynergy.network.FriendlySuitSyncPacket;
-import net.parkabird.changedsynergy.mixin.ChangedEntityAbilityInvoker;
+import net.parkabird.changedsynergy.mixin.ChangedEntityAccess;
 import net.parkabird.changedsynergy.init.ChangedSynergyGameRules;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.network.chat.Component;
@@ -141,7 +141,8 @@ public final class BondedSuitService {
             return false;
         }
 
-        for (ChangedEntity candidate : LatexSocialMemory.loadedBondedCreatures(owner)) {
+        var loadedBonded = LatexSocialMemory.loadedBondedCreatures(owner);
+        for (ChangedEntity candidate : loadedBonded) {
             if (candidate.level() == owner.level()
                     && BondedOwnerDefenseGoal.canProtectOwner(candidate, owner)
                     && LatexSocialMemory.isPetOwner(candidate, owner)
@@ -154,7 +155,7 @@ public final class BondedSuitService {
             }
         }
 
-        ChangedEntity rescuer = LatexSocialMemory.loadedBondedCreatures(owner)
+        ChangedEntity rescuer = loadedBonded
                 .stream()
                 .filter(candidate -> candidate.level() == owner.level())
                 .filter(candidate -> BondedOwnerDefenseGoal.canProtectOwner(candidate, owner))
@@ -294,7 +295,7 @@ public final class BondedSuitService {
         }
         var instance = ChangedAbilities.GRAB_ENTITY_ABILITY.get()
                 .makeInstance(IAbstractChangedEntity.forEntity(pet));
-        ((ChangedEntityAbilityInvoker)pet).changedSynergy$registerAbility(
+        ((ChangedEntityAccess) pet).changedSynergy$registerAbility(
                 ignored -> false, instance);
         // Scripted goals call grab/suit directly. Do not let UseAbilityGoal
         // continuously hold this ability key and unwrap/release every 40 ticks.
@@ -877,6 +878,51 @@ public final class BondedSuitService {
         if (current == null || !current.isTemporaryFromSuit()) {
             separateNativeOwnerSuit(pet, owner);
         }
+    }
+
+    /** Stop mirroring the disconnecting player before either participant is saved or removed. */
+    static boolean detachOnLogout(ServerPlayer owner) {
+        var grabber = GrabEntityAbility.getGrabber(owner);
+        ChangedEntity pet = grabber != null && grabber.getEntity() instanceof ChangedEntity carrier ? carrier : null;
+        if (grabber == null && ProcessTransfur.getPlayerTransfurVariantSafe(owner)
+                .map(TransfurVariantInstance::isTemporaryFromSuit).orElse(false)) {
+            // Disconnect hooks may clear only the player-side link before this event.
+            for (ChangedEntity candidate : LatexSocialMemory.loadedBondedCreatures(owner)) {
+                var link = ability(candidate);
+                if (link != null && link.grabbedEntity == owner && LatexSocialMemory.isFriendlySuitActive(candidate, owner)) {
+                    pet = candidate;
+                    break;
+                }
+            }
+        }
+        if (pet == null || pet.getUnderlyingPlayer() != null || TakeoverService.carrying(pet)) return false;
+        var hold = ability(pet);
+        if (hold == null || hold.grabbedEntity != owner
+                || !(LatexSocialMemory.isFriendlySuitActive(pet, owner)
+                        || hold.suited && LatexSocialMemory.isPetOwner(pet, owner))) return false;
+
+        UUID token = BondedRevivalService.token(pet);
+        clearFriendlySuitReference(pet, owner, false);
+        if (!pet.isAlive() || pet.isRemoved()) return true;
+        // The hidden carrier can be inside the floor, even when the player is standing safely.
+        if (pet.level() == owner.level() && !TrueTransfurCompat.isInVoid(owner)) {
+            var landing = BondedTeleportSafety.findSafeLandingNear(owner.serverLevel(), pet, owner.blockPosition(), 0, 5, 8);
+            if (landing.isPresent()) {
+                var pos = landing.get();
+                pet.teleportTo(pos.x, pos.y, pos.z);
+                BondedTeleportSafety.settleAfterTeleport(pet);
+            } else {
+                pet.setPos(owner.position());
+                pet.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+                pet.resetFallDistance();
+            }
+        }
+        if (token != null) {
+            ProcessTransfur.setPlayerTransfurProgress(owner, 0.0F);
+            suppressPostRevivalRescue(owner);
+            BondedRevivalService.complete(pet, owner, token);
+        }
+        return true;
     }
 
     /** Clears the native suit reference without producing a normal release cue. */

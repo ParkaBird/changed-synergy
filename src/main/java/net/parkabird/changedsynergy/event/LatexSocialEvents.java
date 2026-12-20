@@ -91,6 +91,7 @@ import net.parkabird.changedsynergy.compat.ChangedVanillaCompat;
 import net.parkabird.changedsynergy.init.ChangedSynergyGameRules;
 import net.parkabird.changedsynergy.mixin.DarkLatexWolfPupAgeAccessor;
 import net.parkabird.changedsynergy.performance.SynergyPerformanceTracker;
+import net.parkabird.changedsynergy.world.AreaZeroLogoMapArt;
 import net.parkabird.changedsynergy.world.inventory.BondedLatexMenu;
 import net.parkabird.changedsynergy.world.inventory.CentaurMountService;
 import net.parkabird.changedsynergy.world.inventory.SocialInteractionMenu;
@@ -164,6 +165,7 @@ public final class LatexSocialEvents {
         }
         if (!event.getLevel().isClientSide() && event.getEntity() instanceof ItemFrame frame) {
             CreatureSettlementService.normalizeDecorationEntity(frame);
+            AreaZeroLogoMapArt.bindIfPending(frame);
             return;
         }
         if (event.getLevel().isClientSide()
@@ -228,6 +230,12 @@ public final class LatexSocialEvents {
         }
         boolean personalSocial =
                 CreatureSocialProfile.allowsPersonalRelationship(mob);
+        if (!ChangedAddonCompat.isLoaded() && !CreatureSocialProfile.isGrabMechanicExcluded(mob)
+                && !CreatureSocialProfile.isJuvenile(mob)
+                && mob.goalSelector.getAvailableGoals().stream().noneMatch(wrapped -> wrapped.getGoal()
+                        instanceof net.parkabird.changedsynergy.ai.HostileArmGrabGoal)) {
+            mob.goalSelector.addGoal(10, new net.parkabird.changedsynergy.ai.HostileArmGrabGoal(mob));
+        }
         // Keep door and companion guards after optional mods rebuild native selectors, too.
         if (personalSocial && mob.goalSelector.getAvailableGoals().stream().noneMatch(wrapped -> wrapped.getGoal()
                 instanceof net.parkabird.changedsynergy.ai.CompanionAutoEatGoal))
@@ -241,6 +249,9 @@ public final class LatexSocialEvents {
         net.parkabird.changedsynergy.ai.PlayerOutpostService.ensureCompanionWorkControls(mob);
         if (net.parkabird.changedsynergy.ai.PlayerOutpostService.assigned(mob)) {
             net.parkabird.changedsynergy.ai.PlayerOutpostService.ensureGoal(mob);
+        } else if (net.parkabird.changedsynergy.ai.CreatureNavigationSafety.isManagedResidentOrCompanion(mob)) {
+            net.parkabird.changedsynergy.ai.CreatureNavigationSafety.applySafetyMaluses(mob);
+            net.parkabird.changedsynergy.ai.NaturalCampService.ensureFireEscape(mob);
         }
         if (mob instanceof net.ltxprogrammer.changed.entity.beast.AbstractAquaticEntity
                 && mob.goalSelector.getAvailableGoals().stream()
@@ -628,6 +639,38 @@ public final class LatexSocialEvents {
         LatexCreatureCombatRules.disengage(attacker, target);
     }
 
+    /** True when the player's own relationship/filter protection blocks hitting this latex creature. */
+    public static boolean isPlayerAttackProtected(ChangedEntity mob, ServerPlayer player) {
+        if (mob == null || player == null) {
+            return false;
+        }
+        if (net.parkabird.changedsynergy.ai.FactionHostilityGrace.damageLocked(mob, player)) {
+            return true;
+        }
+        boolean protectedOwner = LatexSocialMemory.isBonded(mob, player)
+                || LatexSocialMemory.isPetOwner(mob, player)
+                || mob instanceof TamableLatexEntity nativePet
+                        && nativePet.isTame()
+                        && player.getUUID().equals(nativePet.getOwnerUUID());
+        if (protectedOwner) {
+            return true;
+        }
+        boolean protectedFriend =
+                CreaturePersonality.hasEstablishedRelationship(mob, player)
+                        && !LatexSocialMemory.hasRelationshipBetrayal(mob, player);
+        return isDamageFiltered(PlayerRelationshipSettings.damageFilter(player), protectedFriend);
+    }
+
+    public static boolean isDamageFiltered(
+            PlayerRelationshipSettings.DamageFilter filter,
+            boolean protectedFriend) {
+        return switch (filter) {
+            case FRIENDS -> protectedFriend;
+            case ALL -> true;
+            case NONE -> false;
+        };
+    }
+
     /** Bonded creatures and native pets cannot be hurt by their own player. */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onBondedCreatureAttacked(LivingAttackEvent event) {
@@ -648,21 +691,7 @@ public final class LatexSocialEvents {
             event.setCanceled(true);
             return;
         }
-        if (net.parkabird.changedsynergy.ai.TakeoverConflictMemory.protectsSelfDefense(mob, player)) return;
-        boolean protectedOwner = LatexSocialMemory.isBonded(mob, player)
-                || LatexSocialMemory.isPetOwner(mob, player)
-                || mob instanceof TamableLatexEntity nativePet
-                        && nativePet.isTame()
-                        && player.getUUID().equals(nativePet.getOwnerUUID());
-        boolean protectedFriend =
-                CreaturePersonality.hasEstablishedRelationship(mob, player)
-                        && !LatexSocialMemory.hasRelationshipBetrayal(mob, player);
-        boolean filtered = switch (PlayerRelationshipSettings.damageFilter(player)) {
-            case FRIENDS -> protectedFriend;
-            case ALL -> true;
-            case NONE -> false;
-        };
-        if (!protectedOwner && !filtered) {
+        if (!isPlayerAttackProtected(mob, player)) {
             return;
         }
 
@@ -2200,8 +2229,11 @@ public final class LatexSocialEvents {
         flushFriendlyWarnings();
         if (!PENDING_BOND_DEATHS.isEmpty()) {
             for (PendingBondDeath pending : List.copyOf(PENDING_BOND_DEATHS.values())) {
-                if (pending.pet().isAlive()
-                        || !(pending.pet().level() instanceof ServerLevel level)) {
+                if (pending.pet().isAlive()) {
+                    PENDING_BOND_DEATHS.remove(pending.pet().getUUID());
+                    continue;
+                }
+                if (!(pending.pet().level() instanceof ServerLevel level)) {
                     continue;
                 }
                 ServerPlayer owner = level.getServer().getPlayerList().getPlayer(pending.ownerUuid());
@@ -2322,17 +2354,16 @@ public final class LatexSocialEvents {
         RECENT_WRAPPED_OWNER_DEATHS.clear();
         ProvisionerTradeService.clearActiveTraders();
         LatexSocialMemory.clearServerCaches();
+        InvoluntaryTransfurNegotiation.clearServerCaches();
+        NpcDialogue.clearServerCaches();
+        net.parkabird.changedsynergy.network.PlayerRelationshipOpenPacket.clearServerCaches();
     }
 
     private static boolean hasPersonalFactionProtection(
             ChangedEntity mob,
             ServerPlayer player,
             LatexSocialRelation relation) {
-        return LatexSocialMemory.isBonded(mob, player)
-                || LatexSocialMemory.isPetOwner(mob, player)
-                || mob instanceof TamableLatexEntity nativePet
-                        && nativePet.isTame()
-                        && player.getUUID().equals(nativePet.getOwnerUUID())
+        return LatexSocialMemory.isOwnedOrBonded(mob, player)
                 || CreaturePersonality.hasTrustedRelationship(mob, player)
                         && !LatexSocialMemory.hasRelationshipBetrayal(mob, player)
                         && relation != LatexSocialRelation.RIVAL;

@@ -347,7 +347,7 @@ public final class PureWhiteWolfAdaptation {
         setAdaptedForm(replacement, adapted);
         var appearance = new net.ltxprogrammer.changed.entity.BasicPlayerInfo();
         appearance.copyFrom(source.getBasicPlayerInfo());
-        replacement.getEntityData().set(net.parkabird.changedsynergy.mixin.ChangedEntityAppearanceAccessor.changedSynergy$appearanceData(), appearance);
+        replacement.getEntityData().set(net.parkabird.changedsynergy.mixin.ChangedEntityAccess.changedSynergy$appearanceData(), appearance);
         if (accessories != null) {
             AccessorySlots.getForEntity(replacement)
                     .ifPresent(slots -> slots.load(accessories));

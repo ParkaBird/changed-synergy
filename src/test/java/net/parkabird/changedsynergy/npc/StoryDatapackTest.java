@@ -24,6 +24,84 @@ import org.junit.jupiter.api.Test;
 
 class StoryDatapackTest {
     @Test
+    void recoveryOnlyAdoptsUnclaimedTemplatesAndRejectsLateActors() {
+        var record = new CompoundTag();
+        var actor = UUID.randomUUID();
+        assertTrue(StoryNpcData.matchesActor(record, 3, actor));
+        record.putUUID("Actor", actor);
+        record.putInt("Generation", 3);
+        assertTrue(StoryNpcData.matchesActor(record, 3, actor));
+        assertFalse(StoryNpcData.matchesActor(record, 3, UUID.randomUUID()));
+        assertFalse(StoryNpcData.matchesActor(record, 2, actor));
+        record.remove("Actor");
+        assertFalse(StoryNpcData.matchesActor(record, 2, actor));
+    }
+
+    @Test
+    void subjectMigrationKeepsCurrentProgressInEitherSaveOrder() {
+        var resident = new CompoundTag();
+        resident.putString("Template", "area_zero");
+        resident.putBoolean("Resolved", true);
+        resident.putDouble("HomeX", 53.844094);
+        var forge = new CompoundTag();
+        forge.put("ChangedSynergyStructureResident", resident);
+        var snapshot = new CompoundTag();
+        snapshot.put("ForgeData", forge);
+        var legacy = new CompoundTag();
+        legacy.put("Snapshot", snapshot);
+        legacy.putString("Key", "resident:changed:custom_latex#old");
+        legacy.putString("Dimension", "minecraft:overworld");
+
+        var current = legacy.copy();
+        AreaZeroSubject.upgradeRecord(current);
+        assertEquals(AreaZeroSubject.ID + "@minecraft:overworld:" + new net.minecraft.core.BlockPos(3, 0, 0).asLong(),
+                current.getString("Key"));
+        current.putBoolean("ContainmentUnlocked", true);
+        for (var order : List.of(List.of(current, legacy), List.of(legacy, current))) {
+            var records = new net.minecraft.nbt.ListTag();
+            records.addAll(order);
+            var root = new CompoundTag();
+            root.put("Records", records);
+            var data = StoryNpcData.load(root);
+            assertTrue(data.isDirty());
+            assertEquals(Map.of(current.getString("Key"), current), data.records);
+            var reload = StoryNpcData.load(data.save(new CompoundTag()));
+            assertFalse(reload.isDirty());
+            assertEquals(data.records, reload.records);
+        }
+    }
+
+    @Test
+    void paymentCombinesAliasesOnlyWhenItemsAreConsumed() {
+        String json = """
+                {"title":"Delivery", "consume_items":%s, "objectives":[
+                    {"type":"collect_item","item":"apple","count":2},
+                    {"type":"has_flag","flag":"seen"},
+                    {"type":"collect_item","item":"minecraft:apple","count":3}
+                ]}
+                """;
+        var id = ResourceLocation.parse("test:delivery");
+        for (boolean pay : List.of(true, false)) {
+            var diagnostics = new ArrayList<DatapackStoryDiagnostics.Entry>();
+            var quest = StoryQuestDefinitions.parseAll(Map.of(id,
+                    JsonParser.parseString(json.formatted(pay))), diagnostics).get(id.toString());
+            assertEquals(List.of(), diagnostics);
+            assertEquals(pay ? 2 : 3, quest.objectives().size());
+            assertEquals(pay ? 5 : 2, quest.objectives().get(0).count());
+            assertEquals("has_flag", quest.objectives().get(1).type());
+        }
+    }
+
+    @Test
+    void choiceIdsFitTheActionPacketAndDoNotShadowControls() {
+        assertEquals("continue", NpcConversations.wireId("continue", 0));
+        assertEquals("#1", NpcConversations.wireId("quest_open_complete:" + "a".repeat(64), 1));
+        assertEquals("#2", NpcConversations.wireId("#1", 2));
+        assertEquals("#3", NpcConversations.wireId("cancel", 3));
+        assertEquals("#4", NpcConversations.wireId("advance", 4));
+    }
+
+    @Test
     void allBuiltInStoryNpcsParseWithoutDiagnostics() throws Exception {
         Path dir = Path.of("src/main/resources/data/changed_synergy/story_npcs");
         assertTrue(Files.isDirectory(dir), "Built-in story_npcs directory should exist");

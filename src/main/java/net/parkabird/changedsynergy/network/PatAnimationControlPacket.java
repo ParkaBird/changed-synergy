@@ -6,11 +6,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.network.NetworkEvent;
-import net.parkabird.changedsynergy.ai.HypnosisQteService;
 import net.parkabird.changedsynergy.ai.PatAnimationService;
+import net.parkabird.changedsynergy.ai.PlayerControlLocks;
 import net.parkabird.changedsynergy.ai.SynergyPatService;
-import net.parkabird.changedsynergy.ai.TakeoverService;
-import net.parkabird.changedsynergy.origin.NativeOriginService;
 
 public record PatAnimationControlPacket(
         int targetId,
@@ -39,11 +37,7 @@ public record PatAnimationControlPacket(
         if (sender != null) {
             context.enqueueWork(() -> {
                 if (!packet.active
-                        || !sender.isAlive()
-                        || sender.isSpectator()
-                        || TakeoverService.active(sender)
-                        || HypnosisQteService.isPlayerControlLocked(sender)
-                        || NativeOriginService.pending(sender)) {
+                        || !PlayerControlLocks.canInteract(sender)) {
                     PatAnimationService.stop(sender);
                     return;
                 }

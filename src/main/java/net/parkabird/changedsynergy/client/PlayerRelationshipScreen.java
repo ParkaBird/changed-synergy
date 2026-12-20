@@ -381,13 +381,20 @@ public final class PlayerRelationshipScreen
                 contactLines.add(Component.translatable(
                         "menu.changed_synergy.relationship.info.pure_white_adapted"));
             }
-            contactLines.add(Component.translatable(
-                    "menu.changed_synergy.relationship.info.presence",
-                    Component.translatable(contact.loaded()
+            Component presence = !contact.holderName().isEmpty()
+                    ? Component.translatable(
+                            contact.holderControls()
+                                    ? "menu.changed_synergy.relationship.controlled_by"
+                                    : "menu.changed_synergy.relationship.suiting_player",
+                            contact.holderName())
+                    : Component.translatable(contact.loaded()
                             ? contact.sameDimension()
                                     ? "menu.changed_synergy.relationship.same_dimension"
                                     : "menu.changed_synergy.relationship.other_dimension"
-                            : "menu.changed_synergy.relationship.unloaded")));
+                            : "menu.changed_synergy.relationship.unloaded");
+            contactLines.add(Component.translatable(
+                    "menu.changed_synergy.relationship.info.presence",
+                    presence));
             if (contact.hasLastLocation()) {
                 contactLines.add(Component.translatable(
                         "menu.changed_synergy.relationship.info.last_location",

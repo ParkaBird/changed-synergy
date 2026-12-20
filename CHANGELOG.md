@@ -1,16 +1,41 @@
 # Changelog
 
-## 1.1.5-Beta.4
+## Changed: Synergy 1.1.5-Beta.4-pre.1
 
-- Player outpost members now return home after death on the same delay as an ordinary wilderness-camp resident (3 minutes), instead of being removed from the roster.
-- A non-organic latex beast can reverse a player's latex coating once familiarity reaches 50. An established bond still allows it.
-- Area Zero's entrance wall is now upside-down polished andesite stairs, with the andesite ladder shifted onto the adjacent column. The structure still does not generate unless Create is installed. Gas-room air conditioners keep clearing the two blocks in front of them after the structure generates.
-- Exoskeletons can only be worn by ordinary bipedal Synergy forms.
-- Synergy outfits are no longer crafted. They come from the Stiger tailor or a natural-camp chief.
-- Friendly takeover no longer shows a release countdown. A refused release request can be asked again after a few seconds.
-- Right-click the affection voluntary-transfur action to ask that latex beast to take over. This does not spend a bond token.
-- Bonded latex revival no longer restores Curios equipment that already dropped on death.
-- Latex creatures built into Area Zero return after death on the same delay as a small-camp resident.
+Changes since **1.1.5-Beta.3-hotfix.1**.
+
+### New forms and abilities
+
+- **Latex Lily Cats** and **Latex Cattails** live in swamps. Both move faster while wading. A Lily Cat’s leaf lifts away from its face when it dives.
+- **Latex Fireflies** can switch their glow between blinking, steady light and off. They have six extra jumps.
+- **Latex Dragonflies** spawn in swamps and jungles. They can fly, hover, glide and make six extra jumps. Your hair color sets their markings and wing colors.
+- **Latex Ducks** spawn on beaches and in swamps. They combine crow flight and gliding with an otter’s swimming speed and air supply, and have three extra jumps. Ducks and Dragonflies beat their wings when jumping mid-glide.
+- **Latex Brown Bears** spawn in forests and share the Grizzly’s strength and toggleable claws. With claws extended, they can mine bare-handed at iron-tool level at the cost of hunger.
+- Added a **female Latex Silk Moth** and updated the original moth’s textures. The synthesizer now lets you choose either sex for Silk Moths and the five new paired species.
+
+### Exploration and equipment
+
+- **Area Zero** generates in snowy taigas when **Create** is installed. Open containment to meet **Subject X-112**. Records found around the facility unlock new questions. You can also borrow X-112’s form, switch back or try sharing their body.
+- Look for **Beehives** in forests and flower forests, **Canopy Villages** in jungles and bamboo jungles, and **Container Cabins** and **Marsh Cabins** in swamps and mangrove swamps.
+- Added the **Honey Vest Outfit** with a flower crown. Synergy outfits no longer have crafting recipes. Visit the **Stiger Tailor** or earn clothing from community leaders.
+- Exoskeletons now fit only standard bipedal Synergy forms.
+
+### Traps and combat
+
+- **Trapped Lily Pads** can transfur creatures touching them or swimming underneath. Craft one with a lily pad and a Lily Cat flask, or use **Infuse Lily Pad** as a Lily Cat. A pad made from a fallen bonded Lily Cat’s sample can revive that partner by assimilating a humanoid or its owner.
+- **White Latex Pillars** now pin human players by default. Struggle free using the movement prompts or get rescued before a pursuer grabs you. Servers can adjust escape difficulty, alerts, re-grab immunity and passive transfur, or restore Changed’s original pillar behavior.
+- Hostile latex creatures can grab human targets at close range even without **Changed Addon**.
+- Fixed player replication attacks turning into absorption against zombies, skeletons and other mindless targets. The default absorption rule still applies to NPCs.
+- Sword sweeps now spare protected latex creatures from both damage and knockback.
+
+### Relationships and companions
+
+- At **50 familiarity**, a non-organic latex creature can reverse your latex coating. Bonded companions can still help regardless of familiarity.
+- Right-click the voluntary transfur option to request a **friendly takeover** without spending a bond token. If the creature refuses to release you, you can ask again after a short wait.
+- The relationship roster now shows who is wearing or controlling a latex body. Untranslated calls vary by species, while human-like forms such as Latex Humans and partial wolves speak directly.
+- Fallen **player outpost members** keep their roster slots and return home after three minutes. Bonded revivals no longer duplicate dropped Curios equipment.
+- Improved travel through fence gates, trapdoors and ladder hatches. Creatures close gates and hatches after passing through, and can find their way down from attics more reliably.
+- Temporary suits and fatal transformations no longer grant telepathy. With **TrueTransfur 2.1+**, retrying after Mind Loss restores your native birth form, and temporary suits are protected from sanity episodes and pulls into the Void.
 
 ## 1.1.5-Beta.3
 

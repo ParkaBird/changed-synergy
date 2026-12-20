@@ -823,7 +823,7 @@ public final class PlayerOutpostWorkGoal extends Goal {
                     || !level.getBlockState(candidate).getCollisionShape(level, candidate).isEmpty()
                     || !level.getBlockState(candidate.above()).getCollisionShape(level, candidate.above()).isEmpty()
                     || level.getBlockState(candidate.below()).getCollisionShape(level, candidate.below()).isEmpty()
-                    || PlayerOutpostGoal.onCampfire(level, mob.getBoundingBox().move(Vec3.atBottomCenterOf(candidate).subtract(mob.position())))) continue;
+                    || PlayerOutpostGoal.onCampfire(level, mob.getBoundingBox().move(Vec3.atBottomCenterOf(candidate).subtract(mob.position())).inflate(0.20D, 0.1D, 0.20D))) continue;
             if (mob.distanceToSqr(Vec3.atCenterOf(candidate)) < 8.0D) return candidate;
             // Share the budget across every crop/prey candidate in this work search, not per block.
             if (search != null) {

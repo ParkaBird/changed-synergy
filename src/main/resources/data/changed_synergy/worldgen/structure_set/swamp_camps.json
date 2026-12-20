@@ -1,0 +1,18 @@
+{
+  "structures": [
+    {
+      "structure": "changed_synergy:marsh_cabin",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 34,
+    "separation": 12,
+    "salt": 194812123,
+    "exclusion_zone": {
+      "other_set": "changed_synergy:container_cabins",
+      "chunk_count": 4
+    }
+  }
+}

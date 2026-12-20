@@ -20,6 +20,7 @@ import net.parkabird.changedsynergy.ai.LatexSocialMemory;
 import net.parkabird.changedsynergy.ai.HypnosisProfile;
 import net.parkabird.changedsynergy.ai.PatAnimationService;
 import net.parkabird.changedsynergy.ai.SharedRestGoal;
+import net.parkabird.changedsynergy.ai.WhiteLatexPillarGrabService;
 import net.parkabird.changedsynergy.network.ChangedSynergyNetwork;
 import net.parkabird.changedsynergy.network.FriendlySocialHugState;
 import net.parkabird.changedsynergy.network.GrabQteSyncPacket;
@@ -387,9 +388,22 @@ public abstract class GrabQteSyncMixin extends AbstractAbilityInstance
                 && CreatureSocialProfile.allowsSynergySystems(mob)) {
             if (!LatexSocialMemory.isFriendlyArmHoldActive(mob, player)
                     && (!LatexSocialMemory.mayInitiateHostileGrab(mob, player)
-                            || !LatexSocialMemory.passHostileGrabAttemptRoll(mob, player))) {
+                            || (!WhiteLatexPillarGrabService.isGrabbed(player)
+                                    && !LatexSocialMemory.passHostileGrabAttemptRoll(mob, player)))) {
                 callback.setReturnValue(false);
             }
+        }
+    }
+
+    @Inject(method = "grabEntity", at = @At("RETURN"), remap = false)
+    private void changedSynergy$handoffFromPillarGrab(
+            LivingEntity target,
+            CallbackInfoReturnable<Boolean> callback) {
+        if (!entity.getLevel().isClientSide()
+                && Boolean.TRUE.equals(callback.getReturnValue())
+                && target instanceof ServerPlayer player
+                && WhiteLatexPillarGrabService.isGrabbed(player)) {
+            WhiteLatexPillarGrabService.releaseForPursuerHandoff(player);
         }
     }
 
@@ -447,8 +461,18 @@ public abstract class GrabQteSyncMixin extends AbstractAbilityInstance
         }
         LivingEntity releasedPeer = changedSynergy$releasedPeer;
         changedSynergy$releasedPeer = null;
+        if (grabbedEntity == null && entity.getEntity() instanceof net.parkabird.changedsynergy.entity.LatexEagleOwl) {
+            // Addon's grab wind-up can outlive the humanoid. Both animators read the controller.
+            ((GrabEntityAbilityInstance)(Object)this).getController().resetHoldTicks();
+        }
         if (grabbedEntity == null && !entity.getLevel().isClientSide()) {
             LivingEntity actor = entity.getEntity();
+            if (actor instanceof net.parkabird.changedsynergy.entity.LatexEagleOwl owl
+                    && releasedPeer != null && !(releasedPeer instanceof Player)
+                    && (!releasedPeer.isAlive() || releasedPeer.isRemoved())) {
+                CreatureGrabService.sendGrabPacket(owl, releasedPeer,
+                        net.ltxprogrammer.changed.network.packet.GrabEntityPacket.GrabType.RELEASE);
+            }
             if (actor != null && actor.getDeltaMovement().y < 0.0D) {
                 var m = actor.getDeltaMovement();
                 actor.setDeltaMovement(m.x, 0.0D, m.z);

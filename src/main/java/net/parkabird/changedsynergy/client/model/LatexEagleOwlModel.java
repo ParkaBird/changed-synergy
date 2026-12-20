@@ -51,10 +51,7 @@ public final class LatexEagleOwlModel extends AdvancedHumanoidModel<LatexEagleOw
         super.setupAnim(owl,swing,amount,age,Mth.clamp(Mth.wrapDegrees(yaw),-135,135),Mth.clamp(pitch,-90,90));
         if(PerchSleepService.perch(owl)!=null)return;
         float elapsed=owl.wingFlapTime(age-owl.tickCount);
-        if(elapsed>0&&elapsed<8){float pulse=Mth.sin(elapsed/8*Mth.PI);pulse*=pulse;
-            leftArm.zRot-=1.1F*pulse;rightArm.zRot+=1.1F*pulse;
-            leftArm.getChild("LeftFlight").yRot-=.45F*pulse;rightArm.getChild("RightFlight").yRot+=.45F*pulse;
-        }
+        BirdWingBeat.apply(leftArm, rightArm, elapsed);
         var physical=net.parkabird.changedsynergy.client.PlayerHugPoses.physical(owl);var grab=net.ltxprogrammer.changed.ability.AbstractAbility.getAbilityInstance(physical,net.ltxprogrammer.changed.init.ChangedAbilities.GRAB_ENTITY_ABILITY.get());
         if(grab==null)grab=CreatureGrabService.ability(owl);
         boolean active=EagleOwlTraits.airborne(physical)&&grab!=null&&!grab.suited&&(grab.grabbedEntity!=null||grab.getController().getProgressActive()>0);

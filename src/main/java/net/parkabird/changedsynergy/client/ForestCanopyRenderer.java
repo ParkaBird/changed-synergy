@@ -30,14 +30,13 @@ public final class ForestCanopyRenderer extends ClothingModelFit implements Acce
     private final ModelPart reference, femaleReference, humanReference;
 
     public ForestCanopyRenderer() {
-        var models = Minecraft.getInstance().getEntityModels();
-        for (int i=0;i<4;i++) { upper[i]=models.bakeLayer(layer(i,"upper")); lower[i]=models.bakeLayer(layer(i,"lower")); }
-        reference=models.bakeLayer(LatexSilkMothModel.LAYER_LOCATION);
-        femaleReference=models.bakeLayer(layer(2,"reference"));
-        humanReference=models.bakeLayer(ModelLayers.PLAYER);
+        for (int i=0;i<4;i++) { upper[i]=bake(layer(i,"upper")); lower[i]=i==3?lower[1]:bake(layer(i,"lower")); }
+        reference=bake(LatexSilkMothModel.MALE_LAYER);
+        femaleReference=bake(OutfitReferenceLayers.CHANGED_FEMALE);
+        humanReference=bake(ModelLayers.PLAYER);
     }
     private static ModelLayerLocation layer(int variant, String section) {
-        return new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath("changed_synergy", "forest_canopy/"+VARIANTS[variant]+"/"+section),"main");
+        return layerLocation("forest_canopy/"+VARIANTS[variant]+"/"+section);
     }
     @SubscribeEvent public static void layers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(layer(0,"upper"),ForestCanopyLayers::fourArmUpper);
@@ -45,10 +44,8 @@ public final class ForestCanopyRenderer extends ClothingModelFit implements Acce
         event.registerLayerDefinition(layer(1,"upper"),ForestCanopyLayers::bipedalUpper);
         event.registerLayerDefinition(layer(1,"lower"),ForestCanopyLayers::bipedalLower);
         event.registerLayerDefinition(layer(3,"upper"),ForestCanopyLayers::synergyFemaleUpper);
-        event.registerLayerDefinition(layer(3,"lower"),ForestCanopyLayers::synergyFemaleLower);
         event.registerLayerDefinition(layer(2,"upper"),ForestCanopyLayers::femaleUpper);
         event.registerLayerDefinition(layer(2,"lower"),ForestCanopyLayers::femaleLower);
-        event.registerLayerDefinition(layer(2,"reference"),ForestCanopyLayers::femaleReference);
     }
     @SubscribeEvent public static void setup(FMLClientSetupEvent event) {
         event.enqueueWork(()->AccessoryLayer.registerRenderer(ChangedSynergyItems.FOREST_CANOPY_OUTFIT.get(),ForestCanopyRenderer::new));
@@ -66,13 +63,12 @@ public final class ForestCanopyRenderer extends ClothingModelFit implements Acce
         int variant=variant(context.wearer(),parent.getModel());var top=upper[variant];var bottom=lower[variant];
         var fitReference=variant==2?femaleReference:reference;
         top.getAllParts().forEach(ModelPart::resetPose);bottom.getAllParts().forEach(ModelPart::resetPose);
-        boolean human=humanBody(context.wearer());float padding=(human?.2F:0)+(context.slotType()==ChangedAccessorySlots.FULL_BODY.get()?.12F:0);
+        boolean human=humanBody(context.wearer());float padding=outfitPadding(context);
         var buffer=buffers.getBuffer(RenderType.entityCutoutNoCull(texture(variant)));
         if(parent.getModel() instanceof net.ltxprogrammer.changed.client.renderer.model.MilkPuddingModel pudding){
-            var root=pudding.root();var middle=root.getChild("Middle");pose.pushPose();root.translateAndRotate(pose);
-            if(!EagleOwlAviatorItem.juvenile(context.wearer()))renderPart(top.getChild("Torso"),fitReference.getChild("Torso"),middle,pose,buffer,light,null,0,padding);
-            middle.translateAndRotate(pose);renderPart(top.getChild("Head"),fitReference.getChild("Head"),middle.getChild("Top"),pose,buffer,light,null,0,padding);
-            pose.popPose();return;
+            renderMilkPudding(pudding,top.getChild("Torso"),fitReference.getChild("Torso"),top.getChild("Head"),fitReference.getChild("Head"),
+                    pose,buffer,light,padding,!EagleOwlAviatorItem.juvenile(context.wearer()));
+            return;
         }
         pose.pushPose();
         if(parent.getModel() instanceof AdvancedHumanoidModel<?> advanced)advanced.scaleForBody(pose);
@@ -87,7 +83,7 @@ public final class ForestCanopyRenderer extends ClothingModelFit implements Acce
             }
             if(HyenaTrailclothItem.hasLowerSection(context.wearer()))for(var name:new String[]{"Torso","LeftLeg","RightLeg"}) {
                 if(human&&!name.equals("Torso"))bottom.getChild(name).getAllParts().forEach(part->part.xRot=0);
-                var base=human&&!name.equals("Torso")?humanReference.getChild(name.equals("LeftLeg")?"left_leg":"right_leg"):fitReference.getChild(name);
+                var base=human&&!name.equals("Torso")?humanLegReference(humanReference,name):fitReference.getChild(name);
                 renderPart(bottom.getChild(name),base,part(parent.getModel(),name),pose,buffer,light,null,name.equals("Torso")?waistOffset(parent.getModel(),fitReference):0,padding);
             }
         }
@@ -99,7 +95,6 @@ public final class ForestCanopyRenderer extends ClothingModelFit implements Acce
         String name=arm==HumanoidArm.LEFT?"LeftArm":"RightArm";
         int variant=variant(context.wearer(),parent.getModel());
         var buffer=buffers.getBuffer(RenderType.entityCutoutNoCull(texture(variant)));
-        renderPart(upper[variant].getChild(name),(variant==2?femaleReference:reference).getChild(name),part(parent.getModel(),name),pose,buffer,light,armPose,0,
-                (humanBody(context.wearer())?.2F:0)+(context.slotType()==ChangedAccessorySlots.FULL_BODY.get()?.12F:0));
+        renderPart(upper[variant].getChild(name),(variant==2?femaleReference:reference).getChild(name),part(parent.getModel(),name),pose,buffer,light,armPose,0,outfitPadding(context));
     }
 }

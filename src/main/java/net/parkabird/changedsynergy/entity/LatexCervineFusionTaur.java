@@ -81,7 +81,7 @@ public class LatexCervineFusionTaur extends LatexDeer
     protected TransfurVariant<?> getTransfurVariant() {
         return gender == Gender.FEMALE
                 ? ChangedSynergyTransfurVariants.LATEX_CERVINE_FUSION_TAUR_FEMALE.get()
-                : ChangedSynergyTransfurVariants.LATEX_CERVINE_FUSION_TAUR.get();
+                : ChangedSynergyTransfurVariants.LATEX_CERVINE_FUSION_TAUR_MALE.get();
     }
 
     @Override

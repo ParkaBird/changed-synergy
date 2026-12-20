@@ -10,8 +10,6 @@ import net.minecraftforge.network.NetworkEvent;
 import net.parkabird.changedsynergy.origin.NativeOriginPolicy;
 
 public record NativeOriginPolicyPacket(boolean selective, Set<UUID> natives, Set<UUID> instinctPlayers,Set<UUID> reversibleRites) {
-    public NativeOriginPolicyPacket(boolean selective,Set<UUID> natives,Set<UUID> instinctPlayers){this(selective,natives,instinctPlayers,Set.of());}
-    public NativeOriginPolicyPacket(boolean selective,Set<UUID> natives){this(selective,natives,natives);}
     public static void encode(NativeOriginPolicyPacket packet, FriendlyByteBuf buffer) {
         buffer.writeBoolean(packet.selective); buffer.writeCollection(packet.natives, FriendlyByteBuf::writeUUID);
         buffer.writeCollection(packet.instinctPlayers,FriendlyByteBuf::writeUUID);

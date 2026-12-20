@@ -255,10 +255,6 @@ public final class StigerTailorService {
         return progress.getCompound(pid);
     }
 
-    public static void markSharedNodeSeen(MinecraftServer server, ChangedEntity npc, UUID playerId, String node) {
-        mutateProgress(server, npc, playerId, seen -> seen.putBoolean(node, true));
-    }
-
     private static CompoundTag playerProgress(ChangedEntity npc, ServerPlayer player) {
         return sharedDialogueProgress(player.server, npc, player.getUUID());
     }
@@ -305,9 +301,7 @@ public final class StigerTailorService {
             Item resultItem = BuiltInRegistries.ITEM.get(ResourceLocation.parse(pendingReward.resultItemId()));
             if (resultItem != Items.AIR) {
                 ItemStack reward = new ItemStack(resultItem);
-                if (!player.getInventory().add(reward)) {
-                    player.drop(reward, false);
-                }
+                player.getInventory().placeItemBackInInventory(reward);
                 player.getInventory().setChanged();
                 player.inventoryMenu.broadcastChanges();
             }
@@ -445,9 +439,7 @@ public final class StigerTailorService {
         player.inventoryMenu.broadcastChanges();
 
         ItemStack reward = new ItemStack(resultItem);
-        if (!player.getInventory().add(reward)) {
-            player.drop(reward, false);
-        }
+        player.getInventory().placeItemBackInInventory(reward);
         mutateProgress(npc, player, tag -> {
             tag.remove("ActiveOrder");
             tag.remove("SelectedOrder");
@@ -553,7 +545,8 @@ public final class StigerTailorService {
         PLAYER_CONTROL_ABSORB,
         FRIENDLY_TAKEOVER,
         HUG_TO_TAKEOVER,
-        WILLING_TRANSFUR
+        WILLING_TRANSFUR,
+        BORROW_SHAPE
     }
 
     private enum SequencePhase {
@@ -647,14 +640,19 @@ public final class StigerTailorService {
             ServerPlayer player,
             SequenceMode mode,
             @Nullable String pitfallRewardOrderId) {
+        boolean subject = npc != null && AreaZeroSubject.isSubject(npc);
         if (npc == null || !npc.isAlive() || player == null || !player.isAlive()
-                || player.isCreative() || player.isSpectator()
+                || player.isCreative() && !subject || player.isSpectator()
                 || TakeoverService.active(player) || TakeoverService.carrying(npc)
-                || TrueTransfurCompat.isInstinctShell(player) || TrueTransfurCompat.isRebirthing(player)
+                || TrueTransfurCompat.isInstinctShell(player) || TrueTransfurCompat.isNonInteractive(player)
                 || GrabEntityAbility.getGrabber(player) != null) {
             return false;
         }
+        if (subject && mode != SequenceMode.BORROW_SHAPE && mode != SequenceMode.PLAYER_CONTROL_ABSORB) return false;
+        if (mode == SequenceMode.BORROW_SHAPE && (!subject || !NpcRites.canCopy(npc, player))) return false;
+        if (subject && mode == SequenceMode.PLAYER_CONTROL_ABSORB && !AreaZeroSubject.canShare(npc, player)) return false;
         if (ProcessTransfur.isPlayerTransfurred(player)
+                && !(subject && mode == SequenceMode.PLAYER_CONTROL_ABSORB)
                 && mode != SequenceMode.HUG_TO_TAKEOVER
                 && mode != SequenceMode.FATAL_ABSORB) {
             return false;
@@ -682,7 +680,7 @@ public final class StigerTailorService {
 
         boolean friendlyHug = mode == SequenceMode.HUG_TO_TAKEOVER;
         boolean secondaryHold = !friendlyHug && ProcessTransfur.isPlayerTransfurred(player);
-        int holdTargetTicks = friendlyHug
+        int holdTargetTicks = subject ? HUMAN_GRAB_TOTAL_TICKS : friendlyHug
                 ? HUG_SAFE_TICKS
                 : (secondaryHold ? SECONDARY_GRAB_TICKS : HUMAN_GRAB_TOTAL_TICKS);
         ActiveSequence sequence = new ActiveSequence(
@@ -836,7 +834,8 @@ public final class StigerTailorService {
                 continue;
             }
 
-            if (player == null || !player.isAlive() || player.isCreative() || player.isSpectator()
+            boolean subject = npc != null && AreaZeroSubject.isSubject(npc);
+            if (player == null || !player.isAlive() || player.isCreative() && !subject || player.isSpectator()
                     || npc == null || !npc.isAlive() || npc.level() != player.level()
                     || seq.grab == null || seq.grab.grabbedEntity != player) {
                 ACTIVE.remove(playerId);
@@ -887,6 +886,12 @@ public final class StigerTailorService {
                         releaseArmsGrab(npc, player, seq.grab);
                     }
                 }
+                continue;
+            }
+
+            if (subject) {
+                // Consent holds have no attack pulses or orange damage flash.
+                if (seq.ticks >= seq.holdTargetTicks) completeSequence(npc, player, seq);
                 continue;
             }
 
@@ -968,12 +973,23 @@ public final class StigerTailorService {
                 recordFatalAbsorption(npc, player, seq.pitfallRewardOrderId);
                 commitFatalAbsorptionDeath(player, npc, ProcessTransfur.getPlayerTransfurVariant(player));
             }
+            case BORROW_SHAPE -> {
+                ACTIVE.remove(player.getUUID());
+                endFriendlyHugVisual(npc, player);
+                releaseArmsGrab(npc, player, seq.grab);
+                if (!AreaZeroSubject.isSubject(npc) || !NpcRites.apply(npc, player, false)) {
+                    AreaZeroSubject.failed(player);
+                } else {
+                    ProcessTransfur.setPlayerTransfurProgress(player, 0.0F);
+                }
+            }
             case PLAYER_CONTROL_ABSORB -> {
                 ACTIVE.remove(player.getUUID());
                 endFriendlyHugVisual(npc, player);
                 releaseArmsGrab(npc, player, seq.grab);
                 ProcessTransfur.setPlayerTransfurProgress(player, 0.0F);
-                InvoluntaryTransfurNegotiation.beginInstantReleaseAbsorption(npc, player);
+                if (!InvoluntaryTransfurNegotiation.beginInstantReleaseAbsorption(npc, player)
+                        && AreaZeroSubject.isSubject(npc)) AreaZeroSubject.failed(player);
             }
             case FRIENDLY_TAKEOVER -> {
                 ACTIVE.remove(player.getUUID());

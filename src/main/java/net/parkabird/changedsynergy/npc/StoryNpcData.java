@@ -31,11 +31,26 @@ public final class StoryNpcData extends SavedData {
         return quests.computeIfAbsent(playerId, id -> new PlayerQuestState(new LinkedHashSet<>(), new LinkedHashSet<>()));
     }
 
+    // Only a template record without an actor or generation can adopt any legacy generation.
+    static boolean matchesActor(CompoundTag record, int generation, UUID id) {
+        if (record.hasUUID("Actor") && !record.getUUID("Actor").equals(id)) return false;
+        return !record.hasUUID("Actor") && !record.contains("Generation") || record.getInt("Generation") == generation;
+    }
+
     public static StoryNpcData load(CompoundTag root) {
         var data = new StoryNpcData();
         for (var t : root.getList("Records", Tag.TAG_COMPOUND)) {
             var r = (CompoundTag) t;
-            data.records.put(r.getString("Key"), r.copy());
+            var record = r.copy();
+            AreaZeroSubject.upgradeRecord(record);
+            String key = record.getString("Key");
+            if (key.equals(r.getString("Key"))) {
+                data.records.put(key, record);
+            } else {
+                // A partially migrated save can contain both keys. Keep the newer story progress.
+                data.records.putIfAbsent(key, record);
+                data.setDirty();
+            }
         }
         for (var t : root.getList("Clues", Tag.TAG_COMPOUND)) {
             var entry = (CompoundTag) t;

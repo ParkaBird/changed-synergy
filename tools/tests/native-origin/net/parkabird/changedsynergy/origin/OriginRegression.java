@@ -93,7 +93,7 @@ public final class OriginRegression {
             check(!ChangedSynergyConfig.COMMON.includeModdedOriginSpecies.get()
                     && catalog.stream().allMatch(entry -> java.util.Set.of("changed", ChangedSynergyMod.MOD_ID)
                             .contains(entry.form().getNamespace())), "Third-party origins disabled by default");
-            check(catalog.stream().anyMatch(entry -> entry.form().toString().equals("changed_synergy:form_latex_silk_moth")),
+            check(catalog.stream().anyMatch(entry -> entry.form().toString().equals("changed_synergy:form_latex_silk_moth/male")),
                     "Synergy's own silk moth is available by default");
             try {
                 ChangedSynergyConfig.COMMON.includeModdedOriginSpecies.set(true);

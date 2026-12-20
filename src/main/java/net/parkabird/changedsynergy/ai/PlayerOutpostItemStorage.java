@@ -22,6 +22,11 @@ final class PlayerOutpostItemStorage implements Container {
     }
     boolean acceptsAll(ItemStack stack){return ItemHandlerHelper.insertItemStacked(inventory,stack.copy(),true).isEmpty();}
     boolean acceptsAny(ItemStack stack){return !stack.isEmpty() && ItemHandlerHelper.insertItemStacked(inventory,stack.copy(),true).getCount() < stack.getCount();}
+    int freeSpace(ItemStack stack, int limit) {
+        if (stack.isEmpty() || limit <= 0) return 0;
+        int remaining = ItemHandlerHelper.insertItemStacked(inventory, stack.copyWithCount(limit), true).getCount();
+        return Math.max(0, limit - remaining);
+    }
 
     @Override public int getContainerSize() { return inventory.getSlots(); }
     @Override public boolean isEmpty() {

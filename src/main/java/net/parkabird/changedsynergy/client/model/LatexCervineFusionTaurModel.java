@@ -22,7 +22,7 @@ public class LatexCervineFusionTaurModel
         implements LowerTorsoedModel {
     public static final ModelLayerLocation MALE_LAYER = new ModelLayerLocation(
             ResourceLocation.fromNamespaceAndPath(
-                    ChangedSynergyMod.MOD_ID, "latex_cervine_fusion_taur"),
+                    ChangedSynergyMod.MOD_ID, "latex_cervine_fusion_taur_male"),
             "main");
     public static final ModelLayerLocation FEMALE_LAYER = new ModelLayerLocation(
             ResourceLocation.fromNamespaceAndPath(

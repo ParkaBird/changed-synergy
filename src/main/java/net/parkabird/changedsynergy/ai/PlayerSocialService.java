@@ -59,7 +59,7 @@ public final class PlayerSocialService {
     public static boolean canInteract(ServerPlayer actor, ServerPlayer recipient, LivingEntity body) {
         return actor != recipient && actor.isAlive() && recipient.isAlive() && body.isAlive()
                 && !actor.isSpectator() && !recipient.isSpectator()
-                && !TrueTransfurCompat.isRebirthing(actor) && !TrueTransfurCompat.isRebirthing(recipient)
+                && !TrueTransfurCompat.isNonInteractive(actor) && !TrueTransfurCompat.isNonInteractive(recipient)
                 && !TrueTransfurCompat.isInstinctShell(actor)
                 && TrueTransfurCompat.interactionBody(recipient) == body
                 && !(body == recipient && TrueTransfurCompat.isInstinctShell(recipient))

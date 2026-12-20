@@ -149,6 +149,10 @@ public enum HunterFaction {
 
     /** Biological aquatic forms take priority over their latex color family. */
     public static boolean isAquatic(ChangedEntity entity) {
+        if (entity instanceof net.ltxprogrammer.changed.entity.beast.CustomLatexEntity custom) {
+            return custom.getLegType() == net.ltxprogrammer.changed.entity.beast.CustomLatexEntity.LegType.MERMAID
+                    || custom.getTailType() == net.ltxprogrammer.changed.entity.beast.CustomLatexEntity.TailType.SHARK;
+        }
         EntityType<?> type = entity.getType();
         ResourceLocation typeId = ForgeRegistries.ENTITY_TYPES.getKey(type);
         String path = typeId == null ? "" : typeId.getPath();

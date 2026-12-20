@@ -35,7 +35,7 @@ final class October22Regression {
     }
     private static void naturalSpawns(MinecraftServer server) {
         var level=server.overworld();long time=level.getDayTime();
-        var fish=ChangedSynergyEntities.LATEX_SWORDFISH.get();var moth=ChangedSynergyEntities.LATEX_SILK_MOTH.get();
+        var fish=ChangedSynergyEntities.LATEX_SWORDFISH.get();var moth=ChangedSynergyEntities.LATEX_SILK_MOTH_MALE.get();
         var registry=level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME);
         for(var entry:java.util.List.of(net.minecraft.world.level.biome.Biomes.DEEP_OCEAN,net.minecraft.world.level.biome.Biomes.DEEP_COLD_OCEAN,net.minecraft.world.level.biome.Biomes.DEEP_LUKEWARM_OCEAN))
             check(registry.getOrThrow(entry).getMobSettings().getMobs(fish.getCategory()).unwrap().stream().anyMatch(s->s.type==fish&&s.minCount==1&&s.maxCount==2),"swordfish is in deep ocean spawn table: "+entry.location());
@@ -108,7 +108,7 @@ final class October22Regression {
             var copy=type.create(server.overworld());copy.load(mob.saveWithoutId(new CompoundTag()));
             check(CreatureLifeMemory.role(copy)==CreatureLifeMemory.GroupRole.WANDERER,"wanderer survives save/reload");mob.discard();copy.discard();
         }
-        var legacy=ChangedSynergyEntities.LATEX_SILK_MOTH.get().create(server.overworld());
+        var legacy=ChangedSynergyEntities.LATEX_SILK_MOTH_MALE.get().create(server.overworld());
         var life=new CompoundTag();life.putInt("Version",2);life.putString("GroupRole","wanderer");legacy.getPersistentData().put("ChangedSynergyLife",life);
         check(CreatureLifeMemory.role(legacy)==CreatureLifeMemory.GroupRole.SCOUT,"unrelated legacy prototype roles retain their original migration");legacy.discard();
     }

@@ -23,6 +23,9 @@ public abstract class HypnosisClientCameraGuardMixin {
             double strength,
             CallbackInfo callback) {
         if (target instanceof Player
+                && target.level().isClientSide()
+                && target == net.minecraft.client.Minecraft.getInstance().player
+                && hypnotist != null
                 && HypnosisQteClientState.shouldBlockCameraTug(hypnotist)) {
             callback.cancel();
         }

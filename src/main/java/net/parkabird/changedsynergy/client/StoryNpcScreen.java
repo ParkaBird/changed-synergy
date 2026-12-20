@@ -21,8 +21,8 @@ public final class StoryNpcScreen extends Screen {
     private static final int BODY_TOP=32,BODY_BOTTOM=12,CHOICE_GAP=6,CONTROLS_HEIGHT=16;
     private static final int CHOICE_TEXT=0xF2E6D1;
     private static final NpcTextStyle.Style NORMAL=NpcTextStyle.resolve("neutral","none",1,1);
-    private record Span(int start,int end,NpcTextStyle.Style style,boolean mental) {}
-    private record Glyph(String text,int index,int x,int row,NpcTextStyle.Style style,boolean mental) {}
+    private record Span(int start,int end,NpcTextStyle.Style style,boolean mental,boolean wolf) {}
+    private record Glyph(String text,int index,int x,int row,NpcTextStyle.Style style,boolean mental,boolean wolf) {}
     private record TextPage(int firstRow,int rows,long start,long end) {}
     private CompoundTag state;private String full="";private final List<Span> spans=new ArrayList<>();
     private final List<Glyph> glyphs=new ArrayList<>();private final List<Long> timeline=new ArrayList<>();
@@ -32,7 +32,8 @@ public final class StoryNpcScreen extends Screen {
     private long started,totalDuration;private boolean revealed,waiting;
     private long actionsShownAt=-1;private float actionsAlpha;
     private int accent,background,textColor,headerColor,bodySurface;
-    private boolean organic;
+    private boolean organic, sharedThoughts;
+    private final Map<NpcTextStyle.Style,Integer> wolfColors=new HashMap<>();
     private Component cachedName=Component.empty();
     private final Map<NpcTextStyle.Style,Integer> textColors=new HashMap<>();
     private final Map<NpcTextStyle.Style,Integer> thoughtColors=new HashMap<>();
@@ -47,6 +48,7 @@ public final class StoryNpcScreen extends Screen {
     private void update(CompoundTag state) {
         this.state=state.copy();started=Util.getMillis();page=0;choiceOffset=0;selected=-1;revealed=false;waiting=false;actionsShownAt=-1;actionsAlpha=0;
         full="";spans.clear();timeline.clear();beats.clear();beats.add(0);long time=0,lineTime=0;var textBuilder=new StringBuilder();
+        sharedThoughts=net.parkabird.changedsynergy.npc.AreaZeroSubject.ID.equals(state.getString("Profile"));
         var parts=state.getList("Parts",10);var texts=presentationText(parts);
         for(int i=0;i<parts.size();i++) {
             var part=parts.getCompound(i);boolean mental=part.getString("Channel").equals("mental");
@@ -54,11 +56,17 @@ public final class StoryNpcScreen extends Screen {
             if(part.getBoolean("Beat")&&!mental&&textBuilder.length()>0)beats.add(textBuilder.length());
             int start=textBuilder.length();String text=texts.get(i);textBuilder.append(text);
             var style=NpcTextStyle.resolve(part.getString("Emotion"),part.getString("Effect"),part.contains("Speed")?part.getFloat("Speed"):1,part.contains("Intensity")?part.getFloat("Intensity"):1);
-            spans.add(new Span(start,textBuilder.length(),style,mental));
+            boolean wolf=sharedThoughts && mental && part.getString("Text").contains(".wolf_");
+            spans.add(new Span(start,textBuilder.length(),style,mental,wolf));
             for(int cp:text.codePoints().toArray()){timeline.add(mental?lineTime:time);if(mental)continue;int duration=Character.isIdeographic(cp)?48:28;
                 if(",，;；:：".indexOf(cp)>=0)duration+=150;if(".!?。！？".indexOf(cp)>=0)duration+=300;if(cp==0x2026)duration+=450;
                 time+=Math.round(duration/style.speed());}
-            if(mental)time=Math.max(time,lineTime+220);
+            if(mental) {
+                int dwell = sharedThoughts && !reduced()
+                        ? Math.min(1800, 350 + text.codePointCount(0, text.length()) * (text.contains("：") ? 32 : 16))
+                        : 220;
+                time=Math.max(time,lineTime+dwell);
+            }
             time+=part.getInt("Pause");
         }
         full=textBuilder.toString();totalDuration=time;
@@ -70,7 +78,7 @@ public final class StoryNpcScreen extends Screen {
         accent=state.contains("Foreground")?state.getInt("Foreground"):0xFFFFFF;
         bodySurface=0;for(int shift:new int[]{16,8,0})bodySurface|=(background>>shift&255)*162/255<<shift;
         textColor=RelationshipPanel.bodyTextColor(background);headerColor=RelationshipPanel.readableText(accent,background);
-        textColors.clear();thoughtColors.clear();
+        textColors.clear();thoughtColors.clear();wolfColors.clear();
 
     }
     private static List<String> presentationText(ListTag parts) {
@@ -112,9 +120,9 @@ public final class StoryNpcScreen extends Screen {
             for(String line:wrapText(full.substring(range[0],range[1]),wrapWidth)) {
                 int start=full.indexOf(line,search);if(start<0)start=search;int charIndex=start,pos=0;
                 for(int cp:line.codePoints().toArray()) {
-                    String text=new String(Character.toChars(cp));var style=NORMAL;boolean mental=false;
-                    for(var span:spans)if(charIndex>=span.start()&&charIndex<span.end()){style=span.style();mental=span.mental();break;}
-                    glyphs.add(new Glyph(text,full.codePointCount(0,Math.min(charIndex,full.length())),pos,row,style,mental));
+                    String text=new String(Character.toChars(cp));var style=NORMAL;boolean mental=false,wolf=false;
+                    for(var span:spans)if(charIndex>=span.start()&&charIndex<span.end()){style=span.style();mental=span.mental();wolf=span.wolf();break;}
+                    glyphs.add(new Glyph(text,full.codePointCount(0,Math.min(charIndex,full.length())),pos,row,style,mental,wolf));
                     pos+=font.width(text);charIndex+=Character.charCount(cp);
                 }
                 search=Math.min(full.length(),start+line.length());row++;
@@ -177,6 +185,18 @@ public final class StoryNpcScreen extends Screen {
         while(end>start&&Character.isWhitespace(full.charAt(end-1)))end--;
         if(start==end)return;
         if(rows(start,end,width)<=textRows){ranges.add(new int[]{start,end});return;}
+        if (sharedThoughts) {
+            // Keep each retort intact when the entire exchange cannot fit.
+            int turn=-1;
+            for (var span:spans) if (span.mental() && span.start()>start && span.start()<end
+                    && full.charAt(span.start()-1)=='\n' && rows(start,span.start()-1,width)<=textRows)
+                turn=span.start();
+            if (turn>start) {
+                ranges.add(new int[]{start,turn-1});
+                paginate(turn,end,width,ranges);
+                return;
+            }
+        }
         int thought=-1;for(var span:spans)if(span.mental()&&span.start()>=start&&span.start()<end){thought=span.start();break;}
         if(thought>start&&rows(thought,end,width)<=textRows) {
             int tail=thought;
@@ -229,6 +249,8 @@ public final class StoryNpcScreen extends Screen {
         if(!complete()){revealed=true;return;}
         if(!lastPage()){page++;fitPanel();started=Util.getMillis();revealed=false;actionsShownAt=-1;actionsAlpha=0;return;}
         if(!state.getBoolean("Last"))send("advance");
+        else if(sharedThoughts && choices.size()==1 && state.getList("Choices",10).getCompound(0).getString("Id").equals("continue"))
+            send("continue");
     }
     @Override public void render(GuiGraphics graphics,int mouseX,int mouseY,float partial) {
         long now=Util.getMillis(),elapsed=now-started;actionsAlpha=actionsOpacity(now);positionChoices();
@@ -249,12 +271,12 @@ public final class StoryNpcScreen extends Screen {
             long appearance=timeline.isEmpty()?0:timeline.get(Math.min(g.index(),timeline.size()-1))-start;
             if(!revealed&&elapsed<appearance)continue;
             long age=elapsed-appearance;
-            float fade=g.mental()?(reduced()?80F:220F):g.style().emotion().fade;
+            float fade=g.mental()?(reduced()?80F:sharedThoughts?320F:220F):g.style().emotion().fade;
             float alpha=revealed?1:Math.min(1,Math.max(0,age/fade));
             var frame=DialogueTextAnimation.sample(g.style(),elapsed,age,g.index(),reduced(),revealed);
             int opacity=Math.round(alpha*frame.opacity()*255);if(opacity<5)continue;
-            int color=(g.mental()?thoughtColors:textColors).computeIfAbsent(g.style(),style-> {
-                int palette=g.mental()?DialogueTextAnimation.color(style,0xB5DEE0):style.effect()==NpcTextStyle.Effect.EMPHASIS?0xE9CC7D:
+            int color=(g.wolf()?wolfColors:g.mental()?thoughtColors:textColors).computeIfAbsent(g.style(),style-> {
+                int palette=g.mental()?DialogueTextAnimation.color(style,g.wolf()?0xFFDB91:sharedThoughts?0xACDBEB:0xB5DEE0):style.effect()==NpcTextStyle.Effect.EMPHASIS?0xE9CC7D:
                         style.emotion()!=NpcTextStyle.Emotion.NEUTRAL?style.emotion().color:textColor==0xFFFFFF?0xF2E6D1:0x302B24;
                 return RelationshipPanel.readableText(palette,bodySurface);
             });
@@ -295,7 +317,8 @@ public final class StoryNpcScreen extends Screen {
         if(key==GLFW.GLFW_KEY_ENTER||key==GLFW.GLFW_KEY_KP_ENTER||key==GLFW.GLFW_KEY_SPACE){if(ready()&&getFocused() instanceof ChoiceButton b)b.onPress();else advance();return true;}
         return super.keyPressed(key,scan,mods);
     }
-    private void cancel(){if(!state.isEmpty()&&canceledSessions.add(state.getUUID("Session"))){ChangedSynergyNetwork.CHANNEL.sendToServer(new StoryNpcActionPacket(state.getUUID("Session"),state.getInt("Revision"),"cancel"));if(canceledSessions.size()>64)canceledSessions.remove(canceledSessions.iterator().next());}}
+    static void clearClientState(){canceledSessions.clear();}
+    private void cancel(){if(!state.isEmpty()&&state.hasUUID("Session")&&canceledSessions.add(state.getUUID("Session"))){if(Minecraft.getInstance().getConnection()!=null)ChangedSynergyNetwork.CHANNEL.sendToServer(new StoryNpcActionPacket(state.getUUID("Session"),state.getInt("Revision"),"cancel"));if(canceledSessions.size()>64)canceledSessions.remove(canceledSessions.iterator().next());}}
     @Override public void onClose(){cancel();minecraft.setScreen(null);}
     @Override public void removed(){cancel();}
     @Override public boolean isPauseScreen(){return false;}

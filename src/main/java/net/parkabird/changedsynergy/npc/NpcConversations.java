@@ -17,10 +17,11 @@ public final class NpcConversations {
     private static final Map<UUID,Session> sessions=new HashMap<>();
     private static final class Session {
         final UUID nonce=UUID.randomUUID();final ChangedEntity npc;final ServerPlayer player;final NpcDefinitions.Profile profile;
-        String node="root";int line,revision;long lastAction;
+        String node="root";int line,revision;
+        final Map<String,NpcDefinitions.Choice> shown = new HashMap<>();
         String request="",pendingMode="",pendingNext="",pendingHome="";net.minecraft.world.item.ItemStack offered=net.minecraft.world.item.ItemStack.EMPTY;
         CompoundTag state=new CompoundTag();
-        Session(ChangedEntity npc,ServerPlayer player,NpcDefinitions.Profile profile){this.npc=npc;this.player=player;this.profile=profile;lastAction=npc.level().getGameTime();}
+        Session(ChangedEntity npc,ServerPlayer player,NpcDefinitions.Profile profile){this.npc=npc;this.player=player;this.profile=profile;}
     }
     public static boolean holds(ChangedEntity npc){return sessions.values().stream().anyMatch(s->s.npc==npc);}
     public static boolean talking(ServerPlayer player){return sessions.containsKey(player.getUUID());}
@@ -46,27 +47,29 @@ public final class NpcConversations {
     }
     public static void open(ChangedEntity npc,ServerPlayer player) {
         if(!canOpen(npc))return;
+        if (AreaZeroSubject.pendingTransfer(npc)) {
+            player.displayClientMessage(Component.translatable("npc.changed_synergy.busy"), true);
+            return;
+        }
+        if (AreaZeroSubject.isSubject(npc) && !AreaZeroSubject.unlocked(npc)) {
+            player.displayClientMessage(Component.translatable("npc.changed_synergy.area_zero_x112.locked"), true);
+            return;
+        }
         var profile=StoryNpcService.profile(npc);boolean ordinary=profile==null;if(ordinary)profile=CampLifeService.profile(npc);if(profile==null&&!CampLifeService.mainCamp(npc))return;
         if(holds(npc)){player.displayClientMessage(Component.translatable("npc.changed_synergy.busy"),true);return;}
         var session=new Session(npc,player,profile);if(!valid(session))return;
         if(ordinary)session.node=CampDialogue.residentRoot(npc,player);
         else if(StigerTailorService.isStigerTailor(npc))session.node=StigerTailorService.resolveEntryNode(npc,player);
-        else if(profile.nodes().containsKey("return")) {
-            boolean seenRoot = profile.sharedProgress()
-                    ? StoryNpcData.get(player.server).sharedProfile(profile.id()).getCompound("Progress").getCompound(player.getUUID().toString()).getBoolean("root")
-                    : Optional.ofNullable(StoryNpcData.get(player.server).records.get(StoryNpcService.key(npc)))
-                            .map(r->r.getCompound("Progress").getCompound(player.getUUID().toString()).getBoolean("root")).orElse(false);
-            if(seenRoot)session.node="return";
-        }
+        else if (profile.nodes().containsKey("return") && seen(session).getBoolean("root")) session.node = "return";
         close(player);player.closeContainer();sessions.put(player.getUUID(),session);
         CampLifeService.register(npc);CampLifeService.rememberStores(npc);CampApproachGoal.dismiss(player);
         CreaturePersonality.rememberEncounter(npc,player);CreaturePeerInteractionService.cancel(npc);StoryNpcService.installConversationGoal(npc);npc.getNavigation().stop();npc.setDeltaMovement(0,npc.getDeltaMovement().y,0);send(session);
     }
     private static boolean valid(Session s) {
         var body=TrueTransfurCompat.interactionBody(s.player);
-        return s.npc.isAlive()&&!s.npc.isRemoved()&&s.player.isAlive()&&!s.player.isSpectator()
+        return s.npc.isAlive()&&!s.npc.isRemoved()&&PlayerControlLocks.canInteract(s.player)
                 &&s.npc.level()==body.level()&&s.npc.distanceToSqr(body)<=64&&s.npc.hasLineOfSight(body)
-                &&s.npc.getTarget()==null&&!s.npc.isSleeping()&&!TakeoverService.active(s.player)
+                &&s.npc.getTarget()==null&&!s.npc.isSleeping()
                 &&!s.player.isSleeping()
                 &&!(s.player.getLastHurtByMob()!=null&&s.player.tickCount-s.player.getLastHurtByMobTimestamp()<100)
                 &&!(s.player.getLastHurtMob()!=null&&s.player.tickCount-s.player.getLastHurtMobTimestamp()<100)
@@ -86,15 +89,34 @@ public final class NpcConversations {
         }
         if(s.revision!=revision)return;
         if(!valid(s)){close(player);return;}
-        var node=node(s);s.lastAction=s.npc.level().getGameTime();
+        var node=node(s);
+        int last = visiblePassages(s, node).size() - 1;
         if(choice.equals("advance")) {
-            if(s.line<visiblePassages(s,node).size()-1)s.line++;
-            else return;
+            if (s.line < last) s.line++;
         }else {
-            if(s.line<visiblePassages(s,node).size()-1)return;
-            var selected=node.choices().stream().filter(c->c.id().equals(choice)&&available(c,s)).findFirst().orElse(null);if(selected==null)return;
+            var selected = s.shown.get(choice);
+            if (s.line != last || selected == null || !node.choices().contains(selected) || !available(selected,s)) {
+                send(s);
+                return;
+            }
             if(selected.effect().equals("close")){complete(s);close(player);return;}
             if(selected.effect().equals("reverse_rite")){complete(s);close(player);player.closeContainer();NpcRites.beginRiteReversal(s.npc,player);return;}
+            if (selected.effect().startsWith("x112_")) {
+                if (!AreaZeroSubject.isSubject(s.npc) || !AreaZeroSubject.unlocked(s.npc)) { close(player); return; }
+                complete(s);
+                close(player);
+                player.closeContainer();
+                boolean started = switch (selected.effect()) {
+                    case "x112_borrow" -> available("x112_can_borrow", s)
+                            && StigerTailorService.startSequence(s.npc, player, StigerTailorService.SequenceMode.BORROW_SHAPE);
+                    case "x112_share" -> available("x112_can_share", s)
+                            && StigerTailorService.startSequence(s.npc, player, StigerTailorService.SequenceMode.PLAYER_CONTROL_ABSORB);
+                    case "x112_reverse" -> available("x112_can_reverse", s) && NpcRites.beginRiteReversal(s.npc, player);
+                    default -> false;
+                };
+                if (!started) AreaZeroSubject.failed(player);
+                return;
+            }
             if(executeMandatoryChoice(s,player,selected))return;
             if(selected.effect().equals("stiger_hug")){complete(s);close(player);player.closeContainer();StigerTailorService.startSequence(s.npc,player,StigerTailorService.SequenceMode.HUG_TO_TAKEOVER);return;}
             if(Set.of("join","reversible","permanent").contains(selected.effect())){
@@ -172,6 +194,11 @@ public final class NpcConversations {
         return switch(condition) {
             case "always" -> true;
             case "chief" -> CampDialogue.chief(s.npc);
+            case "x112_can_borrow" -> AreaZeroSubject.isSubject(s.npc) && NpcRites.canCopy(s.npc, s.player)
+                    && !InvoluntaryTransfurNegotiation.hasAbsorptionClaim(s.player);
+            case "x112_can_reverse" -> AreaZeroSubject.isSubject(s.npc) && NpcRites.borrowedFromSubject(s.player)
+                    && !InvoluntaryTransfurNegotiation.hasAbsorptionClaim(s.player);
+            case "x112_can_share" -> AreaZeroSubject.canShare(s.npc, s.player);
             case "can_join" -> CampMembershipService.canJoin(s.npc,s.player);
             case "cannot_join" -> !CampMembershipService.canJoin(s.npc,s.player);
             case "member" -> CampMembershipService.member(s.npc,s.player);
@@ -190,6 +217,8 @@ public final class NpcConversations {
             case "not_hardcore" -> !StigerTailorService.isHardcore(s.player);
             case "high_familiarity" -> StigerTailorService.isHighFamiliarity(s.npc,s.player);
             case "low_familiarity" -> !StigerTailorService.isHighFamiliarity(s.npc,s.player);
+            case "high_familiarity_human" -> StigerTailorService.isHighFamiliarity(s.npc,s.player)&&available("human",s);
+            case "low_familiarity_human" -> !StigerTailorService.isHighFamiliarity(s.npc,s.player)&&available("human",s);
             case "high_familiarity_not_hardcore" -> StigerTailorService.isHighFamiliarity(s.npc,s.player)&&!StigerTailorService.isHardcore(s.player);
             case "low_familiarity_not_hardcore" -> !StigerTailorService.isHighFamiliarity(s.npc,s.player)&&!StigerTailorService.isHardcore(s.player);
             case "stiger_has_order" -> StigerTailorService.hasActiveOrder(s.npc,s.player);
@@ -258,6 +287,12 @@ public final class NpcConversations {
         return true;
     }
 
+    // Dynamic quest IDs can exceed the action packet budget. Aliases live for one revision.
+    static String wireId(String id, int index) {
+        return id.length() > 64 || id.startsWith("#") || id.equals("advance") || id.equals("cancel")
+                ? "#" + index : id;
+    }
+
     private static void send(Session s) {
         var node=node(s);var lines=visiblePassages(s,node);
         if(lines.isEmpty()){close(s.player);return;}
@@ -265,7 +300,7 @@ public final class NpcConversations {
         var state=new CompoundTag();state.putUUID("Session",s.nonce);state.putInt("Revision",++s.revision);state.putInt("Entity",s.npc.getId());
         String customTitle = s.profile != null && !s.profile.name().isEmpty()
                 ? s.profile.name()
-                : (StoryNpcService.isNpc(s.npc) ? "npc." + s.profile.id().replace(':', '.') + ".title" : s.npc.getType().getDescriptionId());
+                : (s.profile != null && StoryNpcService.isNpc(s.npc) ? "npc." + s.profile.id().replace(':', '.') + ".title" : s.npc.getType().getDescriptionId());
         state.putString("Name",Component.Serializer.toJson(s.npc.getDisplayName()));state.putString("Title",customTitle);
         state.putString("Profile",s.profile==null?"":s.profile.id());state.putString("Node",s.node);
         state.putBoolean("Chief",CampDialogue.chief(s.npc)||CampLifeService.mainCamp(s.npc));state.putInt("Trust",CampMembershipService.score(s.npc,s.player));
@@ -285,9 +320,12 @@ public final class NpcConversations {
         }
         state.put("Parts",parts);
         var choices=new ListTag();
+        s.shown.clear();
         if(s.line==lines.size()-1)for(var c:node.choices())if(available(c,s)){
             var choice=new CompoundTag();
-            choice.putString("Id",c.id());
+            String id = wireId(c.id(), choices.size());
+            s.shown.put(id, c);
+            choice.putString("Id",id);
             choice.putString("Text",c.text());
             choice.put("Arguments", c.text().startsWith("npc.changed_synergy.quest.choice.")
                     ? StoryQuestService.questChoiceArguments(c.id())
@@ -299,34 +337,35 @@ public final class NpcConversations {
         s.state=state.copy();
     }
     public static CompoundTag state(ServerPlayer player){var session=sessions.get(player.getUUID());return session==null?new CompoundTag():session.state.copy();}
-    private static void complete(Session s) {
-        if(s.profile!=null&&(StigerTailorService.isStigerTailor(s.npc)||s.profile.sharedProgress())){
-            var store=StoryNpcData.get(s.player.server);
-            var shared=store.sharedProfile(s.profile.id());
-            var progress=shared.getCompound("Progress");
-            var seen=progress.getCompound(s.player.getUUID().toString());
-            seen.putBoolean(s.node,true);
-            progress.put(s.player.getUUID().toString(),seen);
-            shared.put("Progress",progress);
-            store.setDirty();
-            return;
+    private static CompoundTag progressOwner(Session s) {
+        var store = StoryNpcData.get(s.player.server);
+        if (s.profile != null && (s.profile.sharedProgress() || StigerTailorService.isStigerTailor(s.npc))) {
+            return store.sharedProfile(s.profile.id());
         }
-        var store=StoryNpcData.get(s.player.server);var record=store.records.get(StoryNpcService.key(s.npc));
-        if(record==null)return;
-        var progress=record.getCompound("Progress");var seen=progress.getCompound(s.player.getUUID().toString());
-        seen.putBoolean(s.node,true);progress.put(s.player.getUUID().toString(),seen);record.put("Progress",progress);store.setDirty();
+        return store.records.get(StoryNpcService.key(s.npc));
     }
+
+    private static CompoundTag seen(Session s) {
+        var owner = progressOwner(s);
+        return owner == null ? new CompoundTag() : owner.getCompound("Progress").getCompound(s.player.getStringUUID());
+    }
+
+    private static void complete(Session s) {
+        var owner = progressOwner(s);
+        if (owner == null) return;
+        var progress = owner.getCompound("Progress");
+        String id = s.player.getStringUUID();
+        var seen = progress.getCompound(id);
+        if (seen.getBoolean(s.node)) return;
+        seen.putBoolean(s.node, true);
+        progress.put(id, seen);
+        owner.put("Progress", progress);
+        StoryNpcData.get(s.player.server).setDirty();
+    }
+
     private static boolean available(NpcDefinitions.Choice choice,Session s) {
-        if(!available(choice.condition(),s))return false;
-        if(choice.requires().isEmpty())return true;
-        if(s.profile!=null&&(StigerTailorService.isStigerTailor(s.npc)||s.profile.sharedProgress())){
-            var seen=StoryNpcData.get(s.player.server).sharedProfile(s.profile.id())
-                    .getCompound("Progress").getCompound(s.player.getUUID().toString());
-            return choice.requires().stream().allMatch(seen::getBoolean);
-        }
-        var record=StoryNpcData.get(s.player.server).records.get(StoryNpcService.key(s.npc));
-        var seen=record==null?new CompoundTag():record.getCompound("Progress").getCompound(s.player.getUUID().toString());
-        return choice.requires().stream().allMatch(seen::getBoolean);
+        return available(choice.condition(), s)
+                && (choice.requires().isEmpty() || choice.requires().stream().allMatch(seen(s)::getBoolean));
     }
     public static void close(ServerPlayer player){var old=sessions.remove(player.getUUID());if(old!=null){StigerTailorService.markTalked(old.npc,player);ChangedSynergyNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(()->player),new StoryNpcStatePacket(new CompoundTag()));}}
     public static void tick(MinecraftServer server) {

@@ -55,7 +55,7 @@ public final class InstinctConfinementService {
         ServerPlayer owner=TrueTransfurCompat.bodyOwner(body);
         if(owner==null||!owner.isAlive()||owner.isSpectator()||!NativeRoleplayService.active(owner)||!TrueTransfurCompat.isInstinctBody(body))return false;
         if(owner==human||!body.isAlive()||!human.isAlive()||human.isCreative()||human.isSpectator()
-                ||TrueTransfurCompat.isInstinctShell(human)||TrueTransfurCompat.isRebirthing(human)||body.level()!=human.level()||!owner.server.isPvpAllowed()||!owner.canHarmPlayer(human)
+                ||TrueTransfurCompat.isInstinctShell(human)||TrueTransfurCompat.isNonInteractive(human)||body.level()!=human.level()||!owner.server.isPvpAllowed()||!owner.canHarmPlayer(human)
                 ||PlayerFriendshipData.friends(owner,human)||ProcessTransfur.isPlayerTransfurred(human)||TakeoverService.active(human)
                 ||human.getPersistentData().getLong(GRACE)>human.server.overworld().getGameTime()
                 ||!ChangedSynergyGameRules.enabled(body.level(),ChangedSynergyGameRules.NPC_AI))return false;
@@ -224,4 +224,5 @@ public final class InstinctConfinementService {
         });
     }
     @SubscribeEvent public static void stopping(ServerStoppingEvent event) {for(Session session:ACTIVE.values().toArray(Session[]::new))release(session.human);}
+    @SubscribeEvent public static void stopped(net.minecraftforge.event.server.ServerStoppedEvent event) {ACTIVE.clear();}
 }

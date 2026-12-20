@@ -46,6 +46,10 @@ public final class BondedTeleportSafety {
             ServerLevel level,
             ChangedEntity creature,
             ServerPlayer owner) {
+        if (net.parkabird.changedsynergy.compat.TrueTransfurCompat.isInVoid(level)
+                || net.parkabird.changedsynergy.compat.TrueTransfurCompat.isInVoid(owner)) {
+            return Optional.empty();
+        }
         LivingEntity body = net.parkabird.changedsynergy.compat.TrueTransfurCompat.interactionBody(owner);
         if (!body.isAlive() || body.isRemoved() || body.level() != level
                 || body == owner && net.parkabird.changedsynergy.compat.TrueTransfurCompat.isInstinctShell(owner))

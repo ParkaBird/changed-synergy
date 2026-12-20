@@ -86,7 +86,7 @@ public final class OrganicOwnerEvacuationGoal extends Goal {
                 || owner.isSpectator()
                 || owner.level() != mob.level()
                 || !kinIntervention && !LatexSocialMemory.organicRescueMode(mob).shouldRescue(owner)
-                || TakeoverService.active(owner) || TrueTransfurCompat.isRebirthing(owner)) {
+                || TakeoverService.active(owner) || TrueTransfurCompat.isNonInteractive(owner)) {
             clearState();
             return false;
         }

@@ -145,6 +145,19 @@ class ResearchLabStructureRebaseTest {
     }
 
     @Test
+    void frameWithoutTileTagsUsesAlreadyTransformedBlockPosition() {
+        var raw = new CompoundTag();
+        raw.putString("id", "minecraft:item_frame");
+        raw.putBoolean("Fixed", true);
+        var placed = new BlockPos(-231, 32, 718);
+        var frame = StructureNbtRebaser.rebaseEntityTag(raw, raw, placed, Mirror.NONE, Rotation.CLOCKWISE_90);
+        assertNotNull(frame);
+        assertEquals(placed, new BlockPos(frame.getInt("TileX"), frame.getInt("TileY"), frame.getInt("TileZ")));
+        assertTrue(frame.getBoolean("Fixed"));
+        assertEquals(2, raw.size());
+    }
+
+    @Test
     void downwardLaserUsesBeamBlockInsteadOfAbsoluteEmitterPos() {
         CompoundTag rawLaser = new CompoundTag();
         rawLaser.putString("id", "changed:emitted_laser");
@@ -179,13 +192,14 @@ class ResearchLabStructureRebaseTest {
     }
 
     @Test
-    void repeaterLoopRestartsWhenTheWholeRingIsLit() {
-        assertEquals(AreaZeroTerrain.ClockPulse.RESTART, AreaZeroTerrain.clockPulse(8, true, true));
-        assertEquals(AreaZeroTerrain.ClockPulse.RESTART, AreaZeroTerrain.clockPulse(1, false, true));
-        assertEquals(AreaZeroTerrain.ClockPulse.RESTART, AreaZeroTerrain.clockPulse(0, false, false));
-        assertEquals(AreaZeroTerrain.ClockPulse.LEAVE, AreaZeroTerrain.clockPulse(1, true, true));
-        assertEquals(AreaZeroTerrain.ClockPulse.LEAVE, AreaZeroTerrain.clockPulse(2, true, true));
-        assertEquals(AreaZeroTerrain.ClockPulse.LEAVE, AreaZeroTerrain.clockPulse(0, false, true));
+    void repeaterLoopRestartsWhenTheWholeRingIsLitOrFrozen() {
+        assertEquals(AreaZeroTerrain.ClockPulse.RESTART, AreaZeroTerrain.clockPulse(8, true, true, true));
+        assertEquals(AreaZeroTerrain.ClockPulse.RESTART, AreaZeroTerrain.clockPulse(1, true, true, false));
+        assertEquals(AreaZeroTerrain.ClockPulse.RESTART, AreaZeroTerrain.clockPulse(1, false, true, true));
+        assertEquals(AreaZeroTerrain.ClockPulse.RESTART, AreaZeroTerrain.clockPulse(0, false, false, false));
+        assertEquals(AreaZeroTerrain.ClockPulse.LEAVE, AreaZeroTerrain.clockPulse(1, true, true, true));
+        assertEquals(AreaZeroTerrain.ClockPulse.LEAVE, AreaZeroTerrain.clockPulse(2, true, true, true));
+        assertEquals(AreaZeroTerrain.ClockPulse.LEAVE, AreaZeroTerrain.clockPulse(0, false, true, true));
     }
 
     @Test

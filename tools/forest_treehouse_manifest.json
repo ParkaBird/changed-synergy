@@ -1,7 +1,7 @@
 {
   "source": "forest_treehouse.nbt",
   "source_sha256": "d863934563cbb1b971bfbc59a3da514f5eb712f5095fec39a230f3259ebbd58a",
-  "output_sha256": "ad44b20a0b23c97f006d985393f7d175b5c666898c226401aebb60b4da4cd3d8",
+  "output_sha256": "badda19b57b1d5a11c27239495bb63025a468b6a49a485809999c1ac20a40bf0",
   "size": [
     27,
     41,
@@ -16,7 +16,7 @@
       1,
       0
     ],
-    "canopy_resident": "changed_synergy:latex_silk_moth, forest_canopy_outfit",
+    "canopy_resident": "changed_synergy:latex_silk_moth_male, forest_canopy_outfit",
     "journal_species_and_page_flow": 1,
     "imported_editing_world": "Synergy-鏍戝眿缂栬緫-20261102",
     "loom_double_chest_loot": "minecraft:chests/village/village_shepherd",

@@ -1,0 +1,2472 @@
+{
+  "meta": {
+    "format_version": "5.0",
+    "model_format": "modded_entity",
+    "box_uv": true
+  },
+  "name": "SwampLilyPadPink",
+  "model_identifier": "swamp_lily_pad_pink",
+  "modded_entity_entity_class": "SwampLilyPadModel",
+  "modded_entity_version": "forge_1.17_mojmap",
+  "modded_entity_flip_y": true,
+  "visible_box": [
+    1,
+    1,
+    0
+  ],
+  "variable_placeholders": "",
+  "multi_file_ruleset": "",
+  "variable_placeholder_buttons": [],
+  "timeline_setups": [],
+  "unhandled_root_fields": {},
+  "resolution": {
+    "width": 64,
+    "height": 32
+  },
+  "elements": [
+    {
+      "name": "VanillaLilyPad2D",
+      "box_uv": true,
+      "render_order": "default",
+      "locked": false,
+      "export": true,
+      "scope": 0,
+      "allow_mirror_modeling": true,
+      "from": [
+        -8,
+        0.25,
+        -8
+      ],
+      "to": [
+        8,
+        0.25,
+        8
+      ],
+      "autouv": 0,
+      "color": 0,
+      "origin": [
+        0,
+        0.25,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            16,
+            16,
+            32,
+            16
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            16,
+            16,
+            16
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            48,
+            16,
+            64,
+            16
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            32,
+            16,
+            48,
+            16
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            32,
+            16,
+            16,
+            0
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            48,
+            0,
+            32,
+            16
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "cee7558b-1c68-4c1a-82d8-168f37981fcf"
+    },
+    {
+      "name": "LotusPedicel",
+      "box_uv": true,
+      "render_order": "default",
+      "locked": false,
+      "export": true,
+      "scope": 0,
+      "allow_mirror_modeling": true,
+      "from": [
+        -2.45,
+        0.12,
+        -0.5
+      ],
+      "to": [
+        -0.45,
+        1.12,
+        1.5
+      ],
+      "autouv": 0,
+      "color": 0,
+      "inflate": -0.15,
+      "origin": [
+        -1.45,
+        0.62,
+        0.5
+      ],
+      "uv_offset": [
+        0,
+        24
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            26,
+            4,
+            27
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            26,
+            2,
+            27
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            6,
+            26,
+            8,
+            27
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            4,
+            26,
+            6,
+            27
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            4,
+            26,
+            2,
+            24
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            6,
+            24,
+            4,
+            26
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "30d2b877-c92d-4642-ae98-03b70bbbb6ea"
+    },
+    {
+      "name": "LotusPetalD_E",
+      "box_uv": true,
+      "render_order": "default",
+      "locked": false,
+      "export": true,
+      "scope": 0,
+      "allow_mirror_modeling": true,
+      "from": [
+        -0.3,
+        1.13,
+        -0.45
+      ],
+      "to": [
+        0.7,
+        3.13,
+        1.55
+      ],
+      "autouv": 0,
+      "color": 3,
+      "inflate": -0.12,
+      "rotation": [
+        0,
+        0,
+        -34
+      ],
+      "origin": [
+        0.2,
+        1.13,
+        0.55
+      ],
+      "uv_offset": [
+        36,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            38,
+            18,
+            39,
+            20
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            36,
+            18,
+            38,
+            20
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            41,
+            18,
+            42,
+            20
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            39,
+            18,
+            41,
+            20
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            39,
+            18,
+            38,
+            16
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            40,
+            16,
+            39,
+            18
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "ea3e0575-1bac-48e0-af0f-f99fcbe33dbc"
+    },
+    {
+      "name": "LotusPetalD_W",
+      "box_uv": true,
+      "render_order": "default",
+      "locked": false,
+      "export": true,
+      "scope": 0,
+      "allow_mirror_modeling": true,
+      "from": [
+        -3.6,
+        1.13,
+        -0.5
+      ],
+      "to": [
+        -2.6,
+        3.13,
+        1.5
+      ],
+      "autouv": 0,
+      "color": 3,
+      "inflate": -0.12,
+      "rotation": [
+        0,
+        0,
+        34
+      ],
+      "origin": [
+        -3.1,
+        1.13,
+        0.5
+      ],
+      "uv_offset": [
+        42,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            44,
+            18,
+            45,
+            20
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            42,
+            18,
+            44,
+            20
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            47,
+            18,
+            48,
+            20
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            45,
+            18,
+            47,
+            20
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            45,
+            18,
+            44,
+            16
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            46,
+            16,
+            45,
+            18
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "2f9dff9a-8f40-47cf-9614-6fae90ace6b6"
+    },
+    {
+      "name": "LotusPetalD_N",
+      "box_uv": true,
+      "render_order": "default",
+      "locked": false,
+      "export": true,
+      "scope": 0,
+      "allow_mirror_modeling": true,
+      "from": [
+        -2.45,
+        1.13,
+        -1.25
+      ],
+      "to": [
+        -0.45,
+        3.13,
+        -0.25
+      ],
+      "autouv": 0,
+      "color": 3,
+      "inflate": -0.12,
+      "rotation": [
+        -34,
+        0,
+        0
+      ],
+      "origin": [
+        -1.45,
+        1.13,
+        -0.75
+      ],
+      "uv_offset": [
+        0,
+        20
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            21,
+            3,
+            23
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            21,
+            1,
+            23
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            4,
+            21,
+            6,
+            23
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            3,
+            21,
+            4,
+            23
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            3,
+            21,
+            1,
+            20
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            5,
+            20,
+            3,
+            21
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "88f72ad0-01de-4403-af84-91a3a9cccfd6"
+    },
+    {
+      "name": "LotusPetalD_S",
+      "box_uv": true,
+      "render_order": "default",
+      "locked": false,
+      "export": true,
+      "scope": 0,
+      "allow_mirror_modeling": true,
+      "from": [
+        -2.4,
+        1.13,
+        1.25
+      ],
+      "to": [
+        -0.4,
+        3.13,
+        2.25
+      ],
+      "autouv": 0,
+      "color": 3,
+      "inflate": -0.12,
+      "rotation": [
+        34,
+        0,
+        0
+      ],
+      "origin": [
+        -1.4,
+        1.13,
+        1.75
+      ],
+      "uv_offset": [
+        6,
+        20
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7,
+            21,
+            9,
+            23
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            6,
+            21,
+            7,
+            23
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            10,
+            21,
+            12,
+            23
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            9,
+            21,
+            10,
+            23
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            9,
+            21,
+            7,
+            20
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            11,
+            20,
+            9,
+            21
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "87bf281f-e84a-4b30-b9c5-8b1236d72799"
+    },
+    {
+      "name": "StamenStemA2",
+      "box_uv": true,
+      "render_order": "default",
+      "locked": false,
+      "export": true,
+      "scope": 0,
+      "allow_mirror_modeling": true,
+      "from": [
+        -1.65,
+        4.63,
+        0.1
+      ],
+      "to": [
+        -0.65,
+        7.63,
+        1.1
+      ],
+      "autouv": 0,
+      "color": 3,
+      "inflate": -0.38,
+      "origin": [
+        -1.15,
+        6.13,
+        0.6
+      ],
+      "uv_offset": [
+        24,
+        20
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            25,
+            21,
+            26,
+            24
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            24,
+            21,
+            25,
+            24
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            27,
+            21,
+            28,
+            24
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            26,
+            21,
+            27,
+            24
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            26,
+            21,
+            25,
+            20
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            27,
+            20,
+            26,
+            21
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "2defcd71-dce4-4d56-91a7-87606f853685"
+    },
+    {
+      "name": "PollenOrbA",
+      "box_uv": true,
+      "render_order": "default",
+      "locked": false,
+      "export": true,
+      "scope": 0,
+      "allow_mirror_modeling": true,
+      "from": [
+        -1.65,
+        7.03,
+        0.1
+      ],
+      "to": [
+        -0.65,
+        8.03,
+        1.1
+      ],
+      "autouv": 0,
+      "color": 3,
+      "shade": false,
+      "inflate": -0.08,
+      "origin": [
+        -1.15,
+        7.53,
+        0.6
+      ],
+      "uv_offset": [
+        16,
+        21
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            17,
+            22,
+            18,
+            23
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            16,
+            22,
+            17,
+            23
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            19,
+            22,
+            20,
+            23
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            18,
+            22,
+            19,
+            23
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            18,
+            22,
+            17,
+            21
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            19,
+            21,
+            18,
+            22
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "02505104-201d-410f-befd-223811789352"
+    },
+    {
+      "name": "StamenStemA1",
+      "box_uv": true,
+      "render_order": "default",
+      "locked": false,
+      "export": true,
+      "scope": 0,
+      "allow_mirror_modeling": true,
+      "from": [
+        -1.65,
+        1.43,
+        0.1
+      ],
+      "to": [
+        -0.65,
+        5.43,
+        1.1
+      ],
+      "autouv": 0,
+      "color": 3,
+      "inflate": -0.35,
+      "origin": [
+        -1.15,
+        3.43,
+        0.6
+      ],
+      "uv_offset": [
+        48,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            49,
+            17,
+            50,
+            21
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            48,
+            17,
+            49,
+            21
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            51,
+            17,
+            52,
+            21
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            50,
+            17,
+            51,
+            21
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            50,
+            17,
+            49,
+            16
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            51,
+            16,
+            50,
+            17
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "b96987df-e1c0-4a99-8e43-9c879411d69d"
+    },
+    {
+      "name": "StamenStemB2",
+      "box_uv": true,
+      "render_order": "default",
+      "locked": false,
+      "export": true,
+      "scope": 0,
+      "allow_mirror_modeling": true,
+      "from": [
+        -2.25,
+        4.63,
+        -0.2
+      ],
+      "to": [
+        -1.25,
+        6.63,
+        0.8
+      ],
+      "autouv": 0,
+      "color": 3,
+      "inflate": -0.38,
+      "origin": [
+        -1.75,
+        5.63,
+        0.3
+      ],
+      "uv_offset": [
+        44,
+        20
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            45,
+            21,
+            46,
+            23
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            44,
+            21,
+            45,
+            23
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            47,
+            21,
+            48,
+            23
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            46,
+            21,
+            47,
+            23
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            46,
+            21,
+            45,
+            20
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            47,
+            20,
+            46,
+            21
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "ace6d673-1f66-4743-9d2b-215545634b5f"
+    },
+    {
+      "name": "PollenOrbB",
+      "box_uv": true,
+      "render_order": "default",
+      "locked": false,
+      "export": true,
+      "scope": 0,
+      "allow_mirror_modeling": true,
+      "from": [
+        -2.25,
+        6.03,
+        -0.2
+      ],
+      "to": [
+        -1.25,
+        7.03,
+        0.8
+      ],
+      "autouv": 0,
+      "color": 3,
+      "shade": false,
+      "inflate": -0.08,
+      "origin": [
+        -1.75,
+        6.53,
+        0.3
+      ],
+      "uv_offset": [
+        20,
+        21
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            21,
+            22,
+            22,
+            23
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            20,
+            22,
+            21,
+            23
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            23,
+            22,
+            24,
+            23
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            22,
+            22,
+            23,
+            23
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            22,
+            22,
+            21,
+            21
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            23,
+            21,
+            22,
+            22
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "7272b8ca-bb59-4d9d-a48f-030c981947e6"
+    },
+    {
+      "name": "StamenStemB1",
+      "box_uv": true,
+      "render_order": "default",
+      "locked": false,
+      "export": true,
+      "scope": 0,
+      "allow_mirror_modeling": true,
+      "from": [
+        -2.25,
+        1.43,
+        -0.2
+      ],
+      "to": [
+        -1.25,
+        5.43,
+        0.8
+      ],
+      "autouv": 0,
+      "color": 3,
+      "inflate": -0.35,
+      "origin": [
+        -1.75,
+        3.43,
+        0.3
+      ],
+      "uv_offset": [
+        52,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            53,
+            17,
+            54,
+            21
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            52,
+            17,
+            53,
+            21
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            55,
+            17,
+            56,
+            21
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            54,
+            17,
+            55,
+            21
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            54,
+            17,
+            53,
+            16
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            55,
+            16,
+            54,
+            17
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "75432b23-fb1c-408d-bf87-ea19e20ac1a5"
+    },
+    {
+      "name": "LotusCalyx",
+      "box_uv": true,
+      "render_order": "default",
+      "locked": false,
+      "export": true,
+      "scope": 0,
+      "allow_mirror_modeling": true,
+      "from": [
+        -2.95,
+        0.63,
+        -1
+      ],
+      "to": [
+        0.05,
+        1.63,
+        2
+      ],
+      "autouv": 0,
+      "color": 3,
+      "origin": [
+        -1.45,
+        1.13,
+        0.5
+      ],
+      "uv_offset": [
+        0,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3,
+            19,
+            6,
+            20
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            19,
+            3,
+            20
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            9,
+            19,
+            12,
+            20
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            6,
+            19,
+            9,
+            20
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            6,
+            19,
+            3,
+            16
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            9,
+            16,
+            6,
+            19
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "57ec0a9f-9495-46eb-81dd-c341605769cd"
+    },
+    {
+      "name": "LotusPetal_E",
+      "box_uv": true,
+      "render_order": "default",
+      "locked": false,
+      "export": true,
+      "scope": 0,
+      "allow_mirror_modeling": true,
+      "from": [
+        -0.25,
+        1.23,
+        -0.5
+      ],
+      "to": [
+        0.75,
+        4.23,
+        1.5
+      ],
+      "autouv": 0,
+      "color": 3,
+      "inflate": -0.1,
+      "rotation": [
+        0,
+        0,
+        -24
+      ],
+      "origin": [
+        0.25,
+        1.23,
+        0.5
+      ],
+      "uv_offset": [
+        12,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            14,
+            18,
+            15,
+            21
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            12,
+            18,
+            14,
+            21
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            17,
+            18,
+            18,
+            21
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            15,
+            18,
+            17,
+            21
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            15,
+            18,
+            14,
+            16
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            16,
+            16,
+            15,
+            18
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "60460ed7-e37c-4f46-87c6-0c9167d89bba"
+    },
+    {
+      "name": "LotusPetal_W",
+      "box_uv": true,
+      "render_order": "default",
+      "locked": false,
+      "export": true,
+      "scope": 0,
+      "allow_mirror_modeling": true,
+      "from": [
+        -3.65,
+        1.23,
+        -0.5
+      ],
+      "to": [
+        -2.65,
+        4.23,
+        1.5
+      ],
+      "autouv": 0,
+      "color": 3,
+      "inflate": -0.1,
+      "rotation": [
+        0,
+        0,
+        24
+      ],
+      "origin": [
+        -3.15,
+        1.23,
+        0.5
+      ],
+      "uv_offset": [
+        18,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            20,
+            18,
+            21,
+            21
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            18,
+            18,
+            20,
+            21
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            23,
+            18,
+            24,
+            21
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            21,
+            18,
+            23,
+            21
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            21,
+            18,
+            20,
+            16
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            22,
+            16,
+            21,
+            18
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "57e92ae3-7dc6-44dd-8702-cb48195ff47e"
+    },
+    {
+      "name": "LotusPetal_N",
+      "box_uv": true,
+      "render_order": "default",
+      "locked": false,
+      "export": true,
+      "scope": 0,
+      "allow_mirror_modeling": true,
+      "from": [
+        -2.45,
+        1.23,
+        -1.3
+      ],
+      "to": [
+        -0.45,
+        4.23,
+        -0.3
+      ],
+      "autouv": 0,
+      "color": 3,
+      "inflate": -0.1,
+      "rotation": [
+        -24,
+        0,
+        0
+      ],
+      "origin": [
+        -1.45,
+        1.23,
+        -0.8
+      ],
+      "uv_offset": [
+        24,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            25,
+            17,
+            27,
+            20
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            24,
+            17,
+            25,
+            20
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            28,
+            17,
+            30,
+            20
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            27,
+            17,
+            28,
+            20
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            27,
+            17,
+            25,
+            16
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            29,
+            16,
+            27,
+            17
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "378bf0f9-a9a2-407b-b7fa-1cdc7177cd5c"
+    },
+    {
+      "name": "LotusPetal_S",
+      "box_uv": true,
+      "render_order": "default",
+      "locked": false,
+      "export": true,
+      "scope": 0,
+      "allow_mirror_modeling": true,
+      "from": [
+        -2.45,
+        1.23,
+        1.3
+      ],
+      "to": [
+        -0.45,
+        4.23,
+        2.3
+      ],
+      "autouv": 0,
+      "color": 3,
+      "inflate": -0.1,
+      "rotation": [
+        24,
+        0,
+        0
+      ],
+      "origin": [
+        -1.45,
+        1.23,
+        1.8
+      ],
+      "uv_offset": [
+        30,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            31,
+            17,
+            33,
+            20
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            30,
+            17,
+            31,
+            20
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            34,
+            17,
+            36,
+            20
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            33,
+            17,
+            34,
+            20
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            33,
+            17,
+            31,
+            16
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            35,
+            16,
+            33,
+            17
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "5df78750-76eb-473b-9003-7e27e6c901ec"
+    },
+    {
+      "name": "LotusInner_N",
+      "box_uv": true,
+      "render_order": "default",
+      "locked": false,
+      "export": true,
+      "scope": 0,
+      "allow_mirror_modeling": true,
+      "from": [
+        -1.95,
+        1.43,
+        -0.45
+      ],
+      "to": [
+        -0.95,
+        3.43,
+        0.55
+      ],
+      "autouv": 0,
+      "color": 3,
+      "inflate": -0.06,
+      "rotation": [
+        -12,
+        0,
+        0
+      ],
+      "origin": [
+        -1.45,
+        1.43,
+        0.05
+      ],
+      "uv_offset": [
+        28,
+        20
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            29,
+            21,
+            30,
+            23
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            28,
+            21,
+            29,
+            23
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            31,
+            21,
+            32,
+            23
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            30,
+            21,
+            31,
+            23
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            30,
+            21,
+            29,
+            20
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            31,
+            20,
+            30,
+            21
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "6318b71c-ff64-458d-b9b6-e64b1ae81a1e"
+    },
+    {
+      "name": "LotusInner_S",
+      "box_uv": true,
+      "render_order": "default",
+      "locked": false,
+      "export": true,
+      "scope": 0,
+      "allow_mirror_modeling": true,
+      "from": [
+        -1.95,
+        1.43,
+        0.45
+      ],
+      "to": [
+        -0.95,
+        3.43,
+        1.45
+      ],
+      "autouv": 0,
+      "color": 3,
+      "inflate": -0.06,
+      "rotation": [
+        12,
+        0,
+        0
+      ],
+      "origin": [
+        -1.45,
+        1.43,
+        0.95
+      ],
+      "uv_offset": [
+        32,
+        20
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            33,
+            21,
+            34,
+            23
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            32,
+            21,
+            33,
+            23
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            35,
+            21,
+            36,
+            23
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            34,
+            21,
+            35,
+            23
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            34,
+            21,
+            33,
+            20
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            35,
+            20,
+            34,
+            21
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "0cd5ba14-36bd-4c06-b438-7920dcc4a122"
+    },
+    {
+      "name": "LotusInner_E",
+      "box_uv": true,
+      "render_order": "default",
+      "locked": false,
+      "export": true,
+      "scope": 0,
+      "allow_mirror_modeling": true,
+      "from": [
+        -1.2,
+        1.43,
+        0
+      ],
+      "to": [
+        -0.2,
+        3.43,
+        1
+      ],
+      "autouv": 0,
+      "color": 3,
+      "inflate": -0.06,
+      "rotation": [
+        0,
+        0,
+        -12
+      ],
+      "origin": [
+        -0.7,
+        1.43,
+        0.5
+      ],
+      "uv_offset": [
+        36,
+        20
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            37,
+            21,
+            38,
+            23
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            36,
+            21,
+            37,
+            23
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            39,
+            21,
+            40,
+            23
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            38,
+            21,
+            39,
+            23
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            38,
+            21,
+            37,
+            20
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            39,
+            20,
+            38,
+            21
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "cc9c42ee-6b74-4145-bc79-e57ddfb4144f"
+    },
+    {
+      "name": "LotusInner_W",
+      "box_uv": true,
+      "render_order": "default",
+      "locked": false,
+      "export": true,
+      "scope": 0,
+      "allow_mirror_modeling": true,
+      "from": [
+        -2.7,
+        1.43,
+        0
+      ],
+      "to": [
+        -1.7,
+        3.43,
+        1
+      ],
+      "autouv": 0,
+      "color": 3,
+      "inflate": -0.06,
+      "rotation": [
+        0,
+        0,
+        12
+      ],
+      "origin": [
+        -2.2,
+        1.43,
+        0.5
+      ],
+      "uv_offset": [
+        40,
+        20
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            41,
+            21,
+            42,
+            23
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            40,
+            21,
+            41,
+            23
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            43,
+            21,
+            44,
+            23
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            42,
+            21,
+            43,
+            23
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            42,
+            21,
+            41,
+            20
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            43,
+            20,
+            42,
+            21
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "56375df3-3f6e-4397-9d84-d7f868b219c9"
+    },
+    {
+      "name": "LotusCore",
+      "box_uv": true,
+      "render_order": "default",
+      "locked": false,
+      "export": true,
+      "scope": 0,
+      "allow_mirror_modeling": true,
+      "from": [
+        -1.95,
+        1.53,
+        0
+      ],
+      "to": [
+        -0.95,
+        2.53,
+        1
+      ],
+      "autouv": 0,
+      "color": 3,
+      "shade": false,
+      "inflate": -0.18,
+      "origin": [
+        -1.45,
+        2.03,
+        0.5
+      ],
+      "uv_offset": [
+        12,
+        21
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            13,
+            22,
+            14,
+            23
+          ],
+          "texture": 0
+        },
+        "east": {
+          "uv": [
+            12,
+            22,
+            13,
+            23
+          ],
+          "texture": 0
+        },
+        "south": {
+          "uv": [
+            15,
+            22,
+            16,
+            23
+          ],
+          "texture": 0
+        },
+        "west": {
+          "uv": [
+            14,
+            22,
+            15,
+            23
+          ],
+          "texture": 0
+        },
+        "up": {
+          "uv": [
+            14,
+            22,
+            13,
+            21
+          ],
+          "texture": 0
+        },
+        "down": {
+          "uv": [
+            15,
+            21,
+            14,
+            22
+          ],
+          "texture": 0
+        }
+      },
+      "type": "cube",
+      "uuid": "5d2a6ea6-9fb8-4a16-bce6-6c1a277aa49d"
+    }
+  ],
+  "groups": [
+    {
+      "name": "SwampLilyPad",
+      "uuid": "7a1acd92-7ef8-435d-8cae-d0fbe3b4eca5",
+      "export": true,
+      "locked": false,
+      "scope": 0,
+      "selected": false,
+      "visibility": true,
+      "_static": {
+        "properties": {},
+        "temp_data": {}
+      },
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": 0,
+      "children": [],
+      "reset": false,
+      "shade": true,
+      "mirror_uv": false,
+      "autouv": 0,
+      "isOpen": true,
+      "primary_selected": false
+    },
+    {
+      "name": "LilyPad2D",
+      "uuid": "872e265c-1739-4a8d-93de-40fc79605e7a",
+      "export": true,
+      "locked": false,
+      "scope": 0,
+      "selected": false,
+      "visibility": true,
+      "_static": {
+        "properties": {},
+        "temp_data": {}
+      },
+      "origin": [
+        0,
+        0.25,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": 0,
+      "children": [],
+      "reset": false,
+      "shade": true,
+      "mirror_uv": false,
+      "autouv": 0,
+      "isOpen": true,
+      "primary_selected": false
+    },
+    {
+      "name": "LotusBase",
+      "uuid": "510497fe-25cb-4702-a0d4-b5fa2a7a3cf5",
+      "export": true,
+      "locked": false,
+      "scope": 0,
+      "selected": false,
+      "visibility": true,
+      "_static": {
+        "properties": {},
+        "temp_data": {}
+      },
+      "origin": [
+        -1.45,
+        0.27,
+        0.5
+      ],
+      "rotation": [
+        0,
+        -8,
+        0
+      ],
+      "color": 0,
+      "children": [],
+      "reset": false,
+      "shade": true,
+      "mirror_uv": false,
+      "autouv": 0,
+      "isOpen": true,
+      "primary_selected": false
+    },
+    {
+      "name": "HeadLotus",
+      "uuid": "72510f5c-49b6-488f-bc9d-61b068f1a49d",
+      "export": true,
+      "locked": false,
+      "scope": 0,
+      "selected": false,
+      "visibility": true,
+      "_static": {
+        "properties": {},
+        "temp_data": {}
+      },
+      "origin": [
+        -1.45,
+        0.73,
+        0.5
+      ],
+      "rotation": [
+        -3,
+        -8,
+        13
+      ],
+      "color": 3,
+      "children": [],
+      "reset": false,
+      "shade": true,
+      "mirror_uv": false,
+      "autouv": 0,
+      "isOpen": true,
+      "primary_selected": false
+    },
+    {
+      "name": "LotusRingDiag",
+      "uuid": "17c6e9c2-5fdf-4f70-acef-397297fb6c86",
+      "export": true,
+      "locked": false,
+      "scope": 0,
+      "selected": false,
+      "visibility": true,
+      "_static": {
+        "properties": {},
+        "temp_data": {}
+      },
+      "origin": [
+        -1.45,
+        0.73,
+        0.5
+      ],
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "color": 3,
+      "children": [],
+      "reset": false,
+      "shade": true,
+      "mirror_uv": false,
+      "autouv": 0,
+      "isOpen": true,
+      "primary_selected": false
+    },
+    {
+      "name": "StamenA",
+      "uuid": "7393d97b-5ff6-4215-b9cf-ba84398519ac",
+      "export": true,
+      "locked": false,
+      "scope": 0,
+      "selected": false,
+      "visibility": true,
+      "_static": {
+        "properties": {},
+        "temp_data": {}
+      },
+      "origin": [
+        -1.15,
+        1.73,
+        0.6
+      ],
+      "rotation": [
+        6,
+        0,
+        -14
+      ],
+      "color": 3,
+      "children": [],
+      "reset": false,
+      "shade": true,
+      "mirror_uv": false,
+      "autouv": 0,
+      "isOpen": true,
+      "primary_selected": false
+    },
+    {
+      "name": "StamenA2",
+      "uuid": "44010b38-52f5-441e-97d0-293337aea449",
+      "export": true,
+      "locked": false,
+      "scope": 0,
+      "selected": false,
+      "visibility": true,
+      "_static": {
+        "properties": {},
+        "temp_data": {}
+      },
+      "origin": [
+        -1.15,
+        5.03,
+        0.6
+      ],
+      "rotation": [
+        0,
+        0,
+        -14
+      ],
+      "color": 3,
+      "children": [],
+      "reset": false,
+      "shade": true,
+      "mirror_uv": false,
+      "autouv": 0,
+      "isOpen": true,
+      "primary_selected": false
+    },
+    {
+      "name": "StamenB",
+      "uuid": "01dfa2cd-1558-47ca-8bce-a0467522edc2",
+      "export": true,
+      "locked": false,
+      "scope": 0,
+      "selected": false,
+      "visibility": true,
+      "_static": {
+        "properties": {},
+        "temp_data": {}
+      },
+      "origin": [
+        -1.75,
+        1.73,
+        0.3
+      ],
+      "rotation": [
+        -6,
+        0,
+        16
+      ],
+      "color": 3,
+      "children": [],
+      "reset": false,
+      "shade": true,
+      "mirror_uv": false,
+      "autouv": 0,
+      "isOpen": true,
+      "primary_selected": false
+    },
+    {
+      "name": "StamenB2",
+      "uuid": "8620a2bc-db5a-4abc-9f18-0f6b6eedcbce",
+      "export": true,
+      "locked": false,
+      "scope": 0,
+      "selected": false,
+      "visibility": true,
+      "_static": {
+        "properties": {},
+        "temp_data": {}
+      },
+      "origin": [
+        -1.75,
+        5.03,
+        0.3
+      ],
+      "rotation": [
+        0,
+        0,
+        12
+      ],
+      "color": 3,
+      "children": [],
+      "reset": false,
+      "shade": true,
+      "mirror_uv": false,
+      "autouv": 0,
+      "isOpen": true,
+      "primary_selected": false
+    }
+  ],
+  "outliner": [
+    {
+      "uuid": "7a1acd92-7ef8-435d-8cae-d0fbe3b4eca5",
+      "isOpen": true,
+      "children": [
+        {
+          "uuid": "872e265c-1739-4a8d-93de-40fc79605e7a",
+          "isOpen": true,
+          "children": [
+            "cee7558b-1c68-4c1a-82d8-168f37981fcf"
+          ]
+        },
+        {
+          "uuid": "510497fe-25cb-4702-a0d4-b5fa2a7a3cf5",
+          "isOpen": true,
+          "children": [
+            "30d2b877-c92d-4642-ae98-03b70bbbb6ea"
+          ]
+        },
+        {
+          "uuid": "72510f5c-49b6-488f-bc9d-61b068f1a49d",
+          "isOpen": true,
+          "children": [
+            {
+              "uuid": "17c6e9c2-5fdf-4f70-acef-397297fb6c86",
+              "isOpen": true,
+              "children": [
+                "ea3e0575-1bac-48e0-af0f-f99fcbe33dbc",
+                "2f9dff9a-8f40-47cf-9614-6fae90ace6b6",
+                "88f72ad0-01de-4403-af84-91a3a9cccfd6",
+                "87bf281f-e84a-4b30-b9c5-8b1236d72799"
+              ]
+            },
+            {
+              "uuid": "7393d97b-5ff6-4215-b9cf-ba84398519ac",
+              "isOpen": true,
+              "children": [
+                {
+                  "uuid": "44010b38-52f5-441e-97d0-293337aea449",
+                  "isOpen": true,
+                  "children": [
+                    "2defcd71-dce4-4d56-91a7-87606f853685",
+                    "02505104-201d-410f-befd-223811789352"
+                  ]
+                },
+                "b96987df-e1c0-4a99-8e43-9c879411d69d"
+              ]
+            },
+            {
+              "uuid": "01dfa2cd-1558-47ca-8bce-a0467522edc2",
+              "isOpen": true,
+              "children": [
+                {
+                  "uuid": "8620a2bc-db5a-4abc-9f18-0f6b6eedcbce",
+                  "isOpen": true,
+                  "children": [
+                    "ace6d673-1f66-4743-9d2b-215545634b5f",
+                    "7272b8ca-bb59-4d9d-a48f-030c981947e6"
+                  ]
+                },
+                "75432b23-fb1c-408d-bf87-ea19e20ac1a5"
+              ]
+            },
+            "57ec0a9f-9495-46eb-81dd-c341605769cd",
+            "60460ed7-e37c-4f46-87c6-0c9167d89bba",
+            "57e92ae3-7dc6-44dd-8702-cb48195ff47e",
+            "378bf0f9-a9a2-407b-b7fa-1cdc7177cd5c",
+            "5df78750-76eb-473b-9003-7e27e6c901ec",
+            "6318b71c-ff64-458d-b9b6-e64b1ae81a1e",
+            "0cd5ba14-36bd-4c06-b438-7920dcc4a122",
+            "cc9c42ee-6b74-4145-bc79-e57ddfb4144f",
+            "56375df3-3f6e-4397-9d84-d7f868b219c9",
+            "5d2a6ea6-9fb8-4a16-bce6-6c1a277aa49d"
+          ]
+        }
+      ]
+    }
+  ],
+  "textures": [
+    {
+      "name": "swamp_lily_pad_pink.png",
+      "relative_path": "../textures/entity/swamp_lily_pad_pink.png",
+      "folder": "entity",
+      "namespace": "changed_synergy",
+      "id": "0",
+      "group": "",
+      "scope": 0,
+      "width": 64,
+      "height": 32,
+      "uv_width": 64,
+      "uv_height": 32,
+      "particle": true,
+      "use_as_default": false,
+      "layers_enabled": false,
+      "sync_to_project": "",
+      "file_format": "png",
+      "render_mode": "default",
+      "render_sides": "auto",
+      "wrap_mode": "limited",
+      "pbr_channel": "color",
+      "fps": 7,
+      "force_translucent": false,
+      "frame_time": 1,
+      "frame_order_type": "loop",
+      "frame_order": "",
+      "frame_interpolate": false,
+      "visible": true,
+      "internal": true,
+      "saved": true,
+      "uuid": "2c8910a7-5243-43db-91b0-993635ba1691",
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAgCAYAAACinX6EAAADAUlEQVR4nO1YzWsTURCft3mxTaSakwcR7Ir9QMWbpRTxUk9SPVsL/QM8iCfxID30KCL+AR6k0ItXSw9ioAfRg0VBpJBUSIRQ/EKXqm3S/Xgyb/fFl2W/kt00acwPlszMvpn9zZuZt0sA/nOQdgRVp08wt62Ur5D98m8GJMlggvjQ8cMwmBsArbQNOfUIVLUa/Nr6E5pIXP9WQJIKhOSROF76jgHpLOWkMRGE0PHySiKuf6tQIEEgWSQv60gcgXZMrp3+HdsA1ameAJKWE5GB69wzHte/KzpgSEpAtLCX7FfFuP4d3wBdIipDrqbX/aT8u+IMcJPG01vo++nfsQ3QXXNb/VlrsPnNdVL+Hd2AtFMld/Xw16+9k/TvmhHQnSrh+7q4UibiA0Z+t7fTvyMbUMpXyNb617qOVUtnnIpmqK07lfX6kInr3zUdkM7aZEX10CaqKLd1u/xbAU0qkFMV/oEiqieA+reNH/K6xP37SAKjV1SG1/i1U0yWvdayt2X2Yn6RRbGjTdjle372ZuOfPqcyvPz0IFBZIQqAUTOBWQoolNTlOEDC+Gvt6TB9e57bzJuzTDmUBi97anKkqRZ3J+6+9/FDKTAekZWxGZWZugVKSuGbIeTi6r8gmBCSlhMIkr+sveP6YDYD1Z3dUPnoxHhoTFkenr0YuEGfCsFnBsU2RwErbhmMJ+yW5TWYUNRkUC5uFOwHUQqGYYTK2tpLyOVyoGkat0WR44BidUWb5h8tcePlpQW+a1724rECi5oMypce3yWiNUU7svJ3tvn0OYzeudGSLseLOut+IPKMRmk7nNHf65Ps/asyTN36bBPcfsheP7nvqbsJbq68icMXRmYuNOhhMx4Gsnr9HicYte3gzIOGAOenhgMfcHau0qA/m1uMwxeuLi80NeNhINBmnBxr/PcmLuGkQcQBh6e+DGZ5O8hvhF4AxZPd3LN4wkSxc0Obe0MQuK7XQPVdo544cSYCX4EyTN207zvregmUDqR82110Aa5B+K3ro48++oADir/cW6VSyZ8aHgAAAABJRU5ErkJggg==",
+      "path": "D:\\Minecraft Mods\\outputs\\swamp-lily-pad-block-20261217\\textures\\entity\\swamp_lily_pad_pink.png"
+    },
+    {
+      "name": "swamp_lily_pad_pink_emissive.png",
+      "relative_path": "../textures/entity/swamp_lily_pad_pink_emissive.png",
+      "folder": "entity",
+      "namespace": "changed_synergy",
+      "id": "1",
+      "group": "",
+      "scope": 0,
+      "width": 64,
+      "height": 32,
+      "uv_width": 64,
+      "uv_height": 32,
+      "particle": false,
+      "use_as_default": false,
+      "layers_enabled": false,
+      "sync_to_project": "",
+      "file_format": "png",
+      "render_mode": "emissive",
+      "render_sides": "auto",
+      "wrap_mode": "limited",
+      "pbr_channel": "color",
+      "fps": 7,
+      "force_translucent": false,
+      "frame_time": 1,
+      "frame_order_type": "loop",
+      "frame_order": "",
+      "frame_interpolate": false,
+      "visible": true,
+      "internal": true,
+      "saved": true,
+      "uuid": "6d4af059-1066-4d55-a890-2c264aeaf95f",
+      "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAgCAYAAACinX6EAAAASElEQVR4nO3PoQ2AMBQE0F/PAAyCYEoEQxEE0zT1nwkgaYpAvOfO3OUiAAAAAADok3XLY5/zKf9ZGS1o1/p6dFrO4Q0AAOJ7N1uED9xERtAlAAAAAElFTkSuQmCC",
+      "path": "D:\\Minecraft Mods\\outputs\\swamp-lily-pad-block-20261217\\textures\\entity\\swamp_lily_pad_pink_emissive.png"
+    }
+  ]
+}

@@ -22,6 +22,7 @@ public final class CreatureSocialProfile {
             java.util.Set.of("furmutage", "changed_survive_protocol");
     private static final TagKey<EntityType<?>> SOCIAL_INTERACTION_EXCLUDED =
             tag("social_interaction_excluded");
+    private static final TagKey<EntityType<?>> DIRECT_SPEAKERS = tag("direct_speakers");
     private static final TagKey<EntityType<?>> JUVENILE_SOCIAL =
             tag("juvenile_social");
     private static final TagKey<EntityType<?>> AGGRESSIVE_SOCIAL =
@@ -39,7 +40,7 @@ public final class CreatureSocialProfile {
     }
 
     public static Kind of(ChangedEntity creature) {
-        if (net.parkabird.changedsynergy.compat.TrueTransfurCompat.isInstinctBody(creature)) return Kind.NONE;
+        if (net.parkabird.changedsynergy.compat.TrueTransfurCompat.isExternalSpecialBody(creature)) return Kind.NONE;
         return speciesKind(creature);
     }
 
@@ -80,6 +81,10 @@ public final class CreatureSocialProfile {
 
     public static boolean allowsSynergySystems(ChangedEntity creature) {
         return of(creature) != Kind.NONE;
+    }
+
+    public static boolean speaksDirectly(ChangedEntity creature) {
+        return creature.getType().is(DIRECT_SPEAKERS);
     }
 
     public static boolean allowsDialogue(ChangedEntity creature) {

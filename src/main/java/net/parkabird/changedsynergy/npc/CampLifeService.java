@@ -74,22 +74,16 @@ public final class CampLifeService {
         if(!dimension.isEmpty()&&!dimension.equals(tag.getString("Dimension"))){tag.putString("Dimension",dimension);store.setDirty();}
         return tag;
     }
-    public static boolean atHome(ChangedEntity npc){if(!mainCamp(npc))return false;var camp=register(npc);return camp.getString("Dimension").equals(npc.level().dimension().location().toString())&&NaturalCampService.bounds(npc).contains(npc.position());}
+    public static boolean atHome(ChangedEntity npc){if(!mainCamp(npc))return false;var camp=register(npc);return camp.getString("Dimension").equals(npc.level().dimension().location().toString())&&NaturalCampService.activityBounds(npc).contains(npc.position());}
     public static List<ChangedEntity> residents(ChangedEntity npc){return npc.level().getEntitiesOfClass(ChangedEntity.class,NaturalCampService.activityBounds(npc),m->m.isAlive()&&mainCamp(m)&&StoryNpcService.homeKey(m).equals(StoryNpcService.homeKey(npc)));}
-    public static List<ChangedEntity> allResidents(ChangedEntity npc){
-        if(!(npc.level() instanceof ServerLevel level))return List.of();
-        String home=StoryNpcService.homeKey(npc);
-        if(home.isEmpty())return residents(npc);
-        var list=new ArrayList<ChangedEntity>();
-        for(var entity:level.getAllEntities()){
-            if(entity instanceof ChangedEntity m&&m.isAlive()&&mainCamp(m)&&home.equals(StoryNpcService.homeKey(m)))list.add(m);
-        }
-        return List.copyOf(list);
-    }
     public static List<Stock> stores(ChangedEntity npc){
         if(!(npc.level() instanceof ServerLevel level)||!atHome(npc))return List.of();
         var result=new ArrayList<Stock>();var seen=Collections.newSetFromMap(new IdentityHashMap<Container,Boolean>());var positions=new HashSet<Long>();
-        for(var pos:NaturalCampService.sites(npc).storage()){
+        var candidates=new ArrayList<BlockPos>(NaturalCampService.sites(npc).storage());
+        var camp=register(npc);
+        for(long packed:camp.getLongArray("PublicStores"))candidates.add(BlockPos.of(packed));
+        for(long packed:camp.getLongArray("Stores"))candidates.add(BlockPos.of(packed));
+        for(var pos:candidates){
             if(!level.hasChunkAt(pos)||!CampMembershipService.usableStorage(npc,pos))continue;
             var state=level.getBlockState(pos);long canonical=pos.asLong();if(state.getBlock() instanceof net.minecraft.world.level.block.ChestBlock&&state.getValue(net.minecraft.world.level.block.ChestBlock.TYPE)!=net.minecraft.world.level.block.state.properties.ChestType.SINGLE)canonical=Math.min(canonical,pos.relative(net.minecraft.world.level.block.ChestBlock.getConnectedDirection(state)).asLong());if(!positions.add(canonical))continue;
             var container=PlayerOutpostData.container(level,pos);if(container==null)continue;
@@ -114,7 +108,7 @@ public final class CampLifeService {
         if(!camp.contains("RequestDay")||camp.getLong("RequestDay")!=day(npc)){
             requests.removeIf(t->((CompoundTag)t).getBoolean("Done"));camp.putLong("RequestDay",day(npc));
             var wanted=new ArrayList<String>();if(foodState(npc).equals("low"))wanted.add("FOOD");
-            wanted.add(switch(template(npc)){case "forest_treehouse"->"WOOL";case "hyena_hideout"->"LEATHER";case "desert_refuge","lush_cabin"->"LIGHT";case "burrow","the_shoal"->"FOOD";default->"PAPER";});
+            wanted.add(switch(template(npc)){case "forest_treehouse"->"WOOL";case "hyena_hideout"->"LEATHER";case "desert_refuge","lush_cabin"->"LIGHT";case "burrow","the_shoal","beehive","container_cabins","canopy_village"->"FOOD";default->"PAPER";});
             wanted.add("WATCH");
             for(String kind:wanted){if(requests.stream().map(CompoundTag.class::cast).filter(r->!personal(r)).count()>=3)break;if(requests.stream().map(CompoundTag.class::cast).anyMatch(r->!personal(r)&&r.getString("Kind").equals(kind)))continue;
                 if(!kind.equals("WATCH")&&count(npc,Supply.valueOf(kind))>=Supply.valueOf(kind).amount*2)continue;
@@ -134,7 +128,103 @@ public final class CampLifeService {
     public static CompoundTag request(ChangedEntity npc,String id){return requests(npc).stream().map(CompoundTag.class::cast).filter(t->t.getString("Id").equals(id)&&!t.getBoolean("Done")).findFirst().orElse(null);}
     public static CompoundTag forResident(ChangedEntity npc){return visibleRequests(npc).stream().filter(CampLifeService::personal).findFirst().orElse(null);}
     public static Supply supply(ItemStack stack,ChangedEntity npc){return Arrays.stream(Supply.values()).filter(s->s.accepts(stack,npc)).findFirst().orElse(null);}
-    public static boolean canHelp(ChangedEntity npc,ServerPlayer player){var body=TrueTransfurCompat.interactionBody(player);return atHome(npc)&&body.level()==npc.level()&&NaturalCampService.bounds(npc).contains(body.position())&&CampMembershipService.score(npc,player)>=0&&!LatexSocialMemory.isProvoked(npc,player)&&!LatexSocialMemory.hasRelationshipBetrayal(npc,player);}
+    public static boolean canHelp(ChangedEntity npc,ServerPlayer player){var body=TrueTransfurCompat.interactionBody(player);return atHome(npc)&&body.level()==npc.level()&&NaturalCampService.activityBounds(npc).contains(body.position())&&CampMembershipService.score(npc,player)>=0&&!LatexSocialMemory.isProvoked(npc,player)&&!LatexSocialMemory.hasRelationshipBetrayal(npc,player);}
+    public static int availableSpace(ChangedEntity npc,ItemStack sample,int limit){
+        if(sample==null||sample.isEmpty()||limit<=0)return 0;
+        int total=0;
+        for(var store:stores(npc)){
+            total+=PlayerOutpostGoal.freeSpace(store.inventory(),sample,limit-total);
+            if(total>=limit)return limit;
+        }
+        return total;
+    }
+    public static int countMatchingInInventory(ServerPlayer player,ItemStack sample){
+        if(sample==null||sample.isEmpty())return 0;
+        int total=0;
+        for(var stack:player.getInventory().items)if(!stack.isEmpty()&&ItemStack.isSameItemSameTags(stack,sample))total+=stack.getCount();
+        for(var stack:player.getInventory().offhand)if(!stack.isEmpty()&&ItemStack.isSameItemSameTags(stack,sample))total+=stack.getCount();
+        return total;
+    }
+    private record PlannedSlot(ItemStack stack,int count) {}
+    private static List<ItemStack> orderedPlayerStacks(ServerPlayer player){
+        var stacks=new ArrayList<ItemStack>(player.getInventory().items.size()+player.getInventory().offhand.size());
+        var held=player.getMainHandItem();
+        if(!held.isEmpty())stacks.add(held);
+        for(var stack:player.getInventory().offhand)if(!stack.isEmpty()&&stack!=held)stacks.add(stack);
+        for(var stack:player.getInventory().items)if(!stack.isEmpty()&&stack!=held)stacks.add(stack);
+        return stacks;
+    }
+    private static List<PlannedSlot> planMatching(ServerPlayer player,ItemStack sample,int amount){
+        if(sample==null||sample.isEmpty()||amount<=0)return List.of();
+        var plan=new ArrayList<PlannedSlot>();int need=amount;
+        for(var stack:orderedPlayerStacks(player)){
+            if(!ItemStack.isSameItemSameTags(stack,sample))continue;
+            int take=Math.min(need,stack.getCount());
+            plan.add(new PlannedSlot(stack,take));need-=take;
+            if(need<=0)return plan;
+        }
+        return List.of();
+    }
+    private static List<PlannedSlot> planRequest(ServerPlayer player,ChangedEntity npc,Supply kind,ItemStack held,ItemStack expected,int amount){
+        if(!held.isEmpty()&&kind.accepts(held,npc)){var exact=planMatching(player,held,amount);if(!exact.isEmpty())return exact;}
+        if(expected!=null&&!expected.isEmpty()&&kind.accepts(expected,npc)){var exact=planMatching(player,expected,amount);if(!exact.isEmpty())return exact;}
+        var ordered=orderedPlayerStacks(player);
+        for(var stack:ordered){
+            if(!kind.accepts(stack,npc))continue;
+            var exact=planMatching(player,stack,amount);
+            if(!exact.isEmpty())return exact;
+        }
+        var mixed=new ArrayList<PlannedSlot>();int need=amount;
+        for(var stack:ordered){
+            if(!kind.accepts(stack,npc))continue;
+            int take=Math.min(need,stack.getCount());
+            mixed.add(new PlannedSlot(stack,take));need-=take;
+            if(need<=0)return mixed;
+        }
+        return List.of();
+    }
+    private static boolean canFitPlan(List<Container> destinations,List<PlannedSlot> plan){
+        if(destinations.isEmpty()||plan.isEmpty())return false;
+        var grouped=new ArrayList<ItemStack>();
+        for(var entry:plan){
+            boolean merged=false;
+            for(var group:grouped){
+                if(ItemStack.isSameItemSameTags(group,entry.stack())){group.grow(entry.count());merged=true;break;}
+            }
+            if(!merged)grouped.add(entry.stack().copyWithCount(entry.count()));
+        }
+        if(grouped.size()==1){
+            var single=grouped.get(0);int total=0;
+            for(var dest:destinations){
+                total+=PlayerOutpostGoal.freeSpace(dest,single,single.getCount()-total);
+                if(total>=single.getCount())return true;
+            }
+            return false;
+        }
+        int emptySlots=0;
+        for(var dest:destinations){
+            for(int i=0;i<dest.getContainerSize();i++){
+                int slot=i;
+                if(dest.getItem(slot).isEmpty()&&grouped.stream().allMatch(g->dest.canPlaceItem(slot,g)))emptySlots++;
+            }
+        }
+        int neededEmpty=0;
+        for(var group:grouped){
+            int partialFree=0;int maxPerSlot=Math.max(1,group.getMaxStackSize());
+            for(var dest:destinations){
+                int limit=Math.min(dest.getMaxStackSize(),group.getMaxStackSize());
+                for(int i=0;i<dest.getContainerSize();i++){
+                    var old=dest.getItem(i);
+                    if(!old.isEmpty()&&dest.canPlaceItem(i,group)&&ItemStack.isSameItemSameTags(old,group)){
+                        partialFree+=Math.max(0,limit-old.getCount());
+                    }
+                }
+            }
+            int overflow=Math.max(0,group.getCount()-partialFree);
+            if(overflow>0)neededEmpty+=(overflow+maxPerSlot-1)/maxPerSlot;
+        }
+        return neededEmpty<=emptySlots;
+    }
     private static CompoundTag account(ChangedEntity npc,ServerPlayer player){var data=CampMembershipService.membership(player);var all=data.getCompound("Contributions");String home=StoryNpcService.homeKey(npc);var account=all.getCompound(home);all.put(home,account);data.put("Contributions",all);return account;}
     public static int reward(ChangedEntity npc,ServerPlayer player,int amount){
         if(!canHelp(npc,player))return 0;var record=account(npc,player);long day=day(npc);
@@ -144,21 +234,45 @@ public final class CampLifeService {
     }
     private static int returned(ChangedEntity npc,ServerPlayer player,ItemStack stack,int amount){var debt=account(npc,player).getCompound("Withdrawn");String id=BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();int used=Math.min(amount,debt.getInt(id));debt.putInt(id,Math.max(0,debt.getInt(id)-used));account(npc,player).put("Withdrawn",debt);return amount-used;}
     public static boolean deliver(ChangedEntity npc,ServerPlayer player,ItemStack expected,int amount,String requestId){
-        if(!canHelp(npc,player)||amount<1||amount>64)return false;var held=player.getMainHandItem();
-        if(!ItemStack.isSameItemSameTags(held,expected)||held.getCount()<amount)return false;
-        var kind=supply(held,npc);if(kind==null)return false;var request=requestId.isEmpty()?null:request(npc,requestId);
-        if(!requestId.isEmpty()&&(request==null||!request.getString("Kind").equals(kind.name())||request.getInt("Count")!=amount))return false;
-        if(request!=null&&!personal(request)&&!CampDialogue.chief(npc))return false;
-        if(request!=null&&personal(request)&&(!ownsRequest(npc,request)||StoryNpcService.isNpc(npc)))return false;
-        if(request==null&&count(npc,kind)>=Math.max(kind.amount*2,population(npc)*2))return false;
-        var gift=held.copyWithCount(amount);Container destination;
-        if(request!=null&&personal(request)){destination=belongings(npc);if(!PlayerOutpostGoal.acceptsAll(destination,gift))return false;}
-        else{var reserve=stores(npc).stream().filter(s->PlayerOutpostGoal.acceptsAll(s.inventory(),gift)).findFirst().orElse(null);if(reserve==null)return false;destination=reserve.inventory();}
-        var remaining=PlayerOutpostGoal.insert(destination,gift);int moved=amount-remaining.getCount();
-        if(moved<=0)return false;held.shrink(moved);player.getInventory().setChanged();player.containerMenu.broadcastChanges();
-        int fresh=returned(npc,player,expected,moved);
+        if(!canHelp(npc,player)||amount<1||amount>64)return false;
+        var held=player.getMainHandItem();
+        var request=requestId.isEmpty()?null:request(npc,requestId);
+        List<PlannedSlot> plan;
+        if(requestId.isEmpty()){
+            if(held.isEmpty()||expected==null||!ItemStack.isSameItemSameTags(held,expected))return false;
+            var kind=supply(held,npc);if(kind==null)return false;
+            plan=planMatching(player,held,amount);
+        }else{
+            if(request==null||request.getInt("Count")!=amount)return false;
+            String kindName=request.getString("Kind");if(kindName.equals("WATCH"))return false;
+            Supply kind;try{kind=Supply.valueOf(kindName);}catch(IllegalArgumentException ignored){return false;}
+            if(!personal(request)&&!CampDialogue.chief(npc))return false;
+            if(personal(request)&&(!ownsRequest(npc,request)||StoryNpcService.isNpc(npc)))return false;
+            plan=planRequest(player,npc,kind,held,expected,amount);
+        }
+        if(plan.isEmpty())return false;
+        List<Container> destinations=request!=null&&personal(request)
+                ?List.of(belongings(npc))
+                :stores(npc).stream().map(Stock::inventory).toList();
+        if(!canFitPlan(destinations,plan))return false;
+        int totalMoved=0,fresh=0;
+        for(var entry:plan){
+            var remaining=entry.stack().copyWithCount(entry.count());
+            for(var dest:destinations){
+                if(remaining.isEmpty())break;
+                remaining=PlayerOutpostGoal.insert(dest,remaining);
+            }
+            int moved=entry.count()-remaining.getCount();
+            if(moved>0){
+                var movedSample=entry.stack().copyWithCount(1);
+                entry.stack().shrink(moved);totalMoved+=moved;
+                fresh+=returned(npc,player,movedSample,moved);
+            }
+        }
+        if(totalMoved<=0)return false;
+        player.getInventory().setChanged();player.containerMenu.broadcastChanges();
         // A capability that changes its mind after simulation must never duplicate player items.
-        if(!remaining.isEmpty()){if(request!=null){request.putInt("Count",remaining.getCount());CampLifeData.get(player.server).setDirty();}CampMembershipData.get(player.server).setDirty();return false;}
+        if(totalMoved<amount){if(request!=null){request.putInt("Count",amount-totalMoved);CampLifeData.get(player.server).setDirty();}CampMembershipData.get(player.server).setDirty();return false;}
         if(fresh>0)reward(npc,player,request==null?1:2);
         if(request!=null){request.putBoolean("Done",true);request.putUUID("CompletedBy",player.getUUID());rewardOwner(npc,player,request);CampLifeData.get(player.server).setDirty();}
         account(npc,player).putLong("LastHelp",npc.level().getGameTime());CampMembershipData.get(player.server).setDirty();return true;

@@ -60,9 +60,9 @@ public final class SpeciesLootRegression {
                 check(enchanted>base,"Looting increases the common-material yield: "+registered.getId());
                 switch(registered.getId().getPath()) {
                     case "latex_eagle_owl" -> check(observed.contains(Items.FEATHER),"Owl feathers no longer depend on a missing Crow table");
-                    case "latex_silk_moth" -> check(observed.contains(Items.FEATHER)&&observed.contains(Items.PAPER),"Moth's original drops remain");
+                    case "latex_silk_moth_male","latex_silk_moth_female" -> check(observed.contains(Items.FEATHER)&&observed.contains(Items.PAPER),"Moth's original drops remain");
                     case "latex_swordfish" -> check(observed.contains(Items.COD)&&observed.contains(Items.COOKED_COD),"Swordfish retains raw/cooked fish");
-                    case "latex_muntjac","latex_muntjac_female" -> check(observed.contains(Items.GRASS)&&observed.contains(Items.LEATHER),"both Muntjacs retain deer loot");
+                    case "latex_muntjac_male","latex_muntjac_female" -> check(observed.contains(Items.GRASS)&&observed.contains(Items.LEATHER),"both Muntjacs retain deer loot");
                     default -> check(observed.contains(Items.ROTTEN_FLESH)&&observed.contains(Items.LEATHER),"both Hyenas retain Gnoll loot");
                 }
             }

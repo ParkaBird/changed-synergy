@@ -1,0 +1,38 @@
+{
+  "variants": {
+    "pink=false": [
+      {
+        "model": "changed_synergy:block/trapped_lily_pad"
+      },
+      {
+        "model": "changed_synergy:block/trapped_lily_pad",
+        "y": 90
+      },
+      {
+        "model": "changed_synergy:block/trapped_lily_pad",
+        "y": 180
+      },
+      {
+        "model": "changed_synergy:block/trapped_lily_pad",
+        "y": 270
+      }
+    ],
+    "pink=true": [
+      {
+        "model": "changed_synergy:block/trapped_lily_pad_pink"
+      },
+      {
+        "model": "changed_synergy:block/trapped_lily_pad_pink",
+        "y": 90
+      },
+      {
+        "model": "changed_synergy:block/trapped_lily_pad_pink",
+        "y": 180
+      },
+      {
+        "model": "changed_synergy:block/trapped_lily_pad_pink",
+        "y": 270
+      }
+    ]
+  }
+}

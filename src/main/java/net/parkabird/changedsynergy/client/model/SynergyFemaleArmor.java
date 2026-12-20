@@ -13,8 +13,42 @@ public final class SynergyFemaleArmor {
     public static final ArmorModelSet<ChangedEntity, ArmorLatexMaleWolfModel<ChangedEntity>> SLIM = set("slim", false, true);
     public static final ArmorModelSet<ChangedEntity, ArmorLatexMaleWolfModel<ChangedEntity>> REGULAR = set("regular", false, false);
     public static final ArmorModelSet<ChangedEntity, ArmorLatexMaleWolfModel<ChangedEntity>> HYENA = set("hyena", true, false);
+    public static final ArmorModelSet<ChangedEntity, ArmorLatexBeeModel<ChangedEntity>> DOUBLE_ARM = doubleArmSet("double_arm");
 
     private SynergyFemaleArmor() {}
+
+    private static ArmorModelSet<ChangedEntity, ArmorLatexBeeModel<ChangedEntity>> doubleArmSet(String name) {
+        return ArmorModelSet.of(ResourceLocation.fromNamespaceAndPath("changed_synergy", "female_armor_" + name),
+                SynergyFemaleArmor::createDoubleArmLayer, ArmorLatexBeeModel::new);
+    }
+
+    private static LayerDefinition createDoubleArmLayer(ArmorModel layer) {
+        var mesh = new MeshDefinition();
+        var root = mesh.getRoot();
+        LatexHumanoidArmorModel.addUnifiedLegs(root, layer);
+        float top = -0.5F;
+        var torso = (CubeListBuilderExtender)CubeListBuilder.create()
+                .texOffs(16, 16).addBox(-4, 0, -2, 8, 6, 4, layer.dualDeformation.extend(.2F));
+        torso.removeLastFaces(Direction.DOWN)
+                .texOffs(16, 21).addBox(-4, 5, -2, 8, 5, 4, layer.dualDeformation.extend(-.3F))
+                .removeLastFaces(Direction.UP, Direction.DOWN)
+                .texOffs(16, 25).addBox(-4, 9, -2, 8, 3, 4, layer.dualDeformation.extend(.1F))
+                .removeLastFaces(Direction.UP, Direction.DOWN);
+        var torsoPart = root.addOrReplaceChild("Torso", torso.finish(), PartPose.offset(0, top, 0));
+        var tail = torsoPart.addOrReplaceChild("Tail", CubeListBuilder.create(), PartPose.offset(0, 10.5F, 0));
+        tail.addOrReplaceChild("TailPrimary", CubeListBuilder.create(), PartPose.ZERO);
+        root.addOrReplaceChild("Head", CubeListBuilder.create().texOffs(0, 0)
+                .addBox(-4, -8, -4, 8, 8, 8, layer.dualDeformation), PartPose.offset(0, top, 0));
+        for (boolean left : new boolean[]{false, true}) {
+            float sx = (left ? 1 : -1) * 5.0F;
+            float bx = left ? -1 : -3;
+            root.addOrReplaceChild(left ? "LeftArm" : "RightArm", CubeListBuilder.create().texOffs(40, 16).mirror(left)
+                    .addBox(bx, -2, -2, 4, 12, 4, layer.dualDeformation), PartPose.offset(sx, top + 2, 0));
+            root.addOrReplaceChild(left ? "LeftArm2" : "RightArm2", CubeListBuilder.create().texOffs(40, 16).mirror(left)
+                    .addBox(bx, -2, -2, 4, 12, 4, layer.dualDeformation), PartPose.offset(sx, top + 6, 0));
+        }
+        return LayerDefinition.create(mesh, 64, 32);
+    }
 
     private static ArmorModelSet<ChangedEntity, ArmorLatexMaleWolfModel<ChangedEntity>> set(String name, boolean hyena, boolean slimArms) {
         return ArmorModelSet.of(ResourceLocation.fromNamespaceAndPath("changed_synergy", "female_armor_" + name),

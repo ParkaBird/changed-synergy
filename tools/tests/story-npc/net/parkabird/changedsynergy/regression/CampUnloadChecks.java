@@ -21,7 +21,7 @@ final class CampUnloadChecks {
         for(var p:BlockPos.betweenClosed(head.offset(-3,-1,-3),head.offset(3,2,3)))level.setBlock(p,p.getY()==94?Blocks.STONE.defaultBlockState():Blocks.AIR.defaultBlockState(),2);
         level.setBlock(foot,Blocks.ORANGE_BED.defaultBlockState().setValue(BedBlock.FACING,Direction.EAST).setValue(BedBlock.PART,BedPart.FOOT),2);
         level.setBlock(head,Blocks.ORANGE_BED.defaultBlockState().setValue(BedBlock.FACING,Direction.EAST).setValue(BedBlock.PART,BedPart.HEAD),2);
-        var type=net.parkabird.changedsynergy.init.ChangedSynergyEntities.LATEX_SILK_MOTH.get();
+        var type=net.parkabird.changedsynergy.init.ChangedSynergyEntities.LATEX_SILK_MOTH_MALE.get();
         var sleeper=type.create(level);var witness=type.create(level);var third=type.create(level);sleeper.setNoAi(true);witness.setNoAi(true);third.setNoAi(true);
         sleeper.setPos(Vec3.atBottomCenterOf(foot));witness.setPos(Vec3.atBottomCenterOf(head.offset(-2,0,2)));
         third.setPos(Vec3.atBottomCenterOf(head.offset(-3,0,2)));

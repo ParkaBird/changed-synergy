@@ -1183,6 +1183,9 @@ public final class CreatureSettlementService {
         for (BlockPos nearby : BlockPos.betweenClosed(
                 position.offset(-4, -3, -4),
                 position.offset(4, 3, 4))) {
+            if (!level.hasChunkAt(nearby)) {
+                continue;
+            }
             BlockState state = level.getBlockState(nearby);
             rail |= state.is(BlockTags.RAILS);
             mineshaftMaterial |= state.is(Blocks.COBWEB)
@@ -2287,6 +2290,8 @@ public final class CreatureSettlementService {
         double chestDistance = Double.MAX_VALUE;
         double roomCardboardDistance = Double.MAX_VALUE;
         double cardboardDistance = Double.MAX_VALUE;
+        int pathProbes = 0;
+        outer:
         for (int radius = 0; radius <= FACILITY_STORAGE_CHUNK_RADIUS; radius++) {
             for (int dx = -radius; dx <= radius; dx++) {
                 for (int dz = -radius; dz <= radius; dz++) {
@@ -2308,8 +2313,13 @@ public final class CreatureSettlementService {
                         FacilityStorageKind kind = facilityStorageKind(
                                 level, position, area);
                         if (kind == FacilityStorageKind.NONE
-                                || !hasStorageRoom(container, carried)
-                                || !facilityPathWithinSection(
+                                || !hasStorageRoom(container, carried)) {
+                            continue;
+                        }
+                        if (++pathProbes > MAX_GATHER_PATH_PROBES) {
+                            break outer;
+                        }
+                        if (!facilityPathWithinSection(
                                         creature, position, area, 2,
                                         returningCargo)) {
                             continue;
@@ -2406,28 +2416,6 @@ public final class CreatureSettlementService {
             }
         }
         return false;
-    }
-
-    /** Stable personal rest point inside a shared cache blueprint. */
-    public static Optional<Vec3> restPosition(ChangedEntity creature) {
-        if (HunterFaction.of(creature) == HunterFaction.WHITE) {
-            return Optional.empty();
-        }
-        Optional<BlockPos> cache = cachePosition(creature);
-        Optional<Blueprint> blueprint = cache.flatMap(position ->
-                blueprintFor(creature, position));
-        if (blueprint.isEmpty()
-                || cache.isEmpty()
-                || blueprint.get().restPoints().isEmpty()) {
-            return Optional.empty();
-        }
-        Blueprint selected = blueprint.get();
-        BlockPos base = cache.get().subtract(selected.cacheOffset());
-        long mixed = creature.getUUID().getMostSignificantBits()
-                ^ Long.rotateLeft(creature.getUUID().getLeastSignificantBits(), 17);
-        int index = (int)Math.floorMod(mixed, selected.restPoints().size());
-        return Optional.of(Vec3.atBottomCenterOf(
-                base.offset(selected.restPoints().get(index))));
     }
 
     private static Optional<Blueprint> blueprintFor(

@@ -15,15 +15,14 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.parkabird.changedsynergy.ChangedSynergyMod;
 import net.parkabird.changedsynergy.ChangedSynergyConfig;
+import net.parkabird.changedsynergy.ai.BondedSuitService;
 import net.parkabird.changedsynergy.ai.EquipmentInheritance;
 import net.parkabird.changedsynergy.ai.EquipmentInheritance.EquipmentSnapshot;
 import net.parkabird.changedsynergy.ai.LatexCreatureCombatRules;
 import net.parkabird.changedsynergy.compat.ChangedVanillaCompat;
+import net.parkabird.changedsynergy.compat.TrueTransfurCompat;
 
-/**
- * Keeps expensive replicated humanoids for conscious populations, while
- * mindless undead are consumed without creating another active entity.
- */
+/** Limits NPC replication without overriding a player's chosen transfur method. */
 @Mod.EventBusSubscriber(
         modid = ChangedSynergyMod.MOD_ID,
         bus = Mod.EventBusSubscriber.Bus.FORGE)
@@ -41,41 +40,25 @@ public final class AssimilationEcologyEvents {
             TransfurEvents.LatexAssimilationDecisionEvent event) {
         LivingEntity victim = event.getEntity();
         LatexAssimilationDecision<?> decision = event.getDecision();
-        if (victim instanceof Player || decision == null) {
+        if (victim instanceof Player || decision == null
+                || !(event.getSourceEntity() instanceof ChangedEntity source) || isPlayerBody(source)) {
             return;
         }
-        if (event.getSourceEntity() instanceof ChangedEntity source
-                && ChangedVanillaCompat.protectsAnimalNearRespectedHuman(
-                        source, victim)) {
+        if (ChangedVanillaCompat.protectsAnimalNearRespectedHuman(source, victim)) {
             event.setCanceled(true);
             LatexCreatureCombatRules.disengage(source, victim);
             return;
         }
 
-        boolean mindless = isMindless(victim);
-        if (mindless) {
-            if (!ChangedSynergyConfig.COMMON.allowMindlessMobTransfur.get()
-                    && !ChangedVanillaCompat.suppliesDedicatedConversion(
-                            decision)
-                    && decision.method()
-                            != LatexAssimilationDecision.Method.ABSORPTION) {
-                event.setDecision(forceAbsorption(decision));
-                decision = event.getDecision();
-            }
+        if (restrictMindless(victim)
+                && decision.method() != LatexAssimilationDecision.Method.ABSORPTION
+                && !ChangedVanillaCompat.suppliesDedicatedConversion(decision)) {
+            event.setDecision(forceAbsorption(decision));
+            decision = event.getDecision();
         }
-        // Changed's extensible humanoids tag must not require a second
-        // Synergy allowlist entry to use the native grab/transfur flow.
-
-        if (decision.method()
-                        == LatexAssimilationDecision.Method.ABSORPTION
-                && victim instanceof Mob
-                && event.getSourceEntity()
-                        instanceof ChangedEntity absorber) {
-            EquipmentSnapshot equipment =
-                    EquipmentInheritance.capture(victim);
-            event.appendTransfurListener(ignored ->
-                    EquipmentInheritance.transfer(
-                            equipment, absorber));
+        if (decision.method() == LatexAssimilationDecision.Method.ABSORPTION && victim instanceof Mob) {
+            EquipmentSnapshot equipment = EquipmentInheritance.capture(victim);
+            event.appendTransfurListener(ignored -> EquipmentInheritance.transfer(equipment, source));
         }
     }
 
@@ -86,18 +69,20 @@ public final class AssimilationEcologyEvents {
         if (victim instanceof Player || event.getDecision() == null) {
             return;
         }
-        boolean mindless = isMindless(victim);
-        boolean blockedMindless = mindless
-                && !ChangedSynergyConfig.COMMON
-                        .allowMindlessMobTransfur.get();
-        if (blockedMindless) {
+        if (event.getSourceEntity() instanceof ChangedEntity source && !isPlayerBody(source)
+                && restrictMindless(victim)) {
             event.setCanceled(true);
         }
     }
 
-    private static boolean isMindless(LivingEntity victim) {
-        // A datapack can explicitly classify a normally mindless species as sentient.
-        return victim.getType().is(MINDLESS_TARGETS) && !victim.getType().is(SENTIENT_TARGETS);
+    private static boolean isPlayerBody(ChangedEntity source) {
+        return source.getUnderlyingPlayer() != null || TrueTransfurCompat.isInstinctBody(source)
+                || BondedSuitService.getSuitController(source) != null;
+    }
+
+    private static boolean restrictMindless(LivingEntity victim) {
+        return !ChangedSynergyConfig.COMMON.allowMindlessMobTransfur.get()
+                && victim.getType().is(MINDLESS_TARGETS) && !victim.getType().is(SENTIENT_TARGETS);
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})

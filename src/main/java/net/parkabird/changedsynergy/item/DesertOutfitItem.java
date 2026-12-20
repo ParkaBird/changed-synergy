@@ -5,6 +5,7 @@ import javax.annotation.Nullable;
 import net.ltxprogrammer.changed.data.*;
 import net.ltxprogrammer.changed.init.ChangedAccessorySlots;
 import net.ltxprogrammer.changed.item.ShirtItem;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.*;
@@ -36,5 +37,5 @@ public final class DesertOutfitItem extends ShirtItem {
                 ||other==ChangedAccessorySlots.LEGS.get()&&HyenaTrailclothItem.hasLowerSection(context.wearer());
     }
     @Override public ResourceLocation getTexture(ItemStack stack,Entity entity){return ResourceLocation.parse("changed_synergy:textures/models/desert_"+(entity instanceof LivingEntity wearer && HyenaTrailclothItem.body(wearer) instanceof net.parkabird.changedsynergy.entity.LatexJerboa?"jerboa":"bipedal")+".png");}
-    @Override public void appendHoverText(ItemStack stack,@Nullable Level level,List<Component> lines,TooltipFlag flags){super.appendHoverText(stack,level,lines,flags);lines.add(Component.translatable("item.changed_synergy.desert_nomad_outfit.desc"));}
+    @Override public void appendHoverText(ItemStack stack,@Nullable Level level,List<Component> lines,TooltipFlag flags){lines.add(Component.translatable("item.changed_synergy.desert_nomad_outfit.desc").withStyle(ChatFormatting.GRAY));super.appendHoverText(stack,level,lines,flags);}
 }

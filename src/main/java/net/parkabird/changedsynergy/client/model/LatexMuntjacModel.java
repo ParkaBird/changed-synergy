@@ -20,7 +20,7 @@ import net.minecraft.world.entity.HumanoidArm;
 
 public final class LatexMuntjacModel<T extends ChangedEntity> extends AdvancedHumanoidModel<T> {
     public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(
-            ResourceLocation.fromNamespaceAndPath("changed_synergy", "latex_muntjac"), "main");
+            ResourceLocation.fromNamespaceAndPath("changed_synergy", "latex_muntjac_male"), "main");
     private final ModelPart root, head, torso, leftArm, rightArm, leftLeg, rightLeg;
     private final HumanoidAnimator<T, LatexMuntjacModel<T>> animator;
 

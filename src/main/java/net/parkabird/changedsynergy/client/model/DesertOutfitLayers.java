@@ -841,47 +841,6 @@ public final class DesertOutfitLayers {
         Outfit_ArmL.addOrReplaceChild("Nomad_LeftBracer_r1", CubeListBuilder.create().texOffs(145, 27).addBox(-1.0F, 4.5F, -2.0F, 4.0F, 4.0F, 4.0F, new CubeDeformation(0.26F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
         return LayerDefinition.create(mesh, 256, 128);
     }
-    public static LayerDefinition synergyFemaleLower() {
-        MeshDefinition mesh = new MeshDefinition();
-        PartDefinition root = mesh.getRoot();
-        PartDefinition RightLeg = root.addOrReplaceChild("RightLeg", CubeListBuilder.create(), PartPose.offsetAndRotation(-2.5F, 10.5F, 0.0F, 0.0F, 0.0F, 0.0F));
-        PartDefinition RightLowerLeg = RightLeg.addOrReplaceChild("RightLowerLeg", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 6.375F, -3.45F, 0.0F, 0.0F, 0.0F));
-        PartDefinition RightFoot = RightLowerLeg.addOrReplaceChild("RightFoot", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 0.8F, 7.175F, 0.0F, 0.0F, 0.0F));
-        PartDefinition RightPad = RightFoot.addOrReplaceChild("RightPad", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 4.325F, -4.425F, 0.0F, 0.0F, 0.0F));
-        PartDefinition Outfit_ThighR = RightLeg.addOrReplaceChild("Outfit_ThighR", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
-        Outfit_ThighR.addOrReplaceChild("Nomad_RightThighPanel_r1", CubeListBuilder.create().texOffs(162, 27).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 6.0F, 4.0F, new CubeDeformation(0.26F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, -0.218166F, 0.0F, 0.0F));
-        PartDefinition LeftLeg = root.addOrReplaceChild("LeftLeg", CubeListBuilder.create(), PartPose.offsetAndRotation(2.5F, 10.5F, 0.0F, 0.0F, 0.0F, 0.0F));
-        PartDefinition LeftLowerLeg = LeftLeg.addOrReplaceChild("LeftLowerLeg", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 6.375F, -3.45F, 0.0F, 0.0F, 0.0F));
-        PartDefinition LeftFoot = LeftLowerLeg.addOrReplaceChild("LeftFoot", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 0.8F, 7.175F, 0.0F, 0.0F, 0.0F));
-        PartDefinition LeftPad = LeftFoot.addOrReplaceChild("LeftPad", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 4.325F, -4.425F, 0.0F, 0.0F, 0.0F));
-        PartDefinition Outfit_ThighL = LeftLeg.addOrReplaceChild("Outfit_ThighL", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
-        Outfit_ThighL.addOrReplaceChild("Nomad_LeftThighPanel_r1", CubeListBuilder.create().texOffs(179, 27).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 6.0F, 4.0F, new CubeDeformation(0.26F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, -0.218166F, 0.0F, 0.0F));
-        PartDefinition Head = root.addOrReplaceChild("Head", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, -0.5F, 0.0F, 0.0F, 0.0F, 0.0F));
-        PartDefinition RightEar = Head.addOrReplaceChild("RightEar", CubeListBuilder.create(), PartPose.offsetAndRotation(-2.5F, -5.65F, -0.8F, 0.0F, 0.0F, 0.0F));
-        PartDefinition RightEarPivot = RightEar.addOrReplaceChild("RightEarPivot", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, -2.85F, 0.3F, -0.296706F, 0.610865F, -0.499164F));
-        PartDefinition LeftEar = Head.addOrReplaceChild("LeftEar", CubeListBuilder.create(), PartPose.offsetAndRotation(2.5F, -5.65F, -0.8F, 0.0F, 0.0F, 0.0F));
-        PartDefinition LeftEarPivot = LeftEar.addOrReplaceChild("LeftEarPivot", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, -2.85F, 0.3F, -0.296706F, -0.610865F, 0.499164F));
-        PartDefinition Hair = Head.addOrReplaceChild("Hair", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
-        PartDefinition Outfit_Circlet = Head.addOrReplaceChild("Outfit_Circlet", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, -5.5F, 0.0F, 0.0F, 0.0F, 0.0F));
-        PartDefinition Torso = root.addOrReplaceChild("Torso", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, -0.5F, 0.0F, 0.0F, 0.0F, 0.0F));
-        PartDefinition Tail = Torso.addOrReplaceChild("Tail", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 10.5F, 0.0F, 0.0F, 0.0F, 0.0F));
-        PartDefinition TailPrimary = Tail.addOrReplaceChild("TailPrimary", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.1309F, 0.0F, 0.0F));
-        PartDefinition TailSecondary = TailPrimary.addOrReplaceChild("TailSecondary", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 1.25F, 4.5F, 0.0F, 0.0F, 0.0F));
-        PartDefinition TailTertiary = TailSecondary.addOrReplaceChild("TailTertiary", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 0.75F, 6.5F, 0.0F, 0.0F, 0.0F));
-        PartDefinition Outfit_Tunic = Torso.addOrReplaceChild("Outfit_Tunic", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
-        PartDefinition Outfit_Belt = Torso.addOrReplaceChild("Outfit_Belt", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 10.3F, 0.0F, 0.0F, 0.0F, 0.0F));
-        Outfit_Belt.addOrReplaceChild("Nomad_WaistBelt_r1", CubeListBuilder.create().texOffs(135, 17).addBox(-4.0F, 9.1F, -2.0F, 8.0F, 2.0F, 4.0F, new CubeDeformation(0.42F)), PartPose.offsetAndRotation(0.0F, -10.3F, 0.0F, 0.0F, 0.0F, 0.0F));
-        Outfit_Belt.addOrReplaceChild("Nomad_BeltBuckle_r1", CubeListBuilder.create().texOffs(160, 17).addBox(-1.0F, 9.1F, -2.65F, 2.0F, 2.0F, 1.0F, new CubeDeformation(-0.15F)), PartPose.offsetAndRotation(0.0F, -10.3F, 0.0F, 0.0F, 0.0F, 0.0F));
-        Outfit_Belt.addOrReplaceChild("Nomad_KilimSashTab_r1", CubeListBuilder.create().texOffs(167, 17).addBox(-1.0F, 0.0F, -0.5F, 2.0F, 5.0F, 1.0F, new CubeDeformation(-0.18F)), PartPose.offsetAndRotation(-0.2F, 0.0F, -2.35F, -0.226893F, 0.0F, -0.069813F));
-        Outfit_Belt.addOrReplaceChild("Nomad_CompassPouch_r1", CubeListBuilder.create().texOffs(174, 17).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 3.0F, 2.0F, new CubeDeformation(-0.05F)), PartPose.offsetAndRotation(2.8F, -0.1F, -2.25F, -0.174533F, -0.20944F, 0.069813F));
-        PartDefinition Outfit_HipPeplum = Torso.addOrReplaceChild("Outfit_HipPeplum", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 11.5F, 0.0F, 0.0F, 0.0F, 0.0F));
-        Outfit_HipPeplum.addOrReplaceChild("Nomad_HipSkirt_r1", CubeListBuilder.create().texOffs(183, 17).addBox(-4.0F, 10.0F, -2.0F, 8.0F, 3.0F, 4.0F, new CubeDeformation(0.34F)), PartPose.offsetAndRotation(0.0F, -11.5F, 0.0F, 0.0F, 0.0F, 0.0F));
-        PartDefinition RightArm = root.addOrReplaceChild("RightArm", CubeListBuilder.create(), PartPose.offsetAndRotation(-5.0F, 1.5F, 0.0F, 0.0F, 0.0F, 0.0F));
-        PartDefinition Outfit_ArmR = RightArm.addOrReplaceChild("Outfit_ArmR", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
-        PartDefinition LeftArm = root.addOrReplaceChild("LeftArm", CubeListBuilder.create(), PartPose.offsetAndRotation(5.0F, 1.5F, 0.0F, 0.0F, 0.0F, 0.0F));
-        PartDefinition Outfit_ArmL = LeftArm.addOrReplaceChild("Outfit_ArmL", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F));
-        return LayerDefinition.create(mesh, 256, 128);
-    }
     public static LayerDefinition legacyFemaleUpper() {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();

@@ -125,9 +125,7 @@ public final class ArmorStandClothingService {
                     if (!previous.isEmpty()) {
                         if (held.isEmpty()) {
                             player.setItemInHand(hand, previous);
-                        } else if (!player.getInventory().add(previous)) {
-                            player.drop(previous, false);
-                        }
+                        } else player.getInventory().placeItemBackInInventory(previous);
                     }
                 }
             }

@@ -242,7 +242,9 @@ public final class ChangedAddonSocialEvents {
         }
 
         if (LatexSocialMemory.isOrganic(mob)) {
-            stripOrganicSuitBehavior(mob);
+            if ((mob.tickCount & 15) == (Math.abs(mob.getId()) & 15)) {
+                stripOrganicSuitBehavior(mob);
+            }
             if (ability != null && ability.suited && ability.grabbedEntity != null) {
                 LivingEntity grabbed = ability.grabbedEntity;
                 ability.releaseEntity(false);

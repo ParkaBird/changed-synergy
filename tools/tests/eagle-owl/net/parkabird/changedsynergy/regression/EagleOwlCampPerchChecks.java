@@ -17,7 +17,7 @@ final class EagleOwlCampPerchChecks {
         for(var p:BlockPos.betweenClosed(pos.offset(-2,-1,-3),pos.offset(4,-1,3)))level.setBlock(p,Blocks.STONE.defaultBlockState(),3);
         level.setBlock(pos,state,3);rail.setPlacedBy(level,pos,state,null,ItemStack.EMPTY);
         var bird=ChangedSynergyEntities.LATEX_EAGLE_OWL.get().create(level);bird.setPos(8.5,150,6.5);
-        var nonBird=ChangedSynergyEntities.LATEX_MUNTJAC.get().create(level);
+        var nonBird=ChangedSynergyEntities.LATEX_MUNTJAC_MALE.get().create(level);
         check(PlayerOutpostRestGoal.restingPlace(level,other).equals(other),"rail halves retain distinct bed identities");
         check(PlayerOutpostRestGoal.free(bird,level,pos)&&!PlayerOutpostRestGoal.free(nonBird,level,pos),"outpost beds honor bird anatomy");
         var marker=pos.offset(3,0,0);level.setBlock(marker,Blocks.CAMPFIRE.defaultBlockState(),3);var data=PlayerOutpostData.get(server);var owner=UUID.randomUUID();

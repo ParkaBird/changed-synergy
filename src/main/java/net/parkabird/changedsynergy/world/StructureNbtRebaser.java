@@ -55,9 +55,12 @@ final class StructureNbtRebaser {
             nbt.putInt("SleepingZ", charger.getZ());
             return nbt;
         }
-        if (placedNbt.contains("TileX", Tag.TAG_INT)
-                && placedNbt.contains("TileY", Tag.TAG_INT)
-                && placedNbt.contains("TileZ", Tag.TAG_INT)) {
+        // Hand-placed frames in the Burrow have a template block position but no Tile tags.
+        if ("minecraft:item_frame".equals(id) || "minecraft:glow_item_frame".equals(id)
+                || "minecraft:painting".equals(id)
+                || (placedNbt.contains("TileX", Tag.TAG_INT)
+                    && placedNbt.contains("TileY", Tag.TAG_INT)
+                    && placedNbt.contains("TileZ", Tag.TAG_INT))) {
             CompoundTag nbt = placedNbt.copy();
             nbt.putInt("TileX", placedBlockPos.getX());
             nbt.putInt("TileY", placedBlockPos.getY());

@@ -213,6 +213,7 @@ public final class BondedCreatureLifecycle {
         if (!LatexSocialMemory.isPetOwner(creature, owner)
                 || !LatexSocialMemory.isFollowingOwner(creature)
                 || !owner.isAlive() || owner.isSpectator()
+                || net.parkabird.changedsynergy.compat.TrueTransfurCompat.isInVoid(owner)
                 || BondedSuitService.isSuitingOwner(creature, owner)
                 || creature.isPassenger() || creature.isLeashed()) {
             return;

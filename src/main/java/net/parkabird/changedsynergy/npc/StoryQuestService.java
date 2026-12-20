@@ -103,7 +103,8 @@ public final class StoryQuestService {
 
     public static boolean isReadyToComplete(ServerPlayer player, String questId) {
         StoryQuestDefinitions.Quest quest = StoryQuestDefinitions.get(questId);
-        return quest != null && isActive(player, questId) && areObjectivesMet(player, quest);
+        return quest != null && isActive(player, questId) && areObjectivesMet(player, quest)
+                && quest.rewards().items().stream().allMatch(reward -> resolveItem(reward.itemId()) != null);
     }
 
     public static boolean startQuest(ServerPlayer player, String questId) {
@@ -124,20 +125,10 @@ public final class StoryQuestService {
 
     public static boolean completeQuest(ServerPlayer player, @Nullable ChangedEntity npc, String questId) {
         StoryQuestDefinitions.Quest quest = StoryQuestDefinitions.get(questId);
-        if (quest == null || !isActive(player, questId) || !areObjectivesMet(player, quest)) {
-            return false;
-        }
-        // Validate & consume collect_item requirements atomically.
+        if (quest == null || !isReadyToComplete(player, questId)) return false;
         if (quest.consumeItems()) {
-            for (StoryQuestDefinitions.Objective obj : quest.objectives()) {
-                if ("collect_item".equals(obj.type()) && countItem(player, obj.target()) < obj.count()) {
-                    return false;
-                }
-            }
-            for (StoryQuestDefinitions.Objective obj : quest.objectives()) {
-                if ("collect_item".equals(obj.type())) {
-                    takeItem(player, obj.target(), obj.count());
-                }
+            for (var cost : quest.objectives()) {
+                if (cost.type().equals("collect_item") && !takeItem(player, cost.target(), cost.count())) return false;
             }
         }
 
@@ -186,7 +177,7 @@ public final class StoryQuestService {
         }
         StoryNpcData store = StoryNpcData.get(player.server);
         String pid = player.getUUID().toString();
-        CompoundTag shared = store.sharedProfile(profileId);
+        CompoundTag shared = store.sharedProfiles.getCompound(profileId);
         if (shared.getCompound("Progress").getCompound(pid).getBoolean(node)) {
             return true;
         }
@@ -264,10 +255,7 @@ public final class StoryQuestService {
         int remaining = count;
         while (remaining > 0) {
             int batch = Math.min(remaining, item.getMaxStackSize());
-            ItemStack stack = new ItemStack(item, batch);
-            if (!player.getInventory().add(stack)) {
-                player.drop(stack, false);
-            }
+            player.getInventory().placeItemBackInInventory(new ItemStack(item, batch));
             remaining -= batch;
         }
         player.getInventory().setChanged();
@@ -382,15 +370,12 @@ public final class StoryQuestService {
                 String text = !dlg.completeChoice().isEmpty()
                         ? dlg.completeChoice()
                         : "npc.changed_synergy.quest.default.complete";
-                String completeChoiceText = !dlg.completeChoice().isEmpty()
-                        ? dlg.completeChoice()
-                        : "npc.changed_synergy.quest.default.complete";
                 yield new NpcDefinitions.Node(
                         List.of(spoken(text, "happy")),
                         List.of(
                                 new NpcDefinitions.Choice(
                                         "quest_finish:" + questId,
-                                        completeChoiceText,
+                                        text,
                                         "quest_completed:" + questId,
                                         "always",
                                         "complete_quest:" + questId,

@@ -18,7 +18,7 @@
       "reviewed structure documents": 8,
       "supported aquatic laboratory furniture": 2
     },
-    "output_sha256": "c9124b19122e55e00c34b872210d6258db99d87da2019a6ff56face40346a36e"
+    "output_sha256": "3421e567f5e8d82357410bda315e58d24503014c1bd3e3f12ac263c5d1a3c18a"
   },
   "white_lab_tower": {
     "source_filename": "white_lab_tower.nbt",
@@ -61,7 +61,7 @@
       "Crossader painting layout revision": 1,
       "Crossader extra resident cleanup": 6
     },
-    "output_sha256": "594f5684dfc0907ea992286e9805edd4920ad8e874748b39b6d9c79e423941d7",
+    "output_sha256": "dfedc198dd1400811bbf621f22d4f74cfe8038f0211f07ea435c3357e70e4296",
     "layout_revision": {
       "source_filename": "red_lab_tower(1).nbt",
       "source_sha256": "f6ddd3c0ac1340ea208065256138877322366d945f4af8cffed3723d00f7b9b3",

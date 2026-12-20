@@ -15,14 +15,25 @@ class CampTemplateCatalogTest {
 
         assertTrue(CampTemplateCatalog.isMainCamp("the_shoal_fd"));
         assertTrue(CampTemplateCatalog.isMainCamp("forest_treehouse"));
+        assertTrue(CampTemplateCatalog.isMainCamp("beehive"));
+        assertTrue(CampTemplateCatalog.isMainCamp("container_cabins_fd"));
+        assertTrue(CampTemplateCatalog.isMainCamp("canopy_village_fd"));
         assertFalse(CampTemplateCatalog.isMainCamp("stiger_hut"));
+        assertFalse(CampTemplateCatalog.isMainCamp("marsh_cabin"));
 
         assertTrue(CampTemplateCatalog.isSmallCamp("stiger_hut"));
         assertTrue(CampTemplateCatalog.isSmallCamp("hyena_camp_open"));
+        assertTrue(CampTemplateCatalog.isSmallCamp("marsh_cabin"));
         assertFalse(CampTemplateCatalog.isSmallCamp("desert_refuge"));
+        assertFalse(CampTemplateCatalog.isSmallCamp("beehive"));
+        assertFalse(CampTemplateCatalog.isSmallCamp("canopy_village"));
 
         assertTrue(CampTemplateCatalog.usesAuthoredStorageLayout("burrow_fd"));
         assertTrue(CampTemplateCatalog.usesAuthoredStorageLayout("stiger_hut"));
+        assertTrue(CampTemplateCatalog.usesAuthoredStorageLayout("beehive"));
+        assertTrue(CampTemplateCatalog.usesAuthoredStorageLayout("container_cabins_fd"));
+        assertTrue(CampTemplateCatalog.usesAuthoredStorageLayout("canopy_village_fd"));
+        assertTrue(CampTemplateCatalog.usesAuthoredStorageLayout("marsh_cabin"));
         assertFalse(CampTemplateCatalog.usesAuthoredStorageLayout("forest_treehouse"));
 
         assertTrue(CampTemplateCatalog.isLandmarkDestination("observatory"));

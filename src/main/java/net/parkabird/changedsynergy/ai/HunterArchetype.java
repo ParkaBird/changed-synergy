@@ -1,6 +1,7 @@
 package net.parkabird.changedsynergy.ai;
 
 import net.ltxprogrammer.changed.entity.ChangedEntity;
+import net.ltxprogrammer.changed.entity.beast.CustomLatexEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
@@ -64,6 +65,20 @@ public enum HunterArchetype {
             return CANINE;
         }
 
+        if (entity instanceof CustomLatexEntity custom) {
+            if (HunterFaction.isAquatic(custom)) return AQUATIC;
+            return switch (custom.getEarType()) {
+                case CAT -> FELINE;
+                case DRAGON -> DRACONIC;
+                case SHARK -> AQUATIC;
+                case WOLF -> switch (custom.getTailType()) {
+                    case CAT -> FELINE;
+                    case DRAGON -> DRACONIC;
+                    default -> custom.getArmType() == CustomLatexEntity.ArmType.WYVERN ? DRACONIC : CANINE;
+                };
+            };
+        }
+
         ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(type);
         String path = id == null ? "" : id.getPath();
         if (containsAny(path, "behemoth", "boss", "royal", "king", "queen", "emperor")) {
@@ -76,13 +91,14 @@ public enum HunterArchetype {
                 "otter", "crocodile", "siren", "dolphin", "axolotl")) {
             return AQUATIC;
         }
+        if (path.contains("dragonfly")) return INSECT;
         if (containsAny(path, "dragon", "wyvern", "lizard", "snake", "kobold", "reptile")) {
             return DRACONIC;
         }
-        if (containsAny(path, "crow", "bird", "avian", "eagle", "hawk", "owl", "raven")) {
+        if (containsAny(path, "crow", "duck", "bird", "avian", "eagle", "hawk", "owl", "raven")) {
             return AVIAN;
         }
-        if (containsAny(path, "bee", "moth", "insect", "stiger", "spider", "wasp")) {
+        if (containsAny(path, "bee", "moth", "insect", "stiger", "spider", "wasp", "firefly")) {
             return INSECT;
         }
         if (containsAny(path, "cat", "tiger", "leopard", "lion", "lynx", "panther", "manul")) {

@@ -7,6 +7,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 import net.parkabird.changedsynergy.ChangedSynergyMod;
 import net.parkabird.changedsynergy.recipe.RevivalMaskRepairRecipe;
+import net.parkabird.changedsynergy.recipe.TrappedLilyPadRecipe;
 import net.parkabird.changedsynergy.recipe.TrappedPillowDyeRecipe;
 import net.parkabird.changedsynergy.recipe.TrappedPillowRecipe;
 
@@ -28,6 +29,11 @@ public final class ChangedSynergyRecipeSerializers {
             TRAPPED_PILLOW_DYE = REGISTRY.register(
                     "trapped_pillow_dye",
                     () -> new SimpleCraftingRecipeSerializer<>(TrappedPillowDyeRecipe::new));
+
+    public static final RegistryObject<RecipeSerializer<TrappedLilyPadRecipe>>
+            TRAPPED_LILY_PAD = REGISTRY.register(
+                    "trapped_lily_pad",
+                    () -> new SimpleCraftingRecipeSerializer<>(TrappedLilyPadRecipe::new));
 
     private ChangedSynergyRecipeSerializers() {
     }

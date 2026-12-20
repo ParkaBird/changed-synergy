@@ -34,5 +34,10 @@ public final class AbsorptionNegotiationClientState {
         WhiteHiveTargetClientState.clear();
         ScoutTargetClientState.clear();
         GrabQteOverlayRenderer.clear();
+        TelepathyDanmakuState.clear();
+        StoryNpcScreen.clearClientState();
+        AbilityHudMotion.clear();
+        InventoryFormRenderState.entity = null;
+        PureWhiteVisionRenderer.requestReload();
     }
 }

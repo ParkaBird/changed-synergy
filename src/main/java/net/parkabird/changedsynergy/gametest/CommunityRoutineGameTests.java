@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
+import net.ltxprogrammer.changed.init.ChangedBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
@@ -28,7 +29,8 @@ import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.level.block.Rotation;
+import net.parkabird.changedsynergy.world.ResearchLabStructure;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.gametest.GameTestHolder;
@@ -210,8 +212,15 @@ public final class CommunityRoutineGameTests {
     @GameTest(templateNamespace = "changed_synergy", template = "hyena_camp_open", batch = "lush_cabin", timeoutTicks = 1600, required = false)
     public static void lushCabinTallCrouchAndAtticBackoff(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        configureWorld(level, 14000L);
-        PlacedStructure placed = placeStructure(level, "lush_cabin", new BlockPos(800, 20, 200));
+        configureWorld(level, 6000L);
+        // The open cavern roof must not admit sand or water from random terrain above the fixture.
+        PlacedStructure placed = placeStructure(level, "lush_cabin", new BlockPos(800, 270, 200));
+
+        // The chief starts in range of her bed and need not pass through a doorway.
+        // Exercise a two-block ceiling on clear flooring before letting night routines start.
+        var beam = placed.origin.offset(18, 17, 26);
+        helper.assertTrue(level.isEmptyBlock(beam), "Expected air at the low-clearance fixture");
+        level.setBlock(beam, Blocks.SPRUCE_PLANKS.defaultBlockState(), Block.UPDATE_CLIENTS);
 
         BlockPos publicChest = placed.origin.offset(24, 6, 10);
         Container c = PlayerOutpostData.container(level, publicChest);
@@ -220,16 +229,15 @@ public final class CommunityRoutineGameTests {
             c.setChanged();
         }
 
+        final long[] started = {-1L};
+        final net.minecraft.world.phys.Vec3[] initialPosition = {null};
         final boolean[] observedSpidtaurCrouch = {false};
         final Set<UUID> slept = new HashSet<>();
 
         helper.onEachTick(() -> {
             long tick = helper.getTick();
-            if (tick < 30) return;
             List<ChangedEntity> residents = campResidents(level, placed.bounds);
-            if (tick == 40) {
-                System.out.println("[GT-DIAG lush@40] residents=" + residents.stream().map(m -> ForgeRegistries.ENTITY_TYPES.getKey(m.getType()) + "@" + m.blockPosition()).toList());
-            }
+            if (tick < 30 && residents.isEmpty()) return;
             helper.assertTrue(!residents.isEmpty(), "lush_cabin should spawn camp residents");
 
             ChangedEntity spidtaur = null;
@@ -240,9 +248,16 @@ public final class CommunityRoutineGameTests {
                 String path = typeId == null ? "" : typeId.getPath();
                 if ("latex_spidtaur".equals(path)) {
                     spidtaur = m;
+                    if (started[0] < 0) {
+                        started[0] = tick;
+                        initialPosition[0] = m.position();
+                        m.setPos(beam.getX(), beam.getY() - 2, beam.getZ());
+                    }
                     if (m.getPose() == Pose.CROUCHING) observedSpidtaurCrouch[0] = true;
                 }
-                if ("latex_stiger".equals(path) && Math.abs(m.getY() - (placed.origin.getY() + 20.0D)) < 2.5D) {
+                // Two Stigers live here. Identity follows the authored station, even while moving.
+                if ("latex_stiger".equals(path) && Math.abs(m.getPersistentData()
+                        .getCompound(StructureResidentGoal.DATA).getDouble("HomeY") - placed.origin.getY() - 20.0D) < 0.5D) {
                     atticStiger = m;
                 } else {
                     groundResidents.add(m);
@@ -250,18 +265,26 @@ public final class CommunityRoutineGameTests {
                 if (m.isSleeping()) slept.add(m.getUUID());
             }
 
+            if (started[0] >= 0 && tick == started[0] + 15) {
+                level.removeBlock(beam, false);
+                // Undo the clearance fixture. The night phase starts at the authored position.
+                helper.assertTrue(spidtaur != null, "The chief must remain in the cabin");
+                spidtaur.getNavigation().stop();
+                spidtaur.setPos(initialPosition[0]);
+                level.setDayTime(14000L);
+                level.updateSkyBrightness();
+            }
             if (tick >= 60) {
-                if (spidtaur == null) {
-                    System.out.println("[GT-DIAG lush@60] ALL entities in bounds: " + level.getEntitiesOfClass(Entity.class, placed.bounds.inflate(64)).stream().map(e -> e.getType() + "@" + e.blockPosition() + "/alive=" + e.isAlive()).toList());
-                }
                 helper.assertTrue(spidtaur != null, "lush_cabin should have latex_spidtaur");
                 helper.assertTrue(atticStiger != null, "lush_cabin should have attic latex_stiger");
-                helper.assertFalse(atticStiger.isSleeping(),
+                helper.assertTrue(Math.abs(atticStiger.getY() - placed.origin.getY() - 20.0D) < 2.5D,
+                        "Attic Stiger left the isolated floor");
+                helper.assertFalse(slept.contains(atticStiger.getUUID()),
                         "Ladder-isolated attic latex_stiger must not clip or sleep without a physical path");
             }
 
             boolean allGroundSlept = groundResidents.stream().allMatch(m -> slept.contains(m.getUUID()));
-            if (allGroundSlept && observedSpidtaurCrouch[0]) {
+            if (tick >= 60 && allGroundSlept && observedSpidtaurCrouch[0]) {
                 cleanupPlaced(level, placed);
                 helper.succeed();
                 return;
@@ -341,7 +364,8 @@ public final class CommunityRoutineGameTests {
                     return;
                 }
                 long stillAsleep = desertList.stream().filter(ChangedEntity::isSleeping).count();
-                if (stillAsleep > desertList.size() / 2 && tick < 2500) return;
+                // Let the server process the day change before inviting residents.
+                if (stillAsleep > 0) return;
                 ChangedEntity desertChief = desertList.stream().filter(CampDialogue::chief).findFirst().orElse(null);
                 helper.assertTrue(desertChief != null, "desert_refuge must have a chief");
                 Set<UUID> busyBefore = new HashSet<>();
@@ -429,6 +453,10 @@ public final class CommunityRoutineGameTests {
     }
 
     private static void configureWorld(ServerLevel level, long dayTime) {
+        // These fixtures own fixed coordinates and reset story data. Never run in a player's world.
+        if (!(level.getServer() instanceof net.minecraft.gametest.framework.GameTestServer)) {
+            throw new IllegalStateException("Community fixtures require the isolated runGameTestServer task");
+        }
         level.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, level.getServer());
         level.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, level.getServer());
         level.setDayTime(dayTime);
@@ -494,9 +522,7 @@ public final class CommunityRoutineGameTests {
                 } finally {
                     level.getGameRules().getRule(GameRules.RULE_DOBLOCKDROPS).set(prevBlockDrops, level.getServer());
                 }
-                var settings = new StructurePlaceSettings().setKnownShape(true).setIgnoreEntities(false)
-                        .addProcessor(net.ltxprogrammer.changed.world.features.structures.HangingBlockFixerProcessor.INSTANCE);
-                tpl.placeInWorld(level, origin, origin, settings, level.getRandom(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                placeTemplate(level, tpl, origin);
                 placedTick[0] = helper.getTick();
                 return;
             }
@@ -754,8 +780,7 @@ public final class CommunityRoutineGameTests {
                     e.discard();
                 }
                 level.setBlock(origin.offset(28, 8, 12), Blocks.STONE.defaultBlockState(), Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_CLIENTS);
-                burrowTpl.placeInWorld(level, origin, origin, new StructurePlaceSettings().setIgnoreEntities(false),
-                        level.getRandom(), Block.UPDATE_CLIENTS);
+                placeTemplate(level, burrowTpl, origin);
                 BlockState cornerState = level.getBlockState(origin.offset(28, 8, 12));
                 helper.assertTrue(cornerState.is(Blocks.SPRUCE_STAIRS),
                         "burrow ceiling corner (28,8,12) must be spruce_stairs (no stone gap), got " + cornerState);
@@ -1180,14 +1205,31 @@ public final class CommunityRoutineGameTests {
                         && !m.getPersistentData().getCompound(StructureResidentGoal.DATA).isEmpty());
     }
 
+    // Use the same fluid, neighbor and hanging-entity handling as natural generation.
+    private static void placeTemplate(ServerLevel level, StructureTemplate template, BlockPos origin) {
+        var settings = ResearchLabStructure.Piece.settings(Rotation.NONE);
+        template.placeInWorld(level, origin, origin, settings, level.getRandom(),
+                Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        // A live level runs onPlace before nearby keypads exist. Worldgen writes to protochunks.
+        var powered = net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED;
+        for (var type : List.of(ChangedBlocks.LARGE_LIBRARY_DOOR, ChangedBlocks.LARGE_LAB_DOOR)) {
+            var door = type.get();
+            for (var info : template.filterBlocks(origin, settings, door)) {
+                var state = level.getBlockState(info.pos());
+                if (state.is(door) && info.state().getValue(powered) && !state.getValue(powered)) {
+                    door.checkIfPowered(state, level, info.pos());
+                }
+            }
+        }
+    }
+
     private static PlacedStructure placeStructure(ServerLevel level, String name, BlockPos origin) {
         StructureTemplate tpl = level.getStructureManager()
                 .get(ResourceLocation.tryBuild(ChangedSynergyMod.MOD_ID, name))
                 .orElseThrow(() -> new IllegalStateException("Missing template " + name));
         Vec3i size = tpl.getSize();
         List<ChunkPos> forced = forceChunks(level, origin, size, true);
-        tpl.placeInWorld(level, origin, origin, new StructurePlaceSettings().setIgnoreEntities(false),
-                level.getRandom(), Block.UPDATE_CLIENTS);
+        placeTemplate(level, tpl, origin);
         AABB bounds = new AABB(origin.getX(), origin.getY(), origin.getZ(),
                 origin.getX() + size.getX(), origin.getY() + size.getY(), origin.getZ() + size.getZ());
         return new PlacedStructure(origin, size, bounds, forced);

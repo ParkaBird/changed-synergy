@@ -19,6 +19,13 @@ import net.parkabird.changedsynergy.origin.NativeOriginService;
 public final class NpcRites {
     private static CompoundTag data(ServerPlayer player){return CampMembershipData.get(player.server).player(player.getUUID());}
     public static boolean reversible(ServerPlayer player){return !data(player).getString("ReversibleForm").isEmpty();}
+    public static boolean borrowedFromSubject(ServerPlayer player) {
+        var form = ProcessTransfur.getPlayerTransfurVariant(player);
+        return form != null && !form.isTemporaryFromSuit()
+                && form.getParent() == net.ltxprogrammer.changed.init.ChangedTransfurVariants.CUSTOM_LATEX.get()
+                && form.getParent().getFormId().toString().equals(data(player).getString("ReversibleForm"))
+                && !TrueTransfurCompat.blocksReversal(player);
+    }
     public static void clearReversibleForm(ServerPlayer player) {
         data(player).remove("ReversibleForm");
         PermanentTransfurService.setTrueTransfurBackend(player, false);
@@ -64,6 +71,13 @@ public final class NpcRites {
             var instance=ProcessTransfur.setPlayerTransfurVariant(player,npc.getSelfVariant(),context,progress);
             if(instance==null||instance.getParent()!=npc.getSelfVariant())throw new IllegalStateException("Ritual form was rejected");
             instance.willSurviveTransfur=true;instance.setTemporaryForSuit(false);
+            if (AreaZeroSubject.isSubject(npc)
+                    && instance.getChangedEntity() instanceof net.ltxprogrammer.changed.entity.beast.CustomLatexEntity custom) {
+                custom.setRawFormFlags(0);
+                net.ltxprogrammer.changed.Changed.PACKET_HANDLER.send(
+                        net.minecraftforge.network.PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> player),
+                        net.ltxprogrammer.changed.network.packet.SyncTransfurPacket.Builder.of(player));
+            }
             if(!PermanentTransfurService.setTrueTransfurBackend(player,false))throw new IllegalStateException("TT did not accept reversal permission");
             InvoluntaryTransfurNegotiation.abandonForVoluntaryBond(player);
             CreaturePersonality.rewardVoluntaryTransfur(npc,player);
@@ -80,6 +94,7 @@ public final class NpcRites {
     @SubscribeEvent public static void tick(TickEvent.PlayerTickEvent event) {
         if(event.phase!=TickEvent.Phase.END||!(event.player instanceof ServerPlayer player)||player.tickCount%20!=0)return;
         var data=data(player);var form=ProcessTransfur.getPlayerTransfurVariant(player);
+        if (InvoluntaryTransfurNegotiation.sharingSubjectBody(player)) return;
         if(!data.getString("ReversibleForm").isEmpty()&&(form==null||!form.isTemporaryFromSuit()&&!form.getParent().getFormId().toString().equals(data.getString("ReversibleForm")))) {
             if(form==null)PermanentTransfurService.setTrueTransfurBackend(player,false);data.remove("ReversibleForm");CampMembershipData.get(player.server).setDirty();
         }

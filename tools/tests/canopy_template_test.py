@@ -16,7 +16,7 @@ template = nbt.load(path)
 fixed = [e for e in template['entities'] if e['nbt'].get('ForgeData', {}).get('ChangedSynergyStructureResident', {}).get('Character')]
 assert len(fixed) == 1
 resident = fixed[0]
-assert str(resident['nbt']['id']) == 'changed_synergy:latex_silk_moth'
+assert str(resident['nbt']['id']) == 'changed_synergy:latex_silk_moth_male'
 assert list(map(float, resident['pos'])) == [14.414875221223042, 31., 18.745544768962077]
 assert resident['nbt']['ForgeData']['ChangedSynergyStructureResident']['Outfit'] == 'changed_synergy:forest_canopy_outfit'
 assert int(resident['nbt']['LocalVariantInfo']['eyeStyle']) == 2
@@ -35,7 +35,7 @@ assert len(template['entities']) == 12
 assert sum(str(e['nbt']['id']) == 'changed:latex_bee' for e in template['entities']) == 3
 assert any('Latex Silk Moth' in str(b.get('nbt', {}).get('Text', '')) for b in template['blocks'])
 assert not any('Latex Leaf' in str(b.get('nbt', {}).get('Text', '')) for b in template['blocks'])
-assert sum(str(e['nbt']['id']) == 'changed_synergy:latex_silk_moth' for e in template['entities']) == 2
+assert sum(str(e['nbt']['id']) == 'changed_synergy:latex_silk_moth_male' for e in template['entities']) == 2
 before = deepcopy(template)
 bind_residents(template, 'forest_treehouse')
 assert template == before, 'Metadata import is idempotent'

@@ -28,23 +28,28 @@ public final class CompanionSeats {
     public static final int UNKNOWN = -1;
     public static final TagKey<EntityType<?>> ALLOWED = TagKey.create(Registries.ENTITY_TYPE,
             ResourceLocation.fromNamespaceAndPath("changed_synergy", "companion_seats"));
-    private record Superb(Method passengers, Method change, Method locked, Method wreck) {}
-    private static final ClassValue<java.util.Optional<Superb>> SUPERB = new ClassValue<>() {
-        @Override protected java.util.Optional<Superb> computeValue(Class<?> type) {
+    private record Superb(boolean vehicle, @Nullable Method passengers, @Nullable Method change,
+            @Nullable Method locked, @Nullable Method wreck) {
+        private static final Superb NONE = new Superb(false, null, null, null, null);
+        private static final Superb BROKEN_VEHICLE = new Superb(true, null, null, null, null);
+        private boolean hasBridge() { return passengers != null; }
+    }
+    private static final ClassValue<Superb> SUPERB = new ClassValue<>() {
+        @Override protected Superb computeValue(Class<?> type) {
             Class<?> base = type;
             while (base != null && !base.getName().equals("com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity"))
                 base = base.getSuperclass();
-            if (base == null) return java.util.Optional.empty();
+            if (base == null) return Superb.NONE;
             try {
-                return java.util.Optional.of(new Superb(type.getMethod("getOrderedPassengers"),
+                return new Superb(true, type.getMethod("getOrderedPassengers"),
                         type.getMethod("changeSeat", Entity.class, int.class),
-                        type.getMethod("getLocked"), type.getMethod("isWreck")));
-            } catch (ReflectiveOperationException failure) { return java.util.Optional.empty(); }
+                        type.getMethod("getLocked"), type.getMethod("isWreck"));
+            } catch (ReflectiveOperationException failure) { return Superb.BROKEN_VEHICLE; }
         }
     };
 
     private CompanionSeats() {}
-    private static boolean superb(Entity entity) { return SUPERB.get(entity.getClass()).isPresent(); }
+    private static boolean superb(Entity entity) { return SUPERB.get(entity.getClass()).hasBridge(); }
 
     public static boolean supported(Entity target, boolean playerAlreadyAboard) {
         if (target == null || !target.isAlive() || target instanceof Player || target instanceof ChangedEntity) return false;
@@ -55,22 +60,18 @@ public final class CompanionSeats {
 
     public static boolean usable(Entity target) {
         var bridge = SUPERB.get(target.getClass());
-        if (bridge.isEmpty()) return !hasSuperbBase(target);
+        if (!bridge.hasBridge()) return !bridge.vehicle();
         try {
-            return !Boolean.TRUE.equals(bridge.get().locked().invoke(target))
-                    && !Boolean.TRUE.equals(bridge.get().wreck().invoke(target));
+            return !Boolean.TRUE.equals(bridge.locked().invoke(target))
+                    && !Boolean.TRUE.equals(bridge.wreck().invoke(target));
         } catch (ReflectiveOperationException failure) { return false; }
     }
 
-    private static boolean hasSuperbBase(Entity target) {
-        for (Class<?> base = target.getClass(); base != null; base = base.getSuperclass())
-            if (base.getName().equals("com.atsuishio.superbwarfare.entity.vehicle.base.VehicleEntity")) return true;
-        return false;
-    }
-
     @Nullable private static List<?> numbered(Entity target) {
-        try { return (List<?>) SUPERB.get(target.getClass()).orElseThrow().passengers().invoke(target); }
-        catch (ReflectiveOperationException | java.util.NoSuchElementException failure) { return null; }
+        var bridge = SUPERB.get(target.getClass());
+        if (!bridge.hasBridge()) return null;
+        try { return (List<?>) bridge.passengers().invoke(target); }
+        catch (ReflectiveOperationException failure) { return null; }
     }
 
     public static int capacity(Entity target) {
@@ -129,7 +130,7 @@ public final class CompanionSeats {
             try {
                 slots = numbered(target);
                 if (slots == null || slots.indexOf(mob) != seat
-                        && !Boolean.TRUE.equals(SUPERB.get(target.getClass()).orElseThrow().change().invoke(target, mob, seat))) {
+                        && !Boolean.TRUE.equals(SUPERB.get(target.getClass()).change().invoke(target, mob, seat))) {
                     mob.stopRiding(); return false;
                 }
             } catch (ReflectiveOperationException failure) { mob.stopRiding(); return false; }

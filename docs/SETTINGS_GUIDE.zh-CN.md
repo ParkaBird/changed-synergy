@@ -232,7 +232,7 @@
 | --- | --- | --- | --- |
 | `BEHAVIOUR.HostileGrabAttemptChance` | `0.65` | 0.0 ~ 1.0 | 敌对擒抱 QTE 概率: 符合条件的敌对擒抱触发挣脱 QTE 的概率。 |
 | `BEHAVIOUR.OrganicHostileGrabAttemptChance` | `0.85` | 0.0 ~ 1.0 | 有机擒抱 QTE 概率: 有机胶兽的独立擒抱概率；它们主要通过身体接触完成同化。 |
-| `BEHAVIOUR.AllowMindlessMobTransfur` | `false` | true / false | 允许兽化无意识生物: 允许胶兽完整兽化僵尸、骷髅等无意识生物。默认关闭，此时它们只会被吞噬，以减少新增的持久实体数量；受支持附属模组提供的专用转换形态不会被覆盖。 |
+| `BEHAVIOUR.AllowMindlessMobTransfur` | `false` | true / false | 允许兽化无意识生物: 允许 NPC 胶兽完整兽化僵尸、骷髅等无意识生物。默认关闭，胶兽会吸收它们以减少常驻实体。此设置不影响玩家的攻击，也不会覆盖受支持附属模组提供的专用转换形态。 |
 | `BEHAVIOUR.AllowSecondaryTransfur` | `true` | true / false | 对已兽化玩家二次兽化: 允许敌对胶兽擒抱并重新兽化已兽化的玩家。关闭后，它们会改用普通攻击。原生胶兽玩家始终不受二次兽化影响。 |
 | `BEHAVIOUR.CreatureTransfurMethod` | `"NATIVE"` | NATIVE, RANDOM, ASSIMILATION, ABSORPTION, TAKEOVER | 胶兽兽化方式: 选择敌对胶兽攻击和擒抱时的兽化方式：原有方式、每次遭遇随机、同化、吸收或接管。接管沿用正常的阵营声望结局，且需启用接管机制；不支持的物种、有机胶兽、防护状态和特殊融合仍按原有方式处理。 |
 

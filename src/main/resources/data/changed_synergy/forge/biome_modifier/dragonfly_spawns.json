@@ -1,0 +1,8 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": "#changed_synergy:dragonfly_spawns",
+  "spawners": [
+    {"type": "changed_synergy:latex_dragonfly_male", "weight": 4, "minCount": 1, "maxCount": 2},
+    {"type": "changed_synergy:latex_dragonfly_female", "weight": 4, "minCount": 1, "maxCount": 2}
+  ]
+}

@@ -44,7 +44,20 @@ public final class NaturalCampService {
         return new AABB(data.getDouble("MinX"),data.getDouble("MinY"),data.getDouble("MinZ"),
                 data.getDouble("MaxX"),data.getDouble("MaxY"),data.getDouble("MaxZ"));
     }
-    public static AABB activityBounds(ChangedEntity mob) { return bounds(mob).inflate(6,3,6); }
+    public static AABB activityBounds(ChangedEntity mob) {
+        AABB expanded = bounds(mob).inflate(6, 3, 6);
+        // The lush cabin attic is a separate, ladder-accessed room reserved
+        // for its authored attic resident.  Without this cap, ordinary camp
+        // residents can wander up the ladder, fail to reopen the top hatch,
+        // and remain there instead of answering sleep or meal calls.
+        var data = mob.getPersistentData().getCompound(StructureResidentGoal.DATA);
+        if ("lush_cabin".equals(data.getString("Template"))
+                && data.getDouble("HomeY") < bounds(mob).minY + 19.0D) {
+            expanded = new AABB(expanded.minX, expanded.minY, expanded.minZ,
+                    expanded.maxX, bounds(mob).minY + 19.0D, expanded.maxZ);
+        }
+        return expanded;
+    }
     public static boolean laboratoryResident(ChangedEntity mob) {
         var data=mob.getPersistentData().getCompound(StructureResidentGoal.DATA);
         return data.getBoolean("Character")&&data.getString("Template").equals("green_lab");
@@ -155,6 +168,18 @@ public final class NaturalCampService {
         if(targets==null||targets.isEmpty())return null;
         return mob.getNavigation().createPath(java.util.Set.copyOf(targets),8,false,accuracy,extendedRange(mob));
     }
+    // On a long staircase the search can exhaust its budget on a landing. Walk that
+    // segment and let the normal repath continue. Never claim arrival from a partial route.
+    static boolean canApproach(ChangedEntity mob, net.minecraft.world.level.pathfinder.Path path) {
+        if (path == null) return false;
+        if (path.canReach()) return true;
+        var end = path.getEndNode();
+        if (end == null || path.getNodeCount() < 2) return false;
+        int targetY = path.getTarget().getY();
+        return Math.abs(end.y - targetY) + 2 <= Math.abs(mob.getBlockY() - targetY)
+                && end.asBlockPos().distSqr(path.getTarget()) < mob.blockPosition().distSqr(path.getTarget());
+    }
+
     public static boolean hasActiveMealCall(ChangedEntity mob){
         return mob!=null&&!mob.level().isClientSide&&mob.getPersistentData().getLong(MEAL_CALL_UNTIL)>mob.level().getGameTime();
     }
@@ -239,7 +264,6 @@ public final class NaturalCampService {
     public static void install(ChangedEntity mob) {
         if(publicReserveOnly(mob))net.parkabird.changedsynergy.npc.CampLifeService.register(mob);
         if(net.parkabird.changedsynergy.npc.CampLifeService.mainCamp(mob)){
-            net.parkabird.changedsynergy.npc.CampLifeService.register(mob);
             net.parkabird.changedsynergy.npc.CampMembershipService.introduceLoadedResident(mob);
             net.parkabird.changedsynergy.npc.StoryNpcService.installConversationGoal(mob);
             if(mob.goalSelector.getAvailableGoals().stream().noneMatch(g->g.getGoal() instanceof net.parkabird.changedsynergy.npc.CampApproachGoal))mob.goalSelector.addGoal(0,new net.parkabird.changedsynergy.npc.CampApproachGoal(mob));
@@ -249,23 +273,39 @@ public final class NaturalCampService {
         if(restsHere(mob)&&mob.goalSelector.getAvailableGoals().stream().noneMatch(g->g.getGoal() instanceof NaturalCampSleepGoal))
             mob.goalSelector.addGoal(0,new NaturalCampSleepGoal(mob));
         if(member(mob)){
-            if(!(mob instanceof net.ltxprogrammer.changed.entity.beast.AquaticEntity)
-                    &&mob.getNavigation() instanceof net.minecraft.world.entity.ai.navigation.GroundPathNavigation ground){
-                ground.setCanFloat(true);
-                // Camp interiors use wooden/mangrove doors; without these flags A* treats closed doors as walls.
-                ground.setCanOpenDoors(true);
-                ground.setCanPassDoors(true);
-            }else if(mob instanceof net.ltxprogrammer.changed.entity.beast.AbstractAquaticEntity aquatic){
-                var ground=((net.parkabird.changedsynergy.mixin.AbstractAquaticEntityGroundNavAccessor)aquatic).changedSynergy$groundNavigation();
-                ground.setCanOpenDoors(true);
-                ground.setCanPassDoors(true);
-            }
+            CreatureNavigationSafety.applySafetyMaluses(mob);
+            ensureDoorNavigation(mob);
+            ensureFireEscape(mob);
         }
-        if(member(mob)&&mob.goalSelector.getAvailableGoals().stream()
-                .noneMatch(g->g.getGoal() instanceof CompanionOpenDoorGoal))
-            mob.goalSelector.addGoal(2,new CompanionOpenDoorGoal(mob));
         StructureResidentGoal.installStationTether(mob);
         if(publicReserveOnly(mob))net.parkabird.changedsynergy.npc.CampLifeService.rememberStores(mob);
+    }
+    public static void ensureDoorNavigation(ChangedEntity mob) {
+        if(!(mob instanceof net.ltxprogrammer.changed.entity.beast.AquaticEntity)
+                &&mob.getNavigation() instanceof net.minecraft.world.entity.ai.navigation.GroundPathNavigation ground){
+            ground.setCanFloat(true);
+            // Camp and outpost interiors use wooden/mangrove doors; without these flags A* treats closed doors as walls.
+            ground.setCanOpenDoors(true);
+            ground.setCanPassDoors(true);
+        }else if(mob instanceof net.ltxprogrammer.changed.entity.beast.AbstractAquaticEntity aquatic){
+            var ground=((net.parkabird.changedsynergy.mixin.AbstractAquaticEntityGroundNavAccessor)aquatic).changedSynergy$groundNavigation();
+            ground.setCanOpenDoors(true);
+            ground.setCanPassDoors(true);
+        }
+        for(var wrapped:java.util.List.copyOf(mob.goalSelector.getAvailableGoals())){
+            if(wrapped.getGoal().getClass()==net.minecraft.world.entity.ai.goal.OpenDoorGoal.class){
+                mob.goalSelector.removeGoal(wrapped.getGoal());
+                mob.goalSelector.addGoal(wrapped.getPriority(),new CompanionOpenDoorGoal(mob));
+            }
+        }
+        if(mob.goalSelector.getAvailableGoals().stream()
+                .noneMatch(g->g.getGoal() instanceof CompanionOpenDoorGoal))
+            mob.goalSelector.addGoal(2,new CompanionOpenDoorGoal(mob));
+    }
+    public static void ensureFireEscape(ChangedEntity mob) {
+        if(mob.goalSelector.getAvailableGoals().stream()
+                .noneMatch(g->g.getGoal() instanceof PlayerOutpostGoal.FireEscape))
+            mob.goalSelector.addGoal(0,new PlayerOutpostGoal.FireEscape(mob));
     }
     static boolean available(ChangedEntity mob) {
         return restsHere(mob) && inHomeDimension(mob) && net.parkabird.changedsynergy.ChangedSynergyConfig.COMMON.naturalCampRoutines.get()
@@ -286,16 +326,19 @@ public final class NaturalCampService {
         var found=cache.get(key);
         if(found!=null && found.expires()>level.getGameTime())return found;
         var storage=new ArrayList<BlockPos>();var fires=new ArrayList<BlockPos>();var beds=new ArrayList<BlockPos>();
-        for(int cx=key.getX()>>4;cx<=((int)box.maxX-1)>>4;cx++) for(int cz=key.getZ()>>4;cz<=((int)box.maxZ-1)>>4;cz++) {
+        int minCx=net.minecraft.util.Mth.floor(box.minX)>>4,maxCx=net.minecraft.util.Mth.floor(Math.max(box.minX,box.maxX-1.0E-4D))>>4;
+        int minCz=net.minecraft.util.Mth.floor(box.minZ)>>4,maxCz=net.minecraft.util.Mth.floor(Math.max(box.minZ,box.maxZ-1.0E-4D))>>4;
+        for(int cx=minCx;cx<=maxCx;cx++) for(int cz=minCz;cz<=maxCz;cz++) {
             var chunk=level.getChunkSource().getChunkNow(cx,cz);if(chunk==null)continue;
             PerchSleepService.addBeds(chunk,box,beds);
-            for(var entity:chunk.getBlockEntities().values()) {
+            // Resolving double chests can materialize a pending block entity in this chunk.
+            for(var entity:List.copyOf(chunk.getBlockEntities().values())) {
                 var pos=entity.getBlockPos();if(!box.contains(Vec3.atCenterOf(pos)))continue;
                 if(entity instanceof CampfireBlockEntity
                         ||entity instanceof net.minecraft.world.level.block.entity.SmokerBlockEntity
                         ||STOVE_ID.equals(net.minecraftforge.registries.ForgeRegistries.BLOCKS.getKey(entity.getBlockState().getBlock())))fires.add(pos);
                 else if(entity instanceof net.minecraft.world.level.block.entity.BedBlockEntity
-                        && level.getBlockState(pos).getValue(net.minecraft.world.level.block.BedBlock.PART)==net.minecraft.world.level.block.state.properties.BedPart.HEAD)beds.add(pos);
+                        && level.getBlockState(pos).getOptionalValue(net.minecraft.world.level.block.BedBlock.PART).orElse(null)==net.minecraft.world.level.block.state.properties.BedPart.HEAD)beds.add(pos);
                 else if(member(mob)&&PlayerOutpostData.container(level,pos)!=null){storage.add(pos);StructureStorageOwnership.owns(mob,pos);}
             }
         }
