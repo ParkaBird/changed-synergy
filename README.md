@@ -63,7 +63,7 @@ See the [combined 1.1.5 notes](docs/CHANGELOG-1.1.5.md) for changes since [1.1.4
 | TrueTransfur | 2.x | For native origins and TrueTransfur features |
 | Mixin Args | 1.0 or newer | When using TrueTransfur 2.x |
 | Curios API | 5.14.1 (Forge) | No; clothing-slot integration |
-| Changed Addon Plus | 2.9.2c | No |
+| Changed Addon Plus | 2.9.9 (2.9.2c supported) | No |
 | Changed Vanilla | 1.0.1 | No |
 | Changed Extras | 1.1.8b | No |
 | Farmer's Delight | 1.3.4 | No |

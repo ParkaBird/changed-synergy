@@ -29,7 +29,14 @@ public final class ChangedSynergyMixinPlugin implements IMixinConfigPlugin {
     @Override public String getRefMapperConfig() { return null; }
     @Override public boolean shouldApplyMixin(String target, String mixin) {
         if (target == null) return true;
-        if (target.startsWith("net.foxyas.changedaddon.")) return isModLoaded("changed_addon");
+        if (target.startsWith("net.foxyas.changedaddon.")) {
+            if (target.endsWith(".ThunderDiveGoal")
+                    && isModClassPresent("changed_addon",
+                            "net.foxyas.changedaddon.entity.ai.goals.generic.attacks.AbstractDiveGoal")) {
+                return false;
+            }
+            return isModClassPresent("changed_addon", target);
+        }
         if (target.startsWith("top.theillusivec4.curios.")) {
             return isModLoaded("curios")
                     && !isModLoaded("cclayer")

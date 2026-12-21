@@ -4,11 +4,14 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.ltxprogrammer.changed.client.LivingEntityRendererExtender;
 import net.ltxprogrammer.changed.client.renderer.layers.LatexHeldEntityLayer;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.ltxprogrammer.changed.process.ProcessTransfur;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.parkabird.changedsynergy.ai.BondedSuitService;
+import net.parkabird.changedsynergy.client.PlayerHugPoses;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -26,6 +29,19 @@ public abstract class HeldCreaturePositionMixin {
             PoseStack outerPose, MultiBufferSource outerBuffers, int outerLight, ChangedEntity holder,
             float walk, float speed, float partialTicks, float age, float headYaw, float headPitch) {
         var dispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
+        // The held layer bypasses the player render hook. Draw the existing form
+        // in its place without changing the actual passenger or their abilities.
+        if (held instanceof Player player && PlayerHugPoses.usesFriendlyHugPose(BondedSuitService.ability(holder))) {
+            var form = ProcessTransfur.getPlayerTransfurVariant(player);
+            if (form != null && !form.isTemporaryFromSuit() && form.getChangedEntity() != holder
+                    && form.getTransfurProgression(partial) >= 1.0F
+                    && dispatcher.getRenderer(form.getChangedEntity()) instanceof LivingEntityRendererExtender formRenderer) {
+                form.sync(player);
+                form.prepareForRender(partial);
+                held = form.getChangedEntity();
+                direct = formRenderer;
+            }
+        }
         var renderer = dispatcher.getRenderer(held);
         if (!(renderer instanceof LivingEntityRenderer living)) {
             direct.directRender(held, yaw, partial, pose, buffers, light);
@@ -58,8 +74,8 @@ public abstract class HeldCreaturePositionMixin {
         if (held == null || ability.suited) return;
         if(holder instanceof net.parkabird.changedsynergy.entity.LatexEagleOwl owl
                 && net.parkabird.changedsynergy.client.EagleOwlCarryClient.position(pose,owl,ability,partialTicks))return;
-        if (net.parkabird.changedsynergy.client.PlayerHugPoses.usesFriendlyHugPose(ability)) {
-            net.parkabird.changedsynergy.client.PlayerHugPoses.position(pose, holder, ability, partialTicks);
+        if (PlayerHugPoses.usesFriendlyHugPose(ability)) {
+            PlayerHugPoses.position(pose, holder, ability, partialTicks);
             return;
         }
         double heightDifference = holder.getBbHeight() - held.getBbHeight();

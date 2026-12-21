@@ -11,9 +11,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Exp009's thunder dive is a separate goal from the generic Alpha leap. */
+/** Hook the class declaring the dive checks, which moved to AbstractDiveGoal in 2.9.9. */
 @Pseudo
-@Mixin(targets = "net.foxyas.changedaddon.entity.ai.goals.exp9.ThunderDiveGoal", remap = false)
+@Mixin(targets = {"net.foxyas.changedaddon.entity.ai.goals.exp9.ThunderDiveGoal",
+        "net.foxyas.changedaddon.entity.ai.goals.generic.attacks.AbstractDiveGoal"}, remap = false)
 public abstract class AddonThunderDiveCarryMixin {
     @Shadow(remap = false) @Final private PathfinderMob mob;
 

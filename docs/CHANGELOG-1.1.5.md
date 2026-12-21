@@ -1,9 +1,10 @@
 # Changed: Synergy 1.1.5
 
-Release notes for the 1.1.5 series. The latest public build is **1.1.5-Beta.3-hotfix.1**. The current development build is **1.1.5-Beta.4-pre.1**.
+Release notes for the 1.1.5 series. The latest public build is **1.1.5-Beta.3-hotfix.1**. The current development build is **1.1.5-Beta.4-pre.1.5**.
 
 | Version | Release notes |
 | --- | --- |
+| [Beta.4-pre.1.5](../CHANGELOG.md#changed-synergy-115-beta4-pre15) | Restored structure loot, friendly grab and outpost fixes, model updates and Changed Addon Plus 2.9.9 support |
 | [Beta.4-pre.1](../CHANGELOG.md#changed-synergy-115-beta4-pre1) | Development build with Area Zero, X-112, six new species, four new settlements, traps and companion updates |
 | [Beta.3](CHANGELOG-1.1.5-Beta.3.md) | Full Beta.3 release: new species, communities, Stiger Tailor NPC, Trapped Pillows, player-hug creature dialogue, grab progress/visual fixes and companion/AI updates |
 | [Beta.3-pre.4](archive/CHANGELOG-1.1.5-Beta.3-pre.4.md) | Latex Cervine Fusion Taur, 16-color Trapped Pillows, Stiger Tailor story NPC & fatal absorption, pursuit atonement (256 weight), non-player bonded revival, friendly/chase-hug escalation and audit fixes |

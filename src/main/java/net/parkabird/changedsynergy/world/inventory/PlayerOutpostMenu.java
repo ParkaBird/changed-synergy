@@ -351,7 +351,7 @@ public final class PlayerOutpostMenu extends AbstractContainerMenu {
         if (refreshRosterIfChanged(server, outpost)) return false;
         if (id == REFRESH) {
             long now = server.level().getGameTime();
-            if (now - lastRefreshTick < 10L) return false;
+            if (lastRefreshTick != Long.MIN_VALUE && now - lastRefreshTick < 10L) return false;
             lastRefreshTick = now;
             open(server, selected);
             return true;

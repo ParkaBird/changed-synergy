@@ -208,7 +208,7 @@ public final class PlayerRelationshipMenu extends AbstractContainerMenu
             return;
         }
         long now = origin.level().getGameTime();
-        if (now - lastCommandTick < 3L) {
+        if (lastCommandTick != Long.MIN_VALUE && now - lastCommandTick < 3L) {
             return;
         }
         lastCommandTick = now;
@@ -492,7 +492,7 @@ public final class PlayerRelationshipMenu extends AbstractContainerMenu
 
     private void requestHelp(ServerPlayer origin) {
         long now = origin.level().getGameTime();
-        if (now - lastHelpTick < 20L) {
+        if (lastHelpTick != Long.MIN_VALUE && now - lastHelpTick < 20L) {
             return;
         }
         lastHelpTick = now;

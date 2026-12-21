@@ -15,7 +15,10 @@ import net.foxyas.changedaddon.entity.ai.LatexSuitOwnerGoal;
 import net.foxyas.changedaddon.entity.api.IGrabberEntity;
 import net.foxyas.changedaddon.entity.api.IAlphaAbleEntity;
 import net.foxyas.changedaddon.entity.api.TamableLatexEntityFavors;
-import net.foxyas.changedaddon.entity.defaults.AbstractLuminarcticLeopard;
+import net.foxyas.changedaddon.entity.bosses.LuminarcticLeopardFemaleEntity;
+import net.foxyas.changedaddon.entity.bosses.LuminarcticLeopardMaleEntity;
+import net.foxyas.changedaddon.entity.simple.Exp2FemaleEntity;
+import net.foxyas.changedaddon.entity.simple.Exp2MaleEntity;
 import net.foxyas.changedaddon.entity.ai.goals.abilities.MayDropGrabbedEntityGoal;
 import net.foxyas.changedaddon.entity.ai.goals.abilities.MayCauseGrabDamageGoal;
 import net.foxyas.changedaddon.entity.ai.goals.abilities.MayGrabTargetGoal;
@@ -85,10 +88,10 @@ public final class ChangedAddonSocialEvents {
         }
     }
 
-    /** Luminarctic Leopard Male uses one entity type for both its normal and boss forms. */
+    // The concrete classes are stable across 2.9.2c and 2.9.9. Their base classes moved.
     public static boolean isSocialSystemExcludedBoss(ChangedEntity creature) {
-        return creature instanceof AbstractLuminarcticLeopard leopard
-                && leopard.isBoss();
+        return creature instanceof LuminarcticLeopardMaleEntity male && male.isBoss()
+                || creature instanceof LuminarcticLeopardFemaleEntity female && female.isBoss();
     }
 
     /** Run before Addon's own feedback handler so sleeping creatures stay asleep. */
@@ -360,10 +363,11 @@ public final class ChangedAddonSocialEvents {
     }
 
     public static boolean isNativeTamingFood(ChangedEntity creature, ItemStack stack) {
-        return creature.getUnderlyingPlayer() == null
-                && CreatureSocialProfile.allowsPersonalRelationship(creature)
-                && creature instanceof net.foxyas.changedaddon.entity.defaults.AbstractExp2SnepChangedEntity exp2
-                && !exp2.isTame() && exp2.isTameItem(stack);
+        if (creature.getUnderlyingPlayer() != null || !CreatureSocialProfile.allowsPersonalRelationship(creature)) {
+            return false;
+        }
+        return creature instanceof Exp2MaleEntity male && !male.isTame() && male.isTameItem(stack)
+                || creature instanceof Exp2FemaleEntity female && !female.isTame() && female.isTameItem(stack);
     }
 
     public static boolean supportsBondedPetBackend(ChangedEntity pet) {

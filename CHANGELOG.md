@@ -1,5 +1,29 @@
 # Changelog
 
+## Changed: Synergy 1.1.5-Beta.4-pre.1.5
+
+Changes since **1.1.5-Beta.4-pre.1**.
+
+### Companions and outposts
+
+- Fixed friendly play hugs making transformed players briefly appear human in a friend's arms and causing the grab progress bar to flicker.
+- Fixed the relationship wheel ignoring commands such as **Establish camp** and **Ask for help**. The outpost menu now refreshes correctly.
+- Latex creatures stand back up after leaving low passages, even if their movement was interrupted under a low ceiling.
+
+### Exploration
+
+- Restored missing container loot in newly generated **Area Zero**, **Burrow**, **Desert Refuge**, **Lush Cabin**, **Red Lab Tower**, **The Shoal** and **Water Tower** structures.
+
+### Models and visuals
+
+- **Latex Ducks** now spread their wings at shoulder height while gliding.
+- Improved **Latex Firefly** glow with shader packs that could light up the surroundings while leaving the body and first-person arms dark.
+- Updated hand and foot textures across Synergy forms, corrected the orientation of **Spidtaur** hands and feet, and refined the closed eyes of **Spidtaurs** and **Swordfish**.
+
+### Compatibility
+
+- Added support for **Changed Addon Plus 2.9.9** while retaining **2.9.2c** support. Updated creature calls and Curios slots for newly added and renamed forms, including the Biosynth Snow Leopards, Luminara Crystal Beings and Phoenix Fox Hybrid.
+
 ## Changed: Synergy 1.1.5-Beta.4-pre.1
 
 Changes since **1.1.5-Beta.3-hotfix.1**.

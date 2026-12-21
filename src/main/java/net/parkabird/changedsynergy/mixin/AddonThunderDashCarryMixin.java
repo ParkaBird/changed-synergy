@@ -12,7 +12,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /** The boss thunder dash is independent of the Alpha leap and thunder dive. */
 @Pseudo
-@Mixin(targets = "net.foxyas.changedaddon.entity.ai.goals.exp9.ThunderDashAttack", remap = false)
+@Mixin(targets = {"net.foxyas.changedaddon.entity.ai.goals.exp9.ThunderDashAttack",
+        "net.foxyas.changedaddon.entity.ai.goals.exp9.ThunderDashAttackGoal"}, remap = false)
 public abstract class AddonThunderDashCarryMixin {
     @Shadow(remap = false) @Final protected Experiment009BossEntity dasher;
 

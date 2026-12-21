@@ -160,7 +160,7 @@ public class LatexSpidtaurModel extends AdvancedHumanoidModel<LatexSpidtaur>
 
         PartDefinition LeftArm = partdefinition.addOrReplaceChild("LeftArm", CubeListBuilder.create().texOffs(45, 46).addBox(-1.0F, -2.0F, -2.0F, 4.0F, 6.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offset(5.0F, 0.5F, -7.0F));
 
-        PartDefinition LeftForearm = LeftArm.addOrReplaceChild("LeftForearm", CubeListBuilder.create().texOffs(63, 46).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 6.0F, 4.0F, new CubeDeformation(-0.025F))
+        PartDefinition LeftForearm = LeftArm.addOrReplaceChild("LeftForearm", CubeListBuilder.create().texOffs(63, 46).mirror().addBox(-2.0F, 0.0F, -2.0F, 4.0F, 6.0F, 4.0F, new CubeDeformation(-0.025F)).mirror(false)
         .texOffs(87, 59).addBox(-2.0F, 1.0F, -2.0F, 4.0F, 2.0F, 4.0F, new CubeDeformation(0.18F)), PartPose.offset(1.0F, 4.0F, 0.0F));
 
         PartDefinition LeftForearmFurTip_r1 = LeftForearm.addOrReplaceChild("LeftForearmFurTip_r1", CubeListBuilder.create().texOffs(21, 68).addBox(-1.0F, 0.0F, -0.5F, 2.0F, 2.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(1.0F, 1.7F, -1.6F, 0.0F, 0.0F, -0.3142F));
@@ -174,7 +174,7 @@ public class LatexSpidtaurModel extends AdvancedHumanoidModel<LatexSpidtaur>
 
         PartDefinition LeftArm2 = partdefinition.addOrReplaceChild("LeftArm2", CubeListBuilder.create().texOffs(45, 46).addBox(-1.0F, -2.0F, -2.0F, 4.0F, 6.0F, 4.0F, new CubeDeformation(-0.05F)), PartPose.offset(5.0F, 4.5F, -7.0F));
 
-        PartDefinition LeftForearm2 = LeftArm2.addOrReplaceChild("LeftForearm2", CubeListBuilder.create().texOffs(63, 46).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 6.0F, 4.0F, new CubeDeformation(-0.075F))
+        PartDefinition LeftForearm2 = LeftArm2.addOrReplaceChild("LeftForearm2", CubeListBuilder.create().texOffs(63, 46).mirror().addBox(-2.0F, 0.0F, -2.0F, 4.0F, 6.0F, 4.0F, new CubeDeformation(-0.075F)).mirror(false)
         .texOffs(87, 59).addBox(-2.0F, 1.0F, -2.0F, 4.0F, 2.0F, 4.0F, new CubeDeformation(0.18F)), PartPose.offset(1.0F, 4.0F, 0.0F));
 
         PartDefinition LeftForearm2FurTip_r1 = LeftForearm2.addOrReplaceChild("LeftForearm2FurTip_r1", CubeListBuilder.create().texOffs(21, 68).addBox(-1.0F, 0.0F, -0.5F, 2.0F, 2.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(1.0F, 1.7F, -1.6F, 0.0F, 0.0F, -0.3142F));
@@ -205,9 +205,9 @@ public class LatexSpidtaurModel extends AdvancedHumanoidModel<LatexSpidtaur>
 
         PartDefinition LeftFoot2 = LeftLowerLeg2.addOrReplaceChild("LeftFoot2", CubeListBuilder.create(), PartPose.offset(0.0F, 0.8F, 7.175F));
 
-        PartDefinition LeftFoot2Geometry_r1 = LeftFoot2.addOrReplaceChild("LeftFoot2Geometry_r1", CubeListBuilder.create().texOffs(99, 46).addBox(-2.0F, -8.45F, -0.725F, 4.0F, 6.0F, 3.0F, new CubeDeformation(0.005F)), PartPose.offsetAndRotation(0.0F, 7.075F, -4.975F, -0.3491F, 0.0F, 0.0F));
+        PartDefinition LeftFoot2Geometry_r1 = LeftFoot2.addOrReplaceChild("LeftFoot2Geometry_r1", CubeListBuilder.create().texOffs(99, 46).mirror().addBox(-2.0F, -8.45F, -0.725F, 4.0F, 6.0F, 3.0F, new CubeDeformation(0.005F)).mirror(false), PartPose.offsetAndRotation(0.0F, 7.075F, -4.975F, -0.3491F, 0.0F, 0.0F));
 
-        PartDefinition LeftPad2 = LeftFoot2.addOrReplaceChild("LeftPad2", CubeListBuilder.create().texOffs(51, 59).addBox(-2.0F, 0.0F, -2.5F, 4.0F, 2.0F, 5.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 4.325F, -4.425F));
+        PartDefinition LeftPad2 = LeftFoot2.addOrReplaceChild("LeftPad2", CubeListBuilder.create().texOffs(51, 59).mirror().addBox(-2.0F, 0.0F, -2.5F, 4.0F, 2.0F, 5.0F, new CubeDeformation(0.0F)).mirror(false), PartPose.offset(0.0F, 4.325F, -4.425F));
 
         PartDefinition RightLeg2 = LowerTorso.addOrReplaceChild("RightLeg2", CubeListBuilder.create(), PartPose.offset(-3.5F, 0.0F, 16.375F));
 
@@ -231,7 +231,7 @@ public class LatexSpidtaurModel extends AdvancedHumanoidModel<LatexSpidtaur>
 
         PartDefinition LeftLowerLegGeometry_r1 = LeftLowerLeg.addOrReplaceChild("LeftLowerLegGeometry_r1", CubeListBuilder.create().texOffs(1, 46).addBox(-2.0F, 3.8638F, 2.7342F, 4.0F, 7.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, -5.275F, -5.575F, -0.2182F, 0.0F, 0.0F));
 
-        PartDefinition LeftFoot = LeftLowerLeg.addOrReplaceChild("LeftFoot", CubeListBuilder.create().texOffs(51, 59).addBox(-1.95F, 0.0F, -2.0F, 4.0F, 2.0F, 5.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 5.7152F, -4.3278F));
+        PartDefinition LeftFoot = LeftLowerLeg.addOrReplaceChild("LeftFoot", CubeListBuilder.create().texOffs(51, 59).mirror().addBox(-1.95F, 0.0F, -2.0F, 4.0F, 2.0F, 5.0F, new CubeDeformation(0.0F)).mirror(false), PartPose.offset(0.0F, 5.7152F, -4.3278F));
 
         PartDefinition RightLeg = LowerTorso.addOrReplaceChild("RightLeg", CubeListBuilder.create(), PartPose.offset(-4.0F, 0.0F, -1.7F));
 

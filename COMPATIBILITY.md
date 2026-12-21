@@ -7,7 +7,7 @@
 | Minecraft | 1.20.1 |
 | Forge | 47.4.x |
 | Changed | 0.15.7 |
-| Changed Addon Plus | 2.9.2c |
+| Changed Addon Plus | 2.9.9 (2.9.2c supported) |
 | Changed Extras | 1.1.8b |
 | Changed Vanilla | 1.0.1 |
 | Domestication Innovation | 1.7.1 |

@@ -48,7 +48,7 @@ public abstract class AquaticSleepPoseMixin {
             if (CompanionOpenDoorGoal.isAutoCrouching(self)
                     || CreatureNavigationSafety.fitsCrouching(self.level(), self, self.position())) {
                 self.setSwimming(false);
-                self.setPose(Pose.CROUCHING);
+                CompanionOpenDoorGoal.crouchForClearance(self);
             }
         }
     }

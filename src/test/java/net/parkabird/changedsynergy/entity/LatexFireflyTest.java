@@ -92,9 +92,15 @@ class LatexFireflyTest {
             BufferedImage lit = ImageIO.read(textures.resolve(base + "_opaque.png").toFile());
             BufferedImage dim = ImageIO.read(textures.resolve(base + "_unlit.png").toFile());
             BufferedImage mask = ImageIO.read(textures.resolve(base + "_emissive.png").toFile());
+            BufferedImage material = ImageIO.read(textures.resolve(base + "_emissive_s.png").toFile());
+            assertEquals(mask.getWidth(), material.getWidth());
+            assertEquals(mask.getHeight(), material.getHeight());
             int glowing = 0;
             for (int y = 0; y < lit.getHeight(); y++) for (int x = 0; x < lit.getWidth(); x++) {
                 int pixel = mask.getRGB(x, y);
+                int emission = material.getRGB(x, y) >>> 24;
+                assertEquals((pixel >>> 24) != 0, emission > 0 && emission < 255,
+                        "LabPBR emission must follow the dynamic glow mask");
                 assertEquals(lit.getRGB(x, y) != dim.getRGB(x, y), (pixel >>> 24) != 0);
                 if ((pixel >>> 24) != 0) {
                     assertEquals(lit.getRGB(x, y), pixel);

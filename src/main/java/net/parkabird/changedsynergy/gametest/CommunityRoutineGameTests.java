@@ -11,6 +11,7 @@ import net.ltxprogrammer.changed.init.ChangedBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
+import net.parkabird.changedsynergy.ai.CompanionOpenDoorGoal;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
@@ -1100,6 +1101,25 @@ public final class CommunityRoutineGameTests {
                 var tall = net.parkabird.changedsynergy.init.ChangedSynergyEntities.LATEX_GRIZZLY.get().create(level);
                 var slabTester = net.ltxprogrammer.changed.init.ChangedEntities.DARK_LATEX_WOLF_MALE.get().create(level);
                 helper.assertTrue(adult != null && tall != null && slabTester != null, "failed to create crouch test entities");
+
+                // Interrupt automatic crouching before the walker can safely stand up.
+                adult.setPos(origin.getX() + 2.5D, origin.getY() + 1.0D, origin.getZ() + 11.5D);
+                CompanionOpenDoorGoal.tickAutoCrouch(adult);
+                helper.assertTrue(adult.getPose() == Pose.CROUCHING, "must duck under the closed trapdoor");
+                adult.setNoAi(true);
+                CompanionOpenDoorGoal.tickAutoCrouch(adult);
+                helper.assertTrue(adult.getPose() == Pose.CROUCHING, "must not stand inside the trapdoor");
+                adult.setNoAi(false);
+                adult.setPos(origin.getX() + 2.5D, origin.getY() + 1.0D, origin.getZ() + 14.5D);
+                for (int i = 0; i < 12; i++) CompanionOpenDoorGoal.tickAutoCrouch(adult);
+                helper.assertTrue(adult.getPose() == Pose.STANDING, "interrupted walker stayed crouched in open space");
+                CompanionOpenDoorGoal.crouchForClearance(adult);
+                adult.setShiftKeyDown(true);
+                for (int i = 0; i < 12; i++) CompanionOpenDoorGoal.tickAutoCrouch(adult);
+                helper.assertTrue(adult.getPose() == Pose.CROUCHING, "social crouch was cut short");
+                adult.setShiftKeyDown(false);
+                for (int i = 0; i < 12; i++) CompanionOpenDoorGoal.tickAutoCrouch(adult);
+                helper.assertTrue(adult.getPose() == Pose.STANDING, "clearance crouch outlasted social action");
 
                 adult.setPos(origin.getX() + 2.5D, origin.getY() + 1.0D, origin.getZ() + 1.5D);
                 tall.setPos(origin.getX() + 7.5D, origin.getY() + 1.0D, origin.getZ() + 1.5D);

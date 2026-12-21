@@ -20,7 +20,12 @@ class CreatureVoiceTest {
         check("humanoid", "changed:latex_human", "changed:dark_latex_wolf_partial",
                 "changed_synergy:pure_white_latex_wolf_partial", "changedvanilla:latex_fox_partial",
                 "changed_addon:latex_snow_leopard_partial");
-        check("feline_big", "changed_addon:latex_snep", "changed_addon:experiment_10");
+        check("feline_big", "changed_addon:latex_snep", "changed_addon:latex_snep_feral",
+                "changed_addon:biosynth_snow_leopard_male", "changed_addon:biosynth_snow_leopard_female",
+                "changed_addon:experiment_10");
+        check("canine_fox", "changed_addon:phoenix_fox_hybrid");
+        check("canine_wolf", "changed_addon:luminara_crystal_being_male",
+                "changed_addon:luminara_crystal_being_female");
         check("canine_wolf", "changed:latex_mimic_plant");
         check("draconic", "changed:latex_alien", "changed:latex_leaf", "changed:dark_latex_double_yufeng");
         check("hyena", "changed:latex_gnoll_taur", "changed_synergy:latex_spotted_hyena_female");

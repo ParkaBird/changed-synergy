@@ -63,6 +63,7 @@ class DragonflyTest {
         assertEquals(0x399BE3, DragonflyTextures.recolor(0x88D53F, blue));
         assertTrue(DragonflyTextures.reflective(0x88D53F));
         assertTrue(DragonflyTextures.reflective(0x7AC037));
+        assertTrue(DragonflyTextures.reflective(0x68A72E));
         assertFalse(DragonflyTextures.reflective(0x506F27));
         assertTrue((DragonflyTextures.recolor(0x5F7220, blue) & 255) < 227);
         assertTrue((DragonflyTextures.recolor(0xC9FF93, blue) & 255) > 227);

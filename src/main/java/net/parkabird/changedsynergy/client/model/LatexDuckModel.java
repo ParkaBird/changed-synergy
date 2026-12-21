@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.List;
 import net.ltxprogrammer.changed.client.renderer.animate.AnimatorPresets;
 import net.ltxprogrammer.changed.client.renderer.animate.HumanoidAnimator;
+import net.ltxprogrammer.changed.client.renderer.animate.arm.BirdArmGlideAnimator;
 import net.ltxprogrammer.changed.client.renderer.model.AdvancedHumanoidModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
@@ -20,6 +21,7 @@ public final class LatexDuckModel extends AdvancedHumanoidModel<LatexDuck> {
 
     private final ModelPart root, head, torso, leftArm, rightArm, leftLeg, rightLeg;
     private final ModelPart leftCoverts, rightCoverts;
+    private final HumanoidAnimator.Animator<LatexDuck, LatexDuckModel> glideArms;
     private final HumanoidAnimator<LatexDuck, LatexDuckModel> animator;
 
     public LatexDuckModel(ModelPart root) {
@@ -47,20 +49,29 @@ public final class LatexDuckModel extends AdvancedHumanoidModel<LatexDuck> {
                         leftLeg, leftLower, leftFoot, leftFoot.getChild("LeftPad"),
                         rightLeg, rightLower, rightFoot, rightFoot.getChild("RightPad"),
                         leftWing, leftCoverts, rightWing, rightCoverts));
+        glideArms = animator.getAnimators(HumanoidAnimator.AnimateStage.FALL_FLY)
+                .filter(BirdArmGlideAnimator.class::isInstance).findFirst().orElse(null);
         SmoothGrabAnimator.install(animator, head, torso, leftArm, rightArm);
     }
 
     @Override
     public void setupAnim(LatexDuck duck, float swing, float amount, float age, float yaw, float pitch) {
         root.getAllParts().forEach(ModelPart::resetPose);
+        var player = duck.getUnderlyingPlayer();
         super.setupAnim(duck, swing, amount, age, yaw, pitch);
         // The crow preset extends a second wing segment. Duck coverts share the
         // primary feather pivot and must follow its motion without sliding out.
         leftCoverts.resetPose();
         rightCoverts.resetPose();
-        var player = duck.getUnderlyingPlayer();
         var actor = player == null ? duck : player;
         if (!actor.onGround() && !actor.isPassenger() && !actor.isInWaterOrBubble() && !actor.isSleeping()) {
+            // Restore the crow's extended arms after the other pose layers. Keep
+            // the native exceptions for using items and wearing an elytra.
+            if (glideArms != null && actor.isFallFlying() && animator.grabState == GrabState.EMPTY) {
+                float ticks = actor.getFallFlyingTicks() + animator.partialTicks;
+                animator.fallFlyingAmount = Math.min(1.0F, ticks * ticks / 100.0F);
+                glideArms.setupAnim(duck, swing, amount, age, yaw, pitch);
+            }
             BirdWingBeat.apply(leftArm, rightArm, duck.flapAge(animator.partialTicks));
         }
         syncPropertyModel(duck);

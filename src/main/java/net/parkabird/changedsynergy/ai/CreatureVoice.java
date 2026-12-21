@@ -49,6 +49,7 @@ public final class CreatureVoice {
                     "changed:latex_squid_dog_male", "changed_addon:latex_dazed",
                     "changed_addon:buff_latex_dazed", "changed_addon:puro_kind_male",
                     "changed_addon:puro_kind_female", "changed_addon:wolfy", "changed_addon:fengqi_wolf",
+                    "changed_addon:luminara_crystal_being_male", "changed_addon:luminara_crystal_being_female",
                     "changed_addon:latex_border_collie", "changed:latex_mimic_plant" -> "canine_wolf";
             case "changed:latex_purple_fox", "changed:latex_fennec_fox",
                     "changed_synergy:latex_gray_fox_male", "changed_synergy:latex_gray_fox_female",
@@ -57,7 +58,7 @@ public final class CreatureVoice {
                     "changed_addon:bagel", "changed_addon:foxta_foxy", "changed_addon:hayden_fennec_fox",
                     "changed_addon:latex_kitsune_male", "changed_addon:latex_kitsune_female",
                     "changed_addon:exp_1_male", "changed_addon:exp_1_female",
-                    "changed_addon:experiment_009" -> "canine_fox";
+                    "changed_addon:experiment_009", "changed_addon:phoenix_fox_hybrid" -> "canine_fox";
             case "changed:latex_watermelon_cat", "changed:latex_hypno_cat", "changed:latex_medusa_cat",
                     "changed:latex_ming_cat", "changed:latex_siamese_cat", "changed_synergy:latex_manul_male",
                     "changed_synergy:latex_manul_female", "changed_synergy:latex_cattail_male",
@@ -71,7 +72,9 @@ public final class CreatureVoice {
                     "changed:latex_white_tiger", "changed:gas_tiger", "changed:latex_stiger",
                     "changed_addon:latex_white_snow_leopard_male",
                     "changed_addon:latex_white_snow_leopard_female", "changed_addon:snepsi_leopard",
-                    "changed_addon:latex_snep", "changed_addon:snow_leopard_female_organic",
+                    "changed_addon:latex_snep", "changed_addon:latex_snep_feral",
+                    "changed_addon:biosynth_snow_leopard_male", "changed_addon:biosynth_snow_leopard_female",
+                    "changed_addon:snow_leopard_female_organic",
                     "changed_addon:snow_leopard_male_organic", "changed_addon:exp_2_male",
                     "changed_addon:exp_2_female", "changed_addon:exp_6", "changed_addon:experiment_10",
                     "changed_addon:luminarctic_leopard_male", "changed_addon:luminarctic_leopard_female",

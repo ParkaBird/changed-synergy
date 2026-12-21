@@ -269,7 +269,7 @@ public final class CreatureNavigationSafety {
         mob.setPos(safe.x, safe.y, safe.z);
         mob.setDeltaMovement(Vec3.ZERO);
         if (!fitsStanding(level, mob, safe) && fitsCrouching(level, mob, safe)) {
-            mob.setPose(Pose.CROUCHING);
+            CompanionOpenDoorGoal.crouchForClearance(mob);
         }
     }
 
@@ -356,7 +356,7 @@ public final class CreatureNavigationSafety {
         mob.setDeltaMovement(Vec3.ZERO);
         mob.getNavigation().stop();
         if (!fitsStanding(level, mob, safe) && fitsCrouching(level, mob, safe)) {
-            mob.setPose(Pose.CROUCHING);
+            CompanionOpenDoorGoal.crouchForClearance(mob);
         }
         event.setCanceled(true);
     }

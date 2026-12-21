@@ -74,6 +74,14 @@ public final class LatexFireflyRenderer<T extends AbstractLatexFirefly>
         return female ? FEMALE_UNLIT : MALE_UNLIT;
     }
 
+    @Override
+    protected RenderType getRenderType(T entity, boolean visible, boolean translucent, boolean glowing) {
+        // The coat is binary alpha. Let it write depth before the two translucent
+        // layers so shader packs cannot sort it over the glowing pixels.
+        if (visible && !translucent) return RenderType.entityCutoutNoCull(getTextureLocation(entity));
+        return super.getRenderType(entity, visible, translucent, glowing);
+    }
+
     ResourceLocation getTranslucentTexture() {
         return female ? FEMALE_TRANSLUCENT : MALE_TRANSLUCENT;
     }
@@ -113,11 +121,13 @@ public final class LatexFireflyRenderer<T extends AbstractLatexFirefly>
 
     private static final class FireflyEmissiveLayer<T extends AbstractLatexFirefly>
             extends RenderLayer<T, LatexFireflyModel<T>> implements FirstPersonLayer<T> {
-        private final LatexFireflyRenderer<T> renderer;
+        private final RenderType glow;
 
         FireflyEmissiveLayer(LatexFireflyRenderer<T> renderer) {
             super(renderer);
-            this.renderer = renderer;
+            // Some shader packs discard the additive eyes pass on a solid coat.
+            // Use the same emissive pass for the whole body and first-person arms.
+            glow = RenderType.entityTranslucentEmissive(renderer.getEmissiveTexture());
         }
 
         @Override
@@ -135,11 +145,8 @@ public final class LatexFireflyRenderer<T extends AbstractLatexFirefly>
             if (entity.isInvisible()) return;
             float intensity = FireflyGlowStateClient.intensity(entity, partialTicks);
             if (intensity <= 0.01F) return;
-            // The eyes shader is unshaded and additive. Fade RGB, not just alpha.
-            var consumer = buffers.getBuffer(RenderType.eyes(renderer.getEmissiveTexture()));
-            getParentModel().renderToBuffer(
-                    poseStack, consumer, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
-                    intensity, intensity, intensity, 1.0F);
+            getParentModel().renderToBuffer(poseStack, buffers.getBuffer(glow),
+                    LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, intensity);
         }
 
         @Override
@@ -158,9 +165,9 @@ public final class LatexFireflyRenderer<T extends AbstractLatexFirefly>
             PartPose saved = part.storePose();
             try {
                 part.loadPose(armPose);
-                var consumer = buffers.getBuffer(RenderType.eyes(renderer.getEmissiveTexture()));
+                var consumer = buffers.getBuffer(glow);
                 part.render(poseStack, consumer, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
-                        intensity, intensity, intensity, 1.0F);
+                        1.0F, 1.0F, 1.0F, intensity);
             } finally {
                 part.loadPose(saved);
             }

@@ -27,7 +27,7 @@ Chinese short description: 让 Changed 胶兽成为有名字、有记忆的邻�
 - Required: Changed 0.15.7.
 - Optional: TrueTransfur 2.x; needed for native origins, permanent dialogue rituals and Instinct features. TrueTransfur 1.0.1 compatibility is no longer maintained or tested.
 - Required with the supported TrueTransfur integration: Mixin Args 1.0 or newer.
-- Optional: Changed Addon Plus 2.9.2c and Curios API 5.14.1 for Forge.
+- Optional: Changed Addon Plus 2.9.9 (2.9.2c supported) and Curios API 5.14.1 for Forge.
 - Other integrations and tested versions: [compatibility](../COMPATIBILITY.md).
 
 Loader acceptance ranges in `mods.toml` can be broader than the versions maintained here; acceptance does not establish support for every version in a range. Minecraft and Forge ranges remain defined by that metadata.
@@ -42,7 +42,7 @@ Third-party credits and licensing remain in [the notices](../THIRD_PARTY_NOTICES
 
 ## Current release
 
-- Latest published prerelease: `1.1.5-Beta.3-hotfix.1` (next in development: `1.1.5-Beta.4-pre.1`).
+- Latest published prerelease: `1.1.5-Beta.3-hotfix.1` (next in development: `1.1.5-Beta.4-pre.1.5`).
 - Release type: Beta / GitHub prerelease.
 - Display title: `Changed: Synergy 1.1.5-Beta.3-hotfix.1`.
 - Release notes: [Beta.3](CHANGELOG-1.1.5-Beta.3.md) and [1.1.5 overview](CHANGELOG-1.1.5.md).

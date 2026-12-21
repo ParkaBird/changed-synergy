@@ -284,6 +284,7 @@ public final class GrabQteOverlayRenderer {
         GrabEntityAbilityInstance ability = context.ability();
         int grabberId = context.grabber().getId();
         int targetId = context.target().getId();
+        float strength = Mth.clamp(ability.getGrabStrength(partialTick), 0.0F, 1.0F);
         boolean newSession = activeAbility != ability
                 || activeGrabberId != grabberId
                 || activeTargetId != targetId;
@@ -294,8 +295,7 @@ public final class GrabQteOverlayRenderer {
             sessionStartedAt = now;
             keyStartedAt = now;
             trackedKey = ability.currentEscapeKey;
-            displayedStrength = Mth.clamp(
-                    ability.getGrabStrength(partialTick), 0.0F, 1.0F);
+            displayedStrength = strength;
             trailingStrength = displayedStrength;
             lastFrameAt = now;
             themeRgb = resolveTheme(context.grabber());
@@ -307,17 +307,15 @@ public final class GrabQteOverlayRenderer {
             trackedKey = ability.currentEscapeKey;
             keyStartedAt = now;
         }
-        float targetStrength = Mth.clamp(
-                ability.getGrabStrength(partialTick), 0.0F, 1.0F);
         float delta = Mth.clamp((now - lastFrameAt) / 100.0F, 0.0F, 1.0F);
         displayedStrength = Mth.lerp(
                 1.0F - (float)Math.pow(0.18F, delta),
                 displayedStrength,
-                targetStrength);
+                strength);
         trailingStrength = Mth.lerp(
                 1.0F - (float)Math.pow(0.52F, delta),
                 trailingStrength,
-                targetStrength);
+                strength);
         lastFrameAt = now;
         activeAbility = ability;
         themeRgb = resolveTheme(context.grabber());
@@ -385,7 +383,7 @@ public final class GrabQteOverlayRenderer {
                 barX,
                 barY,
                 entry,
-                displayedStrength,
+                PlayerHugPoses.usesFriendlyHugPose(activeAbility) ? 0.0F : displayedStrength,
                 themeRgb,
                 1.0F);
         return true;

@@ -13,7 +13,7 @@ Copy this checklist for each release and record the build, environment and resul
 ## Manual game checks
 
 - [ ] Client reaches the title screen with Changed only.
-- [ ] Client reaches the title screen with Changed Addon Plus 2.9.2c.
+- [ ] Client reaches the title screen with Changed Addon Plus 2.9.9.
 - [ ] A dedicated server starts and a matching client can join.
 - [ ] An existing test world loads after making a backup.
 - [ ] Human and transformed relationship wheels open, switch and close correctly.

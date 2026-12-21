@@ -88,6 +88,16 @@ public abstract class GrabQteSyncMixin extends AbstractAbilityInstance
         while (changedSynergy$escapeDraws < draws) getNextEscapeKey();
     }
 
+    // Both HUDs interpolate this value. A play hug may reuse the same two
+    // network samples for several ticks, causing a sawtooth on every frame.
+    @Inject(method = "getGrabStrength", at = @At("HEAD"), cancellable = true)
+    private void changedSynergy$playHugStrength(float partialTick, CallbackInfoReturnable<Float> result) {
+        if (!suited && grabbedEntity != null && entity.getLevel().isClientSide()
+                && FriendlySocialHugState.isPlayHug(entity.getEntity().getId(), grabbedEntity.getId())) {
+            result.setReturnValue(grabStrength);
+        }
+    }
+
     @Inject(method = "initializeEscape", at = @At("HEAD"), remap = false)
     private void changedSynergy$rememberSeed(long seed, CallbackInfo callback) {
         changedSynergy$escapeSeed = seed;

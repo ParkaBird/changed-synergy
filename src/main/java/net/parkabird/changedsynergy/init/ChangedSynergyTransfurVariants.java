@@ -262,6 +262,15 @@ public final class ChangedSynergyTransfurVariants {
 
     /** Saved Synergy state also compares form strings without going through the registry. */
     public static String canonicalFormId(String id) {
+        // Addon renamed Snep's public form in 2.9.9. The new ID also
+        // exists as a different variant in 2.9.2c, so prefer the original.
+        if ("changed_addon:form_latex_snep".equals(id)) {
+            var registry = ChangedRegistry.TRANSFUR_VARIANT.get();
+            var replacement = ResourceLocation.parse("changed_addon:form_latex_snep_feral");
+            if (!registry.containsKey(ResourceLocation.parse(id)) && registry.containsKey(replacement)) {
+                return replacement.toString();
+            }
+        }
         return net.parkabird.changedsynergy.block.TrappedPillowTagRules.canonicalFormId(id);
     }
 

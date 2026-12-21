@@ -77,7 +77,7 @@ final class DragonflyTextures {
     // Resolve the original apple-green ramp before tinting. Olive claws and wing veins stay shaded.
     static boolean reflective(int rgb) {
         return switch (rgb) {
-            case 0x376027, 0x558D28, 0x6EAE31, 0x72B332, 0x7AC037, 0x88D53F, 0x94E44C,
+            case 0x376027, 0x558D28, 0x68A72E, 0x6EAE31, 0x72B332, 0x7AC037, 0x88D53F, 0x94E44C,
                     0xA5F863, 0xC9FF93, 0xEDFFCF -> true;
             default -> false;
         };

@@ -35,7 +35,6 @@ public final class CompanionOpenDoorGoal extends OpenDoorGoal {
     private static final WeakHashMap<ChangedEntity, AutoCrouchState> AUTO_CROUCH_STATES = new WeakHashMap<>();
 
     private static final class AutoCrouchState {
-        boolean active;
         int holdTicks;
     }
 
@@ -74,26 +73,35 @@ public final class CompanionOpenDoorGoal extends OpenDoorGoal {
     public static boolean isAutoCrouching(LivingEntity entity) {
         if (!(entity instanceof ChangedEntity creature) || creature.level().isClientSide) return false;
         AutoCrouchState state = AUTO_CROUCH_STATES.get(creature);
-        return state != null && state.active && creature.getPose() == Pose.CROUCHING;
+        return state != null && creature.getPose() == Pose.CROUCHING;
+    }
+
+    /** Also track crouches from waking up, escaping suffocation and leaving water. */
+    public static void crouchForClearance(ChangedEntity creature) {
+        if (creature.level().isClientSide) return;
+        if (creature.getPose() != Pose.CROUCHING) creature.setPose(Pose.CROUCHING);
+        AutoCrouchState state = AUTO_CROUCH_STATES.computeIfAbsent(creature, ignored -> new AutoCrouchState());
+        state.holdTicks = AUTO_CROUCH_HOLD_TICKS;
     }
 
     /** Returns true only on the tick a creature transitions into Pose.CROUCHING. */
     public static boolean tickAutoCrouch(ChangedEntity creature) {
         if (creature == null || creature.level().isClientSide) return false;
         AutoCrouchState state = AUTO_CROUCH_STATES.get(creature);
+        if (creature.isShiftKeyDown()) return false;
         if (!canAutoCrouch(creature)
                 || creature.isSleeping() || creature.isPassenger() || creature.isNoAi()
                 || creature.isInWaterOrBubble() || creature.isInLava() || creature.isSwimming()
                 || creature.onClimbable()) {
-            if (state != null && state.active) {
-                if (creature.getPose() == Pose.CROUCHING
-                        && !creature.isSleeping() && !creature.isPassenger() && !creature.isInWaterOrBubble()
-                        && !standingBlocked(creature, creature.getDimensions(Pose.STANDING),
-                                creature.getX(), creature.getY(), creature.getZ())) {
+            if (state != null) {
+                if (creature.getPose() == Pose.CROUCHING) {
+                    // Keep ownership across an interruption until it is safe to stand.
+                    if (creature.isSleeping() || creature.isPassenger() || creature.isInWaterOrBubble()
+                            || creature.isSwimming() || standingBlocked(creature, creature.getDimensions(Pose.STANDING),
+                                    creature.getX(), creature.getY(), creature.getZ())) return false;
                     creature.setPose(Pose.STANDING);
                 }
-                state.active = false;
-                state.holdTicks = 0;
+                AUTO_CROUCH_STATES.remove(creature);
             }
             return false;
         }
@@ -101,28 +109,18 @@ public final class CompanionOpenDoorGoal extends OpenDoorGoal {
         boolean needCrouch = needsCrouchPass(creature);
         Pose pose = creature.getPose();
         if (needCrouch) {
-            if (state == null) {
-                state = new AutoCrouchState();
-                AUTO_CROUCH_STATES.put(creature, state);
-            }
-            boolean transitioned = false;
-            if (pose == Pose.STANDING
+            if (pose == Pose.CROUCHING || pose == Pose.STANDING
                     && fitsClearance(creature, creature.getDimensions(Pose.CROUCHING),
                             creature.getX(), creature.getY(), creature.getZ(), -1.0E-4D)) {
-                creature.setPose(Pose.CROUCHING);
-                transitioned = true;
+                crouchForClearance(creature);
+                return pose == Pose.STANDING;
             }
-            if (creature.getPose() == Pose.CROUCHING) {
-                state.active = true;
-                state.holdTicks = AUTO_CROUCH_HOLD_TICKS;
-            }
-            return transitioned;
+            return false;
         }
 
-        if (state != null && state.active) {
+        if (state != null) {
             if (pose != Pose.CROUCHING) {
-                state.active = false;
-                state.holdTicks = 0;
+                AUTO_CROUCH_STATES.remove(creature);
                 return false;
             }
             if (state.holdTicks > 0) {
@@ -132,7 +130,7 @@ public final class CompanionOpenDoorGoal extends OpenDoorGoal {
             if (!standingBlocked(creature, creature.getDimensions(Pose.STANDING),
                     creature.getX(), creature.getY(), creature.getZ())) {
                 creature.setPose(Pose.STANDING);
-                state.active = false;
+                AUTO_CROUCH_STATES.remove(creature);
             }
         }
         return false;
@@ -245,7 +243,7 @@ public final class CompanionOpenDoorGoal extends OpenDoorGoal {
 
         if (path == null || path.isDone()) return false;
         EntityDimensions crouched = creature.getDimensions(Pose.CROUCHING);
-        int start = Math.max(0, path.getNextNodeIndex() - 1);
+        int start = path.getNextNodeIndex();
         int end = Math.min(path.getNodeCount(), path.getNextNodeIndex() + 3);
         for (int i = start; i < end; i++) {
             BlockPos np = path.getNode(i).asBlockPos();
