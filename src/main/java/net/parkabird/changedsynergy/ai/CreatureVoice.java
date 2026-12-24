@@ -52,6 +52,7 @@ public final class CreatureVoice {
                     "changed_addon:luminara_crystal_being_male", "changed_addon:luminara_crystal_being_female",
                     "changed_addon:latex_border_collie", "changed:latex_mimic_plant" -> "canine_wolf";
             case "changed:latex_purple_fox", "changed:latex_fennec_fox",
+                    "changed_synergy:latex_warped_fox_male", "changed_synergy:latex_warped_fox_female",
                     "changed_synergy:latex_gray_fox_male", "changed_synergy:latex_gray_fox_female",
                     "changedvanilla:latex_fox", "changed_addon:white_fox",
                     "changed_addon:latex_snow_fox_male", "changed_addon:latex_snow_fox_female",
@@ -61,6 +62,7 @@ public final class CreatureVoice {
                     "changed_addon:experiment_009", "changed_addon:phoenix_fox_hybrid" -> "canine_fox";
             case "changed:latex_watermelon_cat", "changed:latex_hypno_cat", "changed:latex_medusa_cat",
                     "changed:latex_ming_cat", "changed:latex_siamese_cat", "changed_synergy:latex_manul_male",
+                    "changed_synergy:latex_crimson_cat_male", "changed_synergy:latex_crimson_cat_female",
                     "changed_synergy:latex_manul_female", "changed_synergy:latex_cattail_male",
                     "changed_synergy:latex_cattail_female", "changed_synergy:latex_lily_cat_male",
                     "changed_synergy:latex_lily_cat_female", "changedvanilla:latex_cat",

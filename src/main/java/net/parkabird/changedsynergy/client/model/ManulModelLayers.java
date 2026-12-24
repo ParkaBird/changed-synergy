@@ -11,7 +11,7 @@ public final class ManulModelLayers {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
         PartDefinition RightLeg = root.addOrReplaceChild("RightLeg", CubeListBuilder.create(), PartPose.offsetAndRotation(-2.5F, 10.5F, 0.475F, 0.0F, 0.0F, 0.0F));
-        RightLeg.addOrReplaceChild("cube_1_r1", CubeListBuilder.create().texOffs(22, 30).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, -0.218166F, 0.0F, 0.0F));
+        RightLeg.addOrReplaceChild("cube_1_r1", CubeListBuilder.create().texOffs(22, 30).addBox(-2.0F, 1.0F, -2.0F, 4.0F, 5.0F, 4.0F, new CubeDeformation(0.0F, 1.0F, 0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, -0.218166F, 0.0F, 0.0F));
         PartDefinition RightLowerLeg = RightLeg.addOrReplaceChild("RightLowerLeg", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 6.375F, -3.425F, 0.0F, 0.0F, 0.0F));
         RightLowerLeg.addOrReplaceChild("cube_2_r1", CubeListBuilder.create().texOffs(58, 16).addBox(-1.99F, -0.125F, -2.9F, 4.0F, 6.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, -2.125F, 1.925F, 0.872665F, 0.0F, 0.0F));
         PartDefinition RightFoot = RightLowerLeg.addOrReplaceChild("RightFoot", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 0.8F, 7.175F, 0.0F, 0.0F, 0.0F));
@@ -19,7 +19,7 @@ public final class ManulModelLayers {
         PartDefinition RightPad = RightFoot.addOrReplaceChild("RightPad", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 4.325F, -4.425F, 0.0F, 0.0F, 0.0F));
         RightPad.addOrReplaceChild("cube_4_r1", CubeListBuilder.create().texOffs(0, 39).addBox(-4.0F, -4.5F, -2.45F, 4.0F, 2.0F, 5.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(2.0F, 4.5F, -0.05F, 0.0F, 0.0F, 0.0F));
         PartDefinition LeftLeg = root.addOrReplaceChild("LeftLeg", CubeListBuilder.create(), PartPose.offsetAndRotation(2.5F, 10.5F, 0.475F, 0.0F, 0.0F, 0.0F));
-        LeftLeg.addOrReplaceChild("cube_5_r1", CubeListBuilder.create().texOffs(38, 30).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, -0.218166F, 0.0F, 0.0F));
+        LeftLeg.addOrReplaceChild("cube_5_r1", CubeListBuilder.create().texOffs(38, 30).addBox(-2.0F, 1.0F, -2.0F, 4.0F, 5.0F, 4.0F, new CubeDeformation(0.0F, 1.0F, 0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, -0.218166F, 0.0F, 0.0F));
         PartDefinition LeftLowerLeg = LeftLeg.addOrReplaceChild("LeftLowerLeg", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 6.375F, -3.425F, 0.0F, 0.0F, 0.0F));
         LeftLowerLeg.addOrReplaceChild("cube_6_r1", CubeListBuilder.create().texOffs(74, 16).addBox(-1.99F, -0.125F, -2.9F, 4.0F, 6.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, -2.125F, 1.925F, 0.872665F, 0.0F, 0.0F));
         PartDefinition LeftFoot = LeftLowerLeg.addOrReplaceChild("LeftFoot", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 0.8F, 7.175F, 0.0F, 0.0F, 0.0F));
@@ -75,7 +75,7 @@ public final class ManulModelLayers {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
         PartDefinition RightLeg = root.addOrReplaceChild("RightLeg", CubeListBuilder.create(), PartPose.offsetAndRotation(-2.5F, 10.5F, 0.475F, 0.0F, 0.0F, 0.0F));
-        RightLeg.addOrReplaceChild("cube_1_r1", CubeListBuilder.create().texOffs(22, 35).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, -0.218166F, 0.0F, 0.0F));
+        RightLeg.addOrReplaceChild("cube_1_r1", CubeListBuilder.create().texOffs(22, 35).addBox(-2.0F, 1.0F, -2.0F, 4.0F, 5.0F, 4.0F, new CubeDeformation(0.0F, 1.0F, 0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, -0.218166F, 0.0F, 0.0F));
         PartDefinition RightLowerLeg = RightLeg.addOrReplaceChild("RightLowerLeg", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 6.375F, -3.425F, 0.0F, 0.0F, 0.0F));
         RightLowerLeg.addOrReplaceChild("cube_2_r1", CubeListBuilder.create().texOffs(54, 19).addBox(-1.99F, -0.125F, -2.9F, 4.0F, 6.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, -2.125F, 1.925F, 0.872665F, 0.0F, 0.0F));
         PartDefinition RightFoot = RightLowerLeg.addOrReplaceChild("RightFoot", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 0.8F, 7.175F, 0.0F, 0.0F, 0.0F));
@@ -83,7 +83,7 @@ public final class ManulModelLayers {
         PartDefinition RightPad = RightFoot.addOrReplaceChild("RightPad", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 4.325F, -4.425F, 0.0F, 0.0F, 0.0F));
         RightPad.addOrReplaceChild("cube_4_r1", CubeListBuilder.create().texOffs(24, 44).addBox(-4.0F, -4.5F, -2.45F, 4.0F, 2.0F, 5.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(2.0F, 4.5F, -0.05F, 0.0F, 0.0F, 0.0F));
         PartDefinition LeftLeg = root.addOrReplaceChild("LeftLeg", CubeListBuilder.create(), PartPose.offsetAndRotation(2.5F, 10.5F, 0.475F, 0.0F, 0.0F, 0.0F));
-        LeftLeg.addOrReplaceChild("cube_5_r1", CubeListBuilder.create().texOffs(38, 35).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, -0.218166F, 0.0F, 0.0F));
+        LeftLeg.addOrReplaceChild("cube_5_r1", CubeListBuilder.create().texOffs(38, 35).addBox(-2.0F, 1.0F, -2.0F, 4.0F, 5.0F, 4.0F, new CubeDeformation(0.0F, 1.0F, 0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, -0.218166F, 0.0F, 0.0F));
         PartDefinition LeftLowerLeg = LeftLeg.addOrReplaceChild("LeftLowerLeg", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 6.375F, -3.425F, 0.0F, 0.0F, 0.0F));
         LeftLowerLeg.addOrReplaceChild("cube_6_r1", CubeListBuilder.create().texOffs(70, 19).addBox(-1.99F, -0.125F, -2.9F, 4.0F, 6.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, -2.125F, 1.925F, 0.872665F, 0.0F, 0.0F));
         PartDefinition LeftFoot = LeftLowerLeg.addOrReplaceChild("LeftFoot", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 0.8F, 7.175F, 0.0F, 0.0F, 0.0F));

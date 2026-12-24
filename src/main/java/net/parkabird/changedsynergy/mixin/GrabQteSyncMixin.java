@@ -243,9 +243,8 @@ public abstract class GrabQteSyncMixin extends AbstractAbilityInstance
         boolean restCarry = entity.getEntity() instanceof ChangedEntity creature
                 && grabbedEntity == held && !suited
                 && (entity.getLevel().isClientSide()
-                        ? FriendlySocialHugState.isLocked(creature.getId(), held.getId())
-                        : (SharedRestGoal.isCarryTarget(creature, held)
-                                || net.parkabird.changedsynergy.npc.StigerTailorService.isLockedHold((GrabEntityAbilityInstance)(Object)this)));
+                        ? FriendlySocialHugState.allowsFreeLook(creature.getId(), held.getId())
+                        : SharedRestGoal.isCarryTarget(creature, held));
         if (restCarry) {
             held.setDeltaMovement(carrier.getDeltaMovement());
             held.setPos(carrier.getX(), carrier.getY(), carrier.getZ());

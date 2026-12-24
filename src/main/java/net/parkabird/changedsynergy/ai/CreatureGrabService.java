@@ -88,6 +88,35 @@ public final class CreatureGrabService {
         }
     }
 
+    /** Faces {@code carrier} horizontally toward {@code target} once before snapping positions together. */
+    public static void faceTargetHorizontally(ChangedEntity carrier, LivingEntity target) {
+        double dx = target.getX() - carrier.getX();
+        double dz = target.getZ() - carrier.getZ();
+        if (dx * dx + dz * dz > 1.0E-4D) {
+            float yaw = (float) (Math.toDegrees(Math.atan2(dz, dx)) - 90.0D);
+            carrier.setYRot(yaw);
+            carrier.setYHeadRot(yaw);
+            carrier.yBodyRot = yaw;
+        }
+        carrier.setXRot(0.0F);
+        stabilizeHoldLook(carrier);
+    }
+
+    /**
+     * Points {@code carrier}'s LookControl straight ahead at eye level while holding a co-located
+     * passenger, preventing LookAtPlayerGoal or setLookAt(passenger) at dx=0, dz=0 from jerking the
+     * head straight up/down and destabilizing the grabbed player's locked camera.
+     */
+    public static void stabilizeHoldLook(ChangedEntity carrier) {
+        double rad = Math.toRadians(carrier.getYRot());
+        carrier.getLookControl().setLookAt(
+                carrier.getX() - Math.sin(rad) * 4.0D,
+                carrier.getEyeY(),
+                carrier.getZ() + Math.cos(rad) * 4.0D,
+                10.0F,
+                10.0F);
+    }
+
     public static boolean releaseHold(
             ChangedEntity mob,
             @Nullable LivingEntity target,
@@ -248,6 +277,9 @@ public final class CreatureGrabService {
         }
 
         int safeDuration = Math.max(100, Math.min(200, durationTicks));
+        if (player.isPassenger()) player.stopRiding();
+        if (mob.isPassenger()) mob.stopRiding();
+        faceTargetHorizontally(mob, player);
         LatexSocialMemory.beginFriendlySocialHug(mob, player, safeDuration);
         ChangedAddonCompat.configureFriendlyGrab(ability, true);
         ability.suited = false;
@@ -275,7 +307,7 @@ public final class CreatureGrabService {
         mob.setTarget(null);
         mob.setAggressive(false);
         mob.getNavigation().stop();
-        mob.getLookControl().setLookAt(player, 30.0F, 30.0F);
+        stabilizeHoldLook(mob);
         LatexSocialEvents.calmTowards(mob, player);
         ChangedSounds.broadcastSound(
                 mob, ChangedSounds.LATEX_GRAB_ENTITY, 0.7F, 1.12F);
@@ -309,6 +341,9 @@ public final class CreatureGrabService {
             return false;
         }
 
+        if (player.isPassenger()) player.stopRiding();
+        if (mob.isPassenger()) mob.stopRiding();
+        faceTargetHorizontally(mob, player);
         ChangedAddonCompat.configureFriendlyGrab(ability, true);
         ability.suited = false;
         ability.grabbedHasControl = false;
@@ -499,7 +534,7 @@ public final class CreatureGrabService {
         mob.setTarget(null);
         mob.setAggressive(false);
         mob.getNavigation().stop();
-        mob.getLookControl().setLookAt(player, 30.0F, 30.0F);
+        stabilizeHoldLook(mob);
         LatexSocialEvents.calmTowards(mob, player);
         ((GrabAbilityTick)ability).changedSynergy$tickHoldIfNeeded();
     }
@@ -556,7 +591,7 @@ public final class CreatureGrabService {
         mob.setTarget(null);
         mob.setAggressive(false);
         mob.getNavigation().stop();
-        mob.getLookControl().setLookAt(player, 30.0F, 30.0F);
+        stabilizeHoldLook(mob);
         LatexSocialEvents.calmTowards(mob, player);
     }
 

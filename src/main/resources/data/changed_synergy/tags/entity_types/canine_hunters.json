@@ -8,6 +8,10 @@
     {
       "id": "changedvanilla:latex_fox_partial",
       "required": false
-    }
+    },
+    "changed_synergy:latex_warped_fox_male",
+    "changed_synergy:latex_warped_fox_female",
+    "changed_synergy:latex_gray_fox_male",
+    "changed_synergy:latex_gray_fox_female"
   ]
 }

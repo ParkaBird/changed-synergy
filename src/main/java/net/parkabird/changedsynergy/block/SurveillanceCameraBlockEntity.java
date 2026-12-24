@@ -88,10 +88,6 @@ public final class SurveillanceCameraBlockEntity extends BlockEntity {
         }
     }
 
-    public LedState getLedState() {
-        return ledState;
-    }
-
     public float getYawDeg(float partialTick) {
         return Mth.lerp(partialTick, prevYawDeg, yawDeg);
     }

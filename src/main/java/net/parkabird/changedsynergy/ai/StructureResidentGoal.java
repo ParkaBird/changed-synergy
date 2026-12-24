@@ -223,7 +223,8 @@ public final class StructureResidentGoal extends Goal {
     }
 
     private boolean available() {
-        return mob.isAlive() && !AreaZeroSubject.pendingTransfer(mob) && NaturalCampService.inHomeDimension(mob) && mob.getUnderlyingPlayer() == null && !mob.isNoAi() && !mob.isPassenger()
+        return mob.isAlive() && !net.parkabird.changedsynergy.npc.StoryNpcService.pendingTransfer(mob)
+                && NaturalCampService.inHomeDimension(mob) && mob.getUnderlyingPlayer() == null && !mob.isNoAi() && !mob.isPassenger()
                 && (character || !NaturalCampService.followingOwner(mob) && !PlayerOutpostService.hasAssignment(mob)
                     && (CreaturePersonality.socialPartner(mob)==null||!mayFollow(mob,CreaturePersonality.socialPartner(mob))))
                 && !mob.isLeashed() && !CreatureGrabService.isGrabberBusy(mob)
@@ -250,9 +251,9 @@ public final class StructureResidentGoal extends Goal {
         return returningToCell() || !bounds.contains(mob.position());
     }
 
-    // A released X-112 can be inside the usual roaming radius but still out in the corridor.
+    // A released standalone Story NPC (e.g. X-112, Warped Hermit, Stiger Tailor) can be inside its roaming box yet outside its authored spot.
     private boolean returningToCell() {
-        if (!character || !NaturalCampService.wantsStation(mob) || !AreaZeroSubject.isSubject(mob)) return false;
+        if (!character || !NaturalCampService.wantsStation(mob) || !NaturalCampService.isStandaloneStoryNpc(mob)) return false;
         if (!NaturalCampService.atHomeAnchor(mob)) return true;
         NaturalCampService.clearWantsStation(mob);
         return false;
@@ -393,17 +394,28 @@ public final class StructureResidentGoal extends Goal {
         }
 
         @Override public boolean canUse() {
-            if (!(mob.level() instanceof net.minecraft.server.level.ServerLevel level) || level.getGameTime() < nextCheck) return false;
+            if (!(mob.level() instanceof net.minecraft.server.level.ServerLevel level)) return false;
+            boolean wanted = NaturalCampService.wantsStation(mob);
+            if (!wanted && level.getGameTime() < nextCheck) return false;
+            if (wanted && NaturalCampService.atHomeAnchor(mob)) {
+                NaturalCampService.clearWantsStation(mob);
+                return false;
+            }
             if (!idleToReturn()) return false;
-            return !NaturalCampService.withinStation(mob, mob.position(),
-                    NaturalCampService.stationReturnHorizontal(mob),
-                    NaturalCampService.stationIdleVertical(mob));
+            double returnH = wanted ? NaturalCampService.STATION_ARRIVE_H : NaturalCampService.stationReturnHorizontal(mob);
+            double returnV = wanted ? NaturalCampService.STATION_ARRIVE_V : NaturalCampService.stationIdleVertical(mob);
+            return !NaturalCampService.withinStation(mob, mob.position(), returnH, returnV);
         }
 
         @Override public boolean canContinueToUse() {
-            return ticks < 300 && idleToReturn() && !NaturalCampService.withinStation(mob, mob.position(),
-                    NaturalCampService.stationStopHorizontal(mob),
-                    NaturalCampService.stationIdleVertical(mob));
+            boolean wanted = NaturalCampService.wantsStation(mob);
+            double stopH = wanted ? NaturalCampService.STATION_ARRIVE_H : NaturalCampService.stationStopHorizontal(mob);
+            double stopV = wanted ? NaturalCampService.STATION_ARRIVE_V : NaturalCampService.stationIdleVertical(mob);
+            if (NaturalCampService.withinStation(mob, mob.position(), stopH, stopV)) {
+                if (wanted) NaturalCampService.clearWantsStation(mob);
+                return false;
+            }
+            return ticks < 300 && idleToReturn();
         }
 
         @Override public void start() {
@@ -423,6 +435,7 @@ public final class StructureResidentGoal extends Goal {
         @Override public void stop() {
             mob.getNavigation().stop();
             CreatureTaskNavigation.clearFailure(mob);
+            NaturalCampService.clearWantsStation(mob);
             nextCheck = mob.level().getGameTime() + 80L + mob.getRandom().nextInt(41);
         }
     }

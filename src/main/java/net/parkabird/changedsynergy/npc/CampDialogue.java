@@ -18,7 +18,7 @@ import net.parkabird.changedsynergy.ai.*;
 /** Authored voices share a small server-owned set of household actions. */
 @Mod.EventBusSubscriber(modid="changed_synergy")
 public final class CampDialogue extends SimpleJsonResourceReloadListener {
-    private static Map<String,List<NpcDefinitions.Part>> lines=Map.of();
+    private static volatile Map<String,List<NpcDefinitions.Part>> lines=Map.of();
     private static final String PREFIX="camp.changed_synergy.";
     private CampDialogue(){super(new Gson(),"camp_dialogue");}
     @SubscribeEvent public static void reload(AddReloadListenerEvent event){event.addListener(new CampDialogue());}

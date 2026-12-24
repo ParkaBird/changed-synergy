@@ -8,9 +8,11 @@ public final class FactionDiplomacy {
     public static final int ALLIED = 70;
     public static final int RESPECTED = 40;
     public static final List<String> REGIONS = List.of("cave", "taiga", "swamp", "jungle", "savanna",
-            "arid", "snowy", "mountain", "beach", "river", "ocean", "forest", "plains");
+            "arid", "snowy", "mountain", "beach", "river", "ocean", "forest", "plains",
+            "crimson_forest", "warped_forest");
     public record Rivalry(String first, String second) {}
     public static final List<Rivalry> RIVALRIES = List.of(
+            new Rivalry("faction:light:crimson_forest", "faction:light:warped_forest"),
             new Rivalry("faction:dark", "faction:white"),
             new Rivalry("faction:light:mountain", "faction:light:cave"),
             new Rivalry("faction:aquatic", "faction:light:arid"),

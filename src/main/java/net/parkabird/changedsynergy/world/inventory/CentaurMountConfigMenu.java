@@ -80,11 +80,6 @@ public final class CentaurMountConfigMenu extends AbstractContainerMenu {
         buffer.writeBoolean(new CentaurMountCargo(centaur).isEmpty());
     }
 
-    @Nullable
-    public ChangedEntity getCentaur() {
-        return centaur;
-    }
-
     public boolean hasSaddle() {
         return gear.getItem(0).is(Items.SADDLE);
     }

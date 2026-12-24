@@ -63,19 +63,6 @@ public enum HunterFaction {
         return null;
     }
 
-    @Nullable
-    public static HunterFaction fromOrdinal(int ordinal) {
-        // Ordinal-only saves predate the removal of ORGANIC as a political
-        // faction. Keep their old layout so AQUATIC and LIGHT cannot shift.
-        return switch (ordinal) {
-            case 0 -> WHITE;
-            case 1 -> DARK;
-            case 3 -> AQUATIC;
-            case 4 -> LIGHT;
-            default -> null;
-        };
-    }
-
     public static HunterFaction of(ChangedEntity entity) {
         if (PureWhiteWolfAdaptation.isAdaptedForm(entity)) {
             return WHITE;

@@ -6,8 +6,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.client.model.geom.ModelPart;
 import net.parkabird.changedsynergy.client.model.LilyCatModelLayers;
+import net.parkabird.changedsynergy.client.model.SynergyFemaleArmor;
 import org.junit.jupiter.api.Test;
 
 class LatexLilyCatRulesTest {
@@ -72,5 +74,31 @@ class LatexLilyCatRulesTest {
                 "latex_lily_cat_female_covered_emissive.png")) {
             assertTrue(Files.exists(resources.resolve("assets/changed_synergy/textures/" + tex)), tex);
         }
+    }
+
+    @Test
+    void lilyCatUsesOrcaLikeArmorForSwimAnimationSync() throws Exception {
+        AtomicInteger registered = new AtomicInteger();
+        SynergyFemaleArmor.SLIM_ORCA.registerDefinitions((location, supplier) -> {
+            assertNotNull(location);
+            assertNotNull(supplier);
+            registered.incrementAndGet();
+        });
+        assertTrue(registered.get() > 0, "SLIM_ORCA must register armor layer definitions");
+
+        String armorSrc = Files.readString(Path.of(
+                "src/main/java/net/parkabird/changedsynergy/client/model/SynergyFemaleArmor.java"));
+        assertTrue(armorSrc.contains("SLIM_ORCA = orcaSet("));
+        assertTrue(armorSrc.contains("new ArmorLatexOrcaModel<>(root, layer)"));
+        assertTrue(armorSrc.contains("\"TailSecondary\""));
+
+        String rendererSrc = Files.readString(Path.of(
+                "src/main/java/net/parkabird/changedsynergy/client/LatexLilyCatRenderer.java"));
+        assertTrue(rendererSrc.contains("SynergyFemaleArmor.SLIM_ORCA"));
+        assertTrue(rendererSrc.contains("ArmorLatexOrcaModel.MODEL_SET"));
+
+        String renderersReg = Files.readString(Path.of(
+                "src/main/java/net/parkabird/changedsynergy/client/ChangedSynergyEntityRenderers.java"));
+        assertTrue(renderersReg.contains("SynergyFemaleArmor.SLIM_ORCA.registerDefinitions"));
     }
 }

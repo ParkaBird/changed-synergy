@@ -22,6 +22,7 @@ public final class NativeOriginData extends SavedData {
         public String faction = "";
         public String region = "";
         public BlockPos home = BlockPos.ZERO;
+        public boolean homeInNether;
         public String roleName = "";
         public boolean globalChat;
     }
@@ -48,6 +49,7 @@ public final class NativeOriginData extends SavedData {
                     : tag.getString("Region");
             if (!identity.region.equals(tag.getString("Region"))) data.setDirty();
             identity.home = BlockPos.of(tag.getLong("Home"));
+            identity.homeInNether = tag.getBoolean("HomeInNether");
             identity.roleName = tag.getString("RoleName");
             identity.globalChat = tag.getBoolean("GlobalChat");
             data.players.put(tag.getUUID("Id"), identity);
@@ -66,6 +68,7 @@ public final class NativeOriginData extends SavedData {
             tag.putString("Faction", identity.faction);
             tag.putString("Region", identity.region);
             tag.putLong("Home", identity.home.asLong());
+            if (identity.homeInNether) tag.putBoolean("HomeInNether", true);
             tag.putString("RoleName", identity.roleName);
             tag.putBoolean("GlobalChat", identity.globalChat);
             list.add(tag);

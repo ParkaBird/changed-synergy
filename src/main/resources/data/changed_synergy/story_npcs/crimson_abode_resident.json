@@ -1,0 +1,1101 @@
+{
+  "template": "crimson_house",
+  "species": "changed_synergy:latex_crimson_cat_female",
+  "trait": "SHOW_OFF",
+  "chief": false,
+  "shared_progress": false,
+  "dialogue": true,
+  "background_color": "#4A1822",
+  "foreground_color": "#F0B830",
+  "nodes": {
+    "root": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "human",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.root.human_spoken.0",
+              "emotion": "curious",
+              "effect": "wave",
+              "speed": 0.94,
+              "intensity": 0.72,
+              "pause": 130
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.root.human_spoken.1",
+              "emotion": "surprised",
+              "effect": "emphasis",
+              "speed": 1.0,
+              "intensity": 0.78,
+              "pause": 120
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.root.human_spoken.2",
+              "emotion": "calm",
+              "effect": "droop",
+              "speed": 0.94,
+              "intensity": 0.55,
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.root.human_spoken.3",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 0.98,
+              "intensity": 0.0,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.root.human_spoken.4",
+              "emotion": "happy",
+              "effect": "emphasis",
+              "speed": 1.02,
+              "intensity": 0.78,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.root.human_spoken.5",
+              "emotion": "happy",
+              "effect": "none",
+              "speed": 0.98,
+              "intensity": 0.0,
+              "pause": 110
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.root.human_spoken.6",
+              "emotion": "whisper",
+              "effect": "pulse",
+              "speed": 0.96,
+              "intensity": 0.65,
+              "pause": 0
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "condition": "human",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.root.human_mental.0",
+              "emotion": "curious",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.root.human_mental.1",
+              "emotion": "curious",
+              "effect": "wave",
+              "speed": 0.98,
+              "intensity": 0.65,
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.root.human_mental.2",
+              "emotion": "happy",
+              "effect": "bounce",
+              "speed": 1.05,
+              "intensity": 0.75,
+              "pause": 0
+            }
+          ]
+        },
+        {
+          "channel": "spoken",
+          "condition": "transformed",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.root.transformed_spoken.0",
+              "emotion": "curious",
+              "effect": "wave",
+              "speed": 0.96,
+              "intensity": 0.65,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.root.transformed_spoken.1",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 0.98,
+              "intensity": 0.0,
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.root.transformed_spoken.2",
+              "emotion": "happy",
+              "effect": "emphasis",
+              "speed": 1.0,
+              "intensity": 0.7,
+              "pause": 0
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "condition": "transformed",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.root.transformed_mental.0",
+              "emotion": "curious",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 80
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.root.transformed_mental.1",
+              "emotion": "happy",
+              "effect": "bounce",
+              "speed": 1.05,
+              "intensity": 0.78,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "gold_armor",
+          "text": "npc.changed_synergy.crimson_abode_resident.choice.gold_armor",
+          "next": "gold_armor",
+          "condition": "always",
+          "effect": "none"
+        },
+        {
+          "id": "about",
+          "text": "npc.changed_synergy.crimson_abode_resident.choice.about",
+          "next": "about",
+          "condition": "always",
+          "effect": "none"
+        },
+        {
+          "id": "abode",
+          "text": "npc.changed_synergy.crimson_abode_resident.choice.abode",
+          "next": "abode",
+          "condition": "always",
+          "effect": "none"
+        },
+        {
+          "id": "warped_neighbor",
+          "text": "npc.changed_synergy.crimson_abode_resident.choice.warped_neighbor",
+          "next": "warped_neighbor",
+          "condition": "met:changed_synergy:inverted_crib_resident",
+          "effect": "none"
+        },
+        {
+          "id": "try_form",
+          "text": "npc.changed_synergy.crimson_abode_resident.choice.try_form",
+          "next": "try_form",
+          "condition": "crimson_can_borrow",
+          "effect": "none"
+        },
+        {
+          "id": "reverse_form",
+          "text": "npc.changed_synergy.crimson_abode_resident.choice.reverse_form",
+          "next": "reverse_form",
+          "condition": "crimson_can_reverse",
+          "effect": "crimson_reverse"
+        },
+        {
+          "id": "goodbye",
+          "text": "npc.changed_synergy.crimson_abode_resident.choice.goodbye",
+          "next": "goodbye",
+          "condition": "always",
+          "effect": "none"
+        }
+      ]
+    },
+    "return": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "human",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.return.human_spoken.0",
+              "emotion": "happy",
+              "effect": "wave",
+              "speed": 0.98,
+              "intensity": 0.72,
+              "pause": 110
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.return.human_spoken.1",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 0.98,
+              "intensity": 0.0,
+              "pause": 80
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.return.human_spoken.2",
+              "emotion": "happy",
+              "effect": "emphasis",
+              "speed": 1.02,
+              "intensity": 0.8,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.return.human_spoken.3",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 0.96,
+              "intensity": 0.0,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.return.human_spoken.4",
+              "emotion": "curious",
+              "effect": "wave",
+              "speed": 0.98,
+              "intensity": 0.62,
+              "pause": 0
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "condition": "human",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.return.human_mental.0",
+              "emotion": "happy",
+              "effect": "wave",
+              "speed": 1.02,
+              "intensity": 0.7,
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.return.human_mental.1",
+              "emotion": "happy",
+              "effect": "pulse",
+              "speed": 1.0,
+              "intensity": 0.65,
+              "pause": 0
+            }
+          ]
+        },
+        {
+          "channel": "spoken",
+          "condition": "transformed",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.return.transformed_spoken.0",
+              "emotion": "curious",
+              "effect": "wave",
+              "speed": 0.96,
+              "intensity": 0.6,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.return.transformed_spoken.1",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 0.98,
+              "intensity": 0.0,
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.return.transformed_spoken.2",
+              "emotion": "determined",
+              "effect": "emphasis",
+              "speed": 1.0,
+              "intensity": 0.72,
+              "pause": 80
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.return.transformed_spoken.3",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 0.96,
+              "intensity": 0.0,
+              "pause": 0
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "condition": "transformed",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.return.transformed_mental.0",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 0.96,
+              "intensity": 0.0,
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.return.transformed_mental.1",
+              "emotion": "sad",
+              "effect": "droop",
+              "speed": 0.95,
+              "intensity": 0.6,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "gold_armor",
+          "text": "npc.changed_synergy.crimson_abode_resident.choice.gold_armor",
+          "next": "gold_armor",
+          "condition": "always",
+          "effect": "none"
+        },
+        {
+          "id": "about",
+          "text": "npc.changed_synergy.crimson_abode_resident.choice.about",
+          "next": "about",
+          "condition": "always",
+          "effect": "none"
+        },
+        {
+          "id": "abode",
+          "text": "npc.changed_synergy.crimson_abode_resident.choice.abode",
+          "next": "abode",
+          "condition": "always",
+          "effect": "none"
+        },
+        {
+          "id": "warped_neighbor",
+          "text": "npc.changed_synergy.crimson_abode_resident.choice.warped_neighbor",
+          "next": "warped_neighbor",
+          "condition": "met:changed_synergy:inverted_crib_resident",
+          "effect": "none"
+        },
+        {
+          "id": "try_form",
+          "text": "npc.changed_synergy.crimson_abode_resident.choice.try_form",
+          "next": "try_form",
+          "condition": "crimson_can_borrow",
+          "effect": "none"
+        },
+        {
+          "id": "reverse_form",
+          "text": "npc.changed_synergy.crimson_abode_resident.choice.reverse_form",
+          "next": "reverse_form",
+          "condition": "crimson_can_reverse",
+          "effect": "crimson_reverse"
+        },
+        {
+          "id": "goodbye",
+          "text": "npc.changed_synergy.crimson_abode_resident.choice.goodbye",
+          "next": "goodbye",
+          "condition": "always",
+          "effect": "none"
+        }
+      ]
+    },
+    "gold_armor": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.gold_armor.spoken.0",
+              "emotion": "sad",
+              "effect": "droop",
+              "speed": 0.96,
+              "intensity": 0.62,
+              "pause": 110
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.gold_armor.spoken.1",
+              "emotion": "curious",
+              "effect": "wave",
+              "speed": 0.98,
+              "intensity": 0.62,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.gold_armor.spoken.2",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 0.98,
+              "intensity": 0.0,
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.gold_armor.spoken.3",
+              "emotion": "happy",
+              "effect": "emphasis",
+              "speed": 1.04,
+              "intensity": 0.85,
+              "pause": 110
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.gold_armor.spoken.4",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 0.98,
+              "intensity": 0.0,
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.gold_armor.spoken.5",
+              "emotion": "happy",
+              "effect": "pulse",
+              "speed": 1.02,
+              "intensity": 0.72,
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.gold_armor.spoken.6",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 0.98,
+              "intensity": 0.0,
+              "pause": 80
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.gold_armor.spoken.7",
+              "emotion": "happy",
+              "effect": "wave",
+              "speed": 0.98,
+              "intensity": 0.65,
+              "pause": 0
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.gold_armor.mental.0",
+              "emotion": "happy",
+              "effect": "emphasis",
+              "speed": 1.0,
+              "intensity": 0.72,
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.gold_armor.mental.1",
+              "emotion": "calm",
+              "effect": "wave",
+              "speed": 0.98,
+              "intensity": 0.55,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "something_else",
+          "text": "npc.changed_synergy.crimson_abode_resident.choice.something_else",
+          "next": "return",
+          "condition": "always",
+          "effect": "none"
+        },
+        {
+          "id": "goodbye",
+          "text": "npc.changed_synergy.crimson_abode_resident.choice.goodbye",
+          "next": "goodbye",
+          "condition": "always",
+          "effect": "none"
+        }
+      ]
+    },
+    "about": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.about.spoken.0",
+              "emotion": "happy",
+              "effect": "wave",
+              "speed": 0.98,
+              "intensity": 0.72,
+              "pause": 110
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.about.spoken.1",
+              "emotion": "curious",
+              "effect": "none",
+              "speed": 0.98,
+              "intensity": 0.0,
+              "pause": 80
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.about.spoken.2",
+              "emotion": "happy",
+              "effect": "emphasis",
+              "speed": 1.0,
+              "intensity": 0.78,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.about.spoken.3",
+              "emotion": "happy",
+              "effect": "pulse",
+              "speed": 1.0,
+              "intensity": 0.68,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.about.spoken.4",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 0.98,
+              "intensity": 0.0,
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.about.spoken.5",
+              "emotion": "dreamy",
+              "effect": "float",
+              "speed": 0.94,
+              "intensity": 0.65,
+              "pause": 110
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.about.spoken.6",
+              "emotion": "determined",
+              "effect": "pulse",
+              "speed": 0.96,
+              "intensity": 0.72,
+              "pause": 0
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.about.mental.0",
+              "emotion": "shy",
+              "effect": "wobble",
+              "speed": 0.96,
+              "intensity": 0.72,
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.about.mental.1",
+              "emotion": "shy",
+              "effect": "none",
+              "speed": 0.96,
+              "intensity": 0.0,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "something_else",
+          "text": "npc.changed_synergy.crimson_abode_resident.choice.something_else",
+          "next": "return",
+          "condition": "always",
+          "effect": "none"
+        },
+        {
+          "id": "goodbye",
+          "text": "npc.changed_synergy.crimson_abode_resident.choice.goodbye",
+          "next": "goodbye",
+          "condition": "always",
+          "effect": "none"
+        }
+      ]
+    },
+    "abode": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.abode.spoken.0",
+              "emotion": "happy",
+              "effect": "pulse",
+              "speed": 1.0,
+              "intensity": 0.78,
+              "pause": 120
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.abode.spoken.1",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 0.98,
+              "intensity": 0.0,
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.abode.spoken.2",
+              "emotion": "angry",
+              "effect": "shake",
+              "speed": 1.0,
+              "intensity": 0.55,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.abode.spoken.3",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 0.98,
+              "intensity": 0.0,
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.abode.spoken.4",
+              "emotion": "happy",
+              "effect": "emphasis",
+              "speed": 1.0,
+              "intensity": 0.74,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.abode.spoken.5",
+              "emotion": "happy",
+              "effect": "wave",
+              "speed": 0.98,
+              "intensity": 0.68,
+              "pause": 0
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.abode.mental.0",
+              "emotion": "shy",
+              "effect": "wobble",
+              "speed": 0.98,
+              "intensity": 0.62,
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.abode.mental.1",
+              "emotion": "happy",
+              "effect": "pulse",
+              "speed": 1.0,
+              "intensity": 0.7,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "something_else",
+          "text": "npc.changed_synergy.crimson_abode_resident.choice.something_else",
+          "next": "return",
+          "condition": "always",
+          "effect": "none"
+        },
+        {
+          "id": "goodbye",
+          "text": "npc.changed_synergy.crimson_abode_resident.choice.goodbye",
+          "next": "goodbye",
+          "condition": "always",
+          "effect": "none"
+        }
+      ]
+    },
+    "warped_neighbor": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.warped_neighbor.spoken.0",
+              "emotion": "curious",
+              "effect": "wave",
+              "speed": 0.98,
+              "intensity": 0.68,
+              "pause": 110
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.warped_neighbor.spoken.1",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 0.98,
+              "intensity": 0.0,
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.warped_neighbor.spoken.2",
+              "emotion": "angry",
+              "effect": "shake",
+              "speed": 1.02,
+              "intensity": 0.58,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.warped_neighbor.spoken.3",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 0.98,
+              "intensity": 0.0,
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.warped_neighbor.spoken.4",
+              "emotion": "happy",
+              "effect": "wave",
+              "speed": 1.0,
+              "intensity": 0.68,
+              "pause": 110
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.warped_neighbor.spoken.5",
+              "emotion": "whisper",
+              "effect": "pulse",
+              "speed": 0.95,
+              "intensity": 0.72,
+              "pause": 0
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.warped_neighbor.mental.0",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 0.98,
+              "intensity": 0.0,
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.warped_neighbor.mental.1",
+              "emotion": "sad",
+              "effect": "droop",
+              "speed": 0.96,
+              "intensity": 0.62,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "something_else",
+          "text": "npc.changed_synergy.crimson_abode_resident.choice.something_else",
+          "next": "return",
+          "condition": "always",
+          "effect": "none"
+        },
+        {
+          "id": "goodbye",
+          "text": "npc.changed_synergy.crimson_abode_resident.choice.goodbye",
+          "next": "goodbye",
+          "condition": "always",
+          "effect": "none"
+        }
+      ]
+    },
+    "try_form": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.try_form.spoken.0",
+              "emotion": "curious",
+              "effect": "wave",
+              "speed": 0.96,
+              "intensity": 0.68,
+              "pause": 110
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.try_form.spoken.1",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 0.96,
+              "intensity": 0.0,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.try_form.spoken.2",
+              "emotion": "shy",
+              "effect": "wobble",
+              "speed": 0.96,
+              "intensity": 0.55,
+              "pause": 110
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.try_form.spoken.3",
+              "emotion": "happy",
+              "effect": "emphasis",
+              "speed": 1.0,
+              "intensity": 0.78,
+              "pause": 110
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.try_form.spoken.4",
+              "emotion": "curious",
+              "effect": "pulse",
+              "speed": 0.96,
+              "intensity": 0.68,
+              "pause": 0
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.try_form.mental.0",
+              "emotion": "happy",
+              "effect": "wave",
+              "speed": 1.0,
+              "intensity": 0.7,
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.try_form.mental.1",
+              "emotion": "happy",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "confirm_tf",
+          "text": "npc.changed_synergy.crimson_abode_resident.choice.confirm_tf",
+          "next": "tf_confirm",
+          "condition": "crimson_can_borrow",
+          "effect": "crimson_borrow"
+        },
+        {
+          "id": "decline_tf",
+          "text": "npc.changed_synergy.crimson_abode_resident.choice.decline_tf",
+          "next": "return",
+          "condition": "always",
+          "effect": "none"
+        }
+      ]
+    },
+    "tf_confirm": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.tf_confirm.spoken.0",
+              "emotion": "calm",
+              "effect": "pulse",
+              "speed": 0.94,
+              "intensity": 0.68,
+              "pause": 120
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.tf_confirm.spoken.1",
+              "emotion": "happy",
+              "effect": "impact",
+              "speed": 0.96,
+              "intensity": 0.85,
+              "pause": 160
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.tf_confirm.spoken.2",
+              "emotion": "excited",
+              "effect": "bounce",
+              "speed": 1.02,
+              "intensity": 0.78,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.tf_confirm.spoken.3",
+              "emotion": "happy",
+              "effect": "emphasis",
+              "speed": 1.0,
+              "intensity": 0.75,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.tf_confirm.spoken.4",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 0.96,
+              "intensity": 0.0,
+              "pause": 0
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.tf_confirm.mental.0",
+              "emotion": "happy",
+              "effect": "wave",
+              "speed": 1.0,
+              "intensity": 0.65,
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.tf_confirm.mental.1",
+              "emotion": "happy",
+              "effect": "bounce",
+              "speed": 1.02,
+              "intensity": 0.7,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "something_else",
+          "text": "npc.changed_synergy.crimson_abode_resident.choice.something_else",
+          "next": "return",
+          "condition": "always",
+          "effect": "none"
+        },
+        {
+          "id": "goodbye",
+          "text": "npc.changed_synergy.crimson_abode_resident.choice.goodbye",
+          "next": "goodbye",
+          "condition": "always",
+          "effect": "none"
+        }
+      ]
+    },
+    "reverse_form": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.reverse_form.spoken.0",
+              "emotion": "curious",
+              "effect": "wave",
+              "speed": 0.96,
+              "intensity": 0.65,
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.reverse_form.spoken.1",
+              "emotion": "sad",
+              "effect": "droop",
+              "speed": 0.92,
+              "intensity": 0.68,
+              "pause": 120
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.reverse_form.spoken.2",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 0.96,
+              "intensity": 0.0,
+              "pause": 120
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.reverse_form.spoken.3",
+              "emotion": "happy",
+              "effect": "pulse",
+              "speed": 0.98,
+              "intensity": 0.7,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.reverse_form.spoken.4",
+              "emotion": "determined",
+              "effect": "emphasis",
+              "speed": 0.98,
+              "intensity": 0.68,
+              "pause": 0
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.reverse_form.mental.0",
+              "emotion": "shy",
+              "effect": "float",
+              "speed": 0.96,
+              "intensity": 0.68,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "something_else",
+          "text": "npc.changed_synergy.crimson_abode_resident.choice.something_else",
+          "next": "return",
+          "condition": "always",
+          "effect": "none"
+        },
+        {
+          "id": "goodbye",
+          "text": "npc.changed_synergy.crimson_abode_resident.choice.goodbye",
+          "next": "goodbye",
+          "condition": "always",
+          "effect": "none"
+        }
+      ]
+    },
+    "goodbye": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.goodbye.spoken.0",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 0.96,
+              "intensity": 0.0,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.goodbye.spoken.1",
+              "emotion": "happy",
+              "effect": "emphasis",
+              "speed": 1.0,
+              "intensity": 0.78,
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.crimson_abode_resident.goodbye.spoken.2",
+              "emotion": "happy",
+              "effect": "wave",
+              "speed": 0.98,
+              "intensity": 0.7,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "close",
+          "text": "npc.changed_synergy.crimson_abode_resident.choice.take_care",
+          "next": "goodbye",
+          "condition": "always",
+          "effect": "close"
+        }
+      ]
+    }
+  }
+}

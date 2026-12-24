@@ -1,8 +1,12 @@
 {
   "replace": false,
   "values": [
+    "changed_synergy:latex_silk_moth_male",
+    "changed_synergy:latex_silk_moth_female",
     "changed_synergy:latex_dragonfly_male",
     "changed_synergy:latex_dragonfly_female",
+    "changed_synergy:latex_firefly_male",
+    "changed_synergy:latex_firefly_female",
     {
       "id": "changedvanilla:latex_spider",
       "required": false

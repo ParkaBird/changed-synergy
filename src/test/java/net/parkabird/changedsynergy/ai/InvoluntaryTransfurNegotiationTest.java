@@ -155,4 +155,39 @@ class InvoluntaryTransfurNegotiationTest {
         assertEquals("changed_synergy:manul_chief@overworld:789",
                 AbsorptionClaimRules.storyNpcKey(legacyResident));
     }
+
+    @Test
+    void sharedBodyAllowsPendingCaptureAndAssimilationButBlocksConfirmedAbsorption() throws Exception {
+        assertTrue(AbsorptionClaimRules.canStartSharedBody(null));
+
+        // Transient CapturePending (e.g. partial swipe or speculative probe) must NOT block shared-body suiting.
+        CompoundTag pendingAbsorption = baseAbsorptionClaim();
+        pendingAbsorption.putBoolean("CapturePending", true);
+        assertTrue(AbsorptionClaimRules.canStartSharedBody(pendingAbsorption));
+
+        // Confirmed assimilation claim (non-absorption) can still enter shared-body suiting.
+        CompoundTag confirmedAssimilation = new CompoundTag();
+        confirmedAssimilation.putUUID("SourceUuid", UUID.randomUUID());
+        confirmedAssimilation.putString("Mode", "ASSIMILATION");
+        confirmedAssimilation.putBoolean("CapturePending", false);
+        assertTrue(AbsorptionClaimRules.canStartSharedBody(confirmedAssimilation));
+
+        // Confirmed absorption claim (already holding an absorbed creature) blocks a second shared-body suit.
+        CompoundTag confirmedAbsorption = baseAbsorptionClaim();
+        confirmedAbsorption.putBoolean("CapturePending", false);
+        assertFalse(AbsorptionClaimRules.canStartSharedBody(confirmedAbsorption));
+
+        // Re-entrant speculative target-probe guard balances cleanly.
+        assertFalse(AbsorptionClaimRules.isSpeculativeDecisionProbe());
+        AbsorptionClaimRules.enterSpeculativeDecisionProbe();
+        AbsorptionClaimRules.enterSpeculativeDecisionProbe();
+        assertTrue(AbsorptionClaimRules.isSpeculativeDecisionProbe());
+        AbsorptionClaimRules.exitSpeculativeDecisionProbe();
+        assertTrue(AbsorptionClaimRules.isSpeculativeDecisionProbe());
+        AbsorptionClaimRules.exitSpeculativeDecisionProbe();
+        assertFalse(AbsorptionClaimRules.isSpeculativeDecisionProbe());
+
+        String mixins = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/changed_synergy.mixins.json"));
+        assertTrue(mixins.contains("\"ChangedEntityTargetProbeMixin\""));
+    }
 }

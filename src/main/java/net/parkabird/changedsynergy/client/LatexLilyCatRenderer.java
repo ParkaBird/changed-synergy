@@ -7,7 +7,7 @@ import net.ltxprogrammer.changed.client.renderer.layers.GasMaskLayer;
 import net.ltxprogrammer.changed.client.renderer.layers.LatexParticlesLayer;
 import net.ltxprogrammer.changed.client.renderer.layers.TransfurCapeLayer;
 import net.ltxprogrammer.changed.client.renderer.model.AdvancedHumanoidModel;
-import net.ltxprogrammer.changed.client.renderer.model.armor.ArmorLatexMaleCatModel;
+import net.ltxprogrammer.changed.client.renderer.model.armor.ArmorLatexOrcaModel;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
 import net.ltxprogrammer.changed.util.Color3;
 import net.minecraft.client.renderer.LightTexture;
@@ -60,7 +60,7 @@ public final class LatexLilyCatRenderer<T extends AbstractLatexLilyCat>
         super(
                 context,
                 coveredModel,
-                female ? SynergyFemaleArmor.SLIM : ArmorLatexMaleCatModel.MODEL_SET,
+                female ? SynergyFemaleArmor.SLIM_ORCA : ArmorLatexOrcaModel.MODEL_SET,
                 0.5F);
         this.female = female;
         this.coveredModel = coveredModel;

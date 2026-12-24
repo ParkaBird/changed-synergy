@@ -209,8 +209,12 @@ public final class StoryQuestService {
         }
         int total = 0;
         Inventory inv = player.getInventory();
-        for (int i = 0; i < inv.getContainerSize(); i++) {
-            ItemStack stack = inv.getItem(i);
+        for (ItemStack stack : inv.items) {
+            if (!stack.isEmpty() && stack.is(item)) {
+                total += stack.getCount();
+            }
+        }
+        for (ItemStack stack : inv.offhand) {
             if (!stack.isEmpty() && stack.is(item)) {
                 total += stack.getCount();
             }
@@ -228,20 +232,23 @@ public final class StoryQuestService {
         }
         int remaining = count;
         Inventory inv = player.getInventory();
-        for (int i = 0; i < inv.getContainerSize() && remaining > 0; i++) {
-            ItemStack stack = inv.getItem(i);
-            if (stack.isEmpty() || !stack.is(item)) {
-                continue;
-            }
+        remaining = takeFromList(inv.items, item, remaining);
+        remaining = takeFromList(inv.offhand, item, remaining);
+        inv.setChanged();
+        player.inventoryMenu.broadcastChanges();
+        return remaining == 0;
+    }
+
+    private static int takeFromList(net.minecraft.core.NonNullList<ItemStack> slots, Item item, int remaining) {
+        for (int i = 0; i < slots.size() && remaining > 0; i++) {
+            ItemStack stack = slots.get(i);
+            if (stack.isEmpty() || !stack.is(item)) continue;
             int take = Math.min(remaining, stack.getCount());
             stack.shrink(take);
-            if (stack.isEmpty()) {
-                inv.setItem(i, ItemStack.EMPTY);
-            }
+            if (stack.isEmpty()) slots.set(i, ItemStack.EMPTY);
             remaining -= take;
         }
-        inv.setChanged();
-        return remaining == 0;
+        return remaining;
     }
 
     public static boolean giveItem(ServerPlayer player, String itemId, int count) {

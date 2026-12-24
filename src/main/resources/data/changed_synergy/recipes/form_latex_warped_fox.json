@@ -1,0 +1,13 @@
+{
+  "type": "changed:infuser",
+  "gendered": true,
+  "form": "changed_synergy:form_latex_warped_fox",
+  "ingredients": [
+    {"item":"changed:latex_base"},
+    {"item":"changed:white_latex_goo"},
+    {"item":"minecraft:warped_fungus"},
+    {"item":"minecraft:warped_nylium"},
+    {"item":"minecraft:twisting_vines"},
+    {"item":"minecraft:sweet_berries"}
+  ]
+}

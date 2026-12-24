@@ -1,5 +1,7 @@
 package net.parkabird.changedsynergy.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
@@ -8,32 +10,23 @@ import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.parkabird.changedsynergy.world.ChangedSpawnPlacementContext;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /** Marks the exact interval in which a Changed natural-spawn predicate runs. */
 @Mixin(SpawnPlacements.class)
 public abstract class SpawnPlacementsDaylightContextMixin {
-    @Inject(method = {"checkSpawnRules", "m_217074_"}, at = @At("HEAD"))
-    private static void changedSynergy$beginSpawnRule(
-            EntityType<?> type,
+    @WrapMethod(method = {"checkSpawnRules", "m_217074_"})
+    private static <T extends net.minecraft.world.entity.Entity> boolean changedSynergy$wrapSpawnRule(
+            EntityType<T> type,
             ServerLevelAccessor level,
             MobSpawnType reason,
             BlockPos position,
             RandomSource random,
-            CallbackInfoReturnable<Boolean> callback) {
+            Operation<Boolean> original) {
         ChangedSpawnPlacementContext.push(type, reason);
-    }
-
-    @Inject(method = {"checkSpawnRules", "m_217074_"}, at = @At("RETURN"))
-    private static void changedSynergy$endSpawnRule(
-            EntityType<?> type,
-            ServerLevelAccessor level,
-            MobSpawnType reason,
-            BlockPos position,
-            RandomSource random,
-            CallbackInfoReturnable<Boolean> callback) {
-        ChangedSpawnPlacementContext.pop();
+        try {
+            return original.call(type, level, reason, position, random);
+        } finally {
+            ChangedSpawnPlacementContext.pop();
+        }
     }
 }

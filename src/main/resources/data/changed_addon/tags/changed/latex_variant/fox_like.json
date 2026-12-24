@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
+    "changed_synergy:form_latex_warped_fox/male",
+    "changed_synergy:form_latex_warped_fox/female",
     "changed_synergy:form_latex_gray_fox/male",
     "changed_synergy:form_latex_gray_fox/female"
   ]

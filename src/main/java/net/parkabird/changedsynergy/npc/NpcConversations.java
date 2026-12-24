@@ -41,13 +41,14 @@ public final class NpcConversations {
         if(hasQuests) StoryQuestService.injectQuestChoices(s.npc,s.player,s.profile,choices);
         if(hasCampMenu){
             choices.add(CampDialogue.entry());
-            if(s.node.equals("membership")&&CampMembershipService.member(s.npc,s.player))choices.add(NpcRites.reversible(s.player)?CampDialogue.reverseEntry():CampDialogue.formEntry());
+            if(s.node.equals("membership")&&CampMembershipService.member(s.npc,s.player))
+                choices.add(NpcRites.reversibleFromCamp(s.player,StoryNpcService.homeKey(s.npc))?CampDialogue.reverseEntry():CampDialogue.formEntry());
         }
         return new NpcDefinitions.Node(original.lines(),List.copyOf(choices));
     }
     public static void open(ChangedEntity npc,ServerPlayer player) {
         if(!canOpen(npc))return;
-        if (AreaZeroSubject.pendingTransfer(npc)) {
+        if (StoryNpcService.pendingTransfer(npc)) {
             player.displayClientMessage(Component.translatable("npc.changed_synergy.busy"), true);
             return;
         }
@@ -62,6 +63,7 @@ public final class NpcConversations {
         else if(StigerTailorService.isStigerTailor(npc))session.node=StigerTailorService.resolveEntryNode(npc,player);
         else if (profile.nodes().containsKey("return") && seen(session).getBoolean("root")) session.node = "return";
         close(player);player.closeContainer();sessions.put(player.getUUID(),session);
+        if(!ordinary)NetherEncounterService.markMet(profile,player);
         CampLifeService.register(npc);CampLifeService.rememberStores(npc);CampApproachGoal.dismiss(player);
         CreaturePersonality.rememberEncounter(npc,player);CreaturePeerInteractionService.cancel(npc);StoryNpcService.installConversationGoal(npc);npc.getNavigation().stop();npc.setDeltaMovement(0,npc.getDeltaMovement().y,0);send(session);
     }
@@ -81,7 +83,14 @@ public final class NpcConversations {
         var s=sessions.get(player.getUUID());if(s==null||!s.nonce.equals(nonce))return;
         if(choice.equals("cancel")){
             var mandatory=mandatoryTransfurChoice(s,node(s));
-            if(mandatory!=null&&s.npc.isAlive()&&!s.npc.isRemoved()&&s.player.isAlive()&&!s.player.isSpectator()&&s.npc.level()==s.player.level()){
+            if(mandatory!=null&&s.npc.isAlive()&&!s.npc.isRemoved()&&s.player.isAlive()&&!s.player.isSpectator()
+                    &&s.npc.level()==s.player.level()&&s.npc.distanceToSqr(s.player)<=64.0D&&PlayerControlLocks.canInteract(s.player)){
+                if(NetherEncounterService.isWarpedResident(s.npc)&&mandatoryMode(mandatory.effect())!=null&&!node(s).choices().contains(mandatory)){
+                    String punchline="nether_forced_suit".equals(mandatory.effect())
+                            ?"npc.changed_synergy.inverted_crib_resident.forced_suit.0.0"
+                            :"npc.changed_synergy.inverted_crib_resident.punitive_takeover.0.0";
+                    player.displayClientMessage(Component.translatable(punchline),false);
+                }
                 executeMandatoryChoice(s,player,mandatory);
                 return;
             }
@@ -140,6 +149,8 @@ public final class NpcConversations {
                         && StigerTailorService.selectOrder(s.npc,player,selected.id().substring("order_".length()));
                 case "stiger_accept_order" -> StigerTailorService.acceptSelectedOrder(s.npc,player);
                 case "stiger_deliver_order" -> StigerTailorService.deliverActiveOrder(s.npc,player);
+                case "crimson_borrow" -> NetherEncounterService.applyCrimsonBorrow(s.npc,player);
+                case "crimson_reverse" -> NetherEncounterService.applyCrimsonReverse(s.npc,player);
                 default -> applyCustomEffect(selected.effect(), s, player);
             };
             if(!success){s.node=selected.effect().equals("camp_watch")?"camp_watch_wait":selected.effect().equals("camp_outfit")?"camp_outfit_changed":selected.effect().startsWith("camp_")?"camp_changed":"root";s.line=0;send(s);return;}
@@ -154,9 +165,10 @@ public final class NpcConversations {
     private static StigerTailorService.SequenceMode mandatoryMode(String effect) {
         return switch(effect) {
             case "stiger_fatal_absorb","stiger_fatal_absorb_pitfall_reward" -> StigerTailorService.SequenceMode.FATAL_ABSORB;
-            case "stiger_player_control_absorb" -> StigerTailorService.SequenceMode.PLAYER_CONTROL_ABSORB;
+            case "stiger_player_control_absorb","nether_forced_suit" -> StigerTailorService.SequenceMode.PLAYER_CONTROL_ABSORB;
             case "stiger_friendly_takeover" -> StigerTailorService.SequenceMode.FRIENDLY_TAKEOVER;
             case "stiger_willing_tf" -> StigerTailorService.SequenceMode.WILLING_TRANSFUR;
+            case "nether_punitive_takeover" -> StigerTailorService.SequenceMode.PUNITIVE_TAKEOVER;
             default -> null;
         };
     }
@@ -168,7 +180,21 @@ public final class NpcConversations {
             if(only!=null)return null;
             only=c;
         }
-        return only!=null&&mandatoryMode(only.effect())!=null?only:null;
+        if(only==null)return null;
+        if(mandatoryMode(only.effect())!=null)return only;
+        if(s.profile!=null&&!only.next().equals(s.node)){
+            var nextNode=s.profile.nodes().get(only.next());
+            if(nextNode!=null){
+                NpcDefinitions.Choice nextOnly=null;
+                for(var nc:nextNode.choices()){
+                    if(!available(nc,s))continue;
+                    if(nextOnly!=null)return null;
+                    nextOnly=nc;
+                }
+                if(nextOnly!=null&&mandatoryMode(nextOnly.effect())!=null)return nextOnly;
+            }
+        }
+        return null;
     }
     private static boolean executeMandatoryChoice(Session s,ServerPlayer player,NpcDefinitions.Choice selected) {
         var mode=mandatoryMode(selected.effect());
@@ -176,6 +202,14 @@ public final class NpcConversations {
         String orderId="stiger_fatal_absorb_pitfall_reward".equals(selected.effect())
                 ? StigerTailorService.selectedOrderId(s.npc,player) : null;
         complete(s);close(player);player.closeContainer();
+        if("nether_forced_suit".equals(selected.effect())){
+            NetherEncounterService.startForcedSuit(s.npc,player);
+            return true;
+        }
+        if("nether_punitive_takeover".equals(selected.effect())){
+            NetherEncounterService.startPunitiveTakeover(s.npc,player);
+            return true;
+        }
         StigerTailorService.startSequence(s.npc,player,mode,orderId);
         return true;
     }
@@ -196,9 +230,11 @@ public final class NpcConversations {
             case "chief" -> CampDialogue.chief(s.npc);
             case "x112_can_borrow" -> AreaZeroSubject.isSubject(s.npc) && NpcRites.canCopy(s.npc, s.player)
                     && !InvoluntaryTransfurNegotiation.hasAbsorptionClaim(s.player);
-            case "x112_can_reverse" -> AreaZeroSubject.isSubject(s.npc) && NpcRites.borrowedFromSubject(s.player)
+            case "x112_can_reverse" -> AreaZeroSubject.isSubject(s.npc) && NpcRites.isBorrowingFrom(s.npc, s.player)
                     && !InvoluntaryTransfurNegotiation.hasAbsorptionClaim(s.player);
             case "x112_can_share" -> AreaZeroSubject.canShare(s.npc, s.player);
+            case "crimson_can_borrow" -> NetherEncounterService.canBorrowCrimsonForm(s.npc, s.player);
+            case "crimson_can_reverse" -> NetherEncounterService.canReverseCrimsonForm(s.npc, s.player);
             case "can_join" -> CampMembershipService.canJoin(s.npc,s.player);
             case "cannot_join" -> !CampMembershipService.canJoin(s.npc,s.player);
             case "member" -> CampMembershipService.member(s.npc,s.player);
@@ -257,6 +293,9 @@ public final class NpcConversations {
         }
         if (condition.startsWith("stiger_earned:")) {
             return StigerTailorService.hasEarnedOutfit(s.player, condition.substring("stiger_earned:".length()));
+        }
+        if (condition.startsWith("met:")) {
+            return NetherEncounterService.hasMet(s.player, condition.substring(4));
         }
         return false;
     }
@@ -339,7 +378,7 @@ public final class NpcConversations {
     public static CompoundTag state(ServerPlayer player){var session=sessions.get(player.getUUID());return session==null?new CompoundTag():session.state.copy();}
     private static CompoundTag progressOwner(Session s) {
         var store = StoryNpcData.get(s.player.server);
-        if (s.profile != null && (s.profile.sharedProgress() || StigerTailorService.isStigerTailor(s.npc))) {
+        if (s.profile != null && s.profile.sharedProgress()) {
             return store.sharedProfile(s.profile.id());
         }
         return store.records.get(StoryNpcService.key(s.npc));

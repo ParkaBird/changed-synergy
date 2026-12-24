@@ -544,6 +544,7 @@ public final class StigerTailorService {
         FATAL_ABSORB,
         PLAYER_CONTROL_ABSORB,
         FRIENDLY_TAKEOVER,
+        PUNITIVE_TAKEOVER,
         HUG_TO_TAKEOVER,
         WILLING_TRANSFUR,
         BORROW_SHAPE
@@ -641,18 +642,34 @@ public final class StigerTailorService {
             SequenceMode mode,
             @Nullable String pitfallRewardOrderId) {
         boolean subject = npc != null && AreaZeroSubject.isSubject(npc);
+        boolean warped = npc != null && NetherEncounterService.isWarpedResident(npc);
+        boolean allowCreative = subject || (warped && mode == SequenceMode.PLAYER_CONTROL_ABSORB);
         if (npc == null || !npc.isAlive() || player == null || !player.isAlive()
-                || player.isCreative() && !subject || player.isSpectator()
+                || npc.level() != player.level() || npc.distanceToSqr(player) > 64.0D
+                || player.isCreative() && !allowCreative || player.isSpectator()
+                || !net.parkabird.changedsynergy.ai.PlayerControlLocks.canInteract(player)
                 || TakeoverService.active(player) || TakeoverService.carrying(npc)
                 || TrueTransfurCompat.isInstinctShell(player) || TrueTransfurCompat.isNonInteractive(player)
                 || GrabEntityAbility.getGrabber(player) != null) {
             return false;
         }
+        if ((mode == SequenceMode.FRIENDLY_TAKEOVER || mode == SequenceMode.PUNITIVE_TAKEOVER)
+                && (!net.parkabird.changedsynergy.ChangedSynergyConfig.COMMON.takeoverEnabled.get()
+                        || !Changed.config.server.isGrabEnabled.get())) {
+            return false;
+        }
+        if (mode == SequenceMode.PUNITIVE_TAKEOVER && !NetherEncounterService.canStartPunitiveTakeover(npc, player)) {
+            return false;
+        }
         if (subject && mode != SequenceMode.BORROW_SHAPE && mode != SequenceMode.PLAYER_CONTROL_ABSORB) return false;
+        if (warped && mode != SequenceMode.PLAYER_CONTROL_ABSORB && mode != SequenceMode.PUNITIVE_TAKEOVER) return false;
+        if (mode == SequenceMode.PUNITIVE_TAKEOVER && !warped) return false;
         if (mode == SequenceMode.BORROW_SHAPE && (!subject || !NpcRites.canCopy(npc, player))) return false;
         if (subject && mode == SequenceMode.PLAYER_CONTROL_ABSORB && !AreaZeroSubject.canShare(npc, player)) return false;
+        if (warped && mode == SequenceMode.PLAYER_CONTROL_ABSORB && !NetherEncounterService.canStartForcedSuit(npc, player)) return false;
         if (ProcessTransfur.isPlayerTransfurred(player)
                 && !(subject && mode == SequenceMode.PLAYER_CONTROL_ABSORB)
+                && !(warped && (mode == SequenceMode.PLAYER_CONTROL_ABSORB || mode == SequenceMode.PUNITIVE_TAKEOVER))
                 && mode != SequenceMode.HUG_TO_TAKEOVER
                 && mode != SequenceMode.FATAL_ABSORB) {
             return false;
@@ -672,16 +689,19 @@ public final class StigerTailorService {
                 PacketDistributor.PLAYER.with(() -> player),
                 new RevivalGrabAbilityPacket(npc.getId()));
 
+        if (player.isPassenger()) player.stopRiding();
+        if (npc.isPassenger()) npc.stopRiding();
         npc.getNavigation().stop();
         npc.setTarget(null);
         npc.setAggressive(false);
-        npc.getLookControl().setLookAt(player, 30.0F, 30.0F);
+        CreatureGrabService.faceTargetHorizontally(npc, player);
         LatexSocialEvents.calmTowards(npc, player);
 
         boolean friendlyHug = mode == SequenceMode.HUG_TO_TAKEOVER;
         boolean secondaryHold = !friendlyHug && ProcessTransfur.isPlayerTransfurred(player);
-        int holdTargetTicks = subject ? HUMAN_GRAB_TOTAL_TICKS : friendlyHug
-                ? HUG_SAFE_TICKS
+        int holdTargetTicks = subject ? HUMAN_GRAB_TOTAL_TICKS : warped
+                ? (secondaryHold ? 40 : HUMAN_GRAB_TOTAL_TICKS)
+                : friendlyHug ? HUG_SAFE_TICKS
                 : (secondaryHold ? SECONDARY_GRAB_TICKS : HUMAN_GRAB_TOTAL_TICKS);
         ActiveSequence sequence = new ActiveSequence(
                 npc.getUUID(), player.getUUID(), mode, pitfallRewardOrderId,
@@ -835,7 +855,9 @@ public final class StigerTailorService {
             }
 
             boolean subject = npc != null && AreaZeroSubject.isSubject(npc);
-            if (player == null || !player.isAlive() || player.isCreative() && !subject || player.isSpectator()
+            boolean warped = npc != null && NetherEncounterService.isWarpedResident(npc);
+            boolean allowCreative = subject || (warped && seq.mode == SequenceMode.PLAYER_CONTROL_ABSORB);
+            if (player == null || !player.isAlive() || player.isCreative() && !allowCreative || player.isSpectator()
                     || npc == null || !npc.isAlive() || npc.level() != player.level()
                     || seq.grab == null || seq.grab.grabbedEntity != player) {
                 ACTIVE.remove(playerId);
@@ -862,7 +884,7 @@ public final class StigerTailorService {
             npc.getNavigation().stop();
             npc.setTarget(null);
             npc.setAggressive(false);
-            npc.getLookControl().setLookAt(player, 30.0F, 30.0F);
+            CreatureGrabService.stabilizeHoldLook(npc);
             seq.grab.attackDown = false;
             seq.grab.useDown = false;
             seq.grab.suited = false;
@@ -988,8 +1010,13 @@ public final class StigerTailorService {
                 endFriendlyHugVisual(npc, player);
                 releaseArmsGrab(npc, player, seq.grab);
                 ProcessTransfur.setPlayerTransfurProgress(player, 0.0F);
-                if (!InvoluntaryTransfurNegotiation.beginInstantReleaseAbsorption(npc, player)
-                        && AreaZeroSubject.isSubject(npc)) AreaZeroSubject.failed(player);
+                if (!InvoluntaryTransfurNegotiation.beginInstantReleaseAbsorption(npc, player)) {
+                    if (AreaZeroSubject.isSubject(npc)) AreaZeroSubject.failed(player);
+                    else if (NetherEncounterService.isWarpedResident(npc)) {
+                        player.displayClientMessage(Component.translatable(
+                                "npc.changed_synergy.inverted_crib_resident.action_unavailable"), true);
+                    }
+                }
             }
             case FRIENDLY_TAKEOVER -> {
                 ACTIVE.remove(player.getUUID());
@@ -1000,6 +1027,21 @@ public final class StigerTailorService {
                 ProcessTransfur.setPlayerTransfurProgress(player, 0.0F);
                 if (!TakeoverService.beginNpcFriendlyTakeover(npc, player, true)) {
                     releaseArmsGrab(npc, player, seq.grab);
+                }
+            }
+            case PUNITIVE_TAKEOVER -> {
+                ACTIVE.remove(player.getUUID());
+                endFriendlyHugVisual(npc, player);
+                if (seq.grab != null) {
+                    ChangedAddonCompat.configureFriendlyGrab(seq.grab, false);
+                }
+                ProcessTransfur.setPlayerTransfurProgress(player, 0.0F);
+                if (!TakeoverService.beginNpcPunitiveTakeover(npc, player)) {
+                    releaseArmsGrab(npc, player, seq.grab);
+                    if (NetherEncounterService.isWarpedResident(npc)) {
+                        player.displayClientMessage(Component.translatable(
+                                "npc.changed_synergy.inverted_crib_resident.action_unavailable"), true);
+                    }
                 }
             }
             case WILLING_TRANSFUR -> {
@@ -1030,7 +1072,7 @@ public final class StigerTailorService {
                     }
                 }
             }
-            case HUG_TO_TAKEOVER -> ACTIVE.remove(player.getUUID());
+            default -> ACTIVE.remove(player.getUUID());
         }
     }
 
@@ -1144,6 +1186,9 @@ public final class StigerTailorService {
         if (npc != null && player != null && old.phase == SequencePhase.HOLDING) {
             endFriendlyHugVisual(npc, player);
             releaseArmsGrab(npc, player, old.grab);
+            if (old.mode != SequenceMode.HUG_TO_TAKEOVER && player.isAlive() && !ProcessTransfur.isPlayerTransfurred(player)) {
+                ProcessTransfur.setPlayerTransfurProgress(player, 0.0F);
+            }
         }
     }
 
@@ -1172,6 +1217,7 @@ public final class StigerTailorService {
     @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            NpcConversations.close(player);
             cancelSequence(player.server, player.getUUID());
         }
     }

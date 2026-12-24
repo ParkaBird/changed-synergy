@@ -235,7 +235,8 @@ public enum LatexTerritory {
         for (HunterFaction faction : HunterFaction.values()) {
             scores.put(faction, 0L);
         }
-        var mobSettings = level.getBiome(position).value().getMobSettings();
+        Holder<Biome> biome = level.getBiome(position);
+        var mobSettings = biome.value().getMobSettings();
         for (MobCategory category : MobCategory.values()) {
             for (var spawn : mobSettings.getMobs(category).unwrap()) {
                 HunterFaction faction = HunterFaction.of(spawn.type);
@@ -248,9 +249,13 @@ public enum LatexTerritory {
                 }
             }
         }
+        ResourceLocation biomeId = biome.unwrapKey().map(ResourceKey::location).orElse(null);
+        String region = habitatRegion(biome, biomeId, false);
+        long minScore = ("crimson_forest".equals(region) || "warped_forest".equals(region))
+                ? 1L : MIN_BIOME_SPAWN_SCORE;
         return dominantScore(
                 scores,
-                MIN_BIOME_SPAWN_SCORE,
+                minScore,
                 BIOME_DOMINANCE_MARGIN);
     }
 
@@ -344,6 +349,9 @@ public enum LatexTerritory {
         if (DARK_LATEX_PLAINS.equals(biomeId)) {
             return "dark_plains";
         }
+        // The Nether roof must not turn forest territories into the cave population.
+        if (biome.is(net.minecraft.world.level.biome.Biomes.CRIMSON_FOREST)) return "crimson_forest";
+        if (biome.is(net.minecraft.world.level.biome.Biomes.WARPED_FOREST)) return "warped_forest";
         if (underground) {
             return "cave";
         }

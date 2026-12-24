@@ -86,6 +86,10 @@ public final class ChangedSynergyMod {
         event.enqueueWork(() -> net.ltxprogrammer.changed.init.ChangedTransfurVariants.Gendered.registerPair(
                 ChangedSynergyTransfurVariants.LATEX_CATTAIL_MALE, ChangedSynergyTransfurVariants.LATEX_CATTAIL_FEMALE));
         event.enqueueWork(() -> net.ltxprogrammer.changed.init.ChangedTransfurVariants.Gendered.registerPair(
+                ChangedSynergyTransfurVariants.LATEX_CRIMSON_CAT_MALE, ChangedSynergyTransfurVariants.LATEX_CRIMSON_CAT_FEMALE));
+        event.enqueueWork(() -> net.ltxprogrammer.changed.init.ChangedTransfurVariants.Gendered.registerPair(
+                ChangedSynergyTransfurVariants.LATEX_WARPED_FOX_MALE, ChangedSynergyTransfurVariants.LATEX_WARPED_FOX_FEMALE));
+        event.enqueueWork(() -> net.ltxprogrammer.changed.init.ChangedTransfurVariants.Gendered.registerPair(
                 ChangedSynergyTransfurVariants.LATEX_DUCK_MALE, ChangedSynergyTransfurVariants.LATEX_DUCK_FEMALE));
         event.enqueueWork(() -> net.ltxprogrammer.changed.init.ChangedTransfurVariants.Gendered.registerPair(
                 ChangedSynergyTransfurVariants.LATEX_DRAGONFLY_MALE, ChangedSynergyTransfurVariants.LATEX_DRAGONFLY_FEMALE));

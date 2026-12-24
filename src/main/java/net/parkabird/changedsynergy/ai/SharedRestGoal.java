@@ -139,7 +139,7 @@ public final class SharedRestGoal extends Goal {
         Changed.PACKET_HANDLER.send(PacketDistributor.TRACKING_ENTITY.with(() -> creature),
                 new GrabEntityPacket(creature, owner, GrabType.ARMS));
         ChangedSynergyNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> owner),
-                new FriendlySocialHugSyncPacket(creature.getId(), owner.getId(), true, -72000));
+                new FriendlySocialHugSyncPacket(creature.getId(), owner.getId(), true, -72000, true));
         return true;
     }
 

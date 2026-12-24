@@ -1,5 +1,35 @@
 # Changelog
 
+## Changed: Synergy 1.1.5-Beta.4-pre.2
+
+Changes since **1.1.5-Beta.4-pre.1.5**.
+
+### New forms and Nether encounters
+
+- Added **Latex Crimson Cats** in Crimson Forests and **Latex Warped Foxes** in Warped Forests, each with male and female forms, synthesizer recipes, spawn eggs, dedicated Nether loot tables, halved fire damage, Piglin/Zombified Piglin neutrality and a chance to spawn wearing golden armor.
+- Added independent **Crimson Forest** and **Warped Forest** Light reputation regions with rival alliance limits; raising either faction to 70+ starts capping the other.
+- Selecting a **Latex Crimson Cat** or **Latex Warped Fox** in **Native Origin** now spawns you safely in your home Nether forest and returns you there when respawning without a bed or respawn anchor, falling back to the Overworld if no safe site is found.
+- Added **Crimson Abode** in Crimson Forests and **Inverted Crib** in Warped Forests (with optional Farmer's Delight variants), protected from natural terrain intrusion and nearby huge-fungus overlap.
+- Added the **Crimson Hostess** and **Warped Hermit** story NPCs with branching, expressive conversations in English, Simplified Chinese and Russian, cross-references unlocked after meeting both residents, and forced-suit / punitive-takeover interactions on the Warped Hermit.
+
+### Exploration
+
+- Protected **Area Zero**'s subterranean chambers from natural terrain and feature intrusion while keeping outer hillside terrain natural.
+
+### Companions, grabs and outposts
+
+- Aligned **Story NPC grabs** with normal Changed grabs: locked story holds now lock the player's camera and rotation cleanly (while keeping companion bed-carry free look), tick hold physics and arm animations smoothly on clients even without Changed Addon, dismount riders beforehand and keep the NPC facing smoothly ahead.
+- Fixed outpost and camp latex creatures failing to reach campfires during **Cooking** tasks and returning raw food with a "working station cannot be reached" report.
+- Fixed forced shared-body grabs failing on story NPCs such as the **Warped Hermit** due to combat target filtering.
+
+### Models, visuals and loot
+
+- **Latex Lily Cats** now use the vertical-tail swimming animation for worn armor on both male and female forms.
+- Closed the thigh-to-hip seam on **Latex Manul** models while preserving their original UVs.
+- Fixed **Cave Miner Outfit** body pieces disappearing in inventory previews, fixed overlapping dynamic light sources (Cave Miner headlamps and Firefly glow) fighting over the same block, and fixed lower-body rendering on four-armed forms wearing the **Desert Outfit**.
+- Added missing entity loot tables for **Latex Lily Cats**, **Latex Cattails** and **Latex Fireflies**, and gave **Latex Dragonflies** and **Latex Gray Foxes** dedicated species drops.
+- Aligned **Exoskeleton** eligibility strictly to the 24 standard bipedal Synergy forms (adding Silk Moths, Dragonflies and Fireflies; excluding oversized Brown Bears and wing-armed Eagle Owls), and fixed missing Curios, hunter-archetype and regional reputation tags (including Jerboa Superb Warfare support).
+
 ## Changed: Synergy 1.1.5-Beta.4-pre.1.5
 
 Changes since **1.1.5-Beta.4-pre.1**.

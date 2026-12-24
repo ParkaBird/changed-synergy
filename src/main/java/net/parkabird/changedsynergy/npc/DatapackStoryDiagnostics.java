@@ -89,8 +89,4 @@ public final class DatapackStoryDiagnostics {
                 .thenComparing(Entry::message));
         return List.copyOf(combined);
     }
-
-    public static void clear() {
-        BY_CATEGORY.clear();
-    }
 }

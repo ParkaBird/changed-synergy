@@ -254,14 +254,6 @@ public abstract class ClothingModelFit {
             net.ltxprogrammer.changed.client.renderer.model.MilkPuddingModel pudding,
             ModelPart torso, ModelPart torsoRef, ModelPart head, ModelPart headRef,
             PoseStack pose, VertexConsumer buffer, int light, float padding, boolean renderTorso) {
-        renderMilkPudding(pudding, torso, torsoRef, head, headRef, pose, buffer, null, light, padding, renderTorso);
-    }
-
-    protected void renderMilkPudding(
-            net.ltxprogrammer.changed.client.renderer.model.MilkPuddingModel pudding,
-            ModelPart torso, ModelPart torsoRef, ModelPart head, ModelPart headRef,
-            PoseStack pose, VertexConsumer buffer, @Nullable VertexConsumer headEmissive,
-            int light, float padding, boolean renderTorso) {
         ModelPart root = pudding.root();
         ModelPart middle = root.getChild("Middle");
         pose.pushPose();
@@ -272,9 +264,6 @@ public abstract class ClothingModelFit {
         middle.translateAndRotate(pose);
         ModelPart top = middle.getChild("Top");
         renderPart(head, headRef, top, pose, buffer, light, null, 0, padding);
-        if (headEmissive != null) {
-            renderPart(head, headRef, top, pose, headEmissive, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT, null, 0, padding);
-        }
         pose.popPose();
     }
 

@@ -62,7 +62,6 @@ public final class ArchivePaperRenderer implements AutoCloseable {
             ResourceLocation.fromNamespaceAndPath("changed_synergy", "textures/gui/origin_archive/divider_organic_hover.png"),
             ResourceLocation.fromNamespaceAndPath("changed_synergy", "textures/gui/origin_archive/divider_aquatic_hover.png")
     };
-    private static final int FOLDER = 0xFFDAC189, PAPER_EDGE = 0xFFAAA28C;
     private static final int CAPTURE_WIDTH = 774, CAPTURE_HEIGHT = 1095;
     private static boolean capturing;
     private TextureTarget snapshot;
@@ -78,7 +77,6 @@ public final class ArchivePaperRenderer implements AutoCloseable {
     private final List<FanLayer> liftedPaper = new ArrayList<>();
 
     public static boolean isCapturing() { return capturing; }
-    public static int captureTargetWidth() { return CAPTURE_WIDTH; }
     public static int captureTargetHeight() { return CAPTURE_HEIGHT; }
 
     public void transition(int from, int to) {
@@ -477,11 +475,6 @@ public final class ArchivePaperRenderer implements AutoCloseable {
         if (cull) RenderSystem.enableCull();
     }
 
-    private static void texture(GuiGraphics graphics, double x0, double y0, double x1, double y1, int tint) {
-        texturedPolygon(graphics, new Point[]{new Point(x0, y0), new Point(x1, y0),
-                new Point(x1, y1), new Point(x0, y1)}, tint, paperTexture(), false);
-    }
-
     private static void texturedPolygon(GuiGraphics graphics, Point[] points, int tint, int texture, boolean flipY) {
         graphics.flush();
         boolean depth = GL11.glIsEnabled(GL11.GL_DEPTH_TEST), cull = GL11.glIsEnabled(GL11.GL_CULL_FACE);
@@ -541,13 +534,6 @@ public final class ArchivePaperRenderer implements AutoCloseable {
             polygon(graphics, new Point[]{new Point(a.x() + nx, a.y() + ny), new Point(b.x() + nx, b.y() + ny),
                     new Point(b.x() - nx, b.y() - ny), new Point(a.x() - nx, a.y() - ny)}, color);
         }
-    }
-
-    private static void circle(GuiGraphics graphics, double x, double y, double radius, int color) {
-        Point[] points = new Point[20];
-        for (int i = 0; i < points.length; i++) points[i] = new Point(x + Math.cos(i * Math.PI * 2 / points.length) * radius,
-                y + Math.sin(i * Math.PI * 2 / points.length) * radius);
-        polygon(graphics, points, color);
     }
 
     private static void lettering(GuiGraphics graphics, String text, double x, double y, float scale, int color) {

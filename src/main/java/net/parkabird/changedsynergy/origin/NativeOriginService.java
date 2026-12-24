@@ -14,6 +14,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -104,7 +105,9 @@ public final class NativeOriginService {
         identity.state = "native";
         identity.form = identity.current = form.getFormId().toString();
         identity.faction = entry.faction(); identity.region = entry.region();
-        identity.home = player.level() == player.server.overworld() ? player.blockPosition()
+        identity.homeInNether = player.level().dimension() == Level.NETHER;
+        identity.home = (player.level() == player.server.overworld() || identity.homeInNether)
+                ? player.blockPosition()
                 : player.server.overworld().getSharedSpawnPos();
         if (previous != null) { identity.roleName = previous.roleName; identity.globalChat = previous.globalChat; }
         var data = NativeOriginData.get(player.server);
@@ -177,7 +180,8 @@ public final class NativeOriginService {
     }
 
     private static void continueLogin(ServerPlayer player, Identity identity) {
-        if (player.connection == null || identity == null) return;
+        if (identity == null || player.hasDisconnected()
+                || player.server.getPlayerList().getPlayer(player.getUUID()) != player) return;
         try {
             if (identity.state.equals("pending")) {
                 if (enabled(player)) open(player);
@@ -281,9 +285,18 @@ public final class NativeOriginService {
             send(player, 2, "invalid"); return;
         }
         if (++selection.retries > 8) { send(player, 2, "search_limit"); return; }
+        // Only an explicit fallback may place a Nether native near overworld spawn.
+        boolean nether = !packet.fallback() && (entry.region().equals("crimson_forest")
+                || entry.region().equals("warped_forest"));
+        var destination = nether ? player.server.getLevel(Level.NETHER) : player.server.overworld();
+        if (destination == null || nether && !player.server.isNetherEnabled()) {
+            selection.failed = form;
+            send(player, 2, "no_habitat");
+            return;
+        }
+        BlockPos center = destination == player.level() ? player.blockPosition() : destination.getSharedSpawnPos();
         selection.busy = true;
-        QUEUE.add(new Job(player.getUUID(), entry, new OriginSpawnSearch(player.server.overworld(), entry, packet.fallback(),
-                player.level() == player.server.overworld() ? player.blockPosition() : player.server.overworld().getSharedSpawnPos())));
+        QUEUE.add(new Job(player.getUUID(), entry, new OriginSpawnSearch(destination, entry, packet.fallback(), center)));
         send(player, 1, "searching");
     }
 
@@ -379,12 +392,22 @@ public final class NativeOriginService {
                 selection.failed = active.entry.form(); send(player, 2, "no_habitat");
             } else if (apply(player, active.entry.variant())) {
                 Vec3 position = active.search.result;
-                player.teleportTo(player.server.overworld(), position.x, position.y, position.z, player.getYRot(), 0);
+                var destination = active.search.destination();
+                player.teleportTo(destination, position.x, position.y, position.z, player.getYRot(), 0);
                 player.setAirSupply(player.getMaxAirSupply()); player.fallDistance = 0;
+                Identity previous = identity(player);
                 Identity identity = new Identity();
                 identity.state = "native"; identity.form = active.entry.form().toString();
                 identity.current = identity.form; identity.faction = active.entry.faction(); identity.region = active.entry.region();
                 identity.home = BlockPos.containing(position);
+                identity.homeInNether = destination.dimension() == Level.NETHER;
+                if (previous != null) { identity.roleName = previous.roleName; identity.globalChat = previous.globalChat; }
+                var membership = net.parkabird.changedsynergy.npc.CampMembershipData.get(player.server).player(player.getUUID());
+                membership.remove("PermanentForm");
+                membership.remove("PermanentCurrentForm");
+                membership.remove("ReversibleForm");
+                membership.remove("ReversibleSource");
+                net.parkabird.changedsynergy.npc.CampMembershipData.get(player.server).setDirty();
                 NativeOriginData.get(player.server).players.put(player.getUUID(), identity);
                 NativeOriginData.get(player.server).setDirty();
                 FactionReputation.initializeOriginStanding(player, account(identity));
@@ -526,17 +549,75 @@ public final class NativeOriginService {
             else if (ProcessTransfur.getPlayerTransfurVariant(player) == null) restore(player);
             if (player.getRespawnPosition() == null && player.level() == player.server.overworld()) {
                 Identity identity = identity(player);
-                var form = ProcessTransfur.getPlayerTransfurVariant(player);
-                if (form != null && player.server.overworld().hasChunkAt(identity.home)) {
-                    Vec3 home = Vec3.atBottomCenterOf(identity.home);
-                    boolean water = form.getParent().breatheMode == TransfurVariant.BreatheMode.WATER
-                            || identity.faction.equals("aquatic") && form.getParent().breatheMode.canBreatheWater();
-                    if (OriginSpawnSearch.safe(player.server.overworld(), form.getParent(), home, water, player))
-                        player.teleportTo(player.server.overworld(), home.x, home.y, home.z, player.getYRot(), 0);
+                if (identity.homeInNether) {
+                    var nether = player.server.getLevel(Level.NETHER);
+                    if (nether == null || !player.server.isNetherEnabled() || event.isEndConquered()) return;
+                    scheduleReturnHome(player, identity, nether);
+                } else {
+                    var overworld = player.server.overworld();
+                    if (homeChunksLoaded(overworld, player, identity)) returnHome(player, identity, overworld);
+                    else scheduleReturnHome(player, identity, overworld);
                 }
             }
         }
     }
+
+    private static java.util.List<net.minecraft.world.level.ChunkPos> requiredHomeChunks(
+            ServerPlayer player, Identity identity) {
+        var form = ProcessTransfur.getPlayerTransfurVariant(player);
+        if (form == null) return java.util.List.of(new net.minecraft.world.level.ChunkPos(identity.home));
+        var box = form.getParent().getEntityType().getDimensions().makeBoundingBox(Vec3.atBottomCenterOf(identity.home));
+        int minCx = net.minecraft.util.Mth.floor(box.minX) >> 4;
+        int maxCx = net.minecraft.util.Mth.floor(box.maxX) >> 4;
+        int minCz = net.minecraft.util.Mth.floor(box.minZ) >> 4;
+        int maxCz = net.minecraft.util.Mth.floor(box.maxZ) >> 4;
+        var chunks = new java.util.ArrayList<net.minecraft.world.level.ChunkPos>(4);
+        for (int cx = minCx; cx <= maxCx; cx++) {
+            for (int cz = minCz; cz <= maxCz; cz++) {
+                chunks.add(new net.minecraft.world.level.ChunkPos(cx, cz));
+            }
+        }
+        return chunks;
+    }
+
+    private static boolean homeChunksLoaded(
+            net.minecraft.server.level.ServerLevel level, ServerPlayer player, Identity identity) {
+        for (var cp : requiredHomeChunks(player, identity)) {
+            if (!level.hasChunk(cp.x, cp.z)) return false;
+        }
+        return true;
+    }
+
+    private static void scheduleReturnHome(
+            ServerPlayer player, Identity identity, net.minecraft.server.level.ServerLevel level) {
+        // Distant/Nether homes are normally unloaded after death. Never wait synchronously in a respawn hook.
+        var spawn = player.position();
+        var chunks = requiredHomeChunks(player, identity);
+        java.util.concurrent.CompletableFuture<?>[] futures = new java.util.concurrent.CompletableFuture<?>[chunks.size()];
+        for (int i = 0; i < chunks.size(); i++) {
+            var cp = chunks.get(i);
+            futures[i] = level.getChunkSource().getChunkFuture(
+                    cp.x, cp.z, net.minecraft.world.level.chunk.ChunkStatus.FULL, true);
+        }
+        java.util.concurrent.CompletableFuture.allOf(futures).thenRunAsync(() -> {
+            if (player.server.getPlayerList().getPlayer(player.getUUID()) == player
+                    && player.isAlive() && player.level() == player.server.overworld()
+                    && identity(player) == identity && enabled(player) && !pending(player)
+                    && player.getRespawnPosition() == null && player.position().distanceToSqr(spawn) < 9)
+                returnHome(player, identity, level);
+        }, player.server);
+    }
+
+    private static void returnHome(ServerPlayer player, Identity identity, net.minecraft.server.level.ServerLevel level) {
+        var form = ProcessTransfur.getPlayerTransfurVariant(player);
+        if (form == null || !level.hasChunkAt(identity.home)) return;
+        Vec3 home = Vec3.atBottomCenterOf(identity.home);
+        boolean water = form.getParent().breatheMode == TransfurVariant.BreatheMode.WATER
+                || identity.faction.equals("aquatic") && form.getParent().breatheMode.canBreatheWater();
+        if (OriginSpawnSearch.safe(level, form.getParent(), home, water, player))
+            player.teleportTo(level, home.x, home.y, home.z, player.getYRot(), 0);
+    }
+
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             remember(player);

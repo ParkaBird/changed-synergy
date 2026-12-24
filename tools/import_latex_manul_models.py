@@ -111,12 +111,17 @@ def convert(source: Path) -> tuple[str, dict]:
                 box = [origin[0] - high[0], origin[1] - high[1], low[2] - origin[2]] + [
                     high[i] - low[i] for i in range(3)
                 ]
+                deformation = number(cube.get("inflate", 0))
+                # Cover hip to knee (0..7) while keeping the original five-row thigh UV.
+                if parent in ("LeftLeg", "RightLeg") and box == [-2, 2, -2, 4, 5, 4] and not cube.get("inflate"):
+                    box[1] = 1
+                    deformation = "0.0F, 1.0F, 0.0F"
                 uv = cube.get("uv_offset", [0, 0])
                 mirror = ".mirror()" if cube.get("mirror_uv", False) else ""
                 lines.append(
                     f'        {parent}.addOrReplaceChild("{name}", CubeListBuilder.create()'
                     f".texOffs({uv[0]}, {uv[1]}){mirror}"
-                    f".addBox({vector(box)}, new CubeDeformation({number(cube.get('inflate', 0))})), "
+                    f".addBox({vector(box)}, new CubeDeformation({deformation})), "
                     f"PartPose.offsetAndRotation({vector(offset + angles)}));"
                 )
 

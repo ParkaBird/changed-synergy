@@ -24,7 +24,83 @@ import net.parkabird.changedsynergy.ai.*;
 public final class StoryNpcService {
     private static int scanCursor;
     public static final String DATA="ChangedSynergyStoryNpc",BOUND="ChangedSynergyNpcEquipment";
+    public static final String RETURN_AT="ChangedSynergyStoryNpcReturnAt";
+    private static final String LEGACY_SUBJECT_RETURN_AT="SubjectReturnAt";
+    private static final String LEGACY_NETHER_RETURN_AT="NetherResidentReturnAt";
     public static final long RETURN_DELAY=1200,CAMP_MEMBER_DELAY=3600,SMALL_CAMP_DELAY=6000;
+
+    private record AppearancePreset(int version, net.ltxprogrammer.changed.entity.EyeStyle style,
+            int leftIris, int rightIris, int sclera) {
+        static AppearancePreset uniform(int version, net.ltxprogrammer.changed.entity.EyeStyle style, int iris) {
+            return new AppearancePreset(version, style, iris, iris, -1);
+        }
+        static AppearancePreset uniform(int version, net.ltxprogrammer.changed.entity.EyeStyle style, int iris, int sclera) {
+            return new AppearancePreset(version, style, iris, iris, sclera);
+        }
+    }
+
+    private static final class AppearancePresets {
+        static final Map<String, AppearancePreset> BY_ID = Map.ofEntries(
+            Map.entry("changed_synergy:hyena_chief", AppearancePreset.uniform(4, net.ltxprogrammer.changed.entity.EyeStyle.V2, 0xB8744C)),
+            Map.entry("changed_synergy:canopy_chief", AppearancePreset.uniform(3, net.ltxprogrammer.changed.entity.EyeStyle.TALL, 0x90B8C2)),
+            Map.entry("changed_synergy:lab_researcher", AppearancePreset.uniform(3, net.ltxprogrammer.changed.entity.EyeStyle.V1, 0x65C98C)),
+            Map.entry("changed_synergy:desert_chief", AppearancePreset.uniform(2, net.ltxprogrammer.changed.entity.EyeStyle.TALL, 0x70B7A5, 0xFFFFFF)),
+            Map.entry("changed_synergy:cavern_chief", AppearancePreset.uniform(3, net.ltxprogrammer.changed.entity.EyeStyle.TALL, 0x9B6FD6)),
+            Map.entry("changed_synergy:aec_chief", AppearancePreset.uniform(1, net.ltxprogrammer.changed.entity.EyeStyle.V1, 0xD98A32, 0xFFFFFF)),
+            Map.entry("changed_synergy:gray_fox_chief", AppearancePreset.uniform(2, net.ltxprogrammer.changed.entity.EyeStyle.TALL, 0xD4923A)),
+            Map.entry("changed_synergy:manul_chief", AppearancePreset.uniform(2, net.ltxprogrammer.changed.entity.EyeStyle.V2, 0x6B8E23)),
+            Map.entry("changed_synergy:shoal_chief", AppearancePreset.uniform(3, net.ltxprogrammer.changed.entity.EyeStyle.TALL, 0x63C5E8)),
+            Map.entry("changed_synergy:stiger_tailor", AppearancePreset.uniform(1, net.ltxprogrammer.changed.entity.EyeStyle.V2, 0xE3A93C)),
+            Map.entry(NetherEncounterService.CRIMSON_RESIDENT_ID, new AppearancePreset(
+                    1, net.ltxprogrammer.changed.entity.EyeStyle.TALL,
+                    NetherEncounterService.CRIMSON_LEFT_IRIS, NetherEncounterService.CRIMSON_RIGHT_IRIS,
+                    NetherEncounterService.SCLERA_COLOR)),
+            Map.entry(NetherEncounterService.WARPED_RESIDENT_ID, AppearancePreset.uniform(
+                    1, net.ltxprogrammer.changed.entity.EyeStyle.TALL,
+                    NetherEncounterService.WARPED_IRIS, NetherEncounterService.SCLERA_COLOR)));
+    }
+
+    public static boolean pendingTransfer(ChangedEntity mob) {
+        if (mob == null) return false;
+        var tag = mob.getPersistentData();
+        return tag.contains(RETURN_AT) || tag.contains(LEGACY_SUBJECT_RETURN_AT) || tag.contains(LEGACY_NETHER_RETURN_AT);
+    }
+
+    static long pendingReturnAt(CompoundTag tag) {
+        if (tag.contains(RETURN_AT)) return tag.getLong(RETURN_AT);
+        if (tag.contains(LEGACY_SUBJECT_RETURN_AT)) return tag.getLong(LEGACY_SUBJECT_RETURN_AT);
+        if (tag.contains(LEGACY_NETHER_RETURN_AT)) return tag.getLong(LEGACY_NETHER_RETURN_AT);
+        return 0L;
+    }
+
+    static void clearReturnMarkers(CompoundTag tag) {
+        tag.remove(RETURN_AT);
+        tag.remove(LEGACY_SUBJECT_RETURN_AT);
+        tag.remove(LEGACY_NETHER_RETURN_AT);
+    }
+
+    /** After shared-body release, walk home if nearby or cleanly transfer back to home snapshot if far away. */
+    public static void scheduleReturnOrStation(ChangedEntity npc) {
+        if (npc == null || !isNpc(npc) || !(npc.level() instanceof ServerLevel level)) return;
+        boolean hasHome = npc.getPersistentData().getCompound(StructureResidentGoal.DATA).getBoolean("Resolved");
+        if (!hasHome) return;
+        boolean far = !NaturalCampService.inHomeDimension(npc)
+                || npc.position().distanceToSqr(NaturalCampService.homeAnchor(npc)) > 32.0D * 32.0D;
+        if (far) {
+            npc.getPersistentData().putLong(RETURN_AT, level.getServer().overworld().getGameTime() + 60L);
+        } else {
+            NaturalCampService.markWantsStation(npc);
+        }
+    }
+
+    static void tickPendingReturn(ChangedEntity npc, ServerLevel level) {
+        long returnAt = pendingReturnAt(npc.getPersistentData());
+        if (returnAt > 0L && level.getServer().overworld().getGameTime() >= returnAt
+                && !npc.isPassenger() && !npc.isVehicle() && !npc.isLeashed()
+                && !CreatureGrabService.isGrabberBusy(npc) && !NpcConversations.holds(npc)) {
+            npc.discard();
+        }
+    }
     public static NpcDefinitions.Profile profile(ChangedEntity mob) {
         String explicit=mob.getPersistentData().getCompound(DATA).getString("Profile");
         var saved=NpcDefinitions.get(explicit);if(saved!=null)return saved;
@@ -266,15 +342,18 @@ public final class StoryNpcService {
             return false;
         }
         String key = tag.getString("Key");
-        mob.getPersistentData().remove(DATA);
         if (!key.isEmpty()) {
             var store = StoryNpcData.get(level.getServer());
             var record = store.records.get(key);
-            if (record != null && record.getBoolean("Custom")) {
+            if (record != null && !record.getBoolean("Custom")) {
+                return false;
+            }
+            if (record != null) {
                 store.records.remove(key);
                 store.setDirty();
             }
         }
+        mob.getPersistentData().remove(DATA);
         return true;
     }
 
@@ -295,58 +374,32 @@ public final class StoryNpcService {
             }
             tag.putInt("NameVersion", 1);
         }
-        int presetVersion = builtInPreset
-                ? switch (profile.id()) {
-                    case "changed_synergy:hyena_chief" -> 4;
-                    case "changed_synergy:canopy_chief" -> 3;
-                    case "changed_synergy:lab_researcher" -> 3;
-                    case "changed_synergy:desert_chief" -> 2;
-                    case "changed_synergy:cavern_chief" -> 3;
-                    case "changed_synergy:aec_chief" -> 1;
-                    case "changed_synergy:gray_fox_chief", "changed_synergy:manul_chief" -> 2;
-                    case "changed_synergy:shoal_chief" -> 3;
-                    case "changed_synergy:stiger_tailor" -> 1;
-                    default -> 1;
-                }
-                : 1;
+        var preset = AppearancePresets.BY_ID.get(profile.id());
+        int presetVersion = preset != null ? preset.version() : 1;
         if (tag.getInt("PresetVersion") < presetVersion) {
             CreaturePersonality.setNpcPreset(mob, CreaturePersonality.Trait.valueOf(profile.trait()));
             CreatureLifeMemory.setRole(mob, profile.chief()
                     ? CreatureLifeMemory.GroupRole.CHIEF
                     : CreatureLifeMemory.GroupRole.WANDERER);
-            if (builtInPreset && (profile.id().equals("changed_synergy:hyena_chief") || profile.id().equals("changed_synergy:lab_researcher")
-                    || profile.id().equals("changed_synergy:canopy_chief") || profile.id().equals("changed_synergy:desert_chief")
-                    || profile.id().equals("changed_synergy:cavern_chief") || profile.id().equals("changed_synergy:aec_chief")
-                    || profile.id().equals("changed_synergy:gray_fox_chief") || profile.id().equals("changed_synergy:manul_chief")
-                    || profile.id().equals("changed_synergy:shoal_chief") || profile.id().equals("changed_synergy:stiger_tailor"))) {
+            if (preset != null) {
                 var eyes = new net.ltxprogrammer.changed.entity.BasicPlayerInfo();
                 eyes.copyFrom(mob.getBasicPlayerInfo());
-                boolean researcher = profile.id().equals("changed_synergy:lab_researcher");
-                boolean moth = profile.id().equals("changed_synergy:canopy_chief");
-                boolean desert = profile.id().equals("changed_synergy:desert_chief");
-                boolean cavern = profile.id().equals("changed_synergy:cavern_chief");
-                boolean aec = profile.id().equals("changed_synergy:aec_chief");
-                boolean lookout = profile.id().equals("changed_synergy:gray_fox_chief");
-                boolean steward = profile.id().equals("changed_synergy:manul_chief");
-                boolean shoal = profile.id().equals("changed_synergy:shoal_chief");
-                boolean tailor = profile.id().equals("changed_synergy:stiger_tailor");
-                // Lookout: warm-amber Tall eyes. Steward: olive Slim (V2) eyes. Scavenger: light-blue Tall eyes. Tailor: warm-gold V2 eyes.
-                eyes.setEyeStyle(researcher || aec ? net.ltxprogrammer.changed.entity.EyeStyle.V1
-                        : moth || desert || cavern || lookout || shoal ? net.ltxprogrammer.changed.entity.EyeStyle.TALL
-                        : net.ltxprogrammer.changed.entity.EyeStyle.V2);
-                int iris = researcher ? 0x65C98C : moth ? 0x90B8C2 : desert ? 0x70B7A5
-                        : cavern ? 0x9B6FD6 : aec ? 0xD98A32 : lookout ? 0xD4923A
-                        : steward ? 0x6B8E23 : shoal ? 0x63C5E8 : tailor ? 0xE3A93C : 0xB8744C;
-                if (desert || aec) {
-                    eyes.setScleraColor(net.ltxprogrammer.changed.util.Color3.WHITE);
+                eyes.setEyeStyle(preset.style());
+                if (preset.sclera() >= 0) {
+                    eyes.setScleraColor(net.ltxprogrammer.changed.util.Color3.fromInt(preset.sclera()));
                 }
-                eyes.setLeftIrisColor(net.ltxprogrammer.changed.util.Color3.fromInt(iris));
-                eyes.setRightIrisColor(net.ltxprogrammer.changed.util.Color3.fromInt(iris));
+                eyes.setLeftIrisColor(net.ltxprogrammer.changed.util.Color3.fromInt(preset.leftIris()));
+                eyes.setRightIrisColor(net.ltxprogrammer.changed.util.Color3.fromInt(preset.rightIris()));
                 mob.getEntityData().set(net.parkabird.changedsynergy.mixin.ChangedEntityAccess.changedSynergy$appearanceData(), eyes);
+            }
+            if (NetherEncounterService.isNetherProfileId(profile.id())) {
+                NetherEncounterService.applyArmor(mob, profile, key);
             }
             equipMissingProfileGear(mob, profile.equipment());
             bindEquipment(mob, key, profile.equipment());
             tag.putInt("PresetVersion", presetVersion);
+        } else if (NetherEncounterService.CRIMSON_RESIDENT_ID.equals(profile.id())) {
+            NetherEncounterService.ensureBoundGoldenChestplate(mob, key);
         }
     }
     private static void snapshot(ChangedEntity mob,CompoundTag record) {
@@ -355,6 +408,10 @@ public final class StoryNpcService {
     }
     @SubscribeEvent public static void living(LivingEvent.LivingTickEvent event) {
         if(!(event.getEntity() instanceof ChangedEntity mob)||!(mob.level() instanceof ServerLevel level)||key(mob).isEmpty())return;
+        if (pendingTransfer(mob)) {
+            tickPendingReturn(mob, level);
+            if (mob.isRemoved()) return;
+        }
         if (AreaZeroSubject.isSubject(mob)) {
             AreaZeroSubject.tick(mob, level);
             if (mob.isRemoved()) return;
@@ -398,19 +455,20 @@ public final class StoryNpcService {
         var record = currentRecord(data, mob);
         if (record == null) return;
         // Sharing removes the actor without killing it. Keep its inventory in the recovery snapshot.
-        if (AreaZeroSubject.isSubject(mob) && record.hasUUID("AbsorbedBy")) {
+        if (isNpc(mob) && record.hasUUID("AbsorbedBy")) {
             snapshot(mob, record);
             data.setDirty();
             return;
         }
         // A distant release is a transfer of the existing snapshot, even if the guest unloads first.
-        if (AreaZeroSubject.isSubject(mob) && AreaZeroSubject.pendingTransfer(mob)
+        if (isNpc(mob) && pendingTransfer(mob)
                 && (reason == Entity.RemovalReason.DISCARDED || reason == Entity.RemovalReason.UNLOADED_TO_CHUNK)
                 && record.hasUUID("Actor") && record.getUUID("Actor").equals(mob.getUUID())) {
             snapshot(mob, record);
             var saved = record.getCompound("Snapshot").getCompound("ForgeData");
-            saved.remove(AreaZeroSubject.RETURN_AT);
-            record.putLong("Due", Math.max(1, mob.getPersistentData().getLong(AreaZeroSubject.RETURN_AT)));
+            long returnAt = pendingReturnAt(mob.getPersistentData());
+            clearReturnMarkers(saved);
+            record.putLong("Due", Math.max(1, returnAt));
             record.putBoolean("ConfirmedGone", true);
             // Invalidate the unloaded copy before it can rejoin, even while home is unloaded.
             record.putInt("Generation", record.getInt("Generation") + 1);
@@ -430,12 +488,18 @@ public final class StoryNpcService {
         int batch=Math.min(records.size(),Math.max(16,(records.size()+3)/4));
         for(int checked=0;checked<batch;checked++) {
             var record=records.get(Math.floorMod(scanCursor++,records.size()));
-            if(actor(server,record)!=null){if(record.getLong("Due")!=0||record.getBoolean("ConfirmedGone")){record.putLong("Due",0);record.putBoolean("ConfirmedGone",false);data.setDirty();}continue;}
-            if(record.hasUUID("AbsorbedBy")||InvoluntaryTransfurNegotiation.holdsStoryNpcKey(server,record.getString("Key")))continue;
             if(record.getBoolean("Custom"))continue;
+            if(actor(server,record)!=null){if(record.getLong("Due")!=0||record.getBoolean("ConfirmedGone")){record.putLong("Due",0);record.putBoolean("ConfirmedGone",false);data.setDirty();}continue;}
+            if(record.hasUUID("AbsorbedBy")){
+                var holder=server.getPlayerList().getPlayer(record.getUUID("AbsorbedBy"));
+                if(holder!=null&&!InvoluntaryTransfurNegotiation.holdsStoryNpcKey(holder,record.getString("Key"))){
+                    record.remove("AbsorbedBy");data.setDirty();
+                }else continue;
+            }
             var level=server.getLevel(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,ResourceLocation.parse(record.getString("Dimension"))));
             var home=BlockPos.containing(record.getDouble("HomeX"),record.getDouble("HomeY"),record.getDouble("HomeZ"));
             if(level==null||!loaded(level,home))continue;
+            if(InvoluntaryTransfurNegotiation.holdsStoryNpcKey(server,record.getString("Key")))continue;
             if(!record.getBoolean("ConfirmedGone")){
                 var last=server.getLevel(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,ResourceLocation.parse(record.getString("LastDimension"))));
                 if(last==null||!loaded(last,BlockPos.of(record.getLong("LastPos"))))continue;
@@ -466,7 +530,7 @@ public final class StoryNpcService {
         tag.putShort("DeathTime",(short)0);tag.putShort("HurtTime",(short)0);tag.putBoolean("NoAI",false);tag.putBoolean("NoGravity",false);
         var id=UUID.randomUUID();tag.putUUID("UUID",id);int generation=record.getInt("Generation")+1;
         tag.getCompound("ForgeData").remove("ChangedSynergyNaturalCampBed");
-        tag.getCompound("ForgeData").remove(AreaZeroSubject.RETURN_AT);
+        clearReturnMarkers(tag.getCompound("ForgeData"));
         tag.getCompound("ForgeData").getCompound(DATA).putInt("Generation",generation);
         var entity=EntityType.loadEntityRecursive(tag,level,e->e);if(!(entity instanceof ChangedEntity mob))return false;
         mob.setHealth(mob.getMaxHealth());mob.setTarget(null);mob.setLastHurtByMob(null);mob.stopSleeping();

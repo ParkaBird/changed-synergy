@@ -147,7 +147,10 @@ public final class TerritoryContextEvents {
                     outpostMarker);
         }
 
-        if (!Level.OVERWORLD.equals(level.dimension())) {
+        boolean netherForest = level.dimension() == Level.NETHER
+                && (Biomes.CRIMSON_FOREST.location().equals(biome.displayId())
+                    || Biomes.WARPED_FOREST.location().equals(biome.displayId()));
+        if (level.dimension() != Level.OVERWORLD && !netherForest) {
             return new Context(
                     displayEnabled,
                     false,
@@ -197,6 +200,7 @@ public final class TerritoryContextEvents {
         BlockPos feet = player.blockPosition();
         BlockPos eye = BlockPos.containing(player.getEyePosition());
         ResourceLocation exact = biomeId(level, eye);
+        if (level.dimension() == Level.NETHER) return new BiomeSample(exact, eye, false);
         int surface = level.getHeight(
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 feet.getX(),

@@ -38,6 +38,9 @@ import net.parkabird.changedsynergy.entity.AbstractLatexFirefly;
 import net.parkabird.changedsynergy.entity.AbstractLatexLilyCat;
 import net.parkabird.changedsynergy.entity.LatexCattail;
 import net.parkabird.changedsynergy.entity.LatexCattailFemale;
+import net.parkabird.changedsynergy.entity.LatexCrimsonCat;
+import net.parkabird.changedsynergy.entity.LatexWarpedFox;
+import net.parkabird.changedsynergy.entity.NetherForestTraits;
 import net.parkabird.changedsynergy.entity.LatexDuck;
 import net.parkabird.changedsynergy.entity.LatexDragonfly;
 import net.parkabird.changedsynergy.entity.LatexDragonflyFemale;
@@ -199,6 +202,30 @@ public final class ChangedSynergyEntities {
                     .sized(0.7F, 1.93F).clientTrackingRange(10)
                     .build(ChangedSynergyMod.MOD_ID + ":latex_cattail_female"));
 
+    public static final RegistryObject<EntityType<LatexCrimsonCat>> LATEX_CRIMSON_CAT_MALE =
+            REGISTRY.register("latex_crimson_cat_male", () -> EntityType.Builder
+                    .<LatexCrimsonCat>of(LatexCrimsonCat::new, MobCategory.MONSTER)
+                    .sized(0.7F, 1.93F).clientTrackingRange(10)
+                    .build(ChangedSynergyMod.MOD_ID + ":latex_crimson_cat_male"));
+
+    public static final RegistryObject<EntityType<LatexCrimsonCat>> LATEX_CRIMSON_CAT_FEMALE =
+            REGISTRY.register("latex_crimson_cat_female", () -> EntityType.Builder
+                    .<LatexCrimsonCat>of(LatexCrimsonCat::new, MobCategory.MONSTER)
+                    .sized(0.7F, 1.93F).clientTrackingRange(10)
+                    .build(ChangedSynergyMod.MOD_ID + ":latex_crimson_cat_female"));
+
+    public static final RegistryObject<EntityType<LatexWarpedFox>> LATEX_WARPED_FOX_MALE =
+            REGISTRY.register("latex_warped_fox_male", () -> EntityType.Builder
+                    .<LatexWarpedFox>of(LatexWarpedFox::new, MobCategory.MONSTER)
+                    .sized(0.7F, 1.93F).clientTrackingRange(10)
+                    .build(ChangedSynergyMod.MOD_ID + ":latex_warped_fox_male"));
+
+    public static final RegistryObject<EntityType<LatexWarpedFox>> LATEX_WARPED_FOX_FEMALE =
+            REGISTRY.register("latex_warped_fox_female", () -> EntityType.Builder
+                    .<LatexWarpedFox>of(LatexWarpedFox::new, MobCategory.MONSTER)
+                    .sized(0.7F, 1.93F).clientTrackingRange(10)
+                    .build(ChangedSynergyMod.MOD_ID + ":latex_warped_fox_female"));
+
     public static final RegistryObject<EntityType<LatexDuck>> LATEX_DUCK_MALE =
             REGISTRY.register("latex_duck_male", () -> EntityType.Builder
                     .<LatexDuck>of(LatexDuck::new, MobCategory.MONSTER)
@@ -317,6 +344,10 @@ public final class ChangedSynergyEntities {
         event.put(LATEX_LILY_CAT_FEMALE.get(), ChangedEntity.createLatexAttributes().build());
         event.put(LATEX_CATTAIL_MALE.get(), ChangedEntity.createLatexAttributes().build());
         event.put(LATEX_CATTAIL_FEMALE.get(), ChangedEntity.createLatexAttributes().build());
+        event.put(LATEX_CRIMSON_CAT_MALE.get(), ChangedEntity.createLatexAttributes().build());
+        event.put(LATEX_CRIMSON_CAT_FEMALE.get(), ChangedEntity.createLatexAttributes().build());
+        event.put(LATEX_WARPED_FOX_MALE.get(), ChangedEntity.createLatexAttributes().build());
+        event.put(LATEX_WARPED_FOX_FEMALE.get(), ChangedEntity.createLatexAttributes().build());
         event.put(LATEX_DUCK_MALE.get(), ChangedEntity.createLatexAttributes().build());
         event.put(LATEX_DUCK_FEMALE.get(), ChangedEntity.createLatexAttributes().build());
         event.put(LATEX_DRAGONFLY_MALE.get(), ChangedEntity.createLatexAttributes().build());
@@ -403,6 +434,18 @@ public final class ChangedSynergyEntities {
         event.register(LATEX_CATTAIL_FEMALE.get(), SpawnPlacements.Type.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, ChangedEntity::checkEntitySpawnRules,
                 SpawnPlacementRegisterEvent.Operation.REPLACE);
+        event.register(LATEX_CRIMSON_CAT_MALE.get(), SpawnPlacements.Type.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, NetherForestTraits::canSpawn,
+                SpawnPlacementRegisterEvent.Operation.REPLACE);
+        event.register(LATEX_CRIMSON_CAT_FEMALE.get(), SpawnPlacements.Type.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, NetherForestTraits::canSpawn,
+                SpawnPlacementRegisterEvent.Operation.REPLACE);
+        event.register(LATEX_WARPED_FOX_MALE.get(), SpawnPlacements.Type.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, NetherForestTraits::canSpawn,
+                SpawnPlacementRegisterEvent.Operation.REPLACE);
+        event.register(LATEX_WARPED_FOX_FEMALE.get(), SpawnPlacements.Type.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, NetherForestTraits::canSpawn,
+                SpawnPlacementRegisterEvent.Operation.REPLACE);
         event.register(LATEX_DUCK_MALE.get(), SpawnPlacements.Type.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, ChangedEntity::checkEntitySpawnRules,
                 SpawnPlacementRegisterEvent.Operation.REPLACE);
@@ -471,6 +514,14 @@ public final class ChangedSynergyEntities {
         event.enqueueWork(() -> ChangedEntities.registerEntityColor(
                 LATEX_CATTAIL_FEMALE.getId(), AbstractLatexCattail.PRIMARY_COLOR, AbstractLatexCattail.SECONDARY_COLOR));
         event.enqueueWork(() -> ChangedEntities.registerEntityColor(
+                LATEX_CRIMSON_CAT_MALE.getId(), LatexCrimsonCat.PRIMARY_COLOR, LatexCrimsonCat.SECONDARY_COLOR));
+        event.enqueueWork(() -> ChangedEntities.registerEntityColor(
+                LATEX_CRIMSON_CAT_FEMALE.getId(), LatexCrimsonCat.PRIMARY_COLOR, LatexCrimsonCat.SECONDARY_COLOR));
+        event.enqueueWork(() -> ChangedEntities.registerEntityColor(
+                LATEX_WARPED_FOX_MALE.getId(), LatexWarpedFox.PRIMARY_COLOR, LatexWarpedFox.SECONDARY_COLOR));
+        event.enqueueWork(() -> ChangedEntities.registerEntityColor(
+                LATEX_WARPED_FOX_FEMALE.getId(), LatexWarpedFox.PRIMARY_COLOR, LatexWarpedFox.SECONDARY_COLOR));
+        event.enqueueWork(() -> ChangedEntities.registerEntityColor(
                 LATEX_DUCK_MALE.getId(), LatexDuck.PRIMARY_COLOR, LatexDuck.SECONDARY_COLOR));
         event.enqueueWork(() -> ChangedEntities.registerEntityColor(
                 LATEX_DUCK_FEMALE.getId(), LatexDuck.PRIMARY_COLOR, LatexDuck.SECONDARY_COLOR));
@@ -510,6 +561,10 @@ public final class ChangedSynergyEntities {
             event.accept(ChangedSynergyItems.LATEX_LILY_CAT_FEMALE_SPAWN_EGG);
             event.accept(ChangedSynergyItems.LATEX_CATTAIL_MALE_SPAWN_EGG);
             event.accept(ChangedSynergyItems.LATEX_CATTAIL_FEMALE_SPAWN_EGG);
+            event.accept(ChangedSynergyItems.LATEX_CRIMSON_CAT_MALE_SPAWN_EGG);
+            event.accept(ChangedSynergyItems.LATEX_CRIMSON_CAT_FEMALE_SPAWN_EGG);
+            event.accept(ChangedSynergyItems.LATEX_WARPED_FOX_MALE_SPAWN_EGG);
+            event.accept(ChangedSynergyItems.LATEX_WARPED_FOX_FEMALE_SPAWN_EGG);
             event.accept(ChangedSynergyItems.LATEX_DUCK_MALE_SPAWN_EGG);
             event.accept(ChangedSynergyItems.LATEX_DUCK_FEMALE_SPAWN_EGG);
             event.accept(ChangedSynergyItems.LATEX_DRAGONFLY_MALE_SPAWN_EGG);
@@ -553,6 +608,10 @@ public final class ChangedSynergyEntities {
                     ChangedSynergyTransfurVariants.LATEX_LILY_CAT_FEMALE.getId(),
                     ChangedSynergyTransfurVariants.LATEX_CATTAIL_MALE.getId(),
                     ChangedSynergyTransfurVariants.LATEX_CATTAIL_FEMALE.getId(),
+                    ChangedSynergyTransfurVariants.LATEX_CRIMSON_CAT_MALE.getId(),
+                    ChangedSynergyTransfurVariants.LATEX_CRIMSON_CAT_FEMALE.getId(),
+                    ChangedSynergyTransfurVariants.LATEX_WARPED_FOX_MALE.getId(),
+                    ChangedSynergyTransfurVariants.LATEX_WARPED_FOX_FEMALE.getId(),
                     ChangedSynergyTransfurVariants.LATEX_DUCK_MALE.getId(),
                     ChangedSynergyTransfurVariants.LATEX_DUCK_FEMALE.getId(),
                     ChangedSynergyTransfurVariants.LATEX_DRAGONFLY_MALE.getId(),

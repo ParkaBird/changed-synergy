@@ -40,9 +40,13 @@ import net.parkabird.changedsynergy.item.CaveMinerOutfitItem;
 public final class CaveMinerLightTracker {
     private static final int OUTFIT_LIGHT_LEVEL = 14;
     private static final Map<UUID, LightRecord> ACTIVE = new ConcurrentHashMap<>();
-    private static final Set<LightRecord> PENDING_CLEANUP = ConcurrentHashMap.newKeySet();
+    private static final Set<LightKey> PENDING_CLEANUP = ConcurrentHashMap.newKeySet();
 
-    private record LightRecord(ResourceKey<Level> dimension, BlockPos pos) {}
+    private record LightKey(ResourceKey<Level> dimension, BlockPos pos) {}
+    private record LightRecord(LightKey key, int level) {
+        ResourceKey<Level> dimension() { return key.dimension(); }
+        BlockPos pos() { return key.pos(); }
+    }
 
     private CaveMinerLightTracker() {}
 
@@ -122,13 +126,13 @@ public final class CaveMinerLightTracker {
                 || !(event.getChunk() instanceof LevelChunk chunk)) return;
         ResourceKey<Level> dim = level.dimension();
         ChunkPos chunkPos = chunk.getPos();
-        for (LightRecord record : PENDING_CLEANUP) {
-            if (record.dimension().equals(dim)
-                    && (record.pos().getX() >> 4) == chunkPos.x
-                    && (record.pos().getZ() >> 4) == chunkPos.z
-                    && PENDING_CLEANUP.remove(record)) {
-                if (!isTrackedPosition(dim, record.pos())) {
-                    restoreInChunk(chunk, record.pos());
+        for (LightKey key : PENDING_CLEANUP) {
+            if (key.dimension().equals(dim)
+                    && (key.pos().getX() >> 4) == chunkPos.x
+                    && (key.pos().getZ() >> 4) == chunkPos.z
+                    && PENDING_CLEANUP.remove(key)) {
+                if (!isTrackedPosition(dim, key.pos())) {
+                    restoreInChunk(chunk, key.pos());
                 }
             }
         }
@@ -190,16 +194,31 @@ public final class CaveMinerLightTracker {
             clear(id, level.getServer());
             return;
         }
-        if (prev != null && prev.dimension().equals(dim) && prev.pos().equals(target)) {
-            ensureLightBlock(level, target, lightLevel);
+        int clamped = Math.max(1, Math.min(15, lightLevel));
+        LightKey targetKey = new LightKey(dim, target.immutable());
+        if (prev != null && prev.key().equals(targetKey)) {
+            if (prev.level() != clamped) {
+                ACTIVE.put(id, new LightRecord(targetKey, clamped));
+            }
+            ensureLightBlock(level, target, maxActiveLevel(targetKey, clamped));
             return;
         }
         clear(id, level.getServer());
-        if (ensureLightBlock(level, target, lightLevel)) {
-            LightRecord next = new LightRecord(dim, target.immutable());
-            PENDING_CLEANUP.remove(next);
-            ACTIVE.put(id, next);
+        int effective = maxActiveLevel(targetKey, clamped);
+        if (ensureLightBlock(level, target, effective)) {
+            PENDING_CLEANUP.remove(targetKey);
+            ACTIVE.put(id, new LightRecord(targetKey, clamped));
         }
+    }
+
+    private static int maxActiveLevel(LightKey key, int floorLevel) {
+        int max = floorLevel;
+        for (LightRecord record : ACTIVE.values()) {
+            if (record.key().equals(key) && record.level() > max) {
+                max = record.level();
+            }
+        }
+        return max;
     }
 
     private static BlockPos findPlaceablePos(LivingEntity entity, ServerLevel level) {
@@ -263,13 +282,17 @@ public final class CaveMinerLightTracker {
     private static void clear(UUID id, MinecraftServer server) {
         LightRecord removed = ACTIVE.remove(id);
         if (removed == null || server == null) return;
-        for (LightRecord other : ACTIVE.values()) {
-            if (other.equals(removed)) return;
-        }
         ServerLevel oldLevel = server.getLevel(removed.dimension());
+        int remainingMax = maxActiveLevel(removed.key(), 0);
+        if (remainingMax > 0) {
+            if (oldLevel != null && oldLevel.isLoaded(removed.pos())) {
+                ensureLightBlock(oldLevel, removed.pos(), remainingMax);
+            }
+            return;
+        }
         if (oldLevel == null) return;
         if (!oldLevel.isLoaded(removed.pos())) {
-            PENDING_CLEANUP.add(removed);
+            PENDING_CLEANUP.add(removed.key());
             return;
         }
         BlockState state = oldLevel.getBlockState(removed.pos());

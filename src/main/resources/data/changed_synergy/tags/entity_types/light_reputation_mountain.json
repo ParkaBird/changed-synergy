@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    "changed_synergy:latex_eagle_owl"
+    "changed_synergy:latex_eagle_owl",
+    "changed_synergy:latex_manul_male",
+    "changed_synergy:latex_manul_female"
   ]
 }

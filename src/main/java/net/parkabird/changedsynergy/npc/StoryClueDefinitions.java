@@ -39,10 +39,6 @@ public final class StoryClueDefinitions extends SimpleJsonResourceReloadListener
         event.addListener(new StoryClueDefinitions());
     }
 
-    public static ClueDef get(String id) {
-        return id == null ? null : clues.get(id);
-    }
-
     public static Collection<ClueDef> all() {
         return clues.values();
     }

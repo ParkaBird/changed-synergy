@@ -79,11 +79,6 @@ public final class ResearchLabStructure extends Structure {
     private final int clearingRadius;
     private final boolean underground;
 
-    public ResearchLabStructure(StructureSettings settings, ResourceLocation template, String requiredMod, int waterline,
-                                int groundLevel, int maxTerrainSlope, int clearingRadius, boolean underground) {
-        this(settings, template, "", requiredMod, waterline, groundLevel, maxTerrainSlope, clearingRadius, underground);
-    }
-
     public ResearchLabStructure(StructureSettings settings, ResourceLocation template, String farmersDelightTemplate,
                                 String requiredMod, int waterline, int groundLevel, int maxTerrainSlope,
                                 int clearingRadius, boolean underground) {
@@ -116,23 +111,26 @@ public final class ResearchLabStructure extends Structure {
         var size = loaded.get().getSize();
         if (groundLevel >= size.getY()) return Optional.empty();
         var rotation = taigaLandmark() ? Rotation.NONE : Rotation.getRandom(context.random());
-        // A snowy mountain, cave chamber, or broad snowy lab rarely aligns centered on the candidate chunk center.
+        boolean nether = netherCamp();
+        // A snowy mountain, cave chamber, Nether shelf, or broad lab rarely aligns on the candidate chunk center.
         int[][] offsets = underground || snowyCamp()
                 ? new int[][]{{0, 0}, {-16, 0}, {16, 0}, {0, -16}, {0, 16}}
-                : mountainCamp() || redSandCamp() || shoalCamp() || taigaLandmark() || swampMainCamp() || jungleCamp()
+                : mountainCamp() || redSandCamp() || shoalCamp() || taigaLandmark() || swampMainCamp() || jungleCamp() || nether
                 ? new int[][]{{0, 0}, {0, -16}, {0, 16}, {-16, 0}, {-16, -16}, {-16, 16}, {16, 0}, {16, -16}, {16, 16}}
                 : new int[][]{{0, 0}};
         for (int[] offset : offsets) {
             var anchor = context.chunkPos().getMiddleBlockPosition(0).offset(offset[0], 0, offset[1]);
-            if (underground) {
-                // Lush caves (and other cave biomes) only exist on underground noise slices; filter before terrain queries.
+            if (underground || nether) {
+                // Underground and Nether biomes are 3D noise slices; probe representative depths before terrain queries.
                 boolean biomeOk = false;
-                int[] probeYs = isDeepCaveCamp() ? new int[]{-16, -32, -48, 0} : new int[]{16, 0, -24, 36};
+                int[] probeYs = nether
+                        ? new int[]{64, 48, 84, 36}
+                        : isDeepCaveCamp() ? new int[]{-16, -32, -48, 0} : new int[]{16, 0, -24, 36};
                 for (int probeY : probeYs) {
                     var sampled = context.biomeSource().getNoiseBiome(
                             net.minecraft.core.QuartPos.fromBlock(anchor.getX()), net.minecraft.core.QuartPos.fromBlock(probeY),
                             net.minecraft.core.QuartPos.fromBlock(anchor.getZ()), context.randomState().sampler());
-                    if (context.validBiome().test(sampled) && validUndergroundBiome(sampled)) {
+                    if (context.validBiome().test(sampled) && (!underground || validUndergroundBiome(sampled))) {
                         biomeOk = true;
                         break;
                     }
@@ -147,10 +145,11 @@ public final class ResearchLabStructure extends Structure {
                         net.minecraft.core.QuartPos.fromBlock(anchor.getZ()), context.randomState().sampler()))) continue;
             }
             var position = underground ? undergroundPosition(context, size, rotation, anchor)
+                    : nether ? netherPosition(context, size, rotation, anchor)
                     : groundPosition(context, size, rotation, anchor);
             if (position.isEmpty()) continue;
             var pos = position.get();
-            int biomeY = underground ? pos.getY() + size.getY() / 2 : pos.getY() + groundLevel;
+            int biomeY = underground ? pos.getY() + size.getY() / 2 : nether ? pos.getY() + 2 : pos.getY() + groundLevel;
             var finalBiome = context.biomeSource().getNoiseBiome(
                     net.minecraft.core.QuartPos.fromBlock(anchor.getX()), net.minecraft.core.QuartPos.fromBlock(biomeY),
                     net.minecraft.core.QuartPos.fromBlock(anchor.getZ()), context.randomState().sampler());
@@ -171,16 +170,148 @@ public final class ResearchLabStructure extends Structure {
                 && !biome.is(net.minecraft.tags.BiomeTags.IS_DEEP_OCEAN);
     }
 
-    private boolean mountainCamp() { return template.getPath().equals("observatory"); }
-    private boolean snowyCamp() {
-        return template.getPath().equals("point_prometheus") || template.getPath().equals("burrow");
-    }
-    private boolean redSandCamp() { return template.getPath().equals("muddy_campsite"); }
-    private boolean shoalCamp() { return template.getPath().equals("the_shoal"); }
-    private boolean taigaLandmark() { return template.getPath().equals("area_zero"); }
+    private boolean mountainCamp() { return CampPlacementRules.isMountainCamp(template.getPath()); }
+    private boolean snowyCamp() { return !taigaLandmark() && CampPlacementRules.isSnowyCamp(template.getPath()); }
+    private boolean redSandCamp() { return CampPlacementRules.canonicalPath(template.getPath()).equals("muddy_campsite"); }
+    private boolean shoalCamp() { return CampPlacementRules.isShoalCamp(template.getPath()); }
+    boolean taigaLandmark() { return CampPlacementRules.isTaigaLandmark(template.getPath()); }
     private boolean swampMainCamp() { return CampPlacementRules.usesSwampGridRetry(template.getPath()); }
     private boolean swampCamp() { return CampPlacementRules.isSwampCamp(template.getPath()); }
     private boolean jungleCamp() { return CampPlacementRules.isJungleCamp(template.getPath()); }
+    boolean netherCamp() { return CampPlacementRules.isNetherCamp(template.getPath()); }
+
+    /**
+     * Find an open Nether forest shelf strictly above the lava sea (Y=31) and below the bedrock ceiling (Y=127),
+     * avoiding lava lakes, sheer ledges, and low ceilings where a house would feel embedded or floating.
+     */
+    private Optional<BlockPos> netherPosition(GenerationContext context, net.minecraft.core.Vec3i size,
+                                              Rotation rotation, BlockPos anchor) {
+        var center = StructureTemplate.transform(new BlockPos(size.getX() / 2, 0, size.getZ() / 2),
+                Mirror.NONE, rotation, BlockPos.ZERO);
+        var origin = anchor.subtract(center);
+        int minFloor = CampPlacementRules.NETHER_MIN_FLOOR_Y;
+        int maxFloor = Math.min(CampPlacementRules.NETHER_MAX_CEILING_Y - size.getY(), 96);
+        if (maxFloor <= minFloor) return Optional.empty();
+        var centerColumn = context.chunkGenerator().getBaseColumn(anchor.getX(), anchor.getZ(),
+                context.heightAccessor(), context.randomState());
+        int[] floors = new int[32];
+        int floorCount = 0;
+        for (int y = minFloor; y <= maxFloor && floorCount < floors.length; y++) {
+            var below = centerColumn.getBlock(y - 1);
+            if (!below.canOcclude() || !below.getFluidState().isEmpty() || below.is(Blocks.BEDROCK)) continue;
+            if (centerColumn.getBlock(y).isAir()
+                    && centerColumn.getBlock(y + 1).isAir()
+                    && centerColumn.getBlock(y + 2).isAir()
+                    && centerColumn.getBlock(y + 3).isAir()) {
+                floors[floorCount++] = y;
+            }
+        }
+        if (floorCount == 0) return Optional.empty();
+        var random = context.random();
+        for (int i = floorCount - 1; i > 0; i--) {
+            int j = random.nextInt(i + 1);
+            int tmp = floors[i];
+            floors[i] = floors[j];
+            floors[j] = tmp;
+        }
+        int[] xs = {0, size.getX() / 2, size.getX() - 1};
+        int[] zs = {0, size.getZ() / 2, size.getZ() - 1};
+        net.minecraft.world.level.NoiseColumn[][] columns = new net.minecraft.world.level.NoiseColumn[3][3];
+        columns[1][1] = centerColumn;
+        int midHead = Math.max(4, size.getY() / 2);
+        int highHead = Math.max(midHead + 1, size.getY() - 3);
+        int attempts = Math.min(floorCount, 16);
+        for (int attempt = 0; attempt < attempts; attempt++) {
+            int candY = floors[attempt];
+            var candBiome = context.biomeSource().getNoiseBiome(
+                    net.minecraft.core.QuartPos.fromBlock(anchor.getX()),
+                    net.minecraft.core.QuartPos.fromBlock(candY + 1),
+                    net.minecraft.core.QuartPos.fromBlock(anchor.getZ()),
+                    context.randomState().sampler());
+            if (!context.validBiome().test(candBiome)) continue;
+            boolean centerClear = true;
+            for (int hy = 0; hy <= size.getY() - 3; hy++) {
+                if (!centerColumn.getBlock(candY + hy).isAir()) {
+                    centerClear = false;
+                    break;
+                }
+            }
+            if (!centerClear) continue;
+            int[] ground = new int[9];
+            int idx = 0;
+            int openHead = 0;
+            int minSample = Integer.MAX_VALUE;
+            int maxSample = Integer.MIN_VALUE;
+            boolean ok = true;
+            for (int ix = 0; ix < 3 && ok; ix++) {
+                for (int iz = 0; iz < 3; iz++) {
+                    var column = columns[ix][iz];
+                    if (column == null) {
+                        var sample = StructureTemplate.transform(new BlockPos(xs[ix], 0, zs[iz]),
+                                Mirror.NONE, rotation, BlockPos.ZERO).offset(origin.getX(), 0, origin.getZ());
+                        column = context.chunkGenerator().getBaseColumn(sample.getX(), sample.getZ(),
+                                context.heightAccessor(), context.randomState());
+                        columns[ix][iz] = column;
+                    }
+                    int found = -1;
+                    for (int d = 0; d <= maxTerrainSlope; d++) {
+                        int yUp = candY + d;
+                        if (yUp <= maxFloor + 2 && isNetherShelfFloor(column, yUp)) {
+                            found = yUp;
+                            break;
+                        }
+                        if (d > 0) {
+                            int yDown = candY - d;
+                            if (yDown >= minFloor && isNetherShelfFloor(column, yDown)) {
+                                found = yDown;
+                                break;
+                            }
+                        }
+                    }
+                    if (found < 0) {
+                        ok = false;
+                        break;
+                    }
+                    // Reject any fluid (lava) near the floor or inside the lower building volume.
+                    for (int fy = found - 2; fy <= found + 4; fy++) {
+                        if (!column.getBlock(fy).getFluidState().isEmpty()) {
+                            ok = false;
+                            break;
+                        }
+                    }
+                    if (!ok || !column.getBlock(found + 3).isAir()) {
+                        ok = false;
+                        break;
+                    }
+                    openHead++;
+                    if (column.getBlock(found + midHead).isAir()) openHead++;
+                    if (column.getBlock(found + highHead).isAir()) openHead++;
+                    minSample = Math.min(minSample, found);
+                    maxSample = Math.max(maxSample, found);
+                    if (maxSample - minSample > maxTerrainSlope) {
+                        ok = false;
+                        break;
+                    }
+                    ground[idx++] = found;
+                }
+            }
+            if (!ok || openHead < 24) continue;
+            Arrays.sort(ground);
+            int y = CampPlacementRules.netherAnchorY(ground[4], groundLevel);
+            if (y < minFloor - 1 || y + size.getY() > CampPlacementRules.NETHER_MAX_CEILING_Y) continue;
+            return Optional.of(new BlockPos(origin.getX(), y, origin.getZ()));
+        }
+        return Optional.empty();
+    }
+
+    private static boolean isNetherShelfFloor(net.minecraft.world.level.NoiseColumn column, int y) {
+        var below = column.getBlock(y - 1);
+        return below.canOcclude()
+                && below.getFluidState().isEmpty()
+                && !below.is(Blocks.BEDROCK)
+                && column.getBlock(y).isAir()
+                && column.getBlock(y + 1).isAir();
+    }
 
     /**
      * Sit the authored living floor on a real cave floor inside an open chamber.
@@ -373,28 +504,76 @@ public final class ResearchLabStructure extends Structure {
         return state.is(BlockTags.LOGS)
                 || state.is(BlockTags.LEAVES)
                 || state.is(Blocks.VINE)
-                || state.is(Blocks.BEE_NEST);
+                || state.is(Blocks.BEE_NEST)
+                || state.is(Blocks.NETHER_WART_BLOCK)
+                || state.is(Blocks.WARPED_WART_BLOCK)
+                || state.is(Blocks.SHROOMLIGHT)
+                || state.is(Blocks.WEEPING_VINES)
+                || state.is(Blocks.WEEPING_VINES_PLANT)
+                || state.is(Blocks.TWISTING_VINES)
+                || state.is(Blocks.TWISTING_VINES_PLANT);
     }
 
     public static boolean blocksTreePlacement(WorldGenLevel level, BlockPos origin) {
-        if (!(level instanceof WorldGenRegion)
-                || !level.hasChunk(origin.getX() >> 4, origin.getZ() >> 4)) return false;
-        var chunk = level.getChunk(origin);
-        for (var entry : chunk.getAllStarts().entrySet()) {
-            if (entry.getKey() instanceof ResearchLabStructure && containsTreeOrigin(entry.getValue(), origin)) {
-                return true;
+        return matchesLabStructure(level, origin.getX() >> 4, origin.getZ() >> 4, 0,
+                start -> containsTreeOrigin(start, origin));
+    }
+
+    public static boolean blocksHugeFungusPlacement(WorldGenLevel level, BlockPos origin) {
+        // Check a 3x3 chunk neighborhood so structures sitting just across a chunk border still keep huge fungi clear.
+        return matchesLabStructure(level, origin.getX() >> 4, origin.getZ() >> 4, 1,
+                start -> containsHugeFungusOrigin(start, origin));
+    }
+
+    private static boolean matchesLabStructure(
+            WorldGenLevel level,
+            int centerChunkX,
+            int centerChunkZ,
+            int chunkRadius,
+            java.util.function.Predicate<StructureStart> predicate) {
+        if (!(level instanceof WorldGenRegion)) return false;
+        for (int dx = -chunkRadius; dx <= chunkRadius; dx++) {
+            for (int dz = -chunkRadius; dz <= chunkRadius; dz++) {
+                int rx = centerChunkX + dx;
+                int rz = centerChunkZ + dz;
+                if (!level.hasChunk(rx, rz)) continue;
+                var chunk = level.getChunk(rx, rz, ChunkStatus.STRUCTURE_REFERENCES, false);
+                if (chunk == null) continue;
+                for (var entry : chunk.getAllStarts().entrySet()) {
+                    if (entry.getKey() instanceof ResearchLabStructure && predicate.test(entry.getValue())) {
+                        return true;
+                    }
+                }
+                for (var entry : chunk.getAllReferences().entrySet()) {
+                    if (!(entry.getKey() instanceof ResearchLabStructure)) continue;
+                    for (long packed : entry.getValue()) {
+                        int sx = ChunkPos.getX(packed);
+                        int sz = ChunkPos.getZ(packed);
+                        if (!level.hasChunk(sx, sz)) continue;
+                        var startChunk = level.getChunk(sx, sz, ChunkStatus.STRUCTURE_STARTS, false);
+                        if (startChunk != null && predicate.test(startChunk.getStartForStructure(entry.getKey()))) {
+                            return true;
+                        }
+                    }
+                }
             }
         }
-        for (var entry : chunk.getAllReferences().entrySet()) {
-            if (!(entry.getKey() instanceof ResearchLabStructure)) continue;
-            for (long packed : entry.getValue()) {
-                int sx = ChunkPos.getX(packed);
-                int sz = ChunkPos.getZ(packed);
-                if (!level.hasChunk(sx, sz)) continue;
-                var startChunk = level.getChunk(sx, sz, ChunkStatus.STRUCTURE_STARTS, false);
-                if (startChunk != null && containsTreeOrigin(startChunk.getStartForStructure(entry.getKey()), origin)) {
-                    return true;
-                }
+        return false;
+    }
+
+    private static boolean containsHugeFungusOrigin(StructureStart start, BlockPos origin) {
+        if (start == null || !start.isValid()) return false;
+        for (var piece : start.getPieces()) {
+            boolean nether = piece instanceof Piece lab && lab.netherCamp();
+            var box = piece instanceof Piece lab && (lab.areaZero() || lab.swampCamp() || nether)
+                    ? lab.footprintBox() : piece.getBoundingBox();
+            int margin = nether ? CampPlacementRules.NETHER_HUGE_FUNGUS_MARGIN : 0;
+            if (CampPlacementRules.isWithinHorizontalMargin(
+                    origin.getX(), origin.getY(), origin.getZ(),
+                    box.minX(), box.minY(), box.minZ(),
+                    box.maxX(), box.maxY(), box.maxZ(),
+                    margin, 4, 8)) {
+                return true;
             }
         }
         return false;
@@ -403,7 +582,7 @@ public final class ResearchLabStructure extends Structure {
     private static boolean containsTreeOrigin(StructureStart start, BlockPos origin) {
         if (start == null || !start.isValid()) return false;
         for (var piece : start.getPieces()) {
-            var box = piece instanceof Piece lab && (lab.areaZero() || lab.swampCamp())
+            var box = piece instanceof Piece lab && (lab.areaZero() || lab.swampCamp() || lab.netherCamp())
                     ? lab.footprintBox() : piece.getBoundingBox();
             if (origin.getX() >= box.minX() && origin.getX() <= box.maxX()
                     && origin.getZ() >= box.minZ() && origin.getZ() <= box.maxZ()
@@ -417,6 +596,7 @@ public final class ResearchLabStructure extends Structure {
     public static final class Piece extends TemplateStructurePiece {
         private static final int SWAMP_SKIRT = 4;
         private static final WeakHashMap<StructureTemplate, boolean[]> SWAMP_FOOTPRINTS = new WeakHashMap<>();
+        private static final WeakHashMap<StructureTemplate, boolean[]> NETHER_VOLUMES = new WeakHashMap<>();
         private final boolean ocean;
         private final int clearingRadius;
         private final boolean underground;
@@ -487,13 +667,68 @@ public final class ResearchLabStructure extends Structure {
         }
 
         private void expandSkirt() {
-            int skirt = taigaLandmark() ? AreaZeroTerrain.SKIRT : swampCamp() ? SWAMP_SKIRT : 0;
+            int skirt = taigaLandmark() ? AreaZeroTerrain.SKIRT : (swampCamp() || netherCamp()) ? SWAMP_SKIRT : 0;
             if (skirt <= 0) return;
             boundingBox = new BoundingBox(boundingBox.minX() - skirt, boundingBox.minY(), boundingBox.minZ() - skirt,
                     boundingBox.maxX() + skirt, boundingBox.maxY(), boundingBox.maxZ() + skirt);
         }
 
         boolean areaZero() { return taigaLandmark(); }
+
+        java.util.function.Predicate<BlockPos> protectedInterior() {
+            return AreaZeroTerrain.interior(this, groundLevel);
+        }
+
+        /** Protects every placed block and kept interior air cell of a Nether house from post-structure feature overwrites. */
+        java.util.function.Predicate<BlockPos> protectedNetherVolume() {
+            boolean[] volume = netherProtectedVolume();
+            var size = template.getSize();
+            int sx = size.getX();
+            int sy = size.getY();
+            int sz = size.getZ();
+            BoundingBox box = footprintBox();
+            Rotation inv = inverseRotation(placeSettings.getRotation());
+            BlockPos origin = templatePosition;
+            return pos -> {
+                if (!box.isInside(pos)) return false;
+                var local = StructureTemplate.transform(
+                        new BlockPos(pos.getX() - origin.getX(), pos.getY() - origin.getY(), pos.getZ() - origin.getZ()),
+                        Mirror.NONE, inv, BlockPos.ZERO);
+                int lx = local.getX();
+                int ly = local.getY();
+                int lz = local.getZ();
+                if (lx < 0 || lx >= sx || ly < 0 || ly >= sy || lz < 0 || lz >= sz) return false;
+                return volume[(ly * sx + lx) * sz + lz];
+            };
+        }
+
+        private boolean[] netherProtectedVolume() {
+            synchronized (NETHER_VOLUMES) {
+                var cached = NETHER_VOLUMES.get(template);
+                if (cached != null) return cached;
+            }
+            var size = template.getSize();
+            int sx = size.getX();
+            int sy = size.getY();
+            int sz = size.getZ();
+            boolean[] mask = new boolean[sx * sy * sz];
+            CompoundTag saved = template.save(new CompoundTag());
+            ListTag blocks = saved.getList("blocks", Tag.TAG_COMPOUND);
+            for (int i = 0; i < blocks.size(); i++) {
+                ListTag pos = blocks.getCompound(i).getList("pos", Tag.TAG_INT);
+                if (pos.size() != 3) continue;
+                int lx = pos.getInt(0);
+                int ly = pos.getInt(1);
+                int lz = pos.getInt(2);
+                if (lx >= 0 && lx < sx && ly >= 0 && ly < sy && lz >= 0 && lz < sz) {
+                    mask[(ly * sx + lx) * sz + lz] = true;
+                }
+            }
+            synchronized (NETHER_VOLUMES) {
+                NETHER_VOLUMES.put(template, mask);
+            }
+            return mask;
+        }
 
         boolean skirtBlended() { return skirtBlended; }
 
@@ -517,30 +752,14 @@ public final class ResearchLabStructure extends Structure {
         }
 
         public boolean hasClearing() { return clearingRadius > 0; }
-        private boolean mountainCamp() { return templateName.equals("changed_synergy:observatory"); }
-        private boolean snowyCamp() {
-            return templateName.equals("changed_synergy:point_prometheus")
-                    || templateName.equals("changed_synergy:burrow")
-                    || templateName.equals("changed_synergy:area_zero")
-                    || templateName.equals("changed_synergy:area_zero_fd");
-        }
-        private boolean shoalCamp() {
-            return templateName.equals("changed_synergy:the_shoal")
-                    || templateName.equals("changed_synergy:the_shoal_fd");
-        }
-        private boolean taigaLandmark() {
-            return templateName.equals("changed_synergy:area_zero")
-                    || templateName.equals("changed_synergy:area_zero_fd");
-        }
-        private boolean swampCamp() {
-            return templateName.equals("changed_synergy:container_cabins")
-                    || templateName.equals("changed_synergy:container_cabins_fd")
-                    || templateName.equals("changed_synergy:marsh_cabin");
-        }
-        private boolean jungleCamp() {
-            return templateName.equals("changed_synergy:canopy_village")
-                    || templateName.equals("changed_synergy:canopy_village_fd");
-        }
+        private boolean mountainCamp() { return CampPlacementRules.isMountainCamp(templateName); }
+        private boolean snowyCamp() { return CampPlacementRules.isSnowyCamp(templateName); }
+        private boolean shoalCamp() { return CampPlacementRules.isShoalCamp(templateName); }
+        private boolean taigaLandmark() { return CampPlacementRules.isTaigaLandmark(templateName); }
+        private boolean swampCamp() { return CampPlacementRules.isSwampCamp(templateName); }
+        private boolean jungleCamp() { return CampPlacementRules.isJungleCamp(templateName); }
+        boolean netherCamp() { return CampPlacementRules.isNetherCamp(templateName); }
+        private boolean warpedNetherCamp() { return CampPlacementRules.isWarpedNetherCamp(templateName); }
 
         private static final BlockIgnoreProcessor PRESERVE_TREES_IN_AIR = new BlockIgnoreProcessor(java.util.List.of()) {
             @Override
@@ -599,6 +818,8 @@ public final class ResearchLabStructure extends Structure {
                                 RandomSource random, BoundingBox clip, ChunkPos chunk, BlockPos pivot) {
             // Neighbor shapes must wait until adjoining chunks finish their multipart furniture.
             var localSettings = settings(placeSettings.getRotation()).setBoundingBox(clip);
+            // Underground rooms must also replace stray vines, leaves and logs from earlier steps.
+            if (areaZero()) localSettings.popProcessor(PRESERVE_TREES_IN_AIR);
             if (jungleCamp()) localSettings.addProcessor(PRESERVE_GROUND_OVER_BAMBOO);
             if (hasClearing()) clearLandscape(level, clip, false);
             template.placeInWorld(level, templatePosition, pivot, localSettings, random,
@@ -630,7 +851,8 @@ public final class ResearchLabStructure extends Structure {
             boolean shoal = shoalCamp();
             boolean swamp = swampCamp();
             boolean jungle = jungleCamp();
-            int skirt = taigaLandmark() ? AreaZeroTerrain.SKIRT : swamp ? SWAMP_SKIRT : 0;
+            boolean nether = netherCamp();
+            int skirt = taigaLandmark() ? AreaZeroTerrain.SKIRT : (swamp || nether) ? SWAMP_SKIRT : 0;
             int footMinX = boundingBox.minX() + skirt;
             int footMaxX = boundingBox.maxX() - skirt;
             int footMinZ = boundingBox.minZ() + skirt;
@@ -642,6 +864,20 @@ public final class ResearchLabStructure extends Structure {
                     var state = level.getBlockState(top);
                     if (jungle) {
                         groundJungleColumn(level, clip, top, state);
+                        continue;
+                    }
+                    if (nether) {
+                        if (!isInSwampFootprint(x, z)) continue;
+                        if (!state.isFaceSturdy(level, top, Direction.DOWN) || !state.getFluidState().isEmpty()) continue;
+                        var support = Blocks.NETHERRACK.defaultBlockState();
+                        for (int depth = 1; depth <= 16; depth++) {
+                            var below = top.below(depth);
+                            if (below.getY() <= level.getMinBuildHeight() || !clip.isInside(below)) break;
+                            var old = level.getBlockState(below);
+                            if (!old.isAir() && old.getFluidState().isEmpty()
+                                    && old.isFaceSturdy(level, below, Direction.UP) && !isTreeBlock(old)) break;
+                            level.setBlock(below, support, 2);
+                        }
                         continue;
                     }
                     if (shoal) {
@@ -693,6 +929,9 @@ public final class ResearchLabStructure extends Structure {
             if (swamp) {
                 var randomState = level.getLevel().getChunkSource().randomState();
                 blendSwampSkirt(level, generator, randomState, clip);
+            }
+            if (nether) {
+                blendNetherSkirt(level, clip);
             }
             if (taigaLandmark() && placeSettings.getRotation() == Rotation.NONE) {
                 var randomState = level.getLevel().getChunkSource().randomState();
@@ -807,23 +1046,7 @@ public final class ResearchLabStructure extends Structure {
                             Mirror.NONE, inv, BlockPos.ZERO);
                     int lx = local.getX();
                     int lz = local.getZ();
-                    if (lx >= 0 && lx < sx && lz >= 0 && lz < sz && mask[lx * sz + lz]) continue;
-                    int bestD2 = Integer.MAX_VALUE;
-                    int x0 = Math.max(0, lx - SWAMP_SKIRT);
-                    int x1 = Math.min(sx - 1, lx + SWAMP_SKIRT);
-                    int z0 = Math.max(0, lz - SWAMP_SKIRT);
-                    int z1 = Math.min(sz - 1, lz + SWAMP_SKIRT);
-                    for (int nx = x0; nx <= x1; nx++) {
-                        for (int nz = z0; nz <= z1; nz++) {
-                            if (!mask[nx * sz + nz]) continue;
-                            int dx = nx - lx;
-                            int dz = nz - lz;
-                            int d2 = dx * dx + dz * dz;
-                            if (d2 < bestD2) bestD2 = d2;
-                        }
-                    }
-                    if (bestD2 == Integer.MAX_VALUE) continue;
-                    int dist = (int) Math.ceil(Math.sqrt(bestD2));
+                    int dist = nearestMaskDistance(mask, sx, sz, lx, lz, SWAMP_SKIRT);
                     if (dist <= 0 || dist > SWAMP_SKIRT) continue;
                     int world = generator.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, level, randomState);
                     int ocean = generator.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, level, randomState);
@@ -863,6 +1086,141 @@ public final class ResearchLabStructure extends Structure {
                         if (!cur.isAir() && cur.getFluidState().isEmpty()
                                 && cur.isFaceSturdy(level, cursor, Direction.UP) && y < target - 2) break;
                         if (cur.isAir() || AreaZeroTerrain.isNatural(cur)) {
+                            level.setBlock(cursor, subFill, 2);
+                        }
+                    }
+                }
+            }
+        }
+
+        private static int nearestMaskDistance(boolean[] mask, int sx, int sz, int lx, int lz, int radius) {
+            if (lx >= 0 && lx < sx && lz >= 0 && lz < sz && mask[lx * sz + lz]) return 0;
+            int bestD2 = Integer.MAX_VALUE;
+            int x0 = Math.max(0, lx - radius);
+            int x1 = Math.min(sx - 1, lx + radius);
+            int z0 = Math.max(0, lz - radius);
+            int z1 = Math.min(sz - 1, lz + radius);
+            for (int nx = x0; nx <= x1; nx++) {
+                for (int nz = z0; nz <= z1; nz++) {
+                    if (!mask[nx * sz + nz]) continue;
+                    int dx = nx - lx;
+                    int dz = nz - lz;
+                    int d2 = dx * dx + dz * dz;
+                    if (d2 < bestD2) bestD2 = d2;
+                }
+            }
+            return bestD2 == Integer.MAX_VALUE ? -1 : (int) Math.ceil(Math.sqrt(bestD2));
+        }
+
+        private static boolean isNaturalNetherGround(BlockState state) {
+            return state.is(Blocks.NETHERRACK)
+                    || state.is(Blocks.CRIMSON_NYLIUM)
+                    || state.is(Blocks.WARPED_NYLIUM)
+                    || state.is(Blocks.SOUL_SAND)
+                    || state.is(Blocks.SOUL_SOIL)
+                    || state.is(Blocks.BLACKSTONE)
+                    || state.is(Blocks.BASALT)
+                    || state.is(Blocks.GRAVEL)
+                    || state.is(Blocks.NETHER_QUARTZ_ORE)
+                    || state.is(Blocks.NETHER_GOLD_ORE)
+                    || state.is(Blocks.MAGMA_BLOCK);
+        }
+
+        private static boolean isNaturalNetherFlora(BlockState state) {
+            return state.is(Blocks.CRIMSON_ROOTS)
+                    || state.is(Blocks.WARPED_ROOTS)
+                    || state.is(Blocks.NETHER_SPROUTS)
+                    || state.is(Blocks.CRIMSON_FUNGUS)
+                    || state.is(Blocks.WARPED_FUNGUS)
+                    || state.is(Blocks.TWISTING_VINES)
+                    || state.is(Blocks.TWISTING_VINES_PLANT)
+                    || state.is(Blocks.WEEPING_VINES)
+                    || state.is(Blocks.WEEPING_VINES_PLANT);
+        }
+
+        private static boolean isNaturalNether(BlockState state) {
+            return isNaturalNetherGround(state) || isNaturalNetherFlora(state);
+        }
+
+        /** Smoothly blends nearby Nether forest shelves around the organic y=0 house footprint without touching lava or ceilings. */
+        private void blendNetherSkirt(WorldGenLevel level, BoundingBox clip) {
+            boolean[] mask = swampFootprint();
+            var size = template.getSize();
+            int sx = size.getX();
+            int sz = size.getZ();
+            Rotation inv = inverseRotation(placeSettings.getRotation());
+            int edgeTop = templatePosition.getY();
+            BlockState topNylium = (warpedNetherCamp() ? Blocks.WARPED_NYLIUM : Blocks.CRIMSON_NYLIUM).defaultBlockState();
+            BlockState subFill = Blocks.NETHERRACK.defaultBlockState();
+            var cursor = new BlockPos.MutableBlockPos();
+            int minX = Math.max(clip.minX(), boundingBox.minX());
+            int maxX = Math.min(clip.maxX(), boundingBox.maxX());
+            int minZ = Math.max(clip.minZ(), boundingBox.minZ());
+            int maxZ = Math.min(clip.maxZ(), boundingBox.maxZ());
+            for (int x = minX; x <= maxX; x++) {
+                for (int z = minZ; z <= maxZ; z++) {
+                    var local = StructureTemplate.transform(
+                            new BlockPos(x - templatePosition.getX(), 0, z - templatePosition.getZ()),
+                            Mirror.NONE, inv, BlockPos.ZERO);
+                    int lx = local.getX();
+                    int lz = local.getZ();
+                    int dist = nearestMaskDistance(mask, sx, sz, lx, lz, SWAMP_SKIRT);
+                    if (dist <= 0 || dist > SWAMP_SKIRT) continue;
+                    // Locate the actual local Nether forest floor near edgeTop (never Overworld heightmap=128).
+                    int naturalTop = Integer.MIN_VALUE;
+                    for (int d = 0; d <= 8; d++) {
+                        int yUp = edgeTop + d;
+                        if (yUp < CampPlacementRules.NETHER_MAX_CEILING_Y - 2 && clip.isInside(cursor.set(x, yUp, z))) {
+                            BlockState at = level.getBlockState(cursor);
+                            BlockState above = level.getBlockState(cursor.setY(yUp + 1));
+                            if (isNaturalNetherGround(at) && (above.isAir() || isNaturalNetherFlora(above))) {
+                                naturalTop = yUp;
+                                break;
+                            }
+                        }
+                        if (d > 0) {
+                            int yDown = edgeTop - d;
+                            if (yDown >= CampPlacementRules.NETHER_MIN_FLOOR_Y - 2 && clip.isInside(cursor.set(x, yDown, z))) {
+                                BlockState at = level.getBlockState(cursor);
+                                BlockState above = level.getBlockState(cursor.setY(yDown + 1));
+                                if (isNaturalNetherGround(at) && (above.isAir() || isNaturalNetherFlora(above))) {
+                                    naturalTop = yDown;
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                    if (naturalTop == Integer.MIN_VALUE) continue;
+                    int target = AreaZeroTerrain.blendTop(edgeTop, naturalTop, dist, SWAMP_SKIRT);
+                    if (target == naturalTop) continue;
+                    int low = Math.max(CampPlacementRules.NETHER_MIN_FLOOR_Y - 2, Math.min(target - 2, naturalTop));
+                    int high = Math.min(CampPlacementRules.NETHER_MAX_CEILING_Y - 1, Math.max(target, naturalTop) + 2);
+                    boolean allNatural = true;
+                    for (int y = low; y <= high; y++) {
+                        if (!clip.isInside(cursor.set(x, y, z))) continue;
+                        BlockState cur = level.getBlockState(cursor);
+                        if (!cur.isAir() && !isNaturalNether(cur)) {
+                            allNatural = false;
+                            break;
+                        }
+                    }
+                    if (!allNatural) continue;
+                    for (int y = high; y > target; y--) {
+                        if (!clip.isInside(cursor.set(x, y, z))) continue;
+                        BlockState cur = level.getBlockState(cursor);
+                        if (cur.isAir() || isNaturalNether(cur)) {
+                            level.setBlock(cursor, Blocks.AIR.defaultBlockState(), 2);
+                        }
+                    }
+                    if (clip.isInside(cursor.set(x, target, z))) {
+                        level.setBlock(cursor, topNylium, 2);
+                    }
+                    for (int y = target - 1; y >= low; y--) {
+                        if (!clip.isInside(cursor.set(x, y, z))) break;
+                        BlockState cur = level.getBlockState(cursor);
+                        if (!cur.isAir() && cur.getFluidState().isEmpty()
+                                && cur.isFaceSturdy(level, cursor, Direction.UP) && y < target - 2) break;
+                        if (cur.isAir() || isNaturalNether(cur)) {
                             level.setBlock(cursor, subFill, 2);
                         }
                     }

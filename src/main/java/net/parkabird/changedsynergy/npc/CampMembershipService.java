@@ -148,5 +148,5 @@ public final class CampMembershipService {
         }else if(value instanceof ListTag list)for(var child:list)if(containsStory(child))return true;
         return false;
     }
-    public static void leave(ServerPlayer player){if(NpcRites.reversible(player))NpcRites.revertReversibleForm(player);var data=membership(player);for(String field:java.util.List.of("HomeKey","ChiefKey","Bounds","Dimension","Suspended"))data.remove(field);CampMembershipData.get(player.server).setDirty();}
+    public static void leave(ServerPlayer player){var data=membership(player);String home=data.getString("HomeKey");if(!home.isEmpty()&&NpcRites.reversibleFromCamp(player,home))NpcRites.revertReversibleForm(player);for(String field:java.util.List.of("HomeKey","ChiefKey","Bounds","Dimension","Suspended"))data.remove(field);CampMembershipData.get(player.server).setDirty();}
 }

@@ -3,6 +3,7 @@
   "species": "changed:latex_stiger",
   "trait": "SHOW_OFF",
   "chief": false,
+  "shared_progress": true,
   "dialogue": true,
   "equipment": [],
   "nodes": {

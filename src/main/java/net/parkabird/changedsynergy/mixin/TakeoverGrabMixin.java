@@ -35,7 +35,8 @@ public abstract class TakeoverGrabMixin implements net.parkabird.changedsynergy.
         var grab=(GrabEntityAbilityInstance)(Object)this;
         if (changedSynergy$holdTick == grab.entity.getEntity().tickCount
                 && changedSynergy$tickedPassenger == grab.grabbedEntity
-                && net.parkabird.changedsynergy.ai.CreatureGrabService.isScriptedHold(grab)) {
+                && (net.parkabird.changedsynergy.ai.CreatureGrabService.isScriptedHold(grab)
+                        || !net.parkabird.changedsynergy.compat.ChangedAddonCompat.isLoaded())) {
             callback.cancel();
             return;
         }
@@ -102,6 +103,7 @@ public abstract class TakeoverGrabMixin implements net.parkabird.changedsynergy.
     private void changedSynergy$blockNativeEscape(CallbackInfo callback) {
         GrabEntityAbilityInstance grab = (GrabEntityAbilityInstance)(Object)this;
         if (changedSynergy$takeoverLocked() || changedSynergy$lockedStigerHold()) {
+            grab.ticksGrabbed++;
             grab.currentEscapeKey = null;
             grab.lastEscapeKey = null;
             grab.ticksUnpressed = 0;

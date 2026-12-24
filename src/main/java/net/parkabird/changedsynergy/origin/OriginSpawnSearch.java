@@ -12,6 +12,7 @@ import net.minecraft.Util;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.Climate;
@@ -48,13 +49,16 @@ final class OriginSpawnSearch {
         this.fallback = fallback;
     }
 
+    ServerLevel destination() { return level; }
+
     void tick() {
         if (finished) return;
         if (!fallback && habitat == null) {
             if (locating == null) {
                 var source = level.getChunkSource().getGenerator().getBiomeSource();
                 var sampler = level.getChunkSource().randomState().sampler();
-                BlockPos origin = center.atY(entry.region().equals("cave") ? 0 : level.getSeaLevel());
+                int seaLevel = dimensionSeaLevel(level);
+                BlockPos origin = center.atY(entry.region().equals("cave") ? 0 : seaLevel);
                 long deadline = System.nanoTime() + LOCATE_LIMIT_NANOS;
                 // Vanilla's locator calls its predicate only once, before the noise loop.
                 // Check cancellation at each sample so cancelled searches really stop working.
@@ -135,6 +139,7 @@ final class OriginSpawnSearch {
     }
 
     private void inspect() {
+        boolean nether = level.dimension() == Level.NETHER;
         for (int dx = -3; dx <= 3; dx += 3) {
             for (int dz = -3; dz <= 3; dz += 3) {
                 int x = candidate.getX() + dx;
@@ -147,8 +152,15 @@ final class OriginSpawnSearch {
                 int start = water ? top : entry.region().equals("cave") && !fallback ? top - 12 : top + 2;
                 int end = water ? Math.max(level.getMinBuildHeight() + 1, top - 32)
                         : entry.region().equals("cave") && !fallback ? level.getMinBuildHeight() + 1 : top - 8;
+                if (nether) {
+                    // Ignore the bedrock ceiling and scan the inhabited band above the lava sea.
+                    int[] band = netherScanBand(level.getMinBuildHeight(), level.getLogicalHeight(), dimensionSeaLevel(level));
+                    start = band[0];
+                    end = band[1];
+                }
                 for (int y = start; y >= end; y--) {
                     BlockPos pos = new BlockPos(x, y, z);
+                    if (nether && !forestLanding(level, pos)) continue;
                     if (!fallback && !matches(level.getBiome(pos))) continue;
                     if (LatexTerritory.facilityFactionAt(level, pos) != null) continue;
                     Vec3 point = Vec3.atBottomCenterOf(pos);
@@ -156,6 +168,37 @@ final class OriginSpawnSearch {
                 }
             }
         }
+    }
+
+    private static boolean forestLanding(ServerLevel level, BlockPos pos) {
+        var floor = level.getBlockState(pos.below());
+        if (!floor.is(Blocks.CRIMSON_NYLIUM) && !floor.is(Blocks.WARPED_NYLIUM)
+                && !floor.is(Blocks.NETHERRACK)) return false;
+        if (!level.isEmptyBlock(pos) || !level.isEmptyBlock(pos.above())) return false;
+        // Avoid ledges, burning ground and isolated pockets in the roof.
+        int exits = 0;
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            var neighbor = pos.relative(direction);
+            if (!level.hasChunkAt(neighbor)) return false;
+            var ground = level.getBlockState(neighbor.below());
+            var feet = level.getBlockState(neighbor);
+            if (ground.is(Blocks.MAGMA_BLOCK) || feet.is(Blocks.FIRE) || feet.is(Blocks.SOUL_FIRE)
+                    || !feet.getFluidState().isEmpty() || !ground.getFluidState().isEmpty()) return false;
+            if (ground.isFaceSturdy(level, neighbor.below(), Direction.UP)
+                    && feet.isAir() && level.isEmptyBlock(neighbor.above())) exits++;
+        }
+        return exits >= 2;
+    }
+
+    static int dimensionSeaLevel(ServerLevel level) {
+        return level.getChunkSource().getGenerator().getSeaLevel();
+    }
+
+    /** Pure vertical scan bounds [startY, endY] for Nether forests above the lava sea and below the bedrock roof. */
+    static int[] netherScanBand(int minBuildHeight, int logicalHeight, int seaLevel) {
+        int start = minBuildHeight + logicalHeight - 6;
+        int end = seaLevel + 1;
+        return new int[]{start, end};
     }
 
     private boolean safe(Vec3 point, boolean water) {

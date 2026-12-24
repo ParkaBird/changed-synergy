@@ -1,0 +1,12 @@
+{
+  "type": "changed_synergy:research_lab",
+  "biomes": "#changed_synergy:has_structure/inverted_crib",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "template": "changed_synergy:inverted_crib",
+  "farmersdelight_template": "changed_synergy:inverted_crib_fd",
+  "ground_level": 0,
+  "max_terrain_slope": 4,
+  "clearing_radius": 0
+}

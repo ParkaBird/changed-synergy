@@ -508,6 +508,19 @@ public final class TakeoverService {
     }
 
     /**
+     * Scripted non-fatal strict punitive takeover initiated directly by a story NPC
+     * (e.g. Inverted Crib Warped Hermit). Supports both human and already-transformed
+     * visitors and restores the player's original form upon timeout or breakout.
+     */
+    public static boolean beginNpcPunitiveTakeover(ChangedEntity carrier, ServerPlayer player) {
+        if (InvoluntaryTransfurNegotiation.hasAbsorptionClaim(player)
+                || InvoluntaryTransfurNegotiation.isReleaseParticipant(player)) {
+            return false;
+        }
+        return beginNpcTakeover(carrier, player, true, true, true, false);
+    }
+
+    /**
      * Affection-wheel request: the creature may refuse, and a refusal can be asked again
      * after a short wait. This is not the bond-token transfur.
      */
@@ -578,11 +591,21 @@ public final class TakeoverService {
             ServerPlayer player,
             boolean suppressAmbientLines,
             boolean guaranteedNegotiationRelease) {
+        return beginNpcTakeover(carrier, player, false, false, suppressAmbientLines, guaranteedNegotiationRelease);
+    }
+
+    private static boolean beginNpcTakeover(
+            ChangedEntity carrier,
+            ServerPlayer player,
+            boolean allowTransformed,
+            boolean strictBorrow,
+            boolean suppressAmbientLines,
+            boolean guaranteedNegotiationRelease) {
         if (!ChangedSynergyConfig.COMMON.takeoverEnabled.get()
                 || !Changed.config.server.isGrabEnabled.get()
                 || carrier == null || !carrier.isAlive() || player == null || !player.isAlive()
                 || player.isCreative() || player.isSpectator()
-                || ProcessTransfur.isPlayerTransfurred(player)
+                || (!allowTransformed && ProcessTransfur.isPlayerTransfurred(player))
                 || active(player) || carrying(carrier)
                 || TrueTransfurCompat.isInstinctShell(player) || TrueTransfurCompat.isNonInteractive(player)) {
             return false;
@@ -602,9 +625,11 @@ public final class TakeoverService {
             return false;
         }
         clearIntent(carrier);
-        long ticks = 20L * ChangedSynergyConfig.COMMON.takeoverSeconds.get();
+        long ticks = 20L * (strictBorrow
+                ? ChangedSynergyConfig.COMMON.takeoverPunitiveSeconds.get()
+                : ChangedSynergyConfig.COMMON.takeoverSeconds.get());
         TakeoverSession session = TakeoverSession.ordinary(now(player.server), ticks,
-                false, false, TakeoverSession.SleepOutcome.RELEASE_ON_TIMEOUT);
+                false, strictBorrow, TakeoverSession.SleepOutcome.RELEASE_ON_TIMEOUT);
         Entry entry = new Entry(player, carrier, session, form, new CompoundTag());
         entry.suppressAmbientLines = suppressAmbientLines;
         entry.guaranteedNegotiationRelease = guaranteedNegotiationRelease;
@@ -658,7 +683,6 @@ public final class TakeoverService {
         if (player instanceof LivingEntityDataExtension extension) extension.setGrabbedBy(carrier);
         player.getPersistentData().putBoolean(CLIENT, true);
         carrier.getPersistentData().putBoolean(CLIENT, true);
-        InvoluntaryTransfurNegotiation.abandonForSecondaryTransfur(player);
         ProcessTransfur.setPlayerTransfurProgress(player, 0.0F);
         if (syncPlayerSuitDirectly) {
             Changed.PACKET_HANDLER.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> carrier),
@@ -980,7 +1004,9 @@ public final class TakeoverService {
 
     private static boolean canSurrender(Entry e, ServerPlayer player, @Nullable ChangedEntity carrier) {
         return e.session.getKind() == TakeoverSession.Kind.ORDINARY && !e.confinement
-                && carrier != null && carrier.isAlive() && !LatexSocialMemory.isBonded(carrier, player)
+                && carrier != null && carrier.isAlive()
+                && !LatexSocialMemory.isBonded(carrier, player)
+                && !net.parkabird.changedsynergy.npc.StoryNpcService.isNpc(carrier)
                 && (e.session.getPhase() == TakeoverSession.Phase.CONTROLLED
                     || e.session.getPhase() == TakeoverSession.Phase.BORROWED);
     }
@@ -1773,8 +1799,15 @@ public final class TakeoverService {
         }
         ResourceLocation id = ResourceLocation.tryParse(e.originalForm);
         var variant = id == null ? null : ChangedRegistry.TRANSFUR_VARIANT.get().getValue(id);
-        if (variant == null) TrueTransfurCompat.removeOrKeepForm(player);
-        else ProcessTransfur.setPlayerTransfurVariant(player, variant);
+        if (variant == null) {
+            TrueTransfurCompat.removeOrKeepForm(player);
+            return;
+        }
+        var current = ProcessTransfur.getPlayerTransfurVariant(player);
+        if (current != null && !current.isTemporaryFromSuit() && current.getParent() == variant) {
+            return;
+        }
+        ProcessTransfur.setPlayerTransfurVariant(player, variant);
     }
 
     private static String currentForm(ServerPlayer player) {

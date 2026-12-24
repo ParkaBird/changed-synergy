@@ -24,7 +24,9 @@ public final class CampTemplateCatalog {
             "hyena_camp_open",
             "hyena_camp_snowy",
             "stiger_hut",
-            "marsh_cabin");
+            "marsh_cabin",
+            "inverted_crib",
+            "crimson_house");
 
     public static final Set<String> AUTHORED_STORAGE_CAMPS = Set.of(
             "desert_refuge",
@@ -41,7 +43,9 @@ public final class CampTemplateCatalog {
             "hyena_camp_open",
             "hyena_camp_snowy",
             "stiger_hut",
-            "marsh_cabin");
+            "marsh_cabin",
+            "inverted_crib",
+            "crimson_house");
 
     private CampTemplateCatalog() {
     }

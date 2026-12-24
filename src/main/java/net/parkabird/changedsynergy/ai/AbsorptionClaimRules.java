@@ -5,9 +5,25 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 
-/** Pure NBT predicates for stored absorption/fusion claims, safe to test without MC bootstrap. */
-final class AbsorptionClaimRules {
+/** Pure NBT predicates and probe-depth guards for absorption claims, safe without MC bootstrap. */
+public final class AbsorptionClaimRules {
+    private static final ThreadLocal<Integer> SPECULATIVE_PROBE_DEPTH = ThreadLocal.withInitial(() -> 0);
+
     private AbsorptionClaimRules() {}
+
+    public static void enterSpeculativeDecisionProbe() {
+        SPECULATIVE_PROBE_DEPTH.set(SPECULATIVE_PROBE_DEPTH.get() + 1);
+    }
+
+    public static void exitSpeculativeDecisionProbe() {
+        int next = SPECULATIVE_PROBE_DEPTH.get() - 1;
+        if (next <= 0) SPECULATIVE_PROBE_DEPTH.remove();
+        else SPECULATIVE_PROBE_DEPTH.set(next);
+    }
+
+    public static boolean isSpeculativeDecisionProbe() {
+        return SPECULATIVE_PROBE_DEPTH.get() > 0;
+    }
 
     static boolean hasReleasableClaim(@Nullable CompoundTag data) {
         return data != null
@@ -16,6 +32,13 @@ final class AbsorptionClaimRules {
                 && !data.getBoolean("FormRestorePending")
                 && !data.getBoolean("ExternalFormRemoved")
                 && "ABSORPTION".equals(data.getString("Mode"));
+    }
+
+    /** Only a confirmed absorption claim blocks starting a shared-body suit (not a transient CapturePending probe). */
+    static boolean canStartSharedBody(@Nullable CompoundTag prior) {
+        return prior == null
+                || prior.getBoolean("CapturePending")
+                || !"ABSORPTION".equals(prior.getString("Mode"));
     }
 
     static boolean isReleaseQueued(@Nullable CompoundTag data) {

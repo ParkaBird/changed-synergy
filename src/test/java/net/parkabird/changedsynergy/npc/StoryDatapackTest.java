@@ -279,4 +279,131 @@ class StoryDatapackTest {
         assertTrue(reloaded.questState(playerId).active().contains("adapted:restore_auxiliary_power"));
         assertTrue(reloaded.questState(playerId).completed().contains("adapted:intro"));
     }
+
+    @Test
+    void netherEncounterDialogueTreesGatingAndLocalizationsAreComplete() throws Exception {
+        assertTrue(NpcDefinitions.validCondition("met:changed_synergy:inverted_crib_resident"));
+        assertTrue(NpcDefinitions.validCondition("met:changed_synergy:crimson_abode_resident"));
+        assertTrue(NpcDefinitions.validCondition("crimson_can_borrow"));
+        assertTrue(NpcDefinitions.validCondition("crimson_can_reverse"));
+        assertFalse(NpcDefinitions.validCondition("met:not valid!"));
+
+        assertTrue(NpcDefinitions.validEffect("crimson_borrow"));
+        assertTrue(NpcDefinitions.validEffect("crimson_reverse"));
+        assertTrue(NpcDefinitions.validEffect("nether_forced_suit"));
+        assertTrue(NpcDefinitions.validEffect("nether_punitive_takeover"));
+
+        assertEquals(0x1B1B1B, NetherEncounterService.SCLERA_COLOR);
+        assertEquals(0xF0B830, NetherEncounterService.CRIMSON_LEFT_IRIS);
+        assertEquals(0xD9388A, NetherEncounterService.CRIMSON_RIGHT_IRIS);
+        assertEquals(0xE59428, NetherEncounterService.WARPED_IRIS);
+
+        Path npcDir = Path.of("src/main/resources/data/changed_synergy/story_npcs");
+        Map<ResourceLocation, JsonElement> files = new LinkedHashMap<>();
+        for (String stem : List.of("crimson_abode_resident", "inverted_crib_resident")) {
+            try (var reader = new InputStreamReader(Files.newInputStream(npcDir.resolve(stem + ".json")), StandardCharsets.UTF_8)) {
+                files.put(ResourceLocation.fromNamespaceAndPath("changed_synergy", stem), JsonParser.parseReader(reader));
+            }
+        }
+        List<DatapackStoryDiagnostics.Entry> diag = new ArrayList<>();
+        Map<String, NpcDefinitions.Profile> loaded = NpcDefinitions.parseAll(files, diag);
+        assertEquals(List.of(), diag);
+
+        var crimson = loaded.get(NetherEncounterService.CRIMSON_RESIDENT_ID);
+        var warped = loaded.get(NetherEncounterService.WARPED_RESIDENT_ID);
+        assertNotNull(crimson);
+        assertNotNull(warped);
+        assertFalse(crimson.chief());
+        assertFalse(warped.chief());
+        assertEquals("crimson_house", crimson.template());
+        assertEquals("inverted_crib", warped.template());
+        assertEquals("changed_synergy:latex_crimson_cat_female", crimson.species());
+        assertEquals(NetherEncounterService.CRIMSON_SPECIES, crimson.species());
+        assertEquals(NetherEncounterService.WARPED_SPECIES, warped.species());
+
+        // Expressive multi-part text presentation: every major spoken line splits into multiple animated/paced parts
+        assertTrue(crimson.nodes().get("root").lines().get(0).parts().size() >= 4,
+                "Crimson Hostess root line should use expressive multi-part presentation");
+        assertTrue(warped.nodes().get("dangerous_house").lines().get(0).parts().size() >= 4,
+                "Warped Hermit dangerous_house line should use expressive multi-part presentation");
+
+        // Cross-NPC met gating on both root & return nodes
+        for (String nodeKey : List.of("root", "return")) {
+            var warpedNeighbor = crimson.nodes().get(nodeKey).choices().stream()
+                    .filter(c -> "warped_neighbor".equals(c.id())).findFirst().orElseThrow();
+            assertEquals("met:" + NetherEncounterService.WARPED_RESIDENT_ID, warpedNeighbor.condition());
+
+            var crimsonNeighbor = warped.nodes().get(nodeKey).choices().stream()
+                    .filter(c -> "crimson_neighbor".equals(c.id())).findFirst().orElseThrow();
+            assertEquals("met:" + NetherEncounterService.CRIMSON_RESIDENT_ID, crimsonNeighbor.condition());
+        }
+
+        // Crimson borrow & reverse effects
+        var confirmTf = crimson.nodes().get("try_form").choices().stream()
+                .filter(c -> "confirm_tf".equals(c.id())).findFirst().orElseThrow();
+        assertEquals("crimson_can_borrow", confirmTf.condition());
+        assertEquals("crimson_borrow", confirmTf.effect());
+        assertEquals("tf_confirm", confirmTf.next());
+
+        var reverseForm = crimson.nodes().get("return").choices().stream()
+                .filter(c -> "reverse_form".equals(c.id())).findFirst().orElseThrow();
+        assertEquals("crimson_can_reverse", reverseForm.condition());
+        assertEquals("crimson_reverse", reverseForm.effect());
+        assertEquals("reverse_form", reverseForm.next());
+        assertTrue(crimson.nodes().get("root").choices().stream().anyMatch(c -> "reverse_form".equals(c.id())),
+                "Second-structure visits should expose reverse_form directly on root");
+
+        // Shared transfer marker helper reads and clears current + legacy return markers uniformly.
+        CompoundTag transferTag = new CompoundTag();
+        transferTag.putLong("SubjectReturnAt", 500L);
+        assertEquals(500L, StoryNpcService.pendingReturnAt(transferTag));
+        StoryNpcService.clearReturnMarkers(transferTag);
+        assertEquals(0L, StoryNpcService.pendingReturnAt(transferTag));
+
+        // Stiger Tailor declares shared_progress in JSON rather than relying on a hardcoded check.
+        try (var reader = new InputStreamReader(Files.newInputStream(npcDir.resolve("stiger_tailor.json")), StandardCharsets.UTF_8)) {
+            var tailor = NpcDefinitions.parseAll(
+                    Map.of(ResourceLocation.fromNamespaceAndPath("changed_synergy", "stiger_tailor"), JsonParser.parseReader(reader)),
+                    new ArrayList<>()).get("changed_synergy:stiger_tailor");
+            assertNotNull(tailor);
+            assertTrue(tailor.sharedProgress());
+        }
+
+        // Warped forced_suit & punitive_takeover trap flows
+        assertEquals("forced_suit", warped.nodes().get("dangerous_house").choices().get(0).next());
+        assertEquals("nether_forced_suit", warped.nodes().get("forced_suit").choices().get(0).effect());
+        assertEquals("punitive_takeover", warped.nodes().get("trap_unique").choices().get(0).next());
+        assertEquals("nether_punitive_takeover", warped.nodes().get("punitive_takeover").choices().get(0).effect());
+
+        // Collect every lang key used by both NPCs + titles/messages/ESC punchlines and verify EN/ZH/RU parity
+        Set<String> requiredKeys = new java.util.LinkedHashSet<>(List.of(
+                "npc.changed_synergy.crimson_abode_resident.title",
+                "npc.changed_synergy.inverted_crib_resident.title",
+                "npc.changed_synergy.inverted_crib_resident.release",
+                "npc.changed_synergy.inverted_crib_resident.action_unavailable",
+                "npc.changed_synergy.inverted_crib_resident.forced_suit.0.0",
+                "npc.changed_synergy.inverted_crib_resident.punitive_takeover.0.0"
+        ));
+        for (var profile : List.of(crimson, warped)) {
+            for (var node : profile.nodes().values()) {
+                for (var line : node.lines()) {
+                    for (var part : line.parts()) {
+                        requiredKeys.add(part.text());
+                    }
+                }
+                for (var choice : node.choices()) {
+                    requiredKeys.add(choice.text());
+                }
+            }
+        }
+        Path langDir = Path.of("src/main/resources/assets/changed_synergy/lang");
+        for (String langFile : List.of("en_us.json", "zh_cn.json", "ru_ru.json")) {
+            var json = JsonParser.parseString(Files.readString(langDir.resolve(langFile), StandardCharsets.UTF_8))
+                    .getAsJsonObject();
+            for (String key : requiredKeys) {
+                assertTrue(json.has(key) && !json.get(key).getAsString().isBlank(),
+                        "Missing or blank lang key '" + key + "' in " + langFile);
+            }
+        }
+    }
 }

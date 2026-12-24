@@ -427,20 +427,8 @@ public final class SocialInteractionMenu extends AbstractContainerMenu
                 ? negotiationView.reason() : Reason.COMPANION_SEEKING;
     }
 
-    public int getNegotiationProgress() {
-        return negotiationView != null ? negotiationView.progress() : 0;
-    }
-
-    public int getNegotiationRequired() {
-        return negotiationView != null ? negotiationView.required() : 1;
-    }
-
     public int getNegotiationPercent() {
         return negotiationView != null ? negotiationView.percent() : 0;
-    }
-
-    public int getNegotiationAttempts() {
-        return negotiationView != null ? negotiationView.attempts() : 0;
     }
 
     public int getNegotiationRemainingApproaches() {
@@ -463,10 +451,6 @@ public final class SocialInteractionMenu extends AbstractContainerMenu
         return negotiationView != null
                 ? negotiationView.difficultyKey()
                 : "menu.changed_synergy.negotiation.difficulty.normal";
-    }
-
-    public boolean isSpecialCompletionNegotiation() {
-        return negotiationView != null && negotiationView.specialCompletion();
     }
 
     public boolean isWhiteKnightSplitNegotiation() {

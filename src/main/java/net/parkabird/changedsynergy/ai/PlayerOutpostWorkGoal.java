@@ -249,7 +249,12 @@ public final class PlayerOutpostWorkGoal extends Goal {
             }
         }
         boolean arrived = action == Action.PICKUP ? pickup != null && mob.distanceToSqr(pickup) <= 9.0D
-                : mob.distanceToSqr(Vec3.atCenterOf(stand)) < 8.0D;
+                : action == Action.COOK
+                        ? mob.distanceToSqr(Vec3.atCenterOf(stand)) < 4.0D
+                                && (block == null || mob.distanceToSqr(Vec3.atCenterOf(block)) <= 16.0D)
+                : mob.distanceToSqr(Vec3.atCenterOf(stand)) < 8.0D
+                        && ((action != Action.DEPOSIT && action != Action.COMPOST && action != Action.FETCH_FOOD)
+                                || block == null || mob.distanceToSqr(Vec3.atCenterOf(block)) <= 16.0D);
         if (arrived && action != Action.HUNT) {
             mob.getNavigation().stop();
             mob.getLookControl().setLookAt(Vec3.atCenterOf(block == null ? stand : block));
@@ -319,7 +324,7 @@ public final class PlayerOutpostWorkGoal extends Goal {
         return switch (work) {
             case FARM -> ChangedSynergyConfig.COMMON.playerOutpostFarming.get()
                     && (chooseFarm(level, false)
-                            || count(PlayerOutpostData.container(level, camp.storage), new ItemStack(Items.BONE_MEAL)) > 0
+                            || findStorageWithItem(level, new ItemStack(Items.BONE_MEAL), 0) != null
                                     && chooseFarm(level, true)
                             || ChangedSynergyConfig.COMMON.playerOutpostComposting.get() && chooseCompost(level));
             case HUNT -> ChangedSynergyConfig.COMMON.playerOutpostHunting.get() && chooseHunt(level);
@@ -327,6 +332,37 @@ public final class PlayerOutpostWorkGoal extends Goal {
             case HAUL -> chooseHaul(level);
             case GATHER -> false;
         };
+    }
+
+    private List<BlockPos> allStorages() {
+        List<BlockPos> list = new ArrayList<>();
+        if (camp.storage != null) list.add(camp.storage);
+        for (BlockPos pos : camp.storages) {
+            if (pos != null && !list.contains(pos)) list.add(pos);
+        }
+        return list;
+    }
+
+    private boolean isOutpostStorage(BlockPos pos) {
+        return pos != null && (pos.equals(camp.storage) || camp.storages.contains(pos));
+    }
+
+    private BlockPos findStorageWithItem(ServerLevel level, ItemStack targetItem, int reserve) {
+        for (BlockPos pos : allStorages()) {
+            if (!level.hasChunkAt(pos)) continue;
+            Container chest = PlayerOutpostData.container(level, pos);
+            if (find(chest, targetItem, reserve) >= 0) return pos;
+        }
+        return null;
+    }
+
+    private BlockPos findStorageWithCompostable(ServerLevel level) {
+        for (BlockPos pos : allStorages()) {
+            if (!level.hasChunkAt(pos)) continue;
+            Container chest = PlayerOutpostData.container(level, pos);
+            if (compostSlot(chest) >= 0) return pos;
+        }
+        return null;
     }
 
     private boolean chooseDeposit(ServerLevel level) {
@@ -357,8 +393,21 @@ public final class PlayerOutpostWorkGoal extends Goal {
         if (remaining.isEmpty()) {
             member.workStatus = "idle";
         } else {
+            BlockPos previousBlock = block;
             BlockPos nextPos = PlayerOutpostGoal.findBestStorage(level, mob, camp, remaining);
-            if (nextPos != null && !nextPos.equals(block) && target(level, nextPos, Action.DEPOSIT, "returning")) return true;
+            if (nextPos != null && !nextPos.equals(previousBlock)) {
+                Map<BlockPos, Claim> claims = CLAIMS.get(level);
+                if (claims != null && claims.get(previousBlock) != null
+                        && claims.get(previousBlock).worker.equals(mob.getUUID())) {
+                    claims.remove(previousBlock);
+                }
+                if (target(level, nextPos, Action.DEPOSIT, "returning")) {
+                    actionTicks = 0;
+                    repath = 0;
+                    this.remaining = Math.max(this.remaining, 300);
+                    return true;
+                }
+            }
             member.workStatus = "full_storage";
         }
         if (!remaining.isEmpty()) nextScan = level.getGameTime() + 200L;
@@ -473,14 +522,15 @@ public final class PlayerOutpostWorkGoal extends Goal {
         }
         ItemStack seed = crop.getCloneItemStack(level, block, state);
         if (seed.isEmpty() || !crop.getStateForAge(0).canSurvive(level, block)) return false;
-        Container chest = PlayerOutpostData.container(level, camp.storage);
         int seedDrop = find(drops, seed);
+        BlockPos seedChestPos = seedDrop < 0 ? findStorageWithItem(level, seed, 0) : null;
+        Container chest = seedChestPos == null ? null : PlayerOutpostData.container(level, seedChestPos);
         int seedSlot = seedDrop < 0 ? find(chest, seed, 0) : -1;
         if (seedDrop < 0 && seedSlot < 0) { member.workStatus = "no_seeds"; return false; }
         // Reserve actual planting material before altering a block. A failed set keeps every item.
         ItemStack planting = seedDrop >= 0 ? drops.get(seedDrop).split(1) : chest.removeItem(seedSlot, 1);
         if (planting.isEmpty()) return false;
-        if (seedDrop < 0) PlayerOutpostStorageAccess.touch(mob, camp.storage);
+        if (seedDrop < 0 && seedChestPos != null) PlayerOutpostStorageAccess.touch(mob, seedChestPos);
         if (!level.setBlock(block, crop.getStateForAge(0), Block.UPDATE_ALL)) {
             if (seedDrop < 0) carryOrDrop(level, planting, block);
             return false;
@@ -594,11 +644,15 @@ public final class PlayerOutpostWorkGoal extends Goal {
         }
         boolean found = bag(mob).stream().anyMatch(stack -> cookingRecipe(fire, stack) != null);
         if (!found) {
-            Container chest = PlayerOutpostData.container(level, camp.storage);
-            if (chest != null) for (int slot = 0; slot < chest.getContainerSize(); slot++) {
-                ItemStack stack = chest.getItem(slot);
-                if (cookingRecipe(fire, stack) != null && count(chest, stack) > camp.rawReserve)
-                    return target(level, camp.storage, Action.FETCH_FOOD, "fetching_food");
+            for (BlockPos storagePos : allStorages()) {
+                if (!level.hasChunkAt(storagePos)) continue;
+                Container chest = PlayerOutpostData.container(level, storagePos);
+                if (chest == null) continue;
+                for (int slot = 0; slot < chest.getContainerSize(); slot++) {
+                    ItemStack stack = chest.getItem(slot);
+                    if (cookingRecipe(fire, stack) != null && count(chest, stack) > camp.rawReserve)
+                        return target(level, storagePos, Action.FETCH_FOOD, "fetching_food");
+                }
             }
         }
         if (!found) { member.workStatus = "no_resources"; return false; }
@@ -606,8 +660,8 @@ public final class PlayerOutpostWorkGoal extends Goal {
     }
 
     private void fetchFood(ServerLevel level) {
-        if (!block.equals(camp.storage)) return;
-        Container chest = PlayerOutpostData.container(level, camp.storage);
+        if (!isOutpostStorage(block) || mob.distanceToSqr(Vec3.atCenterOf(block)) > 16.0D) return;
+        Container chest = PlayerOutpostData.container(level, block);
         if (chest == null) return;
         List<ItemStack> items = bag(mob);
         for (int slot = 0; slot < chest.getContainerSize(); slot++) {
@@ -648,7 +702,7 @@ public final class PlayerOutpostWorkGoal extends Goal {
     private void cook(ServerLevel level) {
         if (block == null || !block.equals(camp.cooking) || !camp.contains(block) || !level.hasChunkAt(block)) return;
         if (!(level.getBlockEntity(block) instanceof CampfireBlockEntity fire)
-                || !level.getBlockState(block).getValue(CampfireBlock.LIT) || !mayModify(level, block)) return;
+                || !isLitCampfireBlock(level, block) || !mayModify(level, block)) return;
         List<ItemStack> bag = bag(mob);
         int slot = -1;
         for (int i = 0; i < bag.size(); i++) if (cookingRecipe(fire, bag.get(i)) != null) { slot = i; break; }
@@ -671,8 +725,8 @@ public final class PlayerOutpostWorkGoal extends Goal {
 
     private boolean chooseCompost(ServerLevel level) {
         if (!ForgeEventFactory.getMobGriefingEvent(level, mob)) { member.workStatus = "protected"; return false; }
-        Container chest = PlayerOutpostData.container(level, camp.storage);
-        if (chest == null) { member.workStatus = "no_storage"; return false; }
+        boolean hasAnyStorage = allStorages().stream().anyMatch(p -> level.hasChunkAt(p) && PlayerOutpostData.container(level, p) != null);
+        if (!hasAnyStorage) { member.workStatus = "no_storage"; return false; }
         if (camp.composter == null || !level.hasChunkAt(camp.composter)
                 || !level.getBlockState(camp.composter).is(Blocks.COMPOSTER)) { member.workStatus = "no_composter"; return false; }
         if (compostReady(level)) return target(level, camp.composter, Action.COMPOST, "composting");
@@ -686,7 +740,7 @@ public final class PlayerOutpostWorkGoal extends Goal {
         if (!state.is(Blocks.COMPOSTER)) return false;
         int fill = state.getValue(ComposterBlock.LEVEL);
         // Level seven is ripening, not accepting input. Recheck surplus on arrival as well as selection.
-        return fill == 8 || fill < 7 && compostSlot(PlayerOutpostData.container(level, camp.storage)) >= 0;
+        return fill == 8 || fill < 7 && findStorageWithCompostable(level) != null;
     }
 
     private int compostSlot(Container chest) {
@@ -725,12 +779,13 @@ public final class PlayerOutpostWorkGoal extends Goal {
             return;
         }
         if (state.getValue(ComposterBlock.LEVEL) >= 7) return;
-        Container chest = PlayerOutpostData.container(level, camp.storage);
+        BlockPos sourcePos = findStorageWithCompostable(level);
+        Container chest = sourcePos == null ? null : PlayerOutpostData.container(level, sourcePos);
         int slot = compostSlot(chest);
         if (slot < 0) return;
         ItemStack ingredient = chest.removeItem(slot, 1);
         if (ingredient.isEmpty()) return;
-        PlayerOutpostStorageAccess.touch(mob, camp.storage);
+        PlayerOutpostStorageAccess.touch(mob, sourcePos);
         int before = ingredient.getCount();
         BlockState changed = ComposterBlock.insertItem(mob, state, level, ingredient, block);
         // Vanilla may consume a real seed without raising the fill level; declined insertions emit no effect.
@@ -742,12 +797,13 @@ public final class PlayerOutpostWorkGoal extends Goal {
     private void fertilize(ServerLevel level) {
         if (block == null || !camp.farmContains(block) || !level.hasChunkAt(block)) return;
         if (!mayModify(level, block)) return;
-        Container chest = PlayerOutpostData.container(level, camp.storage);
+        BlockPos sourcePos = findStorageWithItem(level, new ItemStack(Items.BONE_MEAL), 0);
+        Container chest = sourcePos == null ? null : PlayerOutpostData.container(level, sourcePos);
         int slot = find(chest, new ItemStack(Items.BONE_MEAL), 0);
         if (slot < 0) return;
         ItemStack fertilizer = chest.removeItem(slot, 1);
         if (fertilizer.isEmpty()) return;
-        PlayerOutpostStorageAccess.touch(mob, camp.storage);
+        PlayerOutpostStorageAccess.touch(mob, sourcePos);
         if (BoneMealItem.growCrop(fertilizer, level, block)) level.levelEvent(1505, block, 0);
         chest.setChanged();
         if (!fertilizer.isEmpty()) carryOrDrop(level, fertilizer, block);
@@ -814,24 +870,100 @@ public final class PlayerOutpostWorkGoal extends Goal {
         return approach(mob, camp, level, position, null);
     }
 
+    private static final int[][] RING1_ORTHO = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+    private static final int[][] RING1_DIAG = {{1, 1}, {1, -1}, {-1, 1}, {-1, -1}};
+    private static final int[][] RING2_SAFE = {
+            {2, 0}, {-2, 0}, {0, 2}, {0, -2},
+            {2, 1}, {2, -1}, {-2, 1}, {-2, -1},
+            {1, 2}, {-1, 2}, {1, -2}, {-1, -2}
+    };
+
+    private static boolean isLitCampfireBlock(ServerLevel level, BlockPos pos) {
+        if (!level.hasChunkAt(pos)) return false;
+        BlockState state = level.getBlockState(pos);
+        return state.getBlock() instanceof CampfireBlock
+                && state.hasProperty(CampfireBlock.LIT)
+                && state.getValue(CampfireBlock.LIT);
+    }
+
+    /** Ordered (dx, dz) offsets around a workstation; lit campfires prefer DANGER_FIRE-free ring-2 spots first. */
+    static List<int[]> approachOffsets(boolean litCampfire, boolean crampedFallback) {
+        List<int[]> offsets = new ArrayList<>();
+        if (litCampfire) {
+            if (!crampedFallback) {
+                for (int[] o : RING2_SAFE) offsets.add(o);
+            } else {
+                for (int[] o : RING1_DIAG) offsets.add(o);
+                for (int[] o : RING1_ORTHO) offsets.add(o);
+            }
+        } else {
+            if (!crampedFallback) {
+                for (int[] o : RING1_ORTHO) offsets.add(o);
+                for (int[] o : RING1_DIAG) offsets.add(o);
+            } else {
+                for (int[] o : RING2_SAFE) offsets.add(o);
+            }
+        }
+        return offsets;
+    }
+
+    /** Pure geometry guard: standing at (dx, dy, dz) from target stays comfortably within the 4-block work reach (<= 14.0 sq). */
+    static boolean withinWorkReachOffset(int dx, int dy, int dz) {
+        double distSqr = (double) dx * dx + (double) dy * dy + (double) dz * dz;
+        return distSqr <= 14.0D;
+    }
+
+    /** Probe budget reserved for Pass 0 so cramped 3x3 kitchens still get Pass-1 probes on lit campfires. */
+    static int passProbeLimit(boolean litCampfire, int pass) {
+        return litCampfire && pass == 0 ? MAX_PATH_PROBES - 6 : MAX_PATH_PROBES;
+    }
+
     private static BlockPos approach(ChangedEntity mob, Outpost camp, ServerLevel level, BlockPos position,
                                      PlayerOutpostWorkGoal search) {
         if (position == null) return null;
-        for (int dy = 0; dy >= -3; dy--) for (Direction direction : Direction.Plane.HORIZONTAL) {
-            BlockPos candidate = position.relative(direction).offset(0, dy, 0);
-            if (!level.hasChunkAt(candidate) || !camp.workContains(candidate)
-                    || !level.getBlockState(candidate).getCollisionShape(level, candidate).isEmpty()
-                    || !level.getBlockState(candidate.above()).getCollisionShape(level, candidate.above()).isEmpty()
-                    || level.getBlockState(candidate.below()).getCollisionShape(level, candidate.below()).isEmpty()
-                    || PlayerOutpostGoal.onCampfire(level, mob.getBoundingBox().move(Vec3.atBottomCenterOf(candidate).subtract(mob.position())).inflate(0.20D, 0.1D, 0.20D))) continue;
-            if (mob.distanceToSqr(Vec3.atCenterOf(candidate)) < 8.0D) return candidate;
-            // Share the budget across every crop/prey candidate in this work search, not per block.
-            if (search != null) {
-                if (search.pathProbes >= MAX_PATH_PROBES) return null;
-                search.pathProbes++;
+        boolean litCampfire = isLitCampfireBlock(level, position);
+        Vec3 targetCenter = Vec3.atCenterOf(position);
+        // Pass 0: preferred safe spots with full 0.20 fire margin (ring-2 for lit campfires, ring-1 for others).
+        // Pass 1: fallback for cramped 3x3 kitchens (ring-1 with tight non-contact 0.05 margin) or drops/chests next to fire (ring-2).
+        for (int pass = 0; pass < 2; pass++) {
+            double fireMargin = (litCampfire && pass == 1) ? 0.05D : 0.20D;
+            double immediateDistSqr = litCampfire ? 4.0D : 8.0D;
+            int probeLimit = passProbeLimit(litCampfire, pass);
+            boolean passBudgetHit = false;
+            List<int[]> offsets = approachOffsets(litCampfire, pass == 1);
+            for (int dy = 0; dy >= -3 && !passBudgetHit; dy--) {
+                List<BlockPos> candidates = new ArrayList<>();
+                for (int[] o : offsets) {
+                    if (!withinWorkReachOffset(o[0], dy, o[1])) continue;
+                    BlockPos candidate = position.offset(o[0], dy, o[1]);
+                    if (!level.hasChunkAt(candidate) || !camp.workContains(candidate)
+                            || !level.getBlockState(candidate).getCollisionShape(level, candidate).isEmpty()
+                            || !level.getBlockState(candidate.above()).getCollisionShape(level, candidate.above()).isEmpty()
+                            || level.getBlockState(candidate.below()).getCollisionShape(level, candidate.below()).isEmpty()
+                            || !level.getBlockState(candidate).getFluidState().isEmpty()
+                            || PlayerOutpostGoal.onCampfire(level,
+                                    mob.getBoundingBox().move(Vec3.atBottomCenterOf(candidate).subtract(mob.position()))
+                                            .inflate(fireMargin, 0.1D, fireMargin))) {
+                        continue;
+                    }
+                    candidates.add(candidate);
+                }
+                candidates.sort(Comparator.comparingDouble(c -> mob.distanceToSqr(Vec3.atCenterOf(c))));
+                for (BlockPos candidate : candidates) {
+                    if (mob.distanceToSqr(Vec3.atCenterOf(candidate)) < immediateDistSqr
+                            && mob.distanceToSqr(targetCenter) <= 16.0D) return candidate;
+                    // Share the budget across every crop/prey candidate in this work search, not per block.
+                    if (search != null) {
+                        if (search.pathProbes >= probeLimit) {
+                            if (pass == 0 && litCampfire) { passBudgetHit = true; break; }
+                            return null;
+                        }
+                        search.pathProbes++;
+                    }
+                    var path = mob.getNavigation().createPath(candidate, 0);
+                    if (PlayerOutpostGoal.workRoute(mob, candidate, path)) return candidate;
+                }
             }
-            var path = mob.getNavigation().createPath(candidate, 0);
-            if (PlayerOutpostGoal.workRoute(mob, candidate, path)) return candidate;
         }
         return null;
     }
@@ -844,9 +976,9 @@ public final class PlayerOutpostWorkGoal extends Goal {
     private boolean currentTarget(ServerLevel level) {
         if (block == null || action == null || !level.hasChunkAt(block) || !camp.workContains(block)) return false;
         return switch (action) {
-            case DEPOSIT -> (camp.storages.contains(block) || block.equals(camp.storage)) && PlayerOutpostData.container(level, block) != null;
-            case FETCH_FOOD -> block.equals(camp.storage);
-            case COOK -> block.equals(camp.cooking) && level.getBlockEntity(block) instanceof CampfireBlockEntity;
+            case DEPOSIT, FETCH_FOOD -> isOutpostStorage(block) && PlayerOutpostData.container(level, block) != null;
+            case COOK -> block.equals(camp.cooking) && level.getBlockEntity(block) instanceof CampfireBlockEntity
+                    && isLitCampfireBlock(level, block);
             case COMPOST -> block.equals(camp.composter) && compostReady(level);
             case FARM, FERTILIZE -> camp.farmContains(block);
             case HUNT -> prey != null && (!prey.isAlive() || camp.huntContains(prey.blockPosition())

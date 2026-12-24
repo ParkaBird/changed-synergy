@@ -18,7 +18,6 @@ public final class AreaZeroSubject {
     public static final String ID = "changed_synergy:area_zero_x112";
     public static final String SPECIES = "changed:custom_latex";
     private static final String UNLOCKED = "ContainmentUnlocked";
-    static final String RETURN_AT = "SubjectReturnAt";
 
     private AreaZeroSubject() {}
 
@@ -62,7 +61,7 @@ public final class AreaZeroSubject {
     }
 
     public static boolean pendingTransfer(ChangedEntity npc) {
-        return npc.getPersistentData().contains(RETURN_AT);
+        return StoryNpcService.pendingTransfer(npc);
     }
 
     static boolean unlocked(ChangedEntity npc) {
@@ -109,22 +108,12 @@ public final class AreaZeroSubject {
     }
 
     public static void afterRelease(ChangedEntity npc) {
-        if (!isSubject(npc) || !(npc.level() instanceof ServerLevel level)) return;
-        boolean far = !NaturalCampService.inHomeDimension(npc)
-                || npc.position().distanceToSqr(NaturalCampService.homeAnchor(npc)) > 32 * 32;
-        if (far) npc.getPersistentData().putLong(RETURN_AT, level.getServer().overworld().getGameTime() + 60);
-        else NaturalCampService.markWantsStation(npc);
+        if (isSubject(npc)) StoryNpcService.scheduleReturnOrStation(npc);
     }
 
     static void tick(ChangedEntity npc, ServerLevel level) {
         var tag = npc.getPersistentData();
-        if (tag.contains(RETURN_AT)) {
-            if (level.getServer().overworld().getGameTime() >= tag.getLong(RETURN_AT)
-                    && !npc.isPassenger() && !npc.isVehicle() && !npc.isLeashed()
-                    && !CreatureGrabService.isGrabberBusy(npc) && !NpcConversations.holds(npc)) {
-                npc.discard();
-            }
-        } else if (!tag.getBoolean(UNLOCKED) && unlocked(npc)) {
+        if (!StoryNpcService.pendingTransfer(npc) && !tag.getBoolean(UNLOCKED) && unlocked(npc)) {
             tag.putBoolean(UNLOCKED, true);
         }
     }

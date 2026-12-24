@@ -191,8 +191,10 @@ final class AreaZeroTerrain {
     public static void loaded(ChunkEvent.Load event) {
         if (!(event.getLevel() instanceof ServerLevel level)) return;
         var chunk = event.getChunk();
-        boolean referenced = chunk.getAllReferences().keySet().stream().anyMatch(structure -> structure instanceof ResearchLabStructure)
-                || chunk.getAllStarts().keySet().stream().anyMatch(structure -> structure instanceof ResearchLabStructure);
+        boolean referenced = chunk.getAllReferences().keySet().stream()
+                        .anyMatch(structure -> structure instanceof ResearchLabStructure lab && lab.taigaLandmark())
+                || chunk.getAllStarts().keySet().stream()
+                        .anyMatch(structure -> structure instanceof ResearchLabStructure lab && lab.taigaLandmark());
         if (!referenced && !Blended.near(level, chunk.getPos())) return;
         PENDING.computeIfAbsent(level, ignored -> ConcurrentHashMap.newKeySet()).add(chunk.getPos());
         ACTIVE.add(level);
@@ -482,11 +484,24 @@ final class AreaZeroTerrain {
         level.updateNeighborsAt(pulse, state.getBlock());
     }
 
+    static java.util.function.Predicate<BlockPos> interior(ResearchLabStructure.Piece piece, int groundLevel) {
+        var origin = piece.templateOrigin();
+        var shell = shell(piece.structureTemplate());
+        int surface = origin.getY() + groundLevel;
+        return pos -> pos.getY() < surface && shell.protectedCell(
+                pos.getX() - origin.getX(), pos.getY() - origin.getY(), pos.getZ() - origin.getZ());
+    }
+
     private static final class Shell {
         final int sx;
         final int sz;
         final int[] top;
         final boolean[] hole;
+        final java.util.BitSet cells = new java.util.BitSet();
+
+        boolean protectedCell(int x, int y, int z) {
+            return y >= 0 && inside(x, z) && cells.get((y * sx + x) * sz + z);
+        }
 
         Shell(int sx, int sz, int[] top, boolean[] hole) {
             this.sx = sx;
@@ -537,9 +552,10 @@ final class AreaZeroTerrain {
             var size = template.getSize();
             int sx = size.getX();
             int sz = size.getZ();
+            CompoundTag saved = template.save(new CompoundTag());
             int[] top = new int[sx * sz];
             Arrays.fill(top, -1);
-            CompoundTag saved = template.save(new CompoundTag());
+            Shell shell = new Shell(sx, sz, top, new boolean[sx * sz]);
             ListTag palette = saved.getList("palette", Tag.TAG_COMPOUND);
             if (palette.isEmpty() && saved.contains("palettes", Tag.TAG_LIST)) {
                 Tag first = saved.getList("palettes", Tag.TAG_LIST).get(0);
@@ -548,10 +564,12 @@ final class AreaZeroTerrain {
             for (Tag entry : saved.getList("blocks", Tag.TAG_COMPOUND)) {
                 CompoundTag block = (CompoundTag) entry;
                 String name = palette.getCompound(block.getInt("state")).getString("Name");
-                if (!COVER.contains(name)) continue;
+                if (name.equals("minecraft:structure_void") || name.equals("minecraft:structure_block")) continue;
                 ListTag pos = block.getList("pos", Tag.TAG_INT);
                 int y = pos.getInt(1);
-                if (y < SHELL_MIN_Y) continue;
+                // Explicit template air is part of the room. Omitted cells belong to the cave outside.
+                shell.cells.set((y * sx + pos.getInt(0)) * sz + pos.getInt(2));
+                if (y < SHELL_MIN_Y || !COVER.contains(name)) continue;
                 int index = pos.getInt(0) * sz + pos.getInt(2);
                 if (y > top[index]) top[index] = y;
             }
@@ -583,9 +601,9 @@ final class AreaZeroTerrain {
                     queue.add(next);
                 }
             }
-            boolean[] hole = new boolean[sx * sz];
+            boolean[] hole = shell.hole;
             for (int i = 0; i < hole.length; i++) hole[i] = top[i] < 0 && !exterior[i];
-            return new Shell(sx, sz, top, hole);
+            return shell;
         }
     }
 
@@ -614,6 +632,10 @@ final class AreaZeroTerrain {
             return level.getDataStorage().computeIfAbsent(Blended::load, Blended::new, "changed_synergy_area_zero_blend");
         }
 
+        private static Blended existing(ServerLevel level) {
+            return level.getDataStorage().get(Blended::load, "changed_synergy_area_zero_blend");
+        }
+
         static boolean contains(ServerLevel level, ChunkPos pos) {
             return get(level).chunks.contains(pos.toLong());
         }
@@ -637,11 +659,13 @@ final class AreaZeroTerrain {
         }
 
         static boolean near(ServerLevel level, ChunkPos pos) {
+            var data = existing(level);
+            if (data == null || data.sites.isEmpty()) return false;
             int x0 = pos.getMinBlockX();
             int z0 = pos.getMinBlockZ();
             int x1 = pos.getMaxBlockX();
             int z1 = pos.getMaxBlockZ();
-            for (int[] site : get(level).sites) {
+            for (int[] site : data.sites) {
                 if (x1 >= site[0] - SKIRT && x0 <= site[0] + site[3] + SKIRT
                         && z1 >= site[2] - SKIRT && z0 <= site[2] + site[5] + SKIRT) return true;
             }

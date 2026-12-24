@@ -19,20 +19,39 @@ import net.parkabird.changedsynergy.origin.NativeOriginService;
 public final class NpcRites {
     private static CompoundTag data(ServerPlayer player){return CampMembershipData.get(player.server).player(player.getUUID());}
     public static boolean reversible(ServerPlayer player){return !data(player).getString("ReversibleForm").isEmpty();}
-    public static boolean borrowedFromSubject(ServerPlayer player) {
+    public static String reversibleSource(ChangedEntity npc) {
+        if (npc == null) return "";
+        if (CampDialogue.chief(npc)) return "camp:" + StoryNpcService.homeKey(npc);
+        var profile = StoryNpcService.profile(npc);
+        return profile == null ? "" : "npc:" + profile.id();
+    }
+    public static boolean reversibleFromCamp(ServerPlayer player, String homeKey) {
+        if (!reversible(player) || homeKey == null || homeKey.isEmpty()) return false;
+        String src = data(player).getString("ReversibleSource");
+        return src.isEmpty() || src.equals("camp:" + homeKey);
+    }
+    public static boolean isBorrowingFrom(ChangedEntity npc, ServerPlayer player) {
+        if (npc == null || player == null) return false;
+        var expected = npc.getSelfVariant();
         var form = ProcessTransfur.getPlayerTransfurVariant(player);
-        return form != null && !form.isTemporaryFromSuit()
-                && form.getParent() == net.ltxprogrammer.changed.init.ChangedTransfurVariants.CUSTOM_LATEX.get()
-                && form.getParent().getFormId().toString().equals(data(player).getString("ReversibleForm"))
+        var saved = data(player);
+        String src = saved.getString("ReversibleSource");
+        String expectedSrc = reversibleSource(npc);
+        return expected != null && form != null && !form.isTemporaryFromSuit()
+                && form.getParent() == expected
+                && expected.getFormId().toString().equals(saved.getString("ReversibleForm"))
+                && (src.isEmpty() || expectedSrc.isEmpty() || src.equals(expectedSrc))
                 && !TrueTransfurCompat.blocksReversal(player);
     }
     public static void clearReversibleForm(ServerPlayer player) {
         data(player).remove("ReversibleForm");
+        data(player).remove("ReversibleSource");
         PermanentTransfurService.setTrueTransfurBackend(player, false);
         CampMembershipData.get(player.server).setDirty();
     }
     public static void revertReversibleForm(ServerPlayer player) {
-        if (!reversible(player) || TrueTransfurCompat.blocksReversal(player)) return;
+        if (!reversible(player) || TrueTransfurCompat.blocksReversal(player)
+                || InvoluntaryTransfurNegotiation.sharingSubjectBody(player)) return;
         InvoluntaryTransfurNegotiation.applyPlayerReversal(player, false);
         clearReversibleForm(player);
     }
@@ -68,6 +87,9 @@ public final class NpcRites {
             var context=TransfurContext.npcLatexHazard(npc,TransfurCause.GRAB_REPLICATE);
             float progress=player.level().getGameRules().getBoolean(ChangedGameRules.RULE_DO_TRANSFUR_ANIMATION)?0F:1F;
             data(player).putString("ReversibleForm",form);
+            String source = reversibleSource(npc);
+            if (!source.isEmpty()) data(player).putString("ReversibleSource", source);
+            else data(player).remove("ReversibleSource");
             var instance=ProcessTransfur.setPlayerTransfurVariant(player,npc.getSelfVariant(),context,progress);
             if(instance==null||instance.getParent()!=npc.getSelfVariant())throw new IllegalStateException("Ritual form was rejected");
             instance.willSurviveTransfur=true;instance.setTemporaryForSuit(false);
@@ -96,7 +118,8 @@ public final class NpcRites {
         var data=data(player);var form=ProcessTransfur.getPlayerTransfurVariant(player);
         if (InvoluntaryTransfurNegotiation.sharingSubjectBody(player)) return;
         if(!data.getString("ReversibleForm").isEmpty()&&(form==null||!form.isTemporaryFromSuit()&&!form.getParent().getFormId().toString().equals(data.getString("ReversibleForm")))) {
-            if(form==null)PermanentTransfurService.setTrueTransfurBackend(player,false);data.remove("ReversibleForm");CampMembershipData.get(player.server).setDirty();
+            if(form==null)PermanentTransfurService.setTrueTransfurBackend(player,false);
+            data.remove("ReversibleForm");data.remove("ReversibleSource");CampMembershipData.get(player.server).setDirty();
         }
         migratePermanent(player);
     }

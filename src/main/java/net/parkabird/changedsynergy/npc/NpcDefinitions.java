@@ -70,6 +70,7 @@ public final class NpcDefinitions extends SimpleJsonResourceReloadListener {
             "high_familiarity_human", "low_familiarity_human",
             "high_familiarity_not_hardcore", "low_familiarity_not_hardcore",
             "x112_can_borrow", "x112_can_reverse", "x112_can_share",
+            "crimson_can_borrow", "crimson_can_reverse",
             "stiger_has_order", "stiger_can_deliver",
             "stiger_has_earned_outfits", "stiger_no_earned_outfits");
 
@@ -78,6 +79,8 @@ public final class NpcDefinitions extends SimpleJsonResourceReloadListener {
             "stiger_fatal_absorb", "stiger_fatal_absorb_pitfall_reward",
             "stiger_player_control_absorb", "stiger_friendly_takeover",
             "x112_borrow", "x112_reverse", "x112_share",
+            "crimson_borrow", "crimson_reverse",
+            "nether_forced_suit", "nether_punitive_takeover",
             "stiger_hug", "stiger_willing_tf",
             "stiger_select_order", "stiger_accept_order", "stiger_deliver_order");
 
@@ -446,6 +449,9 @@ public final class NpcDefinitions extends SimpleJsonResourceReloadListener {
         }
         if (c.startsWith("stiger_earned:")) {
             return StigerTailorService.order(c.substring("stiger_earned:".length())) != null;
+        }
+        if (c.startsWith("met:") && ResourceLocation.tryParse(c.substring(4)) != null) {
+            return true;
         }
         return false;
     }

@@ -817,6 +817,7 @@ public final class LatexSocialEvents {
     public static void onOrganicSwipeAssimilationDamage(
             TransfurEvents.LatexAssimilationDecisionEvent event) {
         if (event.isCanceled()
+                || net.parkabird.changedsynergy.ai.AbsorptionClaimRules.isSpeculativeDecisionProbe()
                 || !(event.getEntity() instanceof ServerPlayer player)
                 || !OrganicCombatRules.isHumanTarget(player)
                 || !LatexSocialMemory.allowsHostilePlayerTransfur(player)

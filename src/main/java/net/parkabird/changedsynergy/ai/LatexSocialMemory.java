@@ -1905,7 +1905,8 @@ public final class LatexSocialMemory {
     }
 
     public static boolean shouldRemainNeutral(ChangedEntity mob, ServerPlayer player) {
-        if (net.parkabird.changedsynergy.npc.AreaZeroSubject.isSubject(mob)
+        if ((net.parkabird.changedsynergy.npc.AreaZeroSubject.isSubject(mob)
+                || net.parkabird.changedsynergy.npc.NetherEncounterService.isNetherResident(mob))
                 && !isProvoked(mob, player) && !hasBetrayedPatTruce(mob, player)) return true;
         if (net.parkabird.changedsynergy.compat.TrueTransfurCompat.isInstinctShell(player)) return true;
         if (net.parkabird.changedsynergy.origin.NativeOriginService.pending(player)

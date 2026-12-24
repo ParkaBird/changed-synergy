@@ -1,0 +1,13 @@
+{
+  "type": "changed:infuser",
+  "gendered": true,
+  "form": "changed_synergy:form_latex_crimson_cat",
+  "ingredients": [
+    {"item":"changed:latex_base"},
+    {"item":"changed:white_latex_goo"},
+    {"item":"minecraft:crimson_fungus"},
+    {"item":"minecraft:crimson_nylium"},
+    {"item":"minecraft:weeping_vines"},
+    {"item":"minecraft:cod"}
+  ]
+}

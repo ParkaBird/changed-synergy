@@ -48,7 +48,7 @@ public abstract class SharedRestCameraMixin {
             boolean thirdPerson, boolean mirrored, float partialTick, CallbackInfo callback) {
         var player = Minecraft.getInstance().player;
         if (player != null && entity instanceof ChangedEntity carrier
-                && FriendlySocialHugState.isLocked(carrier.getId(), player.getId())) {
+                && FriendlySocialHugState.allowsFreeLook(carrier.getId(), player.getId())) {
             setRotation(player.getViewYRot(partialTick), player.getViewXRot(partialTick));
         }
     }

@@ -22,6 +22,14 @@ public final class GrabEscapeService {
                 ? CreatureGrabService.ability(owl)
                 : AbstractAbility.getAbilityInstance(carrier, ChangedAbilities.GRAB_ENTITY_ABILITY.get());
         if (grab == null) return;
+        // Dynamically registered or scripted grabs may not be ticked on the client by ChangedAddon
+        // (e.g. when Addon is absent or the entity did not roll canUseGrab). Tick idle once per client
+        // tick so noPhysics, rotation/position sync, and grab animation stay aligned with vanilla grabs.
+        if (carrier instanceof ChangedEntity && carrier.level().isClientSide() && grab.grabbedEntity != null
+                && (CreatureGrabService.isScriptedHold(grab)
+                        || !net.parkabird.changedsynergy.compat.ChangedAddonCompat.isLoaded())) {
+            ((GrabAbilityTick) grab).changedSynergy$tickHoldIfNeeded();
+        }
         tick(grab);
     }
 

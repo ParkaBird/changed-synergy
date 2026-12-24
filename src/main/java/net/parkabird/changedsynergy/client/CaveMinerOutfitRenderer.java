@@ -9,8 +9,6 @@ import net.ltxprogrammer.changed.client.renderer.model.MilkPuddingModel;
 import net.ltxprogrammer.changed.client.renderer.model.TripleArmedModel;
 import net.ltxprogrammer.changed.client.renderer.accessory.AccessoryRenderer;
 import net.ltxprogrammer.changed.data.AccessorySlotContext;
-import net.ltxprogrammer.changed.init.ChangedAccessorySlots;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelLayers;
@@ -85,26 +83,32 @@ public final class CaveMinerOutfitRenderer extends ClothingModelFit implements A
         LivingEntity wearer = context.wearer();
         if (!CaveMinerOutfitItem.fits(wearer)) return;
 
-        boolean lit = CaveMinerOutfitItem.lit(context.stack());
         boolean young = EagleOwlAviatorItem.juvenile(wearer);
-        boolean human = humanBody(wearer);
         float padding = outfitPadding(context);
         EntityModel<?> model = parent.getModel();
 
-        VertexConsumer buffer = buffers.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
+        // Inventory previews can reuse one buffer across render types. Finish the whole
+        // garment before switching to the mostly transparent lamp texture.
+        renderPass(model, wearer, young, padding, pose, buffers.getBuffer(RenderType.entityCutoutNoCull(TEXTURE)), light, false);
+        if (CaveMinerOutfitItem.lit(context.stack())) {
+            renderPass(model, wearer, young, padding, pose, buffers.getBuffer(RenderType.eyes(EMISSIVE_TEXTURE)),
+                    LightTexture.FULL_BRIGHT, true);
+        }
+    }
 
+    private void renderPass(EntityModel<?> model, LivingEntity wearer, boolean young, float padding,
+                            PoseStack pose, VertexConsumer buffer, int light, boolean emissive) {
         if (model instanceof MilkPuddingModel pudding) {
             bipedal.getAllParts().forEach(ModelPart::resetPose);
             setPuddingParts(bipedal);
-            VertexConsumer glow = lit ? buffers.getBuffer(RenderType.eyes(EMISSIVE_TEXTURE)) : null;
             renderMilkPudding(pudding, bipedal.getChild("Torso"), koboldReference.getChild("Torso"),
                     bipedal.getChild("Head"), koboldReference.getChild("Head"),
-                    pose, buffer, glow, light, padding, !young);
+                    pose, buffer, light, padding, !young && !emissive);
             return;
         }
 
         if (model instanceof LatexSpidtaurModel spidtaurModel) {
-            renderSpidtaur(spidtaurModel, young, lit, pose, buffers, buffer, light);
+            renderSpidtaur(spidtaurModel, young, emissive, pose, buffer, light);
             return;
         }
 
@@ -123,12 +127,7 @@ public final class CaveMinerOutfitRenderer extends ClothingModelFit implements A
         configureTorsoVisibility(active, wearer, otherTaur);
 
         renderPart(active.getChild("Head"), ref.getChild("Head"), part(model, "Head"), pose, buffer, light, null, 0, padding);
-        if (lit) {
-            VertexConsumer glow = buffers.getBuffer(RenderType.eyes(EMISSIVE_TEXTURE));
-            renderPart(active.getChild("Head"), ref.getChild("Head"), part(model, "Head"), pose, glow, LightTexture.FULL_BRIGHT, null, 0, padding);
-        }
-
-        if (!young) {
+        if (!young && !emissive) {
             renderPart(active.getChild("Torso"), ref.getChild("Torso"), part(model, "Torso"), pose, buffer, light, null, 0, padding);
             if (tripleArm) {
                 TripleArmedModel<?> triple = (TripleArmedModel<?>) model;
@@ -145,7 +144,7 @@ public final class CaveMinerOutfitRenderer extends ClothingModelFit implements A
             }
 
             if (!otherTaur && HyenaTrailclothItem.hasLowerSection(wearer)) {
-                renderLegs(model, active, ref, human, pose, buffer, light, padding);
+                renderLegs(model, active, ref, humanBody(wearer), pose, buffer, light, padding);
             }
         }
         pose.popPose();
@@ -190,8 +189,8 @@ public final class CaveMinerOutfitRenderer extends ClothingModelFit implements A
     }
 
     private void renderSpidtaur(
-            LatexSpidtaurModel model, boolean young, boolean lit,
-            PoseStack pose, MultiBufferSource buffers, VertexConsumer buffer, int light) {
+            LatexSpidtaurModel model, boolean young, boolean emissive,
+            PoseStack pose, VertexConsumer buffer, int light) {
         spidtaur.getAllParts().forEach(ModelPart::resetPose);
 
         pose.pushPose();
@@ -199,11 +198,7 @@ public final class CaveMinerOutfitRenderer extends ClothingModelFit implements A
         ModelPart head = spidtaur.getChild("Head");
         head.loadPose(model.getHead().storePose());
         head.render(pose, buffer, light, OverlayTexture.NO_OVERLAY);
-        if (lit) {
-            head.render(pose, buffers.getBuffer(RenderType.eyes(EMISSIVE_TEXTURE)), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
-        }
-
-        if (!young) {
+        if (!young && !emissive) {
             ModelPart torso = spidtaur.getChild("Torso");
             torso.loadPose(model.getTorso().storePose());
             torso.render(pose, buffer, light, OverlayTexture.NO_OVERLAY);
@@ -225,10 +220,6 @@ public final class CaveMinerOutfitRenderer extends ClothingModelFit implements A
             copyChildLegPose(model.getLeg(HumanoidArm.LEFT), dstLower.getChild("LeftLeg"), "LeftLowerLeg");
             copyChildLegPose(model.getLeg(HumanoidArm.RIGHT), dstLower.getChild("RightLeg"), "RightLowerLeg");
             dstLower.render(pose, buffer, light, OverlayTexture.NO_OVERLAY);
-            if (lit) {
-                // Only Abdomen carries emissive pixels in cave_miner_outfit_emissive.png.
-                dstLower.render(pose, buffers.getBuffer(RenderType.eyes(EMISSIVE_TEXTURE)), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
-            }
             model.swapResetPoseStack(pose);
             pose.popPose();
         }

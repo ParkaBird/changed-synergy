@@ -554,7 +554,7 @@ public final class NativeOriginScreen extends Screen {
             int x = 44 + cell % 3 * 233, y = 122 + cell / 3 * 236;
             boolean cellHovered = interactive && !confirmation && (cell == focusedRecord
                     || inside(currentPaperMouse.x(), currentPaperMouse.y(), x, y, 214, 219));
-            boolean cellDisabled = !state.available() || (record == 0 && (entries.isEmpty() || page.category == 1));
+            boolean cellDisabled = !state.available() || (record == 0 && entries.isEmpty());
             int frameV = cellDisabled ? 288 : (cellHovered ? 96 : 0);
             blitNineSlice(g, PORTRAIT_FRAME, x - 2, y - 2, 218, 196, 0, frameV, 96, 96, 12, 96, 384, 0xFFFFFFFF);
             if (record == 0) {

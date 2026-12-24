@@ -141,6 +141,34 @@ public final class ChangedSynergyItems {
                     net.parkabird.changedsynergy.entity.AbstractLatexCattail.SECONDARY_COLOR,
                     new Item.Properties()));
 
+    public static final RegistryObject<Item> LATEX_CRIMSON_CAT_MALE_SPAWN_EGG = REGISTRY.register(
+            "latex_crimson_cat_male_spawn_egg", () -> new ForgeSpawnEggItem(
+                    ChangedSynergyEntities.LATEX_CRIMSON_CAT_MALE,
+                    net.parkabird.changedsynergy.entity.LatexCrimsonCat.PRIMARY_COLOR,
+                    net.parkabird.changedsynergy.entity.LatexCrimsonCat.SECONDARY_COLOR,
+                    new Item.Properties()));
+
+    public static final RegistryObject<Item> LATEX_CRIMSON_CAT_FEMALE_SPAWN_EGG = REGISTRY.register(
+            "latex_crimson_cat_female_spawn_egg", () -> new ForgeSpawnEggItem(
+                    ChangedSynergyEntities.LATEX_CRIMSON_CAT_FEMALE,
+                    net.parkabird.changedsynergy.entity.LatexCrimsonCat.PRIMARY_COLOR,
+                    net.parkabird.changedsynergy.entity.LatexCrimsonCat.SECONDARY_COLOR,
+                    new Item.Properties()));
+
+    public static final RegistryObject<Item> LATEX_WARPED_FOX_MALE_SPAWN_EGG = REGISTRY.register(
+            "latex_warped_fox_male_spawn_egg", () -> new ForgeSpawnEggItem(
+                    ChangedSynergyEntities.LATEX_WARPED_FOX_MALE,
+                    net.parkabird.changedsynergy.entity.LatexWarpedFox.PRIMARY_COLOR,
+                    net.parkabird.changedsynergy.entity.LatexWarpedFox.SECONDARY_COLOR,
+                    new Item.Properties()));
+
+    public static final RegistryObject<Item> LATEX_WARPED_FOX_FEMALE_SPAWN_EGG = REGISTRY.register(
+            "latex_warped_fox_female_spawn_egg", () -> new ForgeSpawnEggItem(
+                    ChangedSynergyEntities.LATEX_WARPED_FOX_FEMALE,
+                    net.parkabird.changedsynergy.entity.LatexWarpedFox.PRIMARY_COLOR,
+                    net.parkabird.changedsynergy.entity.LatexWarpedFox.SECONDARY_COLOR,
+                    new Item.Properties()));
+
     public static final RegistryObject<Item> LATEX_DUCK_MALE_SPAWN_EGG = REGISTRY.register(
             "latex_duck_male_spawn_egg", () -> new ForgeSpawnEggItem(
                     ChangedSynergyEntities.LATEX_DUCK_MALE,

@@ -11,6 +11,7 @@ import net.minecraft.core.Direction;
 /** Native clothing/armor UVs and behavior, fitted to Synergy's flat, curved female bodies. */
 public final class SynergyFemaleArmor {
     public static final ArmorModelSet<ChangedEntity, ArmorLatexMaleWolfModel<ChangedEntity>> SLIM = set("slim", false, true);
+    public static final ArmorModelSet<ChangedEntity, ArmorLatexOrcaModel<ChangedEntity>> SLIM_ORCA = orcaSet("slim_orca", true);
     public static final ArmorModelSet<ChangedEntity, ArmorLatexMaleWolfModel<ChangedEntity>> REGULAR = set("regular", false, false);
     public static final ArmorModelSet<ChangedEntity, ArmorLatexMaleWolfModel<ChangedEntity>> HYENA = set("hyena", true, false);
     public static final ArmorModelSet<ChangedEntity, ArmorLatexBeeModel<ChangedEntity>> DOUBLE_ARM = doubleArmSet("double_arm");
@@ -50,9 +51,20 @@ public final class SynergyFemaleArmor {
         return LayerDefinition.create(mesh, 64, 32);
     }
 
+    private static ArmorModelSet<ChangedEntity, ArmorLatexOrcaModel<ChangedEntity>> orcaSet(String name, boolean slimArms) {
+        return ArmorModelSet.of(ResourceLocation.fromNamespaceAndPath("changed_synergy", "female_armor_" + name),
+                layer -> createLayer(layer, false, true), (root, layer) -> {
+                    if (slimArms) for (String side : new String[]{"Left", "Right"}) {
+                        var sleeve = root.getChild(side + "Arm").getChild("Sleeve");
+                        sleeve.xScale = sleeve.zScale = .75F;
+                    }
+                    return new ArmorLatexOrcaModel<>(root, layer);
+                });
+    }
+
     private static ArmorModelSet<ChangedEntity, ArmorLatexMaleWolfModel<ChangedEntity>> set(String name, boolean hyena, boolean slimArms) {
         return ArmorModelSet.of(ResourceLocation.fromNamespaceAndPath("changed_synergy", "female_armor_" + name),
-                layer -> createLayer(layer, hyena), (root, layer) -> {
+                layer -> createLayer(layer, hyena, false), (root, layer) -> {
                     // Preserve standard 4-pixel sleeve UVs while fitting 3-pixel limbs.
                     if (slimArms) for (String side : new String[]{"Left", "Right"}) {
                         var sleeve = root.getChild(side + "Arm").getChild("Sleeve");
@@ -62,7 +74,7 @@ public final class SynergyFemaleArmor {
                 });
     }
 
-    private static LayerDefinition createLayer(ArmorModel layer, boolean hyena) {
+    static LayerDefinition createLayer(ArmorModel layer, boolean hyena, boolean withTail) {
         var mesh = new MeshDefinition();
         var root = mesh.getRoot();
         LatexHumanoidArmorModel.addUnifiedLegs(root, layer);
@@ -76,7 +88,12 @@ public final class SynergyFemaleArmor {
                 .removeLastFaces(Direction.UP, Direction.DOWN)
                 .texOffs(16, 25).addBox(-4, hyena ? 9.8F : 9, -2, 8, 3, 4, layer.dualDeformation.extend(.1F))
                 .removeLastFaces(Direction.UP, Direction.DOWN);
-        root.addOrReplaceChild("Torso", torso.finish(), PartPose.offset(0, top, 0));
+        var torsoPart = root.addOrReplaceChild("Torso", torso.finish(), PartPose.offset(0, top, 0));
+        if (withTail) {
+            var tail = torsoPart.addOrReplaceChild("Tail", CubeListBuilder.create(), PartPose.offset(0, 10.5F, 0));
+            var primary = tail.addOrReplaceChild("TailPrimary", CubeListBuilder.create(), PartPose.ZERO);
+            primary.addOrReplaceChild("TailSecondary", CubeListBuilder.create(), PartPose.ZERO);
+        }
         root.addOrReplaceChild("Head", CubeListBuilder.create().texOffs(0, 0)
                 .addBox(-4, -8, -4, 8, 8, 8, layer.dualDeformation), PartPose.offset(0, top, 0));
         for (boolean left : new boolean[]{false, true}) {

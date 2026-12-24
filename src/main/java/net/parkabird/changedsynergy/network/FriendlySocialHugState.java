@@ -21,16 +21,26 @@ public final class FriendlySocialHugState {
             int grabbedId,
             boolean active,
             int durationTicks) {
+        update(grabberId, grabbedId, active, durationTicks, false);
+    }
+
+    public static void update(
+            int grabberId,
+            int grabbedId,
+            boolean active,
+            int durationTicks,
+            boolean allowFreeLook) {
         if (!active) {
             ACTIVE.remove(grabberId);
             return;
         }
         long durationNanos =
                 Math.max(1L, Math.min(72000L, Math.abs((long)durationTicks))) * 50_000_000L;
+        boolean locked = durationTicks < 0;
         ACTIVE.put(
                 grabberId,
                 new Entry(grabbedId, System.nanoTime() + durationNanos,
-                        durationTicks < 0));
+                        locked, locked && allowFreeLook));
     }
 
     public static boolean isActive(int grabberId, int grabbedId) {
@@ -45,9 +55,22 @@ public final class FriendlySocialHugState {
         return entry.grabbedId() == grabbedId;
     }
 
+    /** True for any non-QTE scripted hold (both rest-carry and Story NPC forced grabs). */
     public static boolean isLocked(int grabberId, int grabbedId) {
         Entry entry = ACTIVE.get(grabberId);
         return entry != null && entry.locked() && isActive(grabberId, grabbedId);
+    }
+
+    /** True only for companion bed-carry holds where the player may look around freely. */
+    public static boolean allowsFreeLook(int grabberId, int grabbedId) {
+        Entry entry = ACTIVE.get(grabberId);
+        return entry != null && entry.freeLook() && isActive(grabberId, grabbedId);
+    }
+
+    /** True for non-QTE Story NPC holds whose camera must stay locked like normal Changed grabs. */
+    public static boolean isCameraLockedGrab(int grabberId, int grabbedId) {
+        Entry entry = ACTIVE.get(grabberId);
+        return entry != null && entry.locked() && !entry.freeLook() && isActive(grabberId, grabbedId);
     }
 
     public static boolean isPlayHug(int grabberId, int grabbedId) {
@@ -55,6 +78,6 @@ public final class FriendlySocialHugState {
         return entry != null && !entry.locked() && isActive(grabberId, grabbedId);
     }
 
-    private record Entry(int grabbedId, long expiresAtNanos, boolean locked) {
+    private record Entry(int grabbedId, long expiresAtNanos, boolean locked, boolean freeLook) {
     }
 }

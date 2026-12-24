@@ -13,6 +13,8 @@ import net.parkabird.changedsynergy.entity.LatexSilkMoth;
 import net.parkabird.changedsynergy.entity.LatexSwordfish;
 import net.parkabird.changedsynergy.entity.LatexCattail;
 import net.parkabird.changedsynergy.entity.LatexCattailFemale;
+import net.parkabird.changedsynergy.entity.LatexCrimsonCat;
+import net.parkabird.changedsynergy.entity.LatexWarpedFox;
 import net.parkabird.changedsynergy.entity.LatexDuck;
 import net.parkabird.changedsynergy.entity.LatexDragonfly;
 import net.parkabird.changedsynergy.entity.LatexDragonflyFemale;
@@ -197,6 +199,32 @@ public final class ChangedSynergyTransfurVariants {
                     .<LatexCattailFemale>of(ChangedSynergyEntities.LATEX_CATTAIL_FEMALE)
                     .absorbing()
                     .scares(Creeper.class)
+                    .build());
+
+    public static final RegistryObject<TransfurVariant<LatexCrimsonCat>> LATEX_CRIMSON_CAT_MALE =
+            REGISTRY.register("form_latex_crimson_cat/male", () -> TransfurVariant.Builder
+                    .<LatexCrimsonCat>of(ChangedSynergyEntities.LATEX_CRIMSON_CAT_MALE)
+                    .replicating()
+                    .scares(Creeper.class)
+                    .build());
+
+    public static final RegistryObject<TransfurVariant<LatexCrimsonCat>> LATEX_CRIMSON_CAT_FEMALE =
+            REGISTRY.register("form_latex_crimson_cat/female", () -> TransfurVariant.Builder
+                    .<LatexCrimsonCat>of(ChangedSynergyEntities.LATEX_CRIMSON_CAT_FEMALE)
+                    .absorbing()
+                    .scares(Creeper.class)
+                    .build());
+
+    public static final RegistryObject<TransfurVariant<LatexWarpedFox>> LATEX_WARPED_FOX_MALE =
+            REGISTRY.register("form_latex_warped_fox/male", () -> TransfurVariant.Builder
+                    .<LatexWarpedFox>of(ChangedSynergyEntities.LATEX_WARPED_FOX_MALE)
+                    .replicating()
+                    .build());
+
+    public static final RegistryObject<TransfurVariant<LatexWarpedFox>> LATEX_WARPED_FOX_FEMALE =
+            REGISTRY.register("form_latex_warped_fox/female", () -> TransfurVariant.Builder
+                    .<LatexWarpedFox>of(ChangedSynergyEntities.LATEX_WARPED_FOX_FEMALE)
+                    .absorbing()
                     .build());
 
     public static final RegistryObject<TransfurVariant<LatexDuck>> LATEX_DUCK_MALE =

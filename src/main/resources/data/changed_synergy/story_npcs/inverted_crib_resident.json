@@ -1,0 +1,875 @@
+{
+  "template": "inverted_crib",
+  "species": "changed_synergy:latex_warped_fox_male",
+  "trait": "SHOW_OFF",
+  "chief": false,
+  "shared_progress": false,
+  "dialogue": true,
+  "background_color": "#153A40",
+  "foreground_color": "#E59428",
+  "nodes": {
+    "root": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "human",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.root.human_spoken.0",
+              "emotion": "surprised",
+              "effect": "impact",
+              "speed": 1.12,
+              "intensity": 0.95,
+              "pause": 130
+            },
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.root.human_spoken.1",
+              "emotion": "excited",
+              "effect": "bounce",
+              "speed": 1.08,
+              "intensity": 0.78,
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.root.human_spoken.2",
+              "emotion": "surprised",
+              "effect": "shout",
+              "speed": 1.12,
+              "intensity": 0.95,
+              "pause": 130
+            },
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.root.human_spoken.3",
+              "emotion": "neutral",
+              "effect": "none",
+              "speed": 1.05,
+              "intensity": 0.0,
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.root.human_spoken.4",
+              "emotion": "angry",
+              "effect": "shake",
+              "speed": 1.08,
+              "intensity": 0.78,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.root.human_spoken.5",
+              "emotion": "determined",
+              "effect": "none",
+              "speed": 1.04,
+              "intensity": 0.0,
+              "pause": 80
+            },
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.root.human_spoken.6",
+              "emotion": "angry",
+              "effect": "pulse",
+              "speed": 1.06,
+              "intensity": 0.8,
+              "pause": 0
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "condition": "human",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.root.human_mental.0",
+              "emotion": "excited",
+              "effect": "bounce",
+              "speed": 1.12,
+              "intensity": 0.92,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.root.human_mental.1",
+              "emotion": "excited",
+              "effect": "shake",
+              "speed": 1.08,
+              "intensity": 0.72,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.root.human_mental.2",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 80
+            },
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.root.human_mental.3",
+              "emotion": "curious",
+              "effect": "wave",
+              "speed": 1.04,
+              "intensity": 0.68,
+              "pause": 0
+            }
+          ]
+        },
+        {
+          "channel": "spoken",
+          "condition": "transformed",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.root.transformed_spoken.0",
+              "emotion": "angry",
+              "effect": "shout",
+              "speed": 1.1,
+              "intensity": 0.92,
+              "pause": 120
+            },
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.root.transformed_spoken.1",
+              "emotion": "angry",
+              "effect": "shake",
+              "speed": 1.06,
+              "intensity": 0.76,
+              "pause": 110
+            },
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.root.transformed_spoken.2",
+              "emotion": "curious",
+              "effect": "none",
+              "speed": 1.02,
+              "intensity": 0.0,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.root.transformed_spoken.3",
+              "emotion": "determined",
+              "effect": "pulse",
+              "speed": 1.06,
+              "intensity": 0.72,
+              "pause": 0
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "condition": "transformed",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.root.transformed_mental.0",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 80
+            },
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.root.transformed_mental.1",
+              "emotion": "curious",
+              "effect": "wave",
+              "speed": 1.04,
+              "intensity": 0.72,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "dangerous_house",
+          "text": "npc.changed_synergy.inverted_crib_resident.choice.dangerous_house",
+          "next": "dangerous_house",
+          "condition": "always",
+          "effect": "none"
+        },
+        {
+          "id": "what_are_you",
+          "text": "npc.changed_synergy.inverted_crib_resident.choice.what_are_you",
+          "next": "what_are_you",
+          "condition": "always",
+          "effect": "none"
+        },
+        {
+          "id": "inverted_house",
+          "text": "npc.changed_synergy.inverted_crib_resident.choice.inverted_house",
+          "next": "inverted_house",
+          "condition": "always",
+          "effect": "none"
+        },
+        {
+          "id": "crimson_neighbor",
+          "text": "npc.changed_synergy.inverted_crib_resident.choice.crimson_neighbor",
+          "next": "crimson_neighbor",
+          "condition": "met:changed_synergy:crimson_abode_resident",
+          "effect": "none"
+        },
+        {
+          "id": "goodbye",
+          "text": "npc.changed_synergy.inverted_crib_resident.choice.goodbye",
+          "next": "goodbye",
+          "condition": "always",
+          "effect": "none"
+        }
+      ]
+    },
+    "return": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.return.spoken.0",
+              "emotion": "curious",
+              "effect": "pulse",
+              "speed": 1.05,
+              "intensity": 0.75,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.return.spoken.1",
+              "emotion": "determined",
+              "effect": "emphasis",
+              "speed": 1.04,
+              "intensity": 0.76,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.return.spoken.2",
+              "emotion": "neutral",
+              "effect": "none",
+              "speed": 1.04,
+              "intensity": 0.0,
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.return.spoken.3",
+              "emotion": "excited",
+              "effect": "shake",
+              "speed": 1.08,
+              "intensity": 0.78,
+              "pause": 0
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.return.mental.0",
+              "emotion": "curious",
+              "effect": "none",
+              "speed": 1.02,
+              "intensity": 0.0,
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.return.mental.1",
+              "emotion": "happy",
+              "effect": "bounce",
+              "speed": 1.04,
+              "intensity": 0.72,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "dangerous_house",
+          "text": "npc.changed_synergy.inverted_crib_resident.choice.dangerous_house",
+          "next": "dangerous_house",
+          "condition": "always",
+          "effect": "none"
+        },
+        {
+          "id": "what_are_you",
+          "text": "npc.changed_synergy.inverted_crib_resident.choice.what_are_you",
+          "next": "what_are_you",
+          "condition": "always",
+          "effect": "none"
+        },
+        {
+          "id": "inverted_house",
+          "text": "npc.changed_synergy.inverted_crib_resident.choice.inverted_house",
+          "next": "inverted_house",
+          "condition": "always",
+          "effect": "none"
+        },
+        {
+          "id": "crimson_neighbor",
+          "text": "npc.changed_synergy.inverted_crib_resident.choice.crimson_neighbor",
+          "next": "crimson_neighbor",
+          "condition": "met:changed_synergy:crimson_abode_resident",
+          "effect": "none"
+        },
+        {
+          "id": "goodbye",
+          "text": "npc.changed_synergy.inverted_crib_resident.choice.goodbye",
+          "next": "goodbye",
+          "condition": "always",
+          "effect": "none"
+        }
+      ]
+    },
+    "dangerous_house": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.dangerous_house.spoken.0",
+              "emotion": "excited",
+              "effect": "shout",
+              "speed": 1.15,
+              "intensity": 1.05,
+              "pause": 140
+            },
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.dangerous_house.spoken.1",
+              "emotion": "determined",
+              "effect": "emphasis",
+              "speed": 1.08,
+              "intensity": 0.9,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.dangerous_house.spoken.2",
+              "emotion": "neutral",
+              "effect": "none",
+              "speed": 1.06,
+              "intensity": 0.0,
+              "pause": 80
+            },
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.dangerous_house.spoken.3",
+              "emotion": "angry",
+              "effect": "shout",
+              "speed": 1.12,
+              "intensity": 0.96,
+              "pause": 120
+            },
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.dangerous_house.spoken.4",
+              "emotion": "excited",
+              "effect": "bounce",
+              "speed": 1.12,
+              "intensity": 0.88,
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.dangerous_house.spoken.5",
+              "emotion": "excited",
+              "effect": "impact",
+              "speed": 1.14,
+              "intensity": 0.96,
+              "pause": 0
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.dangerous_house.mental.0",
+              "emotion": "excited",
+              "effect": "bounce",
+              "speed": 1.12,
+              "intensity": 0.85,
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.dangerous_house.mental.1",
+              "emotion": "excited",
+              "effect": "wave",
+              "speed": 1.1,
+              "intensity": 0.78,
+              "pause": 80
+            },
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.dangerous_house.mental.2",
+              "emotion": "happy",
+              "effect": "bounce",
+              "speed": 1.14,
+              "intensity": 0.92,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "resist_suit",
+          "text": "npc.changed_synergy.inverted_crib_resident.choice.resist_suit",
+          "next": "forced_suit",
+          "condition": "always",
+          "effect": "none"
+        }
+      ]
+    },
+    "forced_suit": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.forced_suit.spoken.0",
+              "emotion": "excited",
+              "effect": "impact",
+              "speed": 1.16,
+              "intensity": 1.0,
+              "pause": 110
+            },
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.forced_suit.spoken.1",
+              "emotion": "excited",
+              "effect": "shout",
+              "speed": 1.15,
+              "intensity": 0.98,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "trigger_forced_suit",
+          "text": "npc.changed_synergy.inverted_crib_resident.choice.hold_on",
+          "next": "forced_suit",
+          "condition": "always",
+          "effect": "nether_forced_suit"
+        }
+      ]
+    },
+    "what_are_you": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.what_are_you.spoken.0",
+              "emotion": "angry",
+              "effect": "impact",
+              "speed": 1.02,
+              "intensity": 0.85,
+              "pause": 110
+            },
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.what_are_you.spoken.1",
+              "emotion": "determined",
+              "effect": "pulse",
+              "speed": 1.0,
+              "intensity": 0.78,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.what_are_you.spoken.2",
+              "emotion": "angry",
+              "effect": "shake",
+              "speed": 0.98,
+              "intensity": 0.82,
+              "pause": 130
+            },
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.what_are_you.spoken.3",
+              "emotion": "whisper",
+              "effect": "tremble",
+              "speed": 0.88,
+              "intensity": 0.88,
+              "pause": 0
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.what_are_you.mental.0",
+              "emotion": "angry",
+              "effect": "none",
+              "speed": 1.0,
+              "intensity": 0.0,
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.what_are_you.mental.1",
+              "emotion": "angry",
+              "effect": "tremble",
+              "speed": 0.98,
+              "intensity": 0.82,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "apologize",
+          "text": "npc.changed_synergy.inverted_crib_resident.choice.apologize",
+          "next": "return",
+          "condition": "always",
+          "effect": "none"
+        },
+        {
+          "id": "trap_unique",
+          "text": "npc.changed_synergy.inverted_crib_resident.choice.push_luck",
+          "next": "trap_unique",
+          "condition": "always",
+          "effect": "none"
+        }
+      ]
+    },
+    "trap_unique": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.trap_unique.spoken.0",
+              "emotion": "angry",
+              "effect": "shake",
+              "speed": 0.96,
+              "intensity": 0.85,
+              "pause": 130
+            },
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.trap_unique.spoken.1",
+              "emotion": "whisper",
+              "effect": "tremble",
+              "speed": 0.88,
+              "intensity": 0.9,
+              "pause": 0
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.trap_unique.mental.0",
+              "emotion": "determined",
+              "effect": "pulse",
+              "speed": 1.02,
+              "intensity": 0.8,
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.trap_unique.mental.1",
+              "emotion": "angry",
+              "effect": "emphasis",
+              "speed": 1.04,
+              "intensity": 0.88,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "what_do_you_mean",
+          "text": "npc.changed_synergy.inverted_crib_resident.choice.what_do_you_mean",
+          "next": "punitive_takeover",
+          "condition": "always",
+          "effect": "none"
+        }
+      ]
+    },
+    "punitive_takeover": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.punitive_takeover.spoken.0",
+              "emotion": "angry",
+              "effect": "impact",
+              "speed": 1.1,
+              "intensity": 1.0,
+              "pause": 120
+            },
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.punitive_takeover.spoken.1",
+              "emotion": "angry",
+              "effect": "shake",
+              "speed": 1.04,
+              "intensity": 0.88,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "trigger_punitive_takeover",
+          "text": "npc.changed_synergy.inverted_crib_resident.choice.wait",
+          "next": "punitive_takeover",
+          "condition": "always",
+          "effect": "nether_punitive_takeover"
+        }
+      ]
+    },
+    "inverted_house": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.inverted_house.spoken.0",
+              "emotion": "excited",
+              "effect": "bounce",
+              "speed": 1.08,
+              "intensity": 0.82,
+              "pause": 110
+            },
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.inverted_house.spoken.1",
+              "emotion": "neutral",
+              "effect": "none",
+              "speed": 1.04,
+              "intensity": 0.0,
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.inverted_house.spoken.2",
+              "emotion": "happy",
+              "effect": "emphasis",
+              "speed": 1.06,
+              "intensity": 0.82,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.inverted_house.spoken.3",
+              "emotion": "neutral",
+              "effect": "none",
+              "speed": 1.06,
+              "intensity": 0.0,
+              "pause": 70
+            },
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.inverted_house.spoken.4",
+              "emotion": "excited",
+              "effect": "impact",
+              "speed": 1.14,
+              "intensity": 0.98,
+              "pause": 130
+            },
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.inverted_house.spoken.5",
+              "emotion": "happy",
+              "effect": "wave",
+              "speed": 1.04,
+              "intensity": 0.65,
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.inverted_house.spoken.6",
+              "emotion": "happy",
+              "effect": "bounce",
+              "speed": 1.06,
+              "intensity": 0.72,
+              "pause": 0
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.inverted_house.mental.0",
+              "emotion": "determined",
+              "effect": "none",
+              "speed": 1.02,
+              "intensity": 0.0,
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.inverted_house.mental.1",
+              "emotion": "happy",
+              "effect": "emphasis",
+              "speed": 1.04,
+              "intensity": 0.75,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "something_else",
+          "text": "npc.changed_synergy.inverted_crib_resident.choice.something_else",
+          "next": "return",
+          "condition": "always",
+          "effect": "none"
+        },
+        {
+          "id": "goodbye",
+          "text": "npc.changed_synergy.inverted_crib_resident.choice.goodbye",
+          "next": "goodbye",
+          "condition": "always",
+          "effect": "none"
+        }
+      ]
+    },
+    "crimson_neighbor": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.crimson_neighbor.spoken.0",
+              "emotion": "angry",
+              "effect": "shake",
+              "speed": 1.08,
+              "intensity": 0.82,
+              "pause": 110
+            },
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.crimson_neighbor.spoken.1",
+              "emotion": "neutral",
+              "effect": "none",
+              "speed": 1.04,
+              "intensity": 0.0,
+              "pause": 80
+            },
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.crimson_neighbor.spoken.2",
+              "emotion": "angry",
+              "effect": "emphasis",
+              "speed": 1.08,
+              "intensity": 0.84,
+              "pause": 120
+            },
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.crimson_neighbor.spoken.3",
+              "emotion": "surprised",
+              "effect": "impact",
+              "speed": 1.1,
+              "intensity": 0.85,
+              "pause": 110
+            },
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.crimson_neighbor.spoken.4",
+              "emotion": "angry",
+              "effect": "shake",
+              "speed": 1.04,
+              "intensity": 0.75,
+              "pause": 0
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.crimson_neighbor.mental.0",
+              "emotion": "angry",
+              "effect": "bounce",
+              "speed": 1.08,
+              "intensity": 0.78,
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.crimson_neighbor.mental.1",
+              "emotion": "angry",
+              "effect": "shake",
+              "speed": 1.1,
+              "intensity": 0.82,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "something_else",
+          "text": "npc.changed_synergy.inverted_crib_resident.choice.something_else",
+          "next": "return",
+          "condition": "always",
+          "effect": "none"
+        },
+        {
+          "id": "goodbye",
+          "text": "npc.changed_synergy.inverted_crib_resident.choice.goodbye",
+          "next": "goodbye",
+          "condition": "always",
+          "effect": "none"
+        }
+      ]
+    },
+    "goodbye": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.goodbye.spoken.0",
+              "emotion": "determined",
+              "effect": "bounce",
+              "speed": 1.08,
+              "intensity": 0.76,
+              "pause": 100
+            },
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.goodbye.spoken.1",
+              "emotion": "neutral",
+              "effect": "none",
+              "speed": 1.04,
+              "intensity": 0.0,
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.goodbye.spoken.2",
+              "emotion": "angry",
+              "effect": "shake",
+              "speed": 1.08,
+              "intensity": 0.84,
+              "pause": 0
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.goodbye.mental.0",
+              "emotion": "determined",
+              "effect": "none",
+              "speed": 1.02,
+              "intensity": 0.0,
+              "pause": 90
+            },
+            {
+              "text": "npc.changed_synergy.inverted_crib_resident.goodbye.mental.1",
+              "emotion": "excited",
+              "effect": "pulse",
+              "speed": 1.06,
+              "intensity": 0.78,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "close",
+          "text": "npc.changed_synergy.inverted_crib_resident.choice.stepping_back",
+          "next": "goodbye",
+          "condition": "always",
+          "effect": "close"
+        }
+      ]
+    }
+  }
+}

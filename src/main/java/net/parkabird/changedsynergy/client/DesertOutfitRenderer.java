@@ -65,7 +65,11 @@ public final class DesertOutfitRenderer extends ClothingModelFit implements Acce
         if(parent.getModel() instanceof MilkPuddingModel pudding){renderMilkPudding(pudding,top[cut].getChild("Torso"),ref.getChild("Torso"),top[cut].getChild("Head"),ref.getChild("Head"),pose,buffer,light,padding,true);return;}
         pose.pushPose();if(parent.getModel() instanceof AdvancedHumanoidModel<?> advanced)advanced.scaleForBody(pose);
         for(String name:new String[]{"Head","Torso","LeftArm","RightArm"})renderPart(top[cut].getChild(name),ref.getChild(name),part(parent.getModel(),name),pose,buffer,light,null,0,padding);
-        if(parent.getModel() instanceof DoubleArmedModel<?>)for(String name:new String[]{"LeftArm2","RightArm2"})renderPart(top[1].getChild(name),reference[1].getChild(name),part(parent.getModel(),name),pose,buffers.getBuffer(RenderType.entityCutoutNoCull(texture(1))),light,null,0,padding);
+        if(parent.getModel() instanceof DoubleArmedModel<?>){
+            var extraBuffer=buffers.getBuffer(RenderType.entityCutoutNoCull(texture(1)));
+            for(String name:new String[]{"LeftArm2","RightArm2"})renderPart(top[1].getChild(name),reference[1].getChild(name),part(parent.getModel(),name),pose,extraBuffer,light,null,0,padding);
+            buffer=buffers.getBuffer(RenderType.entityCutoutNoCull(texture(cut)));
+        }
         if(cut==2)renderPart(bottom[cut].getChild("Torso"),ref.getChild("Torso"),part(parent.getModel(),"Torso"),pose,buffer,light,null,0,padding);
         else if(HyenaTrailclothItem.hasLowerSection(c.wearer()))for(String name:new String[]{"Torso","LeftLeg","RightLeg"}){
             var base=human&&!name.equals("Torso")?humanLegReference(humanReference,name):ref.getChild(name);

@@ -1,5 +1,7 @@
 package net.parkabird.changedsynergy.client;
 
+import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.parkabird.changedsynergy.client.model.NetherForestModelLayers;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -23,6 +25,15 @@ import net.parkabird.changedsynergy.client.model.LatexSpidtaurModel;
         bus = Mod.EventBusSubscriber.Bus.MOD,
         value = Dist.CLIENT)
 public final class ChangedSynergyEntityRenderers {
+    private static final ModelLayerLocation LATEX_CRIMSON_CAT_MALE =
+            new ModelLayerLocation(ChangedSynergyEntities.LATEX_CRIMSON_CAT_MALE.getId(), "main");
+    private static final ModelLayerLocation LATEX_CRIMSON_CAT_FEMALE =
+            new ModelLayerLocation(ChangedSynergyEntities.LATEX_CRIMSON_CAT_FEMALE.getId(), "main");
+    private static final ModelLayerLocation LATEX_WARPED_FOX_MALE =
+            new ModelLayerLocation(ChangedSynergyEntities.LATEX_WARPED_FOX_MALE.getId(), "main");
+    private static final ModelLayerLocation LATEX_WARPED_FOX_FEMALE =
+            new ModelLayerLocation(ChangedSynergyEntities.LATEX_WARPED_FOX_FEMALE.getId(), "main");
+
     private ChangedSynergyEntityRenderers() {
     }
 
@@ -54,6 +65,14 @@ public final class ChangedSynergyEntityRenderers {
         event.registerEntityRenderer(ChangedSynergyEntities.LATEX_LILY_CAT_FEMALE.get(), context -> new LatexLilyCatRenderer<>(context, true));
         event.registerEntityRenderer(ChangedSynergyEntities.LATEX_CATTAIL_MALE.get(), context -> new LatexCattailRenderer<>(context, false));
         event.registerEntityRenderer(ChangedSynergyEntities.LATEX_CATTAIL_FEMALE.get(), context -> new LatexCattailRenderer<>(context, true));
+        event.registerEntityRenderer(ChangedSynergyEntities.LATEX_CRIMSON_CAT_MALE.get(),
+                context -> new NetherForestRenderer<>(context, LATEX_CRIMSON_CAT_MALE, false, true));
+        event.registerEntityRenderer(ChangedSynergyEntities.LATEX_CRIMSON_CAT_FEMALE.get(),
+                context -> new NetherForestRenderer<>(context, LATEX_CRIMSON_CAT_FEMALE, true, true));
+        event.registerEntityRenderer(ChangedSynergyEntities.LATEX_WARPED_FOX_MALE.get(),
+                context -> new NetherForestRenderer<>(context, LATEX_WARPED_FOX_MALE, false, false));
+        event.registerEntityRenderer(ChangedSynergyEntities.LATEX_WARPED_FOX_FEMALE.get(),
+                context -> new NetherForestRenderer<>(context, LATEX_WARPED_FOX_FEMALE, true, false));
         event.registerEntityRenderer(ChangedSynergyEntities.LATEX_DUCK_MALE.get(), context -> new LatexDuckRenderer(context, false));
         event.registerEntityRenderer(ChangedSynergyEntities.LATEX_DUCK_FEMALE.get(), context -> new LatexDuckRenderer(context, true));
         event.registerEntityRenderer(ChangedSynergyEntities.LATEX_DRAGONFLY_MALE.get(), context -> new LatexDragonflyRenderer<>(context, false));
@@ -68,6 +87,7 @@ public final class ChangedSynergyEntityRenderers {
         net.parkabird.changedsynergy.client.model.EagleOwlArmor.SET.registerDefinitions(event::registerLayerDefinition);
         event.registerLayerDefinition(net.parkabird.changedsynergy.client.model.LatexJerboaModel.LAYER,net.parkabird.changedsynergy.client.model.JerboaModelLayers::body);
         net.parkabird.changedsynergy.client.model.SynergyFemaleArmor.SLIM.registerDefinitions(event::registerLayerDefinition);
+        net.parkabird.changedsynergy.client.model.SynergyFemaleArmor.SLIM_ORCA.registerDefinitions(event::registerLayerDefinition);
         net.parkabird.changedsynergy.client.model.SynergyFemaleArmor.REGULAR.registerDefinitions(event::registerLayerDefinition);
         net.parkabird.changedsynergy.client.model.SynergyFemaleArmor.HYENA.registerDefinitions(event::registerLayerDefinition);
         net.parkabird.changedsynergy.client.model.SynergyFemaleArmor.DOUBLE_ARM.registerDefinitions(event::registerLayerDefinition);
@@ -118,6 +138,10 @@ public final class ChangedSynergyEntityRenderers {
         event.registerLayerDefinition(
                 net.parkabird.changedsynergy.client.model.LatexCattailModel.FEMALE_LAYER,
                 net.parkabird.changedsynergy.client.model.CattailModelLayers::female);
+        event.registerLayerDefinition(LATEX_CRIMSON_CAT_MALE, NetherForestModelLayers::crimsonCatMale);
+        event.registerLayerDefinition(LATEX_CRIMSON_CAT_FEMALE, NetherForestModelLayers::crimsonCatFemale);
+        event.registerLayerDefinition(LATEX_WARPED_FOX_MALE, NetherForestModelLayers::warpedFoxMale);
+        event.registerLayerDefinition(LATEX_WARPED_FOX_FEMALE, NetherForestModelLayers::warpedFoxFemale);
         event.registerLayerDefinition(
                 net.parkabird.changedsynergy.client.model.LatexDuckModel.MALE_LAYER,
                 net.parkabird.changedsynergy.client.model.DuckModelLayers::male);
