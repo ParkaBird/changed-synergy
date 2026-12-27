@@ -1,0 +1,59 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_base": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "changed:latex_base"
+            ]
+          }
+        ]
+      }
+    },
+    "knows_changed_forms": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type_specific": {
+            "type": "player",
+            "recipes": {
+              "changed:form_white_latex_wolf": true
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_base",
+      "knows_changed_forms"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "changed_synergy:form_latex_brown_bear",
+      "changed_synergy:form_latex_cattail",
+      "changed_synergy:form_latex_crimson_cat",
+      "changed_synergy:form_latex_dragonfly",
+      "changed_synergy:form_latex_duck",
+      "changed_synergy:form_latex_eagle_owl",
+      "changed_synergy:form_latex_firefly",
+      "changed_synergy:form_latex_gray_fox",
+      "changed_synergy:form_latex_grizzly",
+      "changed_synergy:form_latex_jerboa",
+      "changed_synergy:form_latex_lily_cat",
+      "changed_synergy:form_latex_manul",
+      "changed_synergy:form_latex_muntjac",
+      "changed_synergy:form_latex_silk_moth",
+      "changed_synergy:form_latex_spidtaur",
+      "changed_synergy:form_latex_spotted_hyena",
+      "changed_synergy:form_latex_swordfish",
+      "changed_synergy:form_latex_warped_fox",
+      "changed_synergy:form_pure_white_latex_wolf_partial"
+    ]
+  }
+}

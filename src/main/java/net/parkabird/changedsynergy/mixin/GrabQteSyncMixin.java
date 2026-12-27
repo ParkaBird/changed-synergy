@@ -20,6 +20,7 @@ import net.parkabird.changedsynergy.ai.LatexSocialMemory;
 import net.parkabird.changedsynergy.ai.HypnosisProfile;
 import net.parkabird.changedsynergy.ai.PatAnimationService;
 import net.parkabird.changedsynergy.ai.SharedRestGoal;
+import net.parkabird.changedsynergy.ai.TakeoverConflictMemory;
 import net.parkabird.changedsynergy.ai.WhiteLatexPillarGrabService;
 import net.parkabird.changedsynergy.network.ChangedSynergyNetwork;
 import net.parkabird.changedsynergy.network.FriendlySocialHugState;
@@ -185,6 +186,10 @@ public abstract class GrabQteSyncMixin extends AbstractAbilityInstance
 
     @Unique
     @Nullable
+    private java.util.UUID changedSynergy$hostileVictim;
+
+    @Unique
+    @Nullable
     private ChangedEntity changedSynergy$nextSuitCarrier;
 
     @Unique
@@ -322,6 +327,10 @@ public abstract class GrabQteSyncMixin extends AbstractAbilityInstance
             LivingEntity target,
             CallbackInfoReturnable<Boolean> callback) {
         if (callback.getReturnValue()) {
+            changedSynergy$hostileVictim = target instanceof ServerPlayer player
+                    && entity.getEntity() instanceof ChangedEntity mob
+                    && TakeoverConflictMemory.hostileGrab(mob, player, (GrabEntityAbilityInstance)(Object)this)
+                    ? player.getUUID() : null;
             changedSynergy$lastSentCurrent = null;
             changedSynergy$lastSentPrevious = null;
             changedSynergy$lastKeySync = Long.MIN_VALUE;
@@ -431,6 +440,11 @@ public abstract class GrabQteSyncMixin extends AbstractAbilityInstance
         boolean harmless = changedSynergy$harmlessRelease;
         changedSynergy$harmlessRelease = false;
         if (grabbedEntity == null && entity.getEntity() instanceof ChangedEntity mob) {
+            if (!harmless && !changedSynergy$friendlySuitReleased && releasedOwner != null
+                    && releasedOwner.getUUID().equals(changedSynergy$hostileVictim)) {
+                TakeoverConflictMemory.releasedFromHostileGrab(mob, releasedOwner);
+            }
+            changedSynergy$hostileVictim = null;
             if (!entity.getLevel().isClientSide() && releasedOwner != null) {
                 net.ltxprogrammer.changed.Changed.PACKET_HANDLER.send(
                         PacketDistributor.TRACKING_ENTITY.with(() -> mob),
@@ -506,6 +520,7 @@ public abstract class GrabQteSyncMixin extends AbstractAbilityInstance
     private void changedSynergy$stunGrabberAfterEscape(
             boolean applyDebuffs,
             CallbackInfo callback) {
+        if (suited) changedSynergy$hostileVictim = null;
         changedSynergy$harmlessRelease = changedSynergy$harmlessArmHold();
         changedSynergy$releasedPeer = !entity.getLevel().isClientSide() ? grabbedEntity : null;
         changedSynergy$releasedSuitOwner = !entity.getLevel().isClientSide()

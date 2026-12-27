@@ -21,6 +21,7 @@ import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.parkabird.changedsynergy.ai.LightFactionGroup;
 import net.parkabird.changedsynergy.dialogue.LatexTerritory;
 
 /** One global queued search; noise probes do not load chunks or scan entities. */
@@ -46,7 +47,9 @@ final class OriginSpawnSearch {
         this.level = level;
         this.entry = entry;
         this.center = fallback ? level.getSharedSpawnPos() : origin.immutable();
-        this.fallback = fallback;
+        // General light forms (e.g. Latex Human) have no corresponding biome.
+        // Use the local safety search around the selection point without changing their faction.
+        this.fallback = fallback || ("light".equals(entry.faction()) && LightFactionGroup.GENERAL.equals(entry.region()));
     }
 
     ServerLevel destination() { return level; }

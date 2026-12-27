@@ -11,6 +11,7 @@ import net.ltxprogrammer.changed.init.ChangedAbilities;
 import net.ltxprogrammer.changed.init.ChangedSounds;
 import net.ltxprogrammer.changed.network.packet.GrabEntityPacket;
 import net.ltxprogrammer.changed.network.packet.GrabEntityPacket.GrabType;
+import net.ltxprogrammer.changed.process.ProcessTransfur;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -40,6 +41,12 @@ public final class CreatureGrabService {
     private CreatureGrabService() {}
 
     public static GrabEntityAbilityInstance ability(ChangedEntity creature) {
+        // Addon's partial models reference a player without owning that player's abilities.
+        var player = creature.getUnderlyingPlayer();
+        if (player != null) {
+            var variant = ProcessTransfur.getPlayerTransfurVariant(player);
+            if (variant == null || variant.getChangedEntity() != creature) return null;
+        }
         var registered = IAbstractChangedEntity.forEntity(creature)
                 .getAbilityInstanceSafe(ChangedAbilities.GRAB_ENTITY_ABILITY.get()).orElse(null);
         if (registered != null && registered.grabbedEntity != null) return registered;

@@ -6,6 +6,9 @@ import net.ltxprogrammer.changed.entity.TransfurMode;
 import net.ltxprogrammer.changed.init.ChangedAttributes;
 import net.ltxprogrammer.changed.util.Color3;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.Bee;
+import net.parkabird.changedsynergy.ai.BrownBearHoneyGoal;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeMap;
@@ -23,6 +26,17 @@ public final class LatexBrownBear extends ChangedEntity {
     public static final double BASE_AIR_CAPACITY = 15.0D;
 
     public LatexBrownBear(EntityType<? extends LatexBrownBear> type, Level level) { super(type, level); }
+
+    @Override protected void registerGoals() {
+        super.registerGoals();
+        new BrownBearHoneyGoal(this).install();
+    }
+
+    @Override protected boolean targetSelectorTest(LivingEntity target) {
+        // Changed normally hunts bees, interrupting even a quiet visit to a hive.
+        if (target instanceof Bee bee && !bee.isAngry() && BrownBearHoneyGoal.wild(this)) return false;
+        return super.targetSelectorTest(target);
+    }
 
     @Override protected void setAttributes(AttributeMap attributes) {
         super.setAttributes(attributes);

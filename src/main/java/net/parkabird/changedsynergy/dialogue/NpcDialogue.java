@@ -651,7 +651,8 @@ public final class NpcDialogue {
         if (cue.name().startsWith("TAKEOVER_SURRENDER")) return true;
         if (cue.name().startsWith("BOND_KIN_CONFINEMENT_")) return true;
         return switch (cue) {
-            case TAKEOVER_PROACTIVE_START, TAKEOVER_REACTIVE_START,
+            case TAKEOVER_FRIENDLY_START, TAKEOVER_FRIENDLY_AMBIENT, TAKEOVER_FRIENDLY_RELEASE,
+                    TAKEOVER_PROACTIVE_START, TAKEOVER_REACTIVE_START,
                     TAKEOVER_PROACTIVE_AMBIENT, TAKEOVER_REACTIVE_AMBIENT,
                     TAKEOVER_PROACTIVE_TIMEOUT, TAKEOVER_REACTIVE_TIMEOUT,
                     TAKEOVER_DIRECT_START, TAKEOVER_PUNITIVE_FATAL_START,
@@ -1821,7 +1822,10 @@ public final class NpcDialogue {
         PAT_DISGUISED_DARK_INSPECTED(Emote.CASUAL, 1.0, true, 2, true),
         PAT_DISGUISED_DARK_CAUGHT(Emote.DENY, 1.0, true, 2, true),
         PAT_DISGUISED_WHITE_RIVAL(Emote.DENY, 1.0, true, 2, true),
-        PAT_PLAYER_DISGUISED_DARK(Emote.CASUAL, 1.0, true, 2, true);
+        PAT_PLAYER_DISGUISED_DARK(Emote.CASUAL, 1.0, true, 2, true),
+        TAKEOVER_FRIENDLY_START(Emote.CASUAL, 1.0, true, 2, true),
+        TAKEOVER_FRIENDLY_AMBIENT(Emote.CASUAL, 1.0, true, 2, true),
+        TAKEOVER_FRIENDLY_RELEASE(Emote.CASUAL, 1.0, true, 2, true);
 
         private final Emote emote;
         private final double chanceMultiplier;

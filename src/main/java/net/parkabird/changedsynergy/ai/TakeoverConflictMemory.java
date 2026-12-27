@@ -1,5 +1,6 @@
 package net.parkabird.changedsynergy.ai;
 
+import net.ltxprogrammer.changed.ability.GrabEntityAbilityInstance;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
@@ -9,6 +10,7 @@ import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.parkabird.changedsynergy.ChangedSynergyMod;
+import net.parkabird.changedsynergy.npc.StoryNpcService;
 
 /** Records responsibility before social hurt handlers turn the victim hostile. */
 @Mod.EventBusSubscriber(modid = ChangedSynergyMod.MOD_ID)
@@ -16,7 +18,41 @@ public final class TakeoverConflictMemory {
     private static final String PENDING = "SynergyTakeoverPendingAttack";
     private static final String CASES = "SynergyTakeoverInitiators";
     private static final String DEFENSE = "SynergySelfDefenseCases";
+    private static final String GRAB_DEFENSE = "SynergyHostileGrabDefense";
+    private static final int GRAB_DEFENSE_TICKS = 600;
     private TakeoverConflictMemory() {}
+
+    /** Capture intent before rescue or escape clears the grabber's target. */
+    public static boolean hostileGrab(ChangedEntity mob, ServerPlayer player,
+            GrabEntityAbilityInstance ability) {
+        return mob.getUnderlyingPlayer() == null && !ability.suited && ability.grabbedEntity == player
+                && !StoryNpcService.isNpc(mob)
+                && !TakeoverService.active(player) && !LatexSocialMemory.isFriendlySuitActive(mob, player)
+                && !BondedOwnerGrabRescueGoal.isFriendlyGrab(player, mob, ability)
+                && !PlayfulFriendTransfurGoal.active(mob, player)
+                && !initiated(mob, player) && !LatexSocialMemory.isTruced(mob, player);
+    }
+
+    public static void releasedFromHostileGrab(ChangedEntity mob, ServerPlayer player) {
+        if (!player.isAlive() || !mob.isAlive() || initiated(mob, player)
+                || LatexSocialMemory.isTruced(mob, player) || TakeoverService.active(player)) return;
+        recordGrabRelease(mob.getPersistentData(), player.getStringUUID(), mob.level().getGameTime());
+    }
+
+    static void recordGrabRelease(CompoundTag root, String playerId, long now) {
+        remember(root, GRAB_DEFENSE, playerId, now, GRAB_DEFENSE_TICKS);
+    }
+
+    static void recordCounterattack(CompoundTag root, String playerId, long now) {
+        // Counterattacks during the fixed grace period must not start a sliding timer.
+        if (root.getCompound(GRAB_DEFENSE).getLong(playerId) <= now)
+            remember(root, DEFENSE, playerId, now, 600);
+    }
+
+    static boolean hasDefenseMemory(CompoundTag root, String playerId, long now) {
+        return root.getCompound(GRAB_DEFENSE).getLong(playerId) > now
+                || root.getCompound(DEFENSE).getLong(playerId) > now;
+    }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void beforeAttack(LivingAttackEvent event) {
@@ -49,17 +85,12 @@ public final class TakeoverConflictMemory {
         if (!pending.hasUUID("Player") || !pending.getUUID("Player").equals(player.getUUID())
                 || pending.getLong("Tick") != creature.level().getGameTime()) return;
         root.remove(PENDING);
+        long now = creature.level().getGameTime();
         if (pending.getBoolean("Defense")) {
-            remember(root, DEFENSE, player, creature.level().getGameTime() + 600L);
-            return;
+            recordCounterattack(root, player.getStringUUID(), now);
+        } else if (pending.getBoolean("Initiated")) {
+            remember(root, CASES, player.getStringUUID(), now, 6000);
         }
-        if (!pending.getBoolean("Initiated")) return;
-        CompoundTag cases = root.getCompound(CASES);
-        long tick = creature.level().getGameTime();
-        for (String key : java.util.Set.copyOf(cases.getAllKeys()))
-            if (cases.getLong(key) <= tick) cases.remove(key);
-        cases.putLong(player.getUUID().toString(), tick + 6000);
-        root.put(CASES, cases);
     }
 
     public static boolean initiated(ChangedEntity creature, ServerPlayer player) {
@@ -78,8 +109,7 @@ public final class TakeoverConflictMemory {
 
     private static boolean defending(ChangedEntity creature, ServerPlayer player) {
         if (initiated(creature, player) || LatexSocialMemory.isTruced(creature, player)) return false;
-        if (creature.getPersistentData().getCompound(DEFENSE).getLong(player.getUUID().toString())
-                > creature.level().getGameTime()) return true;
+        if (hasDefenseMemory(creature.getPersistentData(), player.getStringUUID(), creature.level().getGameTime())) return true;
         var body = net.parkabird.changedsynergy.compat.TrueTransfurCompat.interactionBody(player);
         return creature.getTarget() == body
                 || body.getLastHurtByMob() == creature && body.tickCount - body.getLastHurtByMobTimestamp() < 600;
@@ -89,15 +119,15 @@ public final class TakeoverConflictMemory {
         var root = creature.getPersistentData();
         root.getCompound(CASES).remove(player.getStringUUID());
         root.getCompound(DEFENSE).remove(player.getStringUUID());
+        root.getCompound(GRAB_DEFENSE).remove(player.getStringUUID());
         var pending = root.getCompound(PENDING);
         if (pending.hasUUID("Player") && player.getUUID().equals(pending.getUUID("Player"))) root.remove(PENDING);
     }
 
-    private static void remember(CompoundTag root, String key, ServerPlayer player, long until) {
+    private static void remember(CompoundTag root, String key, String playerId, long now, int duration) {
         CompoundTag cases = root.getCompound(key);
-        long now = player.level().getGameTime();
         for (String id : java.util.Set.copyOf(cases.getAllKeys())) if (cases.getLong(id) <= now) cases.remove(id);
-        cases.putLong(player.getUUID().toString(), until);
+        cases.putLong(playerId, now + duration);
         root.put(key, cases);
     }
 }

@@ -1,9 +1,11 @@
 package net.parkabird.changedsynergy.ai;
 
-import net.ltxprogrammer.changed.ability.IAbstractChangedEntity;
+import net.ltxprogrammer.changed.entity.ChangedEntity;
 import net.ltxprogrammer.changed.entity.beast.LatexCrow;
+import net.ltxprogrammer.changed.process.ProcessTransfur;
 import net.minecraft.core.*;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.*;
 import net.parkabird.changedsynergy.block.PerchBlock;
@@ -13,15 +15,19 @@ public final class PerchSleepService {
     @net.minecraftforge.eventbus.api.SubscribeEvent
     public static void joined(net.minecraftforge.event.entity.EntityJoinLevelEvent event){
         // Old nearby-perch sleeps had no camp reservation to restore on reload.
-        if(!event.getLevel().isClientSide()&&event.getEntity() instanceof net.ltxprogrammer.changed.entity.ChangedEntity mob
+        if(!event.getLevel().isClientSide()&&event.getEntity() instanceof ChangedEntity mob
                 &&mob.getUnderlyingPlayer()==null&&perch(mob)!=null)
             SafeEntityMutationQueue.queue(mob,"perch_sleep_reset",()->{if(mob.isAlive()&&!mob.isRemoved()&&perch(mob)!=null)mob.stopSleeping();});
     }
     private PerchSleepService(){}
     public static boolean bird(LivingEntity entity){
-        if(entity instanceof LatexCrow)return true;
-        if(EagleOwlTraits.body(entity)!=null)return true;
-        return IAbstractChangedEntity.forEitherSafe(entity).map(IAbstractChangedEntity::getChangedEntity).filter(LatexCrow.class::isInstance).isPresent();
+        // Addon partial models can point at a human who has no transfur variant.
+        // Inspect the actual render entity. Owls and ducks also extend LatexCrow.
+        if (entity instanceof LatexCrow) return true;
+        if (!(entity instanceof Player player)) return false;
+        if (EagleOwlTraits.body(player) != null) return true;
+        var variant = ProcessTransfur.getPlayerTransfurVariant(player);
+        return variant != null && variant.getChangedEntity() instanceof LatexCrow;
     }
     public static java.util.List<BlockPos> places(Level level,BlockPos pos){
         var state=level.getBlockState(pos);

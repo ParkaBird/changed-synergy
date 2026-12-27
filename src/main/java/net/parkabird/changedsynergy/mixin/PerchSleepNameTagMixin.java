@@ -16,7 +16,7 @@ public abstract class PerchSleepNameTagMixin {
             @At(value="INVOKE",target="Lnet/minecraft/world/entity/Entity;m_278726_()F")}, remap=false,require=1)
     private float changedSynergy$uprightSleepLabel(float original, Entity entity) {
         // Sleeping has a flat bed hitbox, while a perched bird still has an upright head.
-        return entity instanceof LivingEntity living && PerchSleepService.bird(living) && PerchSleepService.perch(living)!=null
+        return entity instanceof LivingEntity living && PerchSleepService.perch(living) != null && PerchSleepService.bird(living)
                 ? living.getDimensions(Pose.STANDING).height + .25F : original;
     }
 }

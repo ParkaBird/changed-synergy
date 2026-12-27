@@ -34,15 +34,7 @@ public final class LatexSilkMoth extends LatexMoth implements GenderedEntity, Wi
 
     @Override protected void registerGoals() {
         super.registerGoals();
-        // Prefer a nearby safe light over aimless strolling, below work and social tasks.
-        var wandering = goalSelector.getAvailableGoals().stream()
-                .filter(g -> g.getGoal() instanceof net.minecraft.world.entity.ai.goal.RandomStrollGoal)
-                .map(g -> g.getGoal()).toList();
-        for (var goal : wandering) {
-            goalSelector.removeGoal(goal);
-            goalSelector.addGoal(4,goal);
-        }
-        goalSelector.addGoal(3,new net.parkabird.changedsynergy.ai.MothLightRestGoal(this));
+        new net.parkabird.changedsynergy.ai.MothLightRestGoal(this).install();
     }
 
     public void flapWings() {

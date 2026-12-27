@@ -520,16 +520,13 @@ public final class TakeoverService {
         return beginNpcTakeover(carrier, player, true, true, true, false);
     }
 
-    /**
-     * Affection-wheel request: the creature may refuse, and a refusal can be asked again
-     * after a short wait. This is not the bond-token transfur.
-     */
+    /** Player-requested takeovers use the same guaranteed release as consensual play. */
     public static boolean beginVoluntaryTakeover(ChangedEntity carrier, ServerPlayer player) {
         if (carrier == null || player == null) return false;
         boolean allowed = VoluntaryBondTransfurService.canOfferFriendly(carrier, player)
                 && !LatexSocialMemory.isOrganic(carrier)
                 && carrier.getType().is(ChangedTags.EntityTypes.LATEX);
-        if (!allowed || !beginNpcFriendlyTakeover(carrier, player, false, false)) {
+        if (!allowed || !beginNpcFriendlyTakeover(carrier, player, false, true)) {
             player.displayClientMessage(Component.translatable(
                     "message.changed_synergy.social.voluntary_takeover_unavailable"), true);
             return false;
@@ -635,7 +632,8 @@ public final class TakeoverService {
         entry.guaranteedNegotiationRelease = guaranteedNegotiationRelease;
         activateOrdinaryTakeover(entry, carrier, player, ability, true);
         if (!suppressAmbientLines) {
-            NpcDialogue.trigger(carrier, player, Cue.TAKEOVER_PROACTIVE_START);
+            NpcDialogue.trigger(carrier, player, guaranteedNegotiationRelease
+                    ? Cue.TAKEOVER_FRIENDLY_START : Cue.TAKEOVER_PROACTIVE_START);
         }
         save(entry, player);
         return true;
@@ -951,7 +949,8 @@ public final class TakeoverService {
                     e.negotiationUsed = true;
                     e.session.negotiateRelease(tick);
                     if (carrier != null) NpcDialogue.trigger(carrier, player,
-                            Cue.TAKEOVER_NEGOTIATION_SUCCESS);
+                            e.guaranteedNegotiationRelease
+                                    ? Cue.TAKEOVER_FRIENDLY_RELEASE : Cue.TAKEOVER_NEGOTIATION_SUCCESS);
                     Component notice = Component.translatable(
                             "takeover.changed_synergy.notice.negotiation_success");
                     if (!e.confinement) player.sendSystemMessage(notice);
@@ -1146,7 +1145,8 @@ public final class TakeoverService {
                             : Cue.TAKEOVER_CONTROL_RETURNED_PROACTIVE
                         : null;
                 case RELEASING -> e.session.getReleaseReason() == TakeoverSession.ReleaseReason.TIMEOUT
-                        ? reactive ? Cue.TAKEOVER_REACTIVE_TIMEOUT : Cue.TAKEOVER_PROACTIVE_TIMEOUT
+                        ? e.guaranteedNegotiationRelease ? Cue.TAKEOVER_FRIENDLY_RELEASE
+                                : reactive ? Cue.TAKEOVER_REACTIVE_TIMEOUT : Cue.TAKEOVER_PROACTIVE_TIMEOUT
                         : null;
                 default -> null;
             };
@@ -1222,7 +1222,8 @@ public final class TakeoverService {
                     : e.directOutcome
                             ? Cue.TAKEOVER_DIRECT_AMBIENT
                     : e.session.isStrictBorrow()
-                    ? Cue.TAKEOVER_REACTIVE_AMBIENT : Cue.TAKEOVER_PROACTIVE_AMBIENT);
+                    ? Cue.TAKEOVER_REACTIVE_AMBIENT
+                    : e.guaranteedNegotiationRelease ? Cue.TAKEOVER_FRIENDLY_AMBIENT : Cue.TAKEOVER_PROACTIVE_AMBIENT);
             e.nextAmbientLine = tick + 300L + carrier.getRandom().nextInt(301);
         }
         if (tick < e.nextBystanderLine) return;

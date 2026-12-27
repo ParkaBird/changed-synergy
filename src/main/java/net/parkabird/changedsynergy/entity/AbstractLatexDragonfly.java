@@ -24,10 +24,12 @@ public abstract class AbstractLatexDragonfly extends LatexMoth implements Gender
 
     protected AbstractLatexDragonfly(EntityType<? extends AbstractLatexDragonfly> type, Level level) {
         super(type, level);
+        // Previews skip finalizeSpawn. Wild individuals get Changed's synced hair palette there.
+        entityData.get(DATA_LOCAL_VARIANT_INFO).setHairColor(Color3.fromInt(SECONDARY_COLOR));
     }
 
     public int themeColor() {
-        return getUnderlyingPlayer() == null ? SECONDARY_COLOR : getBasicPlayerInfo().getHairColor().toInt() & 0xFFFFFF;
+        return getBasicPlayerInfo().getHairColor().toInt() & 0xFFFFFF;
     }
 
     @Override

@@ -1,8 +1,10 @@
 package net.parkabird.changedsynergy.client;
 
+import net.ltxprogrammer.changed.client.RecipeCategories;
 import net.parkabird.changedsynergy.ChangedSynergyMod;
 import net.parkabird.changedsynergy.ai.FishingVisualEffects;
 import net.parkabird.changedsynergy.init.ChangedSynergyMenus;
+import net.parkabird.changedsynergy.init.ChangedSynergyTransfurVariants;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.resources.ResourceLocation;
@@ -26,6 +28,30 @@ public final class ChangedSynergyScreens {
                 ConfigScreenHandler.ConfigScreenFactory.class,
                 () -> new ConfigScreenHandler.ConfigScreenFactory(
                         ChangedSynergyConfigScreen::new));
+    }
+
+    @SubscribeEvent
+    public static void onInfuserCategories(RecipeCategories.GatherVariantCategoriesEvent event) {
+        // Category gathering can run before the common-setup gender pairs are available.
+        for (var form : ChangedSynergyTransfurVariants.REGISTRY.getEntries()) {
+            String path = form.getId().getPath();
+            if (path.endsWith("/male") || path.endsWith("/female")) event.addGendered(form);
+        }
+        event.addWhiteLatex(ChangedSynergyTransfurVariants.PURE_WHITE_LATEX_WOLF_PARTIAL);
+        event.addAquatic(ChangedSynergyTransfurVariants.LATEX_SWORDFISH);
+        event.addAquatic(ChangedSynergyTransfurVariants.LATEX_LILY_CAT_MALE);
+        event.addAquatic(ChangedSynergyTransfurVariants.LATEX_LILY_CAT_FEMALE);
+        event.addAquatic(ChangedSynergyTransfurVariants.LATEX_DUCK_MALE);
+        event.addAquatic(ChangedSynergyTransfurVariants.LATEX_DUCK_FEMALE);
+        event.addAerial(ChangedSynergyTransfurVariants.LATEX_EAGLE_OWL);
+        event.addAerial(ChangedSynergyTransfurVariants.LATEX_SILK_MOTH_MALE);
+        event.addAerial(ChangedSynergyTransfurVariants.LATEX_SILK_MOTH_FEMALE);
+        event.addAerial(ChangedSynergyTransfurVariants.LATEX_FIREFLY_MALE);
+        event.addAerial(ChangedSynergyTransfurVariants.LATEX_FIREFLY_FEMALE);
+        event.addAerial(ChangedSynergyTransfurVariants.LATEX_DRAGONFLY_MALE);
+        event.addAerial(ChangedSynergyTransfurVariants.LATEX_DRAGONFLY_FEMALE);
+        event.addAerial(ChangedSynergyTransfurVariants.LATEX_DUCK_MALE);
+        event.addAerial(ChangedSynergyTransfurVariants.LATEX_DUCK_FEMALE);
     }
 
     @SubscribeEvent
