@@ -1,5 +1,40 @@
 # Changelog
 
+## Changed: Synergy 1.1.5-Beta.4-pre.3
+
+Changes since **1.1.5-Beta.4-pre.2**.
+
+### Outfits and perks
+
+- Added the **Ranger Outfit** (`ranger_outfit`) with full multi-body fitting (bipeds, females, bears, four-armed forms, taurs, legless and tail-legged forms wearing the upper jacket and hat, and juveniles wearing the hat only), a hand-drawn 16×16 item icon, and an armor-stand display in **Canopy Villages**.
+- Added dedicated utility perks and tooltip descriptions across all nine Synergy outfits:
+  - **Trailcloth Outfit**: Above −40 local trust, Hyena camp residents leave you alone unless provoked or betrayed.
+  - **Aviator Outfit**: Active flight, hovering and aerial sprints cost 10% less hunger.
+  - **Forest Canopy Outfit**: Raises base transfur progress per latex-tipped arrow from 8 to 9.
+  - **Desert Nomad Outfit**: Walk and sprint 10% faster on sand and red sand.
+  - **Cave Miner Outfit**: Mine stone and ores 8% faster with a suitable tool (also applies to companion and Changed Addon mining AI).
+  - **Field Coat**: Attacks inflict 10% less transfur progress.
+  - **Burrow Shawl**: Freeze 50% more slowly in powder snow.
+  - **Ranger Outfit**: Climb ladders and vines 25% faster.
+  - **Honey Vest Outfit**: Bottle honey or shear honeycomb without angering bees.
+
+### Exploration and worldgen
+
+- Added **Soul Dojo** (`soul_dojo`, with optional Farmer's Delight variant) generating in **Soul Sand Valleys**, protected against overhead lava springs and basalt pillars.
+- Restored **Infuser** recipe book unlocks and variant categories for all 19 Synergy transfur recipes.
+
+### Species behavior, companions and combat
+
+- Wild **Latex Brown Bears** now seek out nearby hives to feed on honey, and **Latex Silk Moths** visit nearby light sources more reliably.
+- Updated wild **Latex Dragonfly** color variation and localized Nether species names (**Latex Crimson Nekomata** and **Latex Warped Kitsune**).
+- Fixed fighting back after escaping a hostile grab being miscounted as unprovoked aggression, and aligned **friendly takeover** dialogue and release cues.
+- Fixed **bond token** gift classification so ordinary gifts reaching 60 familiarity aren't prematurely treated as token hand-ins, and declined tokens no longer trigger betrayal dialogue.
+- Fixed perched **Latex Crow** sleep poses leaking onto other birds, fixed partial-form player rendering on Changed Addon models, and fixed **Native Origin** spawn search for general Light forms such as **Latex Human** without a dedicated biome.
+
+### Compatibility
+
+- Added a Forge coremod so **Changed Addon Plus 2.9.9** finds the sleep screen cleanly alongside **Time Stop - Sakuya Izayoi 1.1.0**, resolving the `stopSettingSleepScreenWhenCuddling` startup error on Forge 47.4.28.
+
 ## Changed: Synergy 1.1.5-Beta.4-pre.2
 
 Changes since **1.1.5-Beta.4-pre.1.5**.

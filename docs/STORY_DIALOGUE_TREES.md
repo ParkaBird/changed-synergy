@@ -1,6 +1,6 @@
 # Changed: Synergy — English Dialogue Trees & Structure Lore
 
-Complete English reference of all Story NPC dialogue trees, Natural Camp daily-life dialogue, and in-structure lore fragments (written books, compact discs, computer logs, clipboards, notes, and signs) in Changed: Synergy (`1.1.5-Beta.4-Alpha.1`), intended for direct editorial review and revision.
+Complete English reference of all Story NPC dialogue trees, Natural Camp daily-life dialogue, and in-structure lore fragments (written books, compact discs, computer logs, clipboards, notes, and signs) in Changed: Synergy (`1.1.5-Beta.4-pre.3`), intended for direct editorial review and revision.
 For non-tree personality chatter and mechanics/UI text, see [PERSONALITY_DIALOGUE_MATRIX.md](PERSONALITY_DIALOGUE_MATRIX.md) and [MECHANICS_DIALOGUE_AND_UI_CATALOG.md](MECHANICS_DIALOGUE_AND_UI_CATALOG.md).
 
 ## Legend
