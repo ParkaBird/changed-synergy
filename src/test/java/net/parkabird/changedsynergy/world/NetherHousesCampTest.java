@@ -224,6 +224,54 @@ class NetherHousesCampTest {
         }
     }
 
+    @Test
+    void soulDojoPreservesRoomsGateLootAndEmptySettlementInBothVariants() throws Exception {
+        assertTrue(CampPlacementRules.isNetherCamp("changed_synergy:soul_dojo_fd"));
+        assertTrue(CampPlacementRules.isSoulDojo("soul_dojo"));
+        assertFalse(CampPlacementRules.isSoulDojo("inverted_crib_fd"));
+        assertTrue(CampTemplateCatalog.isSmallCamp("soul_dojo_fd"));
+        var biomes = Files.readString(DATA.resolve("tags/worldgen/biome/has_structure/soul_dojo.json"));
+        var values = com.google.gson.JsonParser.parseString(biomes).getAsJsonObject().getAsJsonArray("values");
+        assertEquals(1, values.size());
+        assertEquals("minecraft:soul_sand_valley", values.get(0).getAsString());
+        assertTrue(Files.readString(DATA.resolve("worldgen/structure_set/nether_camps.json")).contains("changed_synergy:soul_dojo"));
+        for (boolean fd : new boolean[]{false, true}) {
+            String name = fd ? "soul_dojo_fd" : "soul_dojo";
+            CompoundTag root = readNbt(DATA.resolve("structures/" + name + ".nbt"));
+            ListTag palette = root.getList("palette", Tag.TAG_COMPOUND);
+            ListTag blocks = root.getList("blocks", Tag.TAG_COMPOUND);
+            String[][][] cells = new String[18][15][17];
+            var loot = new java.util.HashSet<String>();
+            for (int i = 0; i < blocks.size(); i++) {
+                CompoundTag block = blocks.getCompound(i);
+                ListTag pos = block.getList("pos", Tag.TAG_INT);
+                String id = palette.getCompound(block.getInt("state")).getString("Name");
+                cells[pos.getInt(0)][pos.getInt(1)][pos.getInt(2)] = id;
+                var tag = block.getCompound("nbt");
+                if (tag.contains("LootTable")) loot.add(tag.getString("LootTable"));
+            }
+            assertEquals(java.util.Set.of("minecraft:chests/bastion_treasure", "minecraft:chests/bastion_hoglin_stable"), loot);
+            assertEquals(fd, root.toString().contains("farmersdelight:"));
+            assertTrue(cells[0][0][0] == null && cells[0][14][0] == null, "exterior padding");
+            for (int x = 4; x <= 11; x++) for (int z = 3; z <= 13; z++) for (int y = 0; y < 15; y++)
+                assertTrue(cells[x][y][z] != null, "missing protected interior cell");
+            for (int x = 13; x <= 17; x++) for (int y = 2; y <= 4; y++)
+                assertEquals("minecraft:air", cells[x][y][8]);
+            for (int y = 3; y <= 6; y++)
+                assertEquals(fd ? "farmersdelight:rope" : "minecraft:ladder", cells[5][y][6]);
+            for (int x = 13; x <= 15; x++) for (int z : new int[]{3, 4, 5, 11, 12, 13}) {
+                assertEquals("minecraft:soul_sand", cells[x][0][z]);
+                assertEquals("minecraft:nether_wart", cells[x][1][z]);
+            }
+            ListTag entities = root.getList("entities", Tag.TAG_COMPOUND);
+            assertEquals(2, entities.size());
+            assertTrue(entities.toString().contains("minecraft:painting"));
+            assertTrue(entities.toString().contains("minecraft:armor_stand"));
+            assertTrue(entities.toString().contains("changed:tsc_baton"));
+            assertFalse(entities.toString().contains("UUID"));
+        }
+    }
+
     private static CompoundTag readNbt(Path path) throws Exception {
         try (InputStream in = Files.newInputStream(path)) {
             return NbtIo.readCompressed(in);

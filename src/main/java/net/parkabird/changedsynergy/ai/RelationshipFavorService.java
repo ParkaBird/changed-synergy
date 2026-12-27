@@ -54,6 +54,7 @@ public final class RelationshipFavorService {
         DIET_EXISTING,
         COOLDOWN,
         NEEDS_FAMILIARITY,
+        TOKEN_DECLINED,
         TOKEN_ACCEPTED;
 
         public boolean isAccepted() {
@@ -162,19 +163,15 @@ public final class RelationshipFavorService {
             return Result.NO_ITEM;
         }
         if (!canOpenBasicWheel(creature, player)) {
-            return Result.REJECTED;
-        }
-        if (isGiftRejected(creature, player)) {
-            showNegativeFeedback(creature, 3);
-            return Result.REJECTED;
+            return isGiftRejected(creature, player) ? Result.REJECTED : Result.NOT_APPLICABLE;
         }
         if (CreaturePersonality.giftCooldownRemaining(creature, player) > 0) return Result.COOLDOWN;
         if (CreaturePersonality.balanced() && !CreaturePersonality.hasEstablishedRelationship(creature, player)
                 && CreaturePersonality.familiarity(creature, player) < CreaturePersonality.relationshipThreshold(creature))
             return Result.NEEDS_FAMILIARITY;
-        if (net.parkabird.changedsynergy.ChangedSynergyConfig.COMMON.bondTokensRequired.get()
-                && stack.is(BondTokenService.required(creature).getItem())) {
-            return BondTokenService.offer(creature, player) ? Result.TOKEN_ACCEPTED : Result.REJECTED;
+        if (BondTokenService.isTokenGift(creature, player, stack)) {
+            // The token service gives the specific reason. Only real hostility gets the betrayal dialogue.
+            return BondTokenService.offer(creature, player) ? Result.TOKEN_ACCEPTED : Result.TOKEN_DECLINED;
         }
         if (isOrange(stack) && isFeline(creature)) {
             showScentRejection(creature);

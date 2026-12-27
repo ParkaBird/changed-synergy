@@ -192,6 +192,15 @@ public final class LatexCreatureCombatRules {
         if (areCompatriots(changed, target)) {
             return true;
         }
+        if (LatexSocialMemory.recognizesTrailcloth(changed, target)
+                && !BondedOwnerDefenseGoal.hasRecentConflict(changed, null, target)
+                && !LatexSocialMemory.isPetDefenseAuthorized(changed, target)) {
+            // Wild visitors have no player trust record. A player-controlled body retains its own standing.
+            ServerPlayer visitor = TrueTransfurCompat.bodyOwner(target);
+            if (visitor == null || !FactionReputation.isHostile(changed, visitor)
+                    && !LatexSocialMemory.isProvoked(changed, visitor)
+                    && !CreatureCacheGuardService.isDefendingAgainst(changed, visitor)) return true;
+        }
         if (sharePlayerAlliance(changed, target)) {
             return true;
         }

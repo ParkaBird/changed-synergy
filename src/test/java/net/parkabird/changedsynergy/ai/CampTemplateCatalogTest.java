@@ -8,6 +8,18 @@ import org.junit.jupiter.api.Test;
 
 class CampTemplateCatalogTest {
     @Test
+    void trailclothRecognitionStaysWithinTheFourHyenaCamps() {
+        for (String camp : java.util.List.of("hyena_hideout", "hyena_camp_open", "hyena_camp_snowy", "hyena_camp_tropical")) {
+            assertTrue(CampTemplateCatalog.isHyenaCamp(camp));
+            assertTrue(CampTemplateCatalog.isHyenaCamp("changed_synergy:" + camp + "_fd"));
+        }
+        assertFalse(CampTemplateCatalog.isHyenaCamp("oasis"));
+        assertFalse(CampTemplateCatalog.isHyenaCamp("forest_treehouse"));
+        assertFalse(CampTemplateCatalog.isHyenaCamp("hyena_camp_unknown"));
+        assertFalse(CampTemplateCatalog.isHyenaCamp(null));
+    }
+
+    @Test
     void normalizesVariantsAndClassifiesCamps() {
         assertEquals("changed_synergy:the_shoal", CampTemplateCatalog.canonicalTemplate("changed_synergy:the_shoal_fd"));
         assertEquals("lush_cabin", CampTemplateCatalog.canonicalTemplate("lush_cabin_fd"));

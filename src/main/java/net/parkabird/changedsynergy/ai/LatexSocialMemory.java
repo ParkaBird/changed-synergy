@@ -22,6 +22,9 @@ import net.parkabird.changedsynergy.ChangedSynergyConfig;
 import net.parkabird.changedsynergy.ChangedSynergyMod;
 import net.parkabird.changedsynergy.advancement.SynergyAdvancements;
 import net.parkabird.changedsynergy.init.ChangedSynergyGameRules;
+import net.parkabird.changedsynergy.init.ChangedSynergyItems;
+import net.parkabird.changedsynergy.item.OutfitPerks;
+import net.parkabird.changedsynergy.npc.CampLifeService;
 import net.parkabird.changedsynergy.compat.ChangedAddonCompat;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
@@ -1904,6 +1907,12 @@ public final class LatexSocialMemory {
         clearHostilityToward(mob, player);
     }
 
+    static boolean recognizesTrailcloth(ChangedEntity resident, LivingEntity visitor) {
+        return NaturalCampService.member(resident)
+                && CampTemplateCatalog.isHyenaCamp(CampLifeService.template(resident))
+                && OutfitPerks.wears(visitor, ChangedSynergyItems.HYENA_TRAILCLOTH_OUTFIT);
+    }
+
     public static boolean shouldRemainNeutral(ChangedEntity mob, ServerPlayer player) {
         if ((net.parkabird.changedsynergy.npc.AreaZeroSubject.isSubject(mob)
                 || net.parkabird.changedsynergy.npc.NetherEncounterService.isNetherResident(mob))
@@ -1950,7 +1959,8 @@ public final class LatexSocialMemory {
         if (FactionReputation.isHostile(mob, player)) {
             return false;
         }
-        if (FactionReputation.isRecognized(mob, player)
+        // Local hostility and betrayal have already taken priority. This confers no actual standing.
+        if ((FactionReputation.isRecognized(mob, player) || recognizesTrailcloth(mob, player))
                 && !isProvoked(mob, player)) {
             return true;
         }

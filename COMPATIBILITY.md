@@ -60,6 +60,9 @@ Synergy runs on both client and server. Every connecting player must use the sam
 - Changed Addon Plus adds diet, petting, grab and other compatibility hooks.
   Its golden orange works as an enhanced orange gift and negotiation offering.
   Companion wrapping and rescue use Changed's native ability and do not require Addon.
+- With **Time Stop - Sakuya Izayoi 1.1.0**, Synergy lets Changed Addon Plus 2.9.9
+  find the sleep screen in the relocated client tick. This resolves the
+  `stopSettingSleepScreenWhenCuddling` startup error on Forge 47.4.28.
 - Changed Additions creatures participate in Synergy's core identity, social,
   relationship and companion systems. Its golden orange works as the same
   enhanced orange gift and negotiation offering. The mod is optional.
@@ -94,7 +97,7 @@ Synergy runs on both client and server. Every connecting player must use the sam
 ## Unsupported combinations
 
 - Changed versions other than 0.15.7 are not covered by this release.
-- Changed Addon Plus versions outside the 2.9.2 line are not covered.
+- Changed Addon Plus versions other than 2.9.9 and 2.9.2c are unverified.
 - Other Changed Extras releases have not been verified for this release.
 - Changed Vanilla versions outside the 1.0.x line are not covered.
 - Furmutage 0.1 is coexistence-only; Synergy does not manage its gameplay systems.

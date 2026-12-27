@@ -26,7 +26,8 @@ public final class CampTemplateCatalog {
             "stiger_hut",
             "marsh_cabin",
             "inverted_crib",
-            "crimson_house");
+            "crimson_house",
+            "soul_dojo");
 
     public static final Set<String> AUTHORED_STORAGE_CAMPS = Set.of(
             "desert_refuge",
@@ -64,6 +65,13 @@ public final class CampTemplateCatalog {
             }
         }
         return prefix + path;
+    }
+
+    public static boolean isHyenaCamp(String template) {
+        return switch (stripNamespace(canonicalTemplate(template))) {
+            case "hyena_hideout", "hyena_camp_open", "hyena_camp_snowy", "hyena_camp_tropical" -> true;
+            default -> false;
+        };
     }
 
     public static boolean isMainCamp(String template) {

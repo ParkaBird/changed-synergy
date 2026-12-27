@@ -6,7 +6,8 @@ Applies natural-camp alignment and jungle terrain integration:
 2. Omits exterior air blocks (keeping interior headroom around floors, stairs, beds, farms,
    climbing ropes, and entities) so hillside terrain and surrounding jungle trees are never sheared.
 3. Marks the campfire-side empty double chest (33..34, 31, 25) as the Community Supplies chest
-   (ChangedSynergyPublicStorage) and curates 9 themed loot containers across all village tiers.
+   (ChangedSynergyPublicStorage), marks all other chests and barrels private, and curates
+   9 themed loot containers across all village tiers.
 4. Strips foreign mod entity tags (structure_gel, BalmData, CitadelData, curios:inventory).
 5. Produces both canopy_village_fd.nbt (with Farmer's Delight) and canopy_village.nbt (FD-free).
 """
@@ -341,7 +342,39 @@ def convert_to_non_fd(fd_tpl: nbt.File) -> nbt.File:
     return tpl
 
 
+def mark_private_storage(tpl: nbt.File) -> None:
+    # Run on the final palette: the FD-free version substitutes barrels for some furniture.
+    for block in tpl["blocks"]:
+        name = str(tpl["palette"][int(block["state"])]["Name"])
+        if name not in ("minecraft:chest", "minecraft:barrel"):
+            continue
+        pos = tuple(map(int, block["pos"]))
+        if pos in PUBLIC_CHEST_POSITIONS:
+            continue
+        be = block.setdefault("nbt", Compound({"id": String(name)}))
+        flags = be.setdefault("ForgeData", Compound())
+        flags.pop(PUBLIC_STORAGE_MARKER, None)
+        flags["ChangedSynergyPrivate"] = Byte(1)
+
+
+def equip_ranger_display(tpl: nbt.File) -> None:
+    stands = [e["nbt"] for e in tpl["entities"] if tuple(e["blockPos"]) == (17, 35, 19)
+              and e["nbt"]["id"] == "changed:biped_armor_stand"]
+    if len(stands) != 1:
+        raise ValueError("Expected one biped armor stand in the top room")
+    stand = stands[0]
+    stand["Invulnerable"] = Byte(1)
+    stand["ShowArms"] = Byte(1)
+    stand["DisabledSlots"] = Int(4144959)
+    stand.setdefault("ForgeData", Compound())["ChangedSynergyDisplayOnly"] = Byte(1)
+    stand.setdefault("ChangedAccessorySlots", Compound())["changed:body"] = Compound({
+        "id": String("changed_synergy:ranger_outfit"), "Count": Byte(1)
+    })
+
+
 def write_nbt(tpl: nbt.File, dest: Path) -> None:
+    mark_private_storage(tpl)
+    equip_ranger_display(tpl)
     buf = io.BytesIO()
     tpl.write(buf)
     dest.write_bytes(gzip.compress(buf.getvalue(), mtime=0))

@@ -11,7 +11,6 @@ import net.ltxprogrammer.changed.entity.variant.EntityShape;
 import net.ltxprogrammer.changed.init.ChangedAccessorySlots;
 import net.ltxprogrammer.changed.init.ChangedTags;
 import net.ltxprogrammer.changed.item.ShirtItem;
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
@@ -83,7 +82,7 @@ public final class HoneyVestOutfitItem extends ShirtItem {
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> lines, TooltipFlag flags) {
-        lines.add(Component.translatable("item.changed_synergy.honey_vest_outfit.desc").withStyle(ChatFormatting.GRAY));
+        OutfitPerks.appendDescription(lines, "item.changed_synergy.honey_vest_outfit");
         super.appendHoverText(stack, level, lines, flags);
     }
 }

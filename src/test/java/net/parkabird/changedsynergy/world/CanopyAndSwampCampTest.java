@@ -74,6 +74,13 @@ class CanopyAndSwampCampTest {
                     assertFalse("minecraft:grass".equals(blockName) || "minecraft:tall_grass".equals(blockName),
                             "Wild flat-ground grass must be stripped from " + name);
                 }
+                if ("minecraft:chest".equals(blockName) || "minecraft:barrel".equals(blockName)) {
+                    boolean reserve = (pos.getInt(0) == 33 || pos.getInt(0) == 34)
+                            && pos.getInt(1) == 31 && pos.getInt(2) == 25;
+                    CompoundTag flags = block.getCompound("nbt").getCompound("ForgeData");
+                    assertEquals(reserve, flags.getBoolean("ChangedSynergyPublicStorage"), name + " " + pos);
+                    assertEquals(!reserve, flags.getBoolean("ChangedSynergyPrivate"), name + " " + pos);
+                }
                 if (block.contains("nbt", Tag.TAG_COMPOUND)) {
                     CompoundTag nbt = block.getCompound("nbt");
                     if (nbt.contains("ForgeData", Tag.TAG_COMPOUND)
@@ -91,13 +98,24 @@ class CanopyAndSwampCampTest {
             assertEquals(2, publicStorage, name + " must have campfire-side Community Supplies double chest");
             assertEquals(9, lootContainers, name + " must have 9 curated loot containers");
 
+            int displays = 0;
             ListTag entities = root.getList("entities", Tag.TAG_COMPOUND);
             for (int i = 0; i < entities.size(); i++) {
                 String str = entities.getCompound(i).toString();
                 assertFalse(str.contains("structure_gel"), "Foreign structure_gel tag in " + name);
                 assertFalse(str.contains("BalmData"), "Foreign BalmData tag in " + name);
                 assertFalse(str.contains("CitadelData"), "Foreign CitadelData tag in " + name);
+                CompoundTag stand = entities.getCompound(i).getCompound("nbt");
+                if (!"changed:biped_armor_stand".equals(stand.getString("id"))) continue;
+                displays++;
+                assertTrue(stand.getBoolean("Invulnerable"));
+                assertEquals(4144959, stand.getInt("DisabledSlots"));
+                assertTrue(stand.getCompound("ForgeData").getBoolean("ChangedSynergyDisplayOnly"));
+                CompoundTag body = stand.getCompound("ChangedAccessorySlots").getCompound("changed:body");
+                assertEquals("changed_synergy:ranger_outfit", body.getString("id"));
+                assertEquals(1, body.getByte("Count"));
             }
+            assertEquals(1, displays, name);
         }
     }
 

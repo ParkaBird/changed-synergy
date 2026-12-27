@@ -78,7 +78,14 @@ final class CampPlacementRules {
         return "crimson_house".equals(canonicalPath(templatePath));
     }
 
+    static boolean isSoulDojo(String templatePath) {
+        return "soul_dojo".equals(canonicalPath(templatePath));
+    }
+
     static boolean isNetherCamp(String templatePath) {
-        return isWarpedNetherCamp(templatePath) || isCrimsonNetherCamp(templatePath);
+        return switch (canonicalPath(templatePath)) {
+            case "inverted_crib", "crimson_house", "soul_dojo" -> true;
+            default -> false;
+        };
     }
 }

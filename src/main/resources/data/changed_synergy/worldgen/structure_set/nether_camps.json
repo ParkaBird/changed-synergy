@@ -7,6 +7,10 @@
     {
       "structure": "changed_synergy:crimson_house",
       "weight": 1
+    },
+    {
+      "structure": "changed_synergy:soul_dojo",
+      "weight": 1
     }
   ],
   "placement": {

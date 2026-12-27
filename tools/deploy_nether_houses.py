@@ -13,6 +13,7 @@ Applies Nether terrain integration and camp alignment:
 5. Produces both *_fd.nbt (with Farmer's Delight) and FD-free base *.nbt variants.
 
 Usage:
+  python tools/deploy_nether_houses.py --dojo <soul_dojo.nbt>
   python tools/deploy_nether_houses.py <inverted_crib.nbt> <crimson_house.nbt>
 """
 from __future__ import annotations
@@ -297,11 +298,12 @@ def trim_organic_nether(tpl: nbt.File, spec: dict) -> dict:
     grid = {tuple(map(int, b["pos"])): str(pal[int(b["state"])]["Name"]) for b in tpl["blocks"]}
 
     # Core ground-contact footprint: crafted floors / soul_sand at y=0, or non-flora blocks at y=1.
+    natural_ground = NATURAL_GROUND.union(spec.get("padding", ()))
     core_cols: set[tuple[int, int]] = set(spec.get("approach_cols", set()))
     for (x, y, z), name in grid.items():
         if name in AIR_NAMES:
             continue
-        if y == 0 and name not in NATURAL_GROUND:
+        if y == 0 and name not in natural_ground:
             core_cols.add((x, z))
         elif y == 1 and name not in WILD_NETHER_FLORA:
             core_cols.add((x, z))
@@ -447,7 +449,7 @@ def trim_organic_nether(tpl: nbt.File, spec: dict) -> dict:
     for b in tpl["blocks"]:
         x, y, z = map(int, b["pos"])
         name = str(pal[int(b["state"])]["Name"])
-        if y == 0 and (x, z) not in keep_ground_cols and name in NATURAL_GROUND:
+        if y == 0 and (x, z) not in keep_ground_cols and name in natural_ground:
             removed_ground += 1
             continue
         if y >= 1 and (x, z) not in keep_ground_cols and name in WILD_NETHER_FLORA:
@@ -494,6 +496,15 @@ def convert_to_non_fd(fd_tpl: nbt.File, spec: dict) -> nbt.File:
                 b["nbt"]["id"] = String("minecraft:barrel")
             else:
                 b["nbt"] = Compound({"id": String("minecraft:barrel"), "Items": List[Compound](), "ForgeData": Compound()})
+        elif name in ("farmersdelight:rope_fence", "farmersdelight:rope_fence_gate"):
+            replacement = "minecraft:crimson_fence_gate" if name.endswith("_gate") else "minecraft:crimson_fence"
+            b["state"] = Int(ensure(replacement, props))
+        elif name == "farmersdelight:rope":
+            # The rope runs up the east face of the dojo's solid west wall.
+            b["state"] = Int(ensure("minecraft:ladder", {"facing": "east", "waterlogged": "false"}))
+        elif name in ("farmersdelight:full_tatami_mat", "farmersdelight:half_tatami_mat"):
+            carpet = "minecraft:white_carpet" if "full_" in name else "minecraft:light_gray_carpet"
+            b["state"] = Int(ensure(carpet))
         elif name == "farmersdelight:cooking_pot":
             b["state"] = Int(ensure("minecraft:cauldron"))
             b.pop("nbt", None)
@@ -580,7 +591,38 @@ def process_one(name: str, src: Path) -> dict:
     return stats
 
 
+def deploy_dojo(src: Path) -> None:
+    """Keep the unoccupied dojo's original loot, painting, baton stand and two wart plots."""
+    tpl = nbt.load(src)
+    if tuple(tpl["size"]) != (18, 15, 17):
+        raise ValueError("Review the ladder wall and gate approach for the new dimensions")
+    clean_entities(tpl)
+    for entity in tpl["entities"]:
+        tag = entity["nbt"]
+        if tag["id"] == "minecraft:painting":
+            # StructureNbtRebaser uses the local hanging anchor, not the exported world.
+            for axis in "XYZ":
+                tag.pop("Tile" + axis, None)
+    spec = {
+        "padding": {"minecraft:soul_soil", "minecraft:soul_sand"},
+        "approach_cols": {(x, z) for x in range(14, 17) for z in range(7, 10)} | {(17, 8)},
+        "cutting_board_fallback": "minecraft:crimson_pressure_plate",
+    }
+    stats = trim_organic_nether(tpl, spec)
+    if all(c["Name"] == "changed:none" for c in tpl.get("latexCoverPalette", [])):
+        tpl.pop("latexCovers", None)
+        tpl.pop("latexCoverPalette", None)
+    compact_palette(tpl)
+    base = convert_to_non_fd(tpl, spec)
+    write_nbt(base, STRUCT_DIR / "soul_dojo.nbt")
+    write_nbt(tpl, STRUCT_DIR / "soul_dojo_fd.nbt")
+    print(json.dumps(stats))
+
+
 def main() -> None:
+    if len(sys.argv) == 3 and sys.argv[1] == "--dojo":
+        deploy_dojo(Path(sys.argv[2]))
+        return
     if len(sys.argv) != 3:
         raise SystemExit("Usage: python tools/deploy_nether_houses.py <inverted_crib.nbt> <crimson_house.nbt>")
     reports = [

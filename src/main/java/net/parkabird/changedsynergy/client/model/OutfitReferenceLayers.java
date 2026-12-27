@@ -47,6 +47,12 @@ public final class OutfitReferenceLayers {
         rightLeg.addOrReplaceChild("cube_1_r1", CubeListBuilder.create().texOffs(0, 0).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 7.0F, 4.0F, CubeDeformation.NONE), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, -0.218166F, 0.0F, 0.0F));
         PartDefinition leftLeg = root.addOrReplaceChild("LeftLeg", CubeListBuilder.create(), PartPose.offset(2.5F, 10.5F, 0.0F));
         leftLeg.addOrReplaceChild("cube_2_r1", CubeListBuilder.create().texOffs(0, 0).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 7.0F, 4.0F, CubeDeformation.NONE), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, -0.218166F, 0.0F, 0.0F));
+        rightLeg.addOrReplaceChild("RightLowerLeg", CubeListBuilder.create(), PartPose.offset(0, 6.375F, -3.45F))
+                .addOrReplaceChild("RightCalf_r1", CubeListBuilder.create().addBox(-1.99F, -0.125F, -2.9F, 4, 6, 4),
+                        PartPose.offsetAndRotation(0, -2.125F, 1.95F, 0.872665F, 0, 0));
+        leftLeg.addOrReplaceChild("LeftLowerLeg", CubeListBuilder.create(), PartPose.offset(0, 6.375F, -3.45F))
+                .addOrReplaceChild("LeftCalf_r1", CubeListBuilder.create().addBox(-2.01F, -0.125F, -2.9F, 4, 6, 4),
+                        PartPose.offsetAndRotation(0, -2.125F, 1.95F, 0.872665F, 0, 0));
         return LayerDefinition.create(mesh, 64, 64);
     }
 

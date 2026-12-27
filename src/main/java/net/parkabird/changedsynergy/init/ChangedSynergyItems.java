@@ -44,6 +44,8 @@ public final class ChangedSynergyItems {
             REGISTRY.register("burrow_shawl", net.parkabird.changedsynergy.item.BurrowShawlItem::new);
     public static final RegistryObject<net.parkabird.changedsynergy.item.HoneyVestOutfitItem> HONEY_VEST_OUTFIT =
             REGISTRY.register("honey_vest_outfit", net.parkabird.changedsynergy.item.HoneyVestOutfitItem::new);
+    public static final RegistryObject<net.parkabird.changedsynergy.item.RangerOutfitItem> RANGER_OUTFIT =
+            REGISTRY.register("ranger_outfit", net.parkabird.changedsynergy.item.RangerOutfitItem::new);
 
     public static final RegistryObject<Item> LATEX_SILK_MOTH_MALE_SPAWN_EGG = REGISTRY.register(
             "latex_silk_moth_male_spawn_egg", () -> new ForgeSpawnEggItem(

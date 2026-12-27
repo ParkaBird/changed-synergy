@@ -181,7 +181,7 @@ public final class ResearchLabStructure extends Structure {
     boolean netherCamp() { return CampPlacementRules.isNetherCamp(template.getPath()); }
 
     /**
-     * Find an open Nether forest shelf strictly above the lava sea (Y=31) and below the bedrock ceiling (Y=127),
+     * Find an open Nether shelf strictly above the lava sea (Y=31) and below the bedrock ceiling (Y=127),
      * avoiding lava lakes, sheer ledges, and low ceilings where a house would feel embedded or floating.
      */
     private Optional<BlockPos> netherPosition(GenerationContext context, net.minecraft.core.Vec3i size,
@@ -214,6 +214,7 @@ public final class ResearchLabStructure extends Structure {
             floors[i] = floors[j];
             floors[j] = tmp;
         }
+        boolean dojo = CampPlacementRules.isSoulDojo(template.getPath());
         int[] xs = {0, size.getX() / 2, size.getX() - 1};
         int[] zs = {0, size.getZ() / 2, size.getZ() - 1};
         net.minecraft.world.level.NoiseColumn[][] columns = new net.minecraft.world.level.NoiseColumn[3][3];
@@ -299,9 +300,36 @@ public final class ResearchLabStructure extends Structure {
             Arrays.sort(ground);
             int y = CampPlacementRules.netherAnchorY(ground[4], groundLevel);
             if (y < minFloor - 1 || y + size.getY() > CampPlacementRules.NETHER_MAX_CEILING_Y) continue;
-            return Optional.of(new BlockPos(origin.getX(), y, origin.getZ()));
+            BlockPos base = origin.atY(y);
+            if (dojo && !dojoClearance(context, base, rotation)) continue;
+            return Optional.of(base);
         }
         return Optional.empty();
+    }
+
+    // Local probes follow the ridge, eaves and east gate through all four rotations.
+    // Only sample these extra columns after a shelf passes the normal Nether checks.
+    private static final int[][] DOJO_CLEARANCE = {
+            {7, 2, 14}, {7, 8, 14}, {7, 14, 14},
+            {3, 4, 9}, {3, 12, 9}, {12, 4, 9}, {12, 12, 9}, {15, 8, 5}
+    };
+
+    private static boolean dojoClearance(GenerationContext context, BlockPos base, Rotation rotation) {
+        for (int[] probe : DOJO_CLEARANCE) {
+            BlockPos at = StructureTemplate.transform(new BlockPos(probe[0], 0, probe[1]),
+                    Mirror.NONE, rotation, BlockPos.ZERO).offset(base);
+            var column = context.chunkGenerator().getBaseColumn(at.getX(), at.getZ(),
+                    context.heightAccessor(), context.randomState());
+            boolean supported = false;
+            for (int dy = -4; dy <= probe[2]; dy++) {
+                var state = column.getBlock(base.getY() + dy);
+                if (!state.getFluidState().isEmpty() || state.is(Blocks.BEDROCK)) return false;
+                if (dy <= 0 && state.canOcclude()) supported = true;
+                if (dy >= 3 && !state.isAir()) return false;
+            }
+            if (!supported) return false;
+        }
+        return true;
     }
 
     private static boolean isNetherShelfFloor(net.minecraft.world.level.NoiseColumn column, int y) {
@@ -517,6 +545,22 @@ public final class ResearchLabStructure extends Structure {
     public static boolean blocksTreePlacement(WorldGenLevel level, BlockPos origin) {
         return matchesLabStructure(level, origin.getX() >> 4, origin.getZ() >> 4, 0,
                 start -> containsTreeOrigin(start, origin));
+    }
+
+    /** A source outside the template can still drop lava or a basalt pillar through the open courtyard. */
+    public static boolean aboveSoulDojo(WorldGenLevel level, BlockPos origin) {
+        if (!(level instanceof WorldGenRegion region) || !region.getLevel().dimension().equals(net.minecraft.world.level.Level.NETHER))
+            return false;
+        return matchesLabStructure(level, origin.getX() >> 4, origin.getZ() >> 4, 0, start -> {
+            if (start == null || !start.isValid()) return false;
+            for (var piece : start.getPieces()) {
+                if (!(piece instanceof Piece lab) || !lab.soulDojo()) continue;
+                var box = lab.footprintBox();
+                if (origin.getY() >= box.minY() && origin.getX() >= box.minX() - 2 && origin.getX() <= box.maxX() + 2
+                        && origin.getZ() >= box.minZ() - 2 && origin.getZ() <= box.maxZ() + 2) return true;
+            }
+            return false;
+        });
     }
 
     public static boolean blocksHugeFungusPlacement(WorldGenLevel level, BlockPos origin) {
@@ -759,6 +803,7 @@ public final class ResearchLabStructure extends Structure {
         private boolean swampCamp() { return CampPlacementRules.isSwampCamp(templateName); }
         private boolean jungleCamp() { return CampPlacementRules.isJungleCamp(templateName); }
         boolean netherCamp() { return CampPlacementRules.isNetherCamp(templateName); }
+        private boolean soulDojo() { return CampPlacementRules.isSoulDojo(templateName); }
         private boolean warpedNetherCamp() { return CampPlacementRules.isWarpedNetherCamp(templateName); }
 
         private static final BlockIgnoreProcessor PRESERVE_TREES_IN_AIR = new BlockIgnoreProcessor(java.util.List.of()) {
@@ -819,7 +864,7 @@ public final class ResearchLabStructure extends Structure {
             // Neighbor shapes must wait until adjoining chunks finish their multipart furniture.
             var localSettings = settings(placeSettings.getRotation()).setBoundingBox(clip);
             // Underground rooms must also replace stray vines, leaves and logs from earlier steps.
-            if (areaZero()) localSettings.popProcessor(PRESERVE_TREES_IN_AIR);
+            if (areaZero() || soulDojo()) localSettings.popProcessor(PRESERVE_TREES_IN_AIR);
             if (jungleCamp()) localSettings.addProcessor(PRESERVE_GROUND_OVER_BAMBOO);
             if (hasClearing()) clearLandscape(level, clip, false);
             template.placeInWorld(level, templatePosition, pivot, localSettings, random,
@@ -1142,7 +1187,7 @@ public final class ResearchLabStructure extends Structure {
             return isNaturalNetherGround(state) || isNaturalNetherFlora(state);
         }
 
-        /** Smoothly blends nearby Nether forest shelves around the organic y=0 house footprint without touching lava or ceilings. */
+        /** Smoothly blends nearby Nether shelves around the organic y=0 house footprint without touching lava or ceilings. */
         private void blendNetherSkirt(WorldGenLevel level, BoundingBox clip) {
             boolean[] mask = swampFootprint();
             var size = template.getSize();
@@ -1150,7 +1195,8 @@ public final class ResearchLabStructure extends Structure {
             int sz = size.getZ();
             Rotation inv = inverseRotation(placeSettings.getRotation());
             int edgeTop = templatePosition.getY();
-            BlockState topNylium = (warpedNetherCamp() ? Blocks.WARPED_NYLIUM : Blocks.CRIMSON_NYLIUM).defaultBlockState();
+            BlockState surface = (soulDojo() ? Blocks.SOUL_SOIL
+                    : warpedNetherCamp() ? Blocks.WARPED_NYLIUM : Blocks.CRIMSON_NYLIUM).defaultBlockState();
             BlockState subFill = Blocks.NETHERRACK.defaultBlockState();
             var cursor = new BlockPos.MutableBlockPos();
             int minX = Math.max(clip.minX(), boundingBox.minX());
@@ -1166,7 +1212,7 @@ public final class ResearchLabStructure extends Structure {
                     int lz = local.getZ();
                     int dist = nearestMaskDistance(mask, sx, sz, lx, lz, SWAMP_SKIRT);
                     if (dist <= 0 || dist > SWAMP_SKIRT) continue;
-                    // Locate the actual local Nether forest floor near edgeTop (never Overworld heightmap=128).
+                    // Locate the actual local Nether floor near edgeTop (never Overworld heightmap=128).
                     int naturalTop = Integer.MIN_VALUE;
                     for (int d = 0; d <= 8; d++) {
                         int yUp = edgeTop + d;
@@ -1213,7 +1259,7 @@ public final class ResearchLabStructure extends Structure {
                         }
                     }
                     if (clip.isInside(cursor.set(x, target, z))) {
-                        level.setBlock(cursor, topNylium, 2);
+                        level.setBlock(cursor, surface, 2);
                     }
                     for (int y = target - 1; y >= low; y--) {
                         if (!clip.isInside(cursor.set(x, y, z))) break;

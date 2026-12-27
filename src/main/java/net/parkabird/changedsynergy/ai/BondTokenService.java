@@ -23,6 +23,8 @@ import net.parkabird.changedsynergy.init.ChangedSynergyGameRules;
 
 @Mod.EventBusSubscriber(modid = ChangedSynergyMod.MOD_ID)
 public final class BondTokenService {
+    private static final int TOKEN_FAMILIARITY = 60;
+
     private BondTokenService() {}
 
     public static ItemStack required(ChangedEntity creature) {
@@ -77,10 +79,17 @@ public final class BondTokenService {
     public static boolean ready(ChangedEntity creature, ServerPlayer player) {
         return canCreateBond(creature, player) && !reservedElsewhere(creature, player)
                 && (!(CreaturePersonality.balanced() || ChangedSynergyConfig.COMMON.bondTokensRequired.get())
-                    || CreaturePersonality.familiarity(creature, player) >= 60)
+                    || CreaturePersonality.familiarity(creature, player) >= TOKEN_FAMILIARITY)
                 && (!ChangedSynergyConfig.COMMON.bondTokensRequired.get()
-                    || CreaturePersonality.familiarity(creature, player) >= 60
+                    || CreaturePersonality.familiarity(creature, player) >= TOKEN_FAMILIARITY
                         && (CreaturePersonality.recognizesBond(creature, player) || reservedFor(creature, player)));
+    }
+
+    // Classify before granting gift affection. A gift that reaches 60 is still an ordinary gift.
+    static boolean isTokenGift(ChangedEntity creature, ServerPlayer player, ItemStack held) {
+        return ChangedSynergyConfig.COMMON.bondTokensRequired.get()
+                && CreaturePersonality.familiarity(creature, player) >= TOKEN_FAMILIARITY
+                && held.is(required(creature).getItem());
     }
 
     public static String offerProblem(ChangedEntity creature, ServerPlayer player) {
@@ -93,7 +102,7 @@ public final class BondTokenService {
         if (!CreaturePersonality.hasTrustedRelationship(creature, player)
                 || LatexSocialMemory.isProvoked(creature, player) || LatexSocialMemory.hasBetrayedPatTruce(creature, player)
                 || FactionReputation.isHostile(creature, player)) return "unavailable";
-        if (CreaturePersonality.familiarity(creature, player) < 60) return "requires_full";
+        if (CreaturePersonality.familiarity(creature, player) < TOKEN_FAMILIARITY) return "requires_full";
         if (!canCreateBond(creature, player)) return "bond_limit";
         if (reservedElsewhere(creature, player)) return "reserved_other";
         if (reservedFor(creature, player) || CreaturePersonality.recognizesBond(creature, player)) return "already_ready";
@@ -101,7 +110,7 @@ public final class BondTokenService {
         return null;
     }
 
-    /** Only the deliberate wheel-gift route calls this, never a feed or a player-to-player gift. */
+    /** Explicit token offers from the gift wheel or relationship command, never ordinary feeding. */
     public static boolean offer(ChangedEntity creature, ServerPlayer player) {
         String problem = offerProblem(creature, player);
         if (problem != null) {
@@ -119,7 +128,10 @@ public final class BondTokenService {
         }
         ItemStack actual = held.copy();
         actual.setCount(required.getCount());
-        if (!BondTokenData.get(player.server).reserve(creature.getUUID(), player.getUUID(), actual)) return false;
+        if (!BondTokenData.get(player.server).reserve(creature.getUUID(), player.getUUID(), actual)) {
+            message(player, "unavailable");
+            return false;
+        }
         // Escrow always has a real debit, including Creative, so withdrawal cannot manufacture items.
         held.shrink(required.getCount());
         creature.setPersistenceRequired();

@@ -40,7 +40,7 @@ public final class CompanionToolEffects {
         };
         if (worker.isEyeInFluidType(ForgeMod.WATER_TYPE.get()) && !EnchantmentHelper.hasAquaAffinity(worker)) speed /= 5;
         if (!worker.onGround()) speed /= 5;
-        return speed;
+        return net.parkabird.changedsynergy.item.OutfitPerks.miningSpeed(worker, tool, state, speed);
     }
 
     public static int fishingWaitTicks(ItemStack rod) {

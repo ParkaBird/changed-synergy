@@ -11,7 +11,6 @@ import net.ltxprogrammer.changed.init.ChangedAccessorySlots;
 import net.ltxprogrammer.changed.item.ClothingItem;
 import net.ltxprogrammer.changed.item.ClothingState;
 import net.ltxprogrammer.changed.item.ShirtItem;
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
@@ -114,7 +113,7 @@ public final class CaveMinerOutfitItem extends ShirtItem {
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> lines, TooltipFlag flags) {
-        lines.add(Component.translatable("item.changed_synergy.cave_miner_outfit.desc").withStyle(ChatFormatting.GRAY));
+        OutfitPerks.appendDescription(lines, "item.changed_synergy.cave_miner_outfit");
         if (level != null && level.isClientSide()) addInteractInstructions(lines::add);
         super.appendHoverText(stack, level, lines, flags);
     }
