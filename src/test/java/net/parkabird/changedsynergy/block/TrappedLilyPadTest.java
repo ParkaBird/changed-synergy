@@ -85,7 +85,8 @@ class TrappedLilyPadTest {
         String loot = Files.readString(data.resolve("loot_tables/blocks/trapped_lily_pad.json"));
         assertTrue(loot.contains("minecraft:copy_nbt"));
         assertTrue(loot.contains("\"source\": \"pink\""));
-        assertTrue(loot.contains("\"source\": \"ChangedSynergyRevivalMask\""));
+        assertTrue(loot.contains("\"source\": \"ChangedSynergyBondRevival\""));
+        assertTrue(loot.contains("\"target\": \"ChangedSynergyBondRevival\""));
 
         assertTrue(Files.readString(data.resolve("recipes/trapped_lily_pad.json"))
                 .contains("changed_synergy:trapped_lily_pad"));

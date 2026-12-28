@@ -6,8 +6,10 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 
-/** Bootstrap-safe NBT and form-tag validation rules for trapped pillow items and recipes. */
+/** Bootstrap-safe NBT and form-tag validation rules for trapped pillow items and interactions. */
 public final class TrappedPillowTagRules {
+    public static final String TAG_BOND_REVIVAL = "ChangedSynergyBondRevival";
+    private static final String TAG_REVIVAL_TOKEN = "Token";
     private static final ResourceLocation SPECIAL_LATEX_ID =
             ResourceLocation.fromNamespaceAndPath("changed", "special_latex");
 
@@ -44,6 +46,25 @@ public final class TrappedPillowTagRules {
     }
 
     @Nullable
+    public static CompoundTag copyRevivalRoot(@Nullable CompoundTag tag) {
+        if (tag == null || !tag.contains(TAG_BOND_REVIVAL, Tag.TAG_COMPOUND)) {
+            return null;
+        }
+        return validatedRevivalCopy(tag.getCompound(TAG_BOND_REVIVAL));
+    }
+
+    @Nullable
+    static CompoundTag validatedRevivalCopy(@Nullable CompoundTag root) {
+        return root != null && root.hasUUID(TAG_REVIVAL_TOKEN) ? root.copy() : null;
+    }
+
+    public static void stripRevivalRoot(@Nullable CompoundTag tag) {
+        if (tag != null) {
+            tag.remove(TAG_BOND_REVIVAL);
+        }
+    }
+
+    @Nullable
     public static CompoundTag copyFlaskPayload(@Nullable CompoundTag flaskTag) {
         ResourceLocation formId = validFormId(flaskTag);
         if (formId == null || flaskTag == null) {
@@ -57,6 +78,10 @@ public final class TrappedPillowTagRules {
         if (flaskTag.hasUUID(TrappedPillowData.TAG_OWNER)) {
             UUID owner = flaskTag.getUUID(TrappedPillowData.TAG_OWNER);
             out.putUUID(TrappedPillowData.TAG_OWNER, owner);
+        }
+        CompoundTag revival = copyRevivalRoot(flaskTag);
+        if (revival != null) {
+            out.put(TAG_BOND_REVIVAL, revival);
         }
         return out;
     }

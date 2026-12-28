@@ -28,6 +28,17 @@ public final class NpcConversations {
     public static ServerPlayer listener(ChangedEntity npc){return sessions.values().stream().filter(s->s.npc==npc).map(s->s.player).findFirst().orElse(null);}
     public static boolean canOpen(ChangedEntity npc){var profile=StoryNpcService.profile(npc);return profile!=null?profile.dialogue():CampLifeService.mainCamp(npc);}
     private static NpcDefinitions.Node node(Session s){
+        if (s.profile != null && s.profile.chief()
+                && (s.node.equals("explain_form") || s.node.equals("confirm_permanent") || s.node.equals("camp_reverse_rite"))) {
+            var explanation = s.profile.nodes().get("explain_form");
+            if (explanation != null) {
+                if (CampMembershipService.member(s.npc, s.player) && NpcRites.canDiscussReturn(s.npc, s.player))
+                    return CampDialogue.node(s.npc, s.player, "camp_reverse_rite", s.request, s.offered, false);
+                var response = CampDialogue.formResponse(s.npc, s.player, explanation);
+                if (response != null) return response;
+                if (s.node.equals("camp_reverse_rite")) return explanation;
+            }
+        }
         if(s.node.startsWith("camp_"))return CampDialogue.node(s.npc,s.player,s.node,s.request,s.offered,!s.pendingMode.isEmpty());
         if(s.node.startsWith("quest_"))return StoryQuestService.buildVirtualNode(s.npc,s.player,s.node);
         if(!StoryNpcService.isNpc(s.npc)&&(!CampLifeService.atHome(s.npc)||!net.parkabird.changedsynergy.dialogue.NpcDialogue.canUnderstand(s.npc,s.player)))return CampDialogue.node(s.npc,s.player,"camp_resident",s.request,s.offered,false);
@@ -42,7 +53,7 @@ public final class NpcConversations {
         if(hasCampMenu){
             choices.add(CampDialogue.entry());
             if(s.node.equals("membership")&&CampMembershipService.member(s.npc,s.player))
-                choices.add(NpcRites.reversibleFromCamp(s.player,StoryNpcService.homeKey(s.npc))?CampDialogue.reverseEntry():CampDialogue.formEntry());
+                choices.add(NpcRites.canDiscussReturn(s.npc,s.player)?CampDialogue.reverseEntry():CampDialogue.formEntry());
         }
         return new NpcDefinitions.Node(original.lines(),List.copyOf(choices));
     }

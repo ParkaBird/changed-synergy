@@ -223,7 +223,7 @@
 | `BEHAVIOUR.SearchSeconds` | `8` | 2 ~ 120 | 搜索持续时间: 胶兽调查玩家最后目击或发声位置的秒数。 |
 | `BEHAVIOUR.AlertRadius` | `12.0` | 0.0 ~ 96.0 | 共享警觉范围: 胶兽把确认的目标位置告知附近相容个体的距离。 |
 | `BEHAVIOUR.SearchSpeed` | `0.45` | 0.05 ~ 3.0 | 搜索速度: 胶兽调查或搜索目标位置时使用的寻路速度。 |
-| `BEHAVIOUR.FirearmGunshotRadius` | `48.0` | 0.0 ~ 128.0 | 枪声备用范围: 供无法提供枪声范围的枪械兼容使用；TACZ 会提供自己的数值。 |
+| `BEHAVIOUR.FirearmGunshotRadius` | `48.0` | 0.0 ~ 128.0 | 枪声备用范围: 供未提供枪声范围的模组使用。TaCZ 和 Vic’s Point Blank 按当前枪械和配件的实际声音范围判定。 |
 | `BEHAVIOUR.FirearmEvasion` | `true` | true / false | 躲避枪械: 敌对胶兽追逐持枪玩家时可以偶尔横向闪避。 |
 
 ### 兽化方式与擒抱

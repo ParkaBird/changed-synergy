@@ -196,7 +196,7 @@ The server and every connecting client must use the same Synergy build and the r
 *   **Farmer's Delight:** optional community structure variants plus camp farmer support for cabbage, onions, tomatoes and rice with appropriate replanting or regrowth behavior.
 *   **Domestication Innovation:** companion equipment, beds, recall and owner-alliance features.
 *   **Better Combat 1.9.0:** compatible targeting around friendly wrapping.
-*   **TaCZ and Superb Warfare:** gunshots can alert nearby creatures, creatures resume direct pursuit when a player is reloading or aiming away, and supported vehicle occupancy prevents grabs.
+*   **TaCZ, Superb Warfare and Vic's Point Blank** let nearby creatures hear gunshots. Pursuers stop dodging when you reload or aim away. Riding a supported Superb Warfare vehicle protects you from grabs.
 *   **Changed: Survive Protocol 1.2.0:** preserves its ordinary infection rules while supporting authorized Synergy takeover, release and origin re-selection.
 *   **Furmutage 0.1:** coexistence only; its creatures are excluded from Synergy systems.
 

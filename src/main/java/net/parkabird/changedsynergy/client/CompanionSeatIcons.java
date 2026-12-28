@@ -9,19 +9,21 @@ import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/** Compose native GUI icons in code so saddle resource-pack overrides remain usable. */
+/** Generate grayscale wheel icons from the active resource pack. */
 @Mod.EventBusSubscriber(modid = "changed_synergy", value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
 public final class CompanionSeatIcons {
     public static final int SIZE = 24;
     private static final ResourceLocation SADDLE = ResourceLocation.fromNamespaceAndPath("minecraft", "textures/item/saddle.png");
     private static final ResourceLocation PLAIN = ResourceLocation.fromNamespaceAndPath("changed_synergy", "dynamic/seat_saddle");
     private static final ResourceLocation PLUS = ResourceLocation.fromNamespaceAndPath("changed_synergy", "dynamic/seat_saddle_plus");
-    private static boolean ready;
+    private static final ResourceLocation DOOR = ResourceLocation.fromNamespaceAndPath("minecraft", "textures/item/oak_door.png");
+    static final ResourceLocation RETURN = ResourceLocation.fromNamespaceAndPath("changed_synergy", "dynamic/return_door");
+    private static boolean ready, doorReady;
     private CompanionSeatIcons() {}
     public static ResourceLocation id(boolean plus) { return plus ? PLUS : PLAIN; }
     @SubscribeEvent public static void reload(RegisterClientReloadListenersEvent event) {
         event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener)
-                manager -> Minecraft.getInstance().execute(() -> ready = false));
+                manager -> Minecraft.getInstance().execute(() -> ready = doorReady = false));
     }
     public static void ensureLoaded() {
         if (ready) return;
@@ -32,8 +34,7 @@ public final class CompanionSeatIcons {
                 int startX = plus ? 2 : 4, startY = plus ? 3 : 4;
                 for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
                     int color = source.getPixelRGBA(x * source.getWidth() / 16, y * source.getHeight() / 16);
-                    int gray = ((color & 255) * 30 + ((color >> 8) & 255) * 59 + ((color >> 16) & 255) * 11) / 100;
-                    image.setPixelRGBA(startX + x, startY + y, (color & 0xFF000000) | gray | gray << 8 | gray << 16);
+                    image.setPixelRGBA(startX + x, startY + y, grayscale(color));
                 }
                 if (plus) {
                     // Five-pixel cross, with a one-pixel dark shadow to separate it from the saddle.
@@ -59,5 +60,25 @@ public final class CompanionSeatIcons {
             ready = false;
         }
     }
+    private static int grayscale(int color) {
+        int gray = ((color & 255) * 30 + ((color >> 8) & 255) * 59 + ((color >> 16) & 255) * 11) / 100;
+        return (color & 0xFF000000) | gray | gray << 8 | gray << 16;
+    }
+
+    static ResourceLocation returnDoor() {
+        if (doorReady) return RETURN;
+        var mc = Minecraft.getInstance();
+        try (var stream = mc.getResourceManager().open(DOOR)) {
+            var image = NativeImage.read(stream);
+            for (int y = 0; y < image.getHeight(); y++) for (int x = 0; x < image.getWidth(); x++)
+                image.setPixelRGBA(x, y, grayscale(image.getPixelRGBA(x, y)));
+            mc.getTextureManager().register(RETURN, new DynamicTexture(image));
+            doorReady = true;
+            return RETURN;
+        } catch (java.io.IOException failure) {
+            return DOOR;
+        }
+    }
+
     public static ResourceLocation resolve(ResourceLocation id) { ensureLoaded(); return ready ? id : SADDLE; }
 }

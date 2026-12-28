@@ -11,6 +11,9 @@ public final class StoryNpcData extends SavedData {
     }
 
     public final Map<String, CompoundTag> records = new LinkedHashMap<>();
+    // Derived from Records. Never scan every camp resident to tick a handful of travelling NPCs.
+    final Set<String> relocations = new LinkedHashSet<>();
+    Set<UUID> notifiedVisitors = Set.of();
     public final Map<UUID, Set<String>> clues = new HashMap<>();
     public final Map<UUID, PlayerQuestState> quests = new HashMap<>();
     public final CompoundTag sharedProfiles = new CompoundTag();
@@ -52,6 +55,9 @@ public final class StoryNpcData extends SavedData {
                 data.setDirty();
             }
         }
+        data.records.forEach((key, record) -> {
+            if (record.hasUUID("Host")) data.relocations.add(key);
+        });
         for (var t : root.getList("Clues", Tag.TAG_COMPOUND)) {
             var entry = (CompoundTag) t;
             if (!entry.hasUUID("Player")) {

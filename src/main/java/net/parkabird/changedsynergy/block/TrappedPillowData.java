@@ -12,9 +12,10 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.parkabird.changedsynergy.ai.BondedRevivalService;
 import net.parkabird.changedsynergy.init.ChangedSynergyBlockEntities;
 
-/** Block/item helpers shared by trapped pillow blocks, items, and crafting recipes. */
+/** Block/item helpers shared by trapped pillow blocks, items, and flask interactions. */
 public final class TrappedPillowData {
     public static final String TAG_FORM = "form";
     public static final String TAG_SAFE = "safe";
@@ -32,7 +33,8 @@ public final class TrappedPillowData {
             ResourceLocation formId,
             boolean hasSafe,
             boolean safe,
-            @Nullable java.util.UUID owner) {
+            @Nullable java.util.UUID owner,
+            @Nullable CompoundTag revivalRoot) {
         target.putString(TAG_FORM, formId.toString());
         if (hasSafe) {
             target.putBoolean(TAG_SAFE, safe);
@@ -43,6 +45,12 @@ public final class TrappedPillowData {
             target.putUUID(TAG_OWNER, owner);
         } else {
             target.remove(TAG_OWNER);
+        }
+        CompoundTag validatedRevival = TrappedPillowTagRules.validatedRevivalCopy(revivalRoot);
+        if (validatedRevival != null) {
+            target.put(BondedRevivalService.MASK_ROOT, validatedRevival);
+        } else {
+            target.remove(BondedRevivalService.MASK_ROOT);
         }
     }
 
@@ -59,9 +67,40 @@ public final class TrappedPillowData {
 
     public static ItemStack applyBlockEntityTag(ItemStack pillowStack, CompoundTag sourceData) {
         if (sourceData != null && !sourceData.isEmpty()) {
-            BlockItem.setBlockEntityData(pillowStack, ChangedSynergyBlockEntities.TRAPPED_PILLOW.get(), sourceData.copy());
+            CompoundTag copy = sourceData.copy();
+            BlockItem.setBlockEntityData(pillowStack, ChangedSynergyBlockEntities.TRAPPED_PILLOW.get(), copy);
+            CompoundTag revival = TrappedPillowTagRules.copyRevivalRoot(copy);
+            if (revival != null) {
+                pillowStack.getOrCreateTag().put(BondedRevivalService.MASK_ROOT, revival);
+            } else if (pillowStack.hasTag()) {
+                pillowStack.getTag().remove(BondedRevivalService.MASK_ROOT);
+            }
         }
         return pillowStack;
+    }
+
+    @Nullable
+    public static CompoundTag readRevivalRoot(ItemStack stack) {
+        if (stack.isEmpty()) {
+            return null;
+        }
+        CompoundTag top = BondedRevivalService.copyRevivalRoot(stack);
+        if (top != null) {
+            return top;
+        }
+        return TrappedPillowTagRules.copyRevivalRoot(BlockItem.getBlockEntityData(stack));
+    }
+
+    public static boolean hasRevivalToken(ItemStack stack) {
+        return readRevivalRoot(stack) != null;
+    }
+
+    public static boolean isRevivalPillow(ItemStack stack) {
+        return stack.getItem() instanceof TrappedPillowBlockItem && hasRevivalToken(stack);
+    }
+
+    public static String bondName(ItemStack stack) {
+        return BondedRevivalService.bondName(readRevivalRoot(stack));
     }
 
     public static ItemStack createDefaultCreativeStack(Item item) {

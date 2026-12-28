@@ -20,7 +20,7 @@ import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.registries.ForgeRegistries;
 
-/** Optional TACZ and Superb Warfare bridge with no hard class references. */
+/** Optional TACZ, Superb Warfare and Point Blank bridge with no hard class references. */
 public final class FirearmCompat {
     private static final String TACZ = "tacz";
     private static final String SUPERB_WARFARE = "superbwarfare";
@@ -71,6 +71,9 @@ public final class FirearmCompat {
             return;
         }
         registered = true;
+        if (ModList.get().isLoaded("pointblank")) {
+            PointBlankCompat.initialize();
+        }
         if (ModList.get().isLoaded(TACZ)) {
             initializeTaczReloadAccess(FirearmCompat.class.getClassLoader());
             registerShootEvent(
@@ -104,6 +107,9 @@ public final class FirearmCompat {
     public static boolean isReloadingFirearm(LivingEntity entity) {
         if (entity == null) {
             return false;
+        }
+        if (entity instanceof ServerPlayer player && PointBlankCompat.isReloading(player)) {
+            return true;
         }
         try {
             if (taczOperatorFromLivingEntity != null
@@ -141,7 +147,7 @@ public final class FirearmCompat {
         if (stack.isEmpty()) {
             return false;
         }
-        if (stack.is(FIREARMS)) {
+        if (stack.is(FIREARMS) || PointBlankCompat.isGun(stack)) {
             return true;
         }
         try {

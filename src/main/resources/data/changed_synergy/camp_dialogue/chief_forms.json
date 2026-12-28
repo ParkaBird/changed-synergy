@@ -1,0 +1,301 @@
+{
+  "lines": {
+    "matriarch.same_form": [
+      {
+        "text": "camp.changed_synergy.matriarch.same_form.0",
+        "emotion": "happy",
+        "effect": "wave",
+        "pause": 0,
+        "intensity": 0.35
+      },
+      {
+        "text": "camp.changed_synergy.matriarch.same_form.1",
+        "emotion": "calm",
+        "effect": "none",
+        "pause": 135,
+        "intensity": 0
+      }
+    ],
+    "matriarch.other_form": [
+      {
+        "text": "camp.changed_synergy.matriarch.other_form.0",
+        "emotion": "calm",
+        "effect": "emphasis",
+        "pause": 0,
+        "intensity": 0.35
+      },
+      {
+        "text": "camp.changed_synergy.matriarch.other_form.1",
+        "emotion": "calm",
+        "effect": "none",
+        "pause": 135,
+        "intensity": 0
+      }
+    ],
+    "weaver.same_form": [
+      {
+        "text": "camp.changed_synergy.weaver.same_form.0",
+        "emotion": "happy",
+        "effect": "float",
+        "pause": 0,
+        "intensity": 0.35
+      },
+      {
+        "text": "camp.changed_synergy.weaver.same_form.1",
+        "emotion": "calm",
+        "effect": "none",
+        "pause": 135,
+        "intensity": 0
+      }
+    ],
+    "weaver.other_form": [
+      {
+        "text": "camp.changed_synergy.weaver.other_form.0",
+        "emotion": "calm",
+        "effect": "float",
+        "pause": 0,
+        "intensity": 0.35
+      },
+      {
+        "text": "camp.changed_synergy.weaver.other_form.1",
+        "emotion": "calm",
+        "effect": "none",
+        "pause": 135,
+        "intensity": 0
+      }
+    ],
+    "archivist.same_form": [
+      {
+        "text": "camp.changed_synergy.archivist.same_form.0",
+        "emotion": "curious",
+        "effect": "emphasis",
+        "pause": 0,
+        "intensity": 0.35
+      },
+      {
+        "text": "camp.changed_synergy.archivist.same_form.1",
+        "emotion": "calm",
+        "effect": "none",
+        "pause": 135,
+        "intensity": 0
+      }
+    ],
+    "archivist.other_form": [
+      {
+        "text": "camp.changed_synergy.archivist.other_form.0",
+        "emotion": "calm",
+        "effect": "emphasis",
+        "pause": 0,
+        "intensity": 0.35
+      },
+      {
+        "text": "camp.changed_synergy.archivist.other_form.1",
+        "emotion": "calm",
+        "effect": "none",
+        "pause": 135,
+        "intensity": 0
+      }
+    ],
+    "pathfinder.same_form": [
+      {
+        "text": "camp.changed_synergy.pathfinder.same_form.0",
+        "emotion": "happy",
+        "effect": "bounce",
+        "pause": 0,
+        "intensity": 0.25
+      },
+      {
+        "text": "camp.changed_synergy.pathfinder.same_form.1",
+        "emotion": "calm",
+        "effect": "none",
+        "pause": 135,
+        "intensity": 0
+      }
+    ],
+    "pathfinder.other_form": [
+      {
+        "text": "camp.changed_synergy.pathfinder.other_form.0",
+        "emotion": "curious",
+        "effect": "wave",
+        "pause": 0,
+        "intensity": 0.35
+      },
+      {
+        "text": "camp.changed_synergy.pathfinder.other_form.1",
+        "emotion": "calm",
+        "effect": "none",
+        "pause": 135,
+        "intensity": 0
+      }
+    ],
+    "cavern.same_form": [
+      {
+        "text": "camp.changed_synergy.cavern.same_form.0",
+        "emotion": "happy",
+        "effect": "wave",
+        "pause": 0,
+        "intensity": 0.35
+      },
+      {
+        "text": "camp.changed_synergy.cavern.same_form.1",
+        "emotion": "calm",
+        "effect": "none",
+        "pause": 135,
+        "intensity": 0
+      }
+    ],
+    "cavern.other_form": [
+      {
+        "text": "camp.changed_synergy.cavern.other_form.0",
+        "emotion": "calm",
+        "effect": "emphasis",
+        "pause": 0,
+        "intensity": 0.35
+      },
+      {
+        "text": "camp.changed_synergy.cavern.other_form.1",
+        "emotion": "calm",
+        "effect": "none",
+        "pause": 135,
+        "intensity": 0
+      }
+    ],
+    "supervisor.same_form": [
+      {
+        "text": "camp.changed_synergy.supervisor.same_form.0",
+        "emotion": "determined",
+        "effect": "emphasis",
+        "pause": 0,
+        "intensity": 0.35
+      },
+      {
+        "text": "camp.changed_synergy.supervisor.same_form.1",
+        "emotion": "calm",
+        "effect": "none",
+        "pause": 135,
+        "intensity": 0
+      }
+    ],
+    "supervisor.other_form": [
+      {
+        "text": "camp.changed_synergy.supervisor.other_form.0",
+        "emotion": "determined",
+        "effect": "emphasis",
+        "pause": 0,
+        "intensity": 0.35
+      },
+      {
+        "text": "camp.changed_synergy.supervisor.other_form.1",
+        "emotion": "calm",
+        "effect": "none",
+        "pause": 135,
+        "intensity": 0
+      }
+    ],
+    "steward.same_form": [
+      {
+        "text": "camp.changed_synergy.steward.same_form.0",
+        "emotion": "calm",
+        "effect": "emphasis",
+        "pause": 0,
+        "intensity": 0.35
+      },
+      {
+        "text": "camp.changed_synergy.steward.same_form.1",
+        "emotion": "calm",
+        "effect": "none",
+        "pause": 135,
+        "intensity": 0
+      }
+    ],
+    "steward.other_form": [
+      {
+        "text": "camp.changed_synergy.steward.other_form.0",
+        "emotion": "calm",
+        "effect": "droop",
+        "pause": 0,
+        "intensity": 0.35
+      },
+      {
+        "text": "camp.changed_synergy.steward.other_form.1",
+        "emotion": "calm",
+        "effect": "none",
+        "pause": 135,
+        "intensity": 0
+      }
+    ],
+    "lookout.same_form": [
+      {
+        "text": "camp.changed_synergy.lookout.same_form.0",
+        "emotion": "excited",
+        "effect": "bounce",
+        "pause": 0,
+        "intensity": 0.25
+      },
+      {
+        "text": "camp.changed_synergy.lookout.same_form.1",
+        "emotion": "calm",
+        "effect": "none",
+        "pause": 135,
+        "intensity": 0
+      }
+    ],
+    "lookout.other_form": [
+      {
+        "text": "camp.changed_synergy.lookout.other_form.0",
+        "emotion": "curious",
+        "effect": "wave",
+        "pause": 0,
+        "intensity": 0.35
+      },
+      {
+        "text": "camp.changed_synergy.lookout.other_form.1",
+        "emotion": "calm",
+        "effect": "none",
+        "pause": 135,
+        "intensity": 0
+      }
+    ],
+    "scavenger.same_form": [
+      {
+        "text": "camp.changed_synergy.scavenger.same_form.0",
+        "emotion": "happy",
+        "effect": "wave",
+        "pause": 0,
+        "intensity": 0.35
+      },
+      {
+        "text": "camp.changed_synergy.scavenger.same_form.1",
+        "emotion": "calm",
+        "effect": "none",
+        "pause": 135,
+        "intensity": 0
+      }
+    ],
+    "scavenger.other_form": [
+      {
+        "text": "camp.changed_synergy.scavenger.other_form.0",
+        "emotion": "calm",
+        "effect": "emphasis",
+        "pause": 0,
+        "intensity": 0.35
+      },
+      {
+        "text": "camp.changed_synergy.scavenger.other_form.1",
+        "emotion": "calm",
+        "effect": "none",
+        "pause": 135,
+        "intensity": 0
+      }
+    ],
+    "status.form_unavailable": [
+      {
+        "text": "camp.changed_synergy.status.form_unavailable.0",
+        "emotion": "calm",
+        "effect": "none",
+        "pause": 0,
+        "intensity": 0
+      }
+    ]
+  }
+}

@@ -30,19 +30,41 @@ public final class NpcRites {
         String src = data(player).getString("ReversibleSource");
         return src.isEmpty() || src.equals("camp:" + homeKey);
     }
+    // A legacy save may lack the source, but never infer a loan from species alone.
+    static boolean matchesLoan(CompoundTag saved, String current, boolean temporary, String source) {
+        if (!matchesForm(saved, current, temporary)) return false;
+        String from = saved.getString("ReversibleSource");
+        return from.isEmpty() || from.equals(source);
+    }
+
+    private static boolean matchesForm(CompoundTag saved, String current, boolean temporary) {
+        return !temporary && !current.isEmpty() && current.equals(saved.getString("ReversibleForm"));
+    }
+
+    // Both Burrow chiefs can undo the same camp's rite.
+    static boolean canDiscussReturn(ChangedEntity npc, ServerPlayer player) {
+        var current = ProcessTransfur.getPlayerTransfurVariant(player);
+        String home = StoryNpcService.homeKey(npc);
+        return current != null && !home.isEmpty() && matchesLoan(data(player),
+                current.getParent().getFormId().toString(), current.isTemporaryFromSuit(), "camp:" + home);
+    }
+
     public static boolean isBorrowingFrom(ChangedEntity npc, ServerPlayer player) {
         if (npc == null || player == null) return false;
-        var expected = npc.getSelfVariant();
         var form = ProcessTransfur.getPlayerTransfurVariant(player);
-        var saved = data(player);
-        String src = saved.getString("ReversibleSource");
-        String expectedSrc = reversibleSource(npc);
-        return expected != null && form != null && !form.isTemporaryFromSuit()
-                && form.getParent() == expected
-                && expected.getFormId().toString().equals(saved.getString("ReversibleForm"))
-                && (src.isEmpty() || expectedSrc.isEmpty() || src.equals(expectedSrc))
+        return form != null && form.getParent() == npc.getSelfVariant()
+                && matchesLoan(data(player), form.getParent().getFormId().toString(),
+                        form.isTemporaryFromSuit(), reversibleSource(npc))
                 && !TrueTransfurCompat.blocksReversal(player);
     }
+
+    /** Recheck at the moment of reversal. Form and membership can change during the hold. */
+    public static boolean canReleaseLoan(ChangedEntity npc, ServerPlayer player) {
+        if (!CampDialogue.chief(npc)) return isBorrowingFrom(npc, player);
+        return CampMembershipService.member(npc, player) && canDiscussReturn(npc, player)
+                && !TrueTransfurCompat.blocksReversal(player);
+    }
+
     public static void clearReversibleForm(ServerPlayer player) {
         data(player).remove("ReversibleForm");
         data(player).remove("ReversibleSource");
@@ -50,7 +72,9 @@ public final class NpcRites {
         CampMembershipData.get(player.server).setDirty();
     }
     public static void revertReversibleForm(ServerPlayer player) {
-        if (!reversible(player) || TrueTransfurCompat.blocksReversal(player)
+        var form = ProcessTransfur.getPlayerTransfurVariant(player);
+        if (form == null || !matchesForm(data(player), form.getParent().getFormId().toString(), form.isTemporaryFromSuit())
+                || TrueTransfurCompat.blocksReversal(player)
                 || InvoluntaryTransfurNegotiation.sharingSubjectBody(player)) return;
         InvoluntaryTransfurNegotiation.applyPlayerReversal(player, false);
         clearReversibleForm(player);

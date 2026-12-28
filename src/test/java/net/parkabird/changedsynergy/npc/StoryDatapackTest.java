@@ -24,6 +24,46 @@ import org.junit.jupiter.api.Test;
 
 class StoryDatapackTest {
     @Test
+    void loanMustStillMatchWhenTheReleaseHoldCompletes() {
+        var saved = new CompoundTag();
+        String form = "changed_synergy:form_latex_jerboa";
+        assertFalse(NpcRites.matchesLoan(saved, "", false, "camp:here"));
+        saved.putString("ReversibleForm", form);
+        assertTrue(NpcRites.matchesLoan(saved, form, false, "camp:here")); // legacy
+        saved.putString("ReversibleSource", "camp:here");
+        assertTrue(NpcRites.matchesLoan(saved, form, false, "camp:here"));
+        assertFalse(NpcRites.matchesLoan(saved, form, true, "camp:here"));
+        assertFalse(NpcRites.matchesLoan(saved, "other", false, "camp:here"));
+        assertFalse(NpcRites.matchesLoan(saved, form, false, "camp:elsewhere"));
+        assertFalse(NpcRites.matchesLoan(saved, form, false, "npc:x112"));
+    }
+
+    @Test
+    void relocationIndexRestoresBothEscortsAndWorkshopsUnderTheirOriginalKeys() {
+        var data = new StoryNpcData();
+        for (String key : List.of("home", "following", "workshop")) {
+            var record = new CompoundTag();
+            record.putString("Key", key);
+            record.putString("Profile", "changed_synergy:stiger_tailor");
+            record.putString("Dimension", "minecraft:overworld");
+            if (!key.equals("home")) record.putUUID("Host", UUID.randomUUID());
+            data.records.put(key, record);
+        }
+        data.records.get("following").putBoolean("Moving", true);
+        var workshop = data.records.get("workshop");
+        var home = new CompoundTag();
+        home.putString("Dimension", "minecraft:overworld");
+        home.putDouble("HomeX", -12.5);
+        workshop.put("OriginalHome", home);
+        workshop.putString("Dimension", "minecraft:the_nether");
+
+        var restored = StoryNpcData.load(data.save(new CompoundTag()));
+        assertEquals(Set.of("following", "workshop"), restored.relocations);
+        assertEquals(data.records, restored.records);
+        assertTrue(restored.notifiedVisitors.isEmpty());
+    }
+
+    @Test
     void recoveryOnlyAdoptsUnclaimedTemplatesAndRejectsLateActors() {
         var record = new CompoundTag();
         var actor = UUID.randomUUID();
@@ -121,6 +161,57 @@ class StoryDatapackTest {
         Map<String, NpcDefinitions.Profile> loaded = NpcDefinitions.parseAll(files, diagnostics);
         assertEquals(files.size(), loaded.size());
         assertEquals(List.of(), diagnostics, "Built-in NPC files produced unexpected diagnostics: " + diagnostics);
+    }
+
+    @Test
+    void chiefFormResponsesHaveLocalizedPartsAndValidStyles() throws Exception {
+        var resources = Path.of("src/main/resources");
+        var lines = JsonParser.parseString(Files.readString(resources.resolve(
+                "data/changed_synergy/camp_dialogue/chief_forms.json"))).getAsJsonObject().getAsJsonObject("lines");
+        for (var locale : List.of("en_us", "zh_cn", "ru_ru")) {
+            var lang = JsonParser.parseString(Files.readString(resources.resolve(
+                    "assets/changed_synergy/lang/" + locale + ".json"))).getAsJsonObject();
+            for (var voice : List.of("matriarch", "weaver", "archivist", "pathfinder", "cavern",
+                    "supervisor", "steward", "lookout", "scavenger")) {
+                for (var response : List.of(".same_form", ".other_form")) {
+                    assertTrue(lines.has(voice + response), voice + response);
+                }
+            }
+            assertTrue(lines.has("status.form_unavailable"));
+            for (var line : lines.entrySet()) {
+                var parts = line.getValue().getAsJsonArray();
+                assertTrue(parts.size() > 0, line.getKey());
+                for (var element : parts) {
+                    var part = element.getAsJsonObject();
+                    String key = part.get("text").getAsString();
+                    assertTrue(key.startsWith("camp.changed_synergy." + line.getKey() + "."), key);
+                    assertTrue(lang.has(key) && !lang.get(key).getAsString().isBlank(), locale + " " + key);
+                    assertTrue(NpcTextStyle.supportsEmotion(part.get("emotion").getAsString()), key);
+                    assertTrue(NpcTextStyle.supportsEffect(part.get("effect").getAsString()), key);
+                }
+            }
+        }
+    }
+
+    @Test
+    void chiefPermanentConfirmationRechecksEligibilityAndKeepsAnExit() throws Exception {
+        var dir = Path.of("src/main/resources/data/changed_synergy/story_npcs");
+        try (var files = Files.newDirectoryStream(dir, "*_chief.json")) {
+            for (var file : files) {
+                var nodes = JsonParser.parseString(Files.readString(file)).getAsJsonObject().getAsJsonObject("nodes");
+                var choices = nodes.getAsJsonObject("confirm_permanent").getAsJsonArray("choices");
+                boolean confirm = false, back = false;
+                for (var element : choices) {
+                    var choice = element.getAsJsonObject();
+                    if (choice.get("effect").getAsString().equals("permanent")) {
+                        assertEquals("can_permanent", choice.get("condition").getAsString(), file.toString());
+                        confirm = true;
+                    }
+                    if (choice.get("next").getAsString().equals("explain_form")) back = true;
+                }
+                assertTrue(confirm && back, file.toString());
+            }
+        }
     }
 
     @Test

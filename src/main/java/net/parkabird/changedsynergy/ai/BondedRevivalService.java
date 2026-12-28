@@ -10,11 +10,13 @@ import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.ltxprogrammer.changed.ability.IAbstractChangedEntity;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
+import net.ltxprogrammer.changed.entity.ai.LatexAssimilationDecision;
 import net.ltxprogrammer.changed.init.ChangedEntities;
 import net.ltxprogrammer.changed.init.ChangedItems;
 import net.ltxprogrammer.changed.init.ChangedRegistry;
 import net.ltxprogrammer.changed.item.Syringe;
 import net.ltxprogrammer.changed.process.ProcessTransfur;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
@@ -27,6 +29,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -104,12 +107,7 @@ public final class BondedRevivalService {
         ItemStack mask = darkMask
                 ? brokenMask(token, owner, name, form)
                 : revivalSample(token, owner, name, form);
-        ItemEntity drop = new ItemEntity(
-                level, creature.getX(), creature.getY() + 0.3D, creature.getZ(), mask);
-        drop.setDefaultPickUpDelay();
-        drop.setUnlimitedLifetime();
-        drop.setGlowingTag(true);
-        level.addFreshEntity(drop);
+        dropRevivalItem(level, creature.position().add(0, .3, 0), mask);
 
         ServerPlayer onlineOwner = level.getServer().getPlayerList().getPlayer(owner);
         if (onlineOwner != null) {
@@ -135,10 +133,11 @@ public final class BondedRevivalService {
         if (server == null || root == null || !root.hasUUID(TOKEN)) {
             return false;
         }
-        CompoundTag record = BondedRevivalData.get(server).record(root.getUUID(TOKEN));
-        if (record == null) {
-            return false;
-        }
+        return active(BondedRevivalData.get(server).record(root.getUUID(TOKEN)));
+    }
+
+    private static boolean active(@Nullable CompoundTag record) {
+        if (record == null) return false;
         String state = record.getString("State");
         return STATE_BROKEN.equals(state) || STATE_REPAIRED.equals(state);
     }
@@ -247,7 +246,10 @@ public final class BondedRevivalService {
     }
 
     public static String bondName(ItemStack stack) {
-        CompoundTag root = maskData(stack);
+        return bondName(maskData(stack));
+    }
+
+    public static String bondName(@Nullable CompoundTag root) {
         return root == null ? "" : root.getString(BOND_NAME);
     }
 
@@ -263,10 +265,40 @@ public final class BondedRevivalService {
     }
 
     public static boolean belongsTo(ItemStack stack, ServerPlayer player) {
-        CompoundTag root = maskData(stack);
+        return belongsTo(maskData(stack), player);
+    }
+
+    public static boolean belongsTo(@Nullable CompoundTag root, ServerPlayer player) {
         return root != null
                 && root.hasUUID(OWNER)
                 && player.getUUID().equals(root.getUUID(OWNER));
+    }
+
+    private static boolean dropRevivalItem(ServerLevel level, Vec3 pos, ItemStack stack) {
+        ItemEntity drop = new ItemEntity(level, pos.x, pos.y, pos.z, stack);
+        drop.setDefaultPickUpDelay();
+        drop.setUnlimitedLifetime();
+        drop.setGlowingTag(true);
+        return level.addFreshEntity(drop);
+    }
+
+    /** Consume a trap only after transfur and any necessary return of an unused sample. */
+    public static boolean triggerTrap(ServerLevel level, BlockPos pos, LivingEntity victim,
+            LatexAssimilationDecision<?> decision, @Nullable CompoundTag revival) {
+        if (revival != null) {
+            decision = decision.appendTransfurListener(result -> onMediaTransfurCompleted(result, revival, null));
+        }
+        if (!ProcessTransfur.progressTransfur(victim, decision)) return false;
+        if (!(victim instanceof ServerPlayer player) || revival == null || !revival.hasUUID(TOKEN)) return true;
+
+        // The server record owns the identity. A copied item may have stale display or owner data.
+        UUID token = revival.getUUID(TOKEN);
+        var record = BondedRevivalData.get(level.getServer()).record(token);
+        if (!active(record) || !record.hasUUID(OWNER) || belongsTo(record, player)) return true;
+        var sample = revivalSample(token, record.getUUID(OWNER), bondName(record), record.getString(FORM));
+        if (!dropRevivalItem(level, Vec3.atCenterOf(pos), sample)) return false;
+        player.sendSystemMessage(Component.translatable("message.changed_synergy.revival.mask_silent", bondName(record)));
+        return true;
     }
 
     /** Returns true only for the first owner pickup of this physical mask. */
@@ -490,15 +522,14 @@ public final class BondedRevivalService {
         UUID token = revivalRoot.getUUID(TOKEN);
         Entity entity = result.getEntity();
         if (entity instanceof ServerPlayer player) {
-            if (!isRevivalActive(player.server, revivalRoot)) {
+            var record = BondedRevivalData.get(player.server).record(token);
+            if (!active(record)) {
                 player.sendSystemMessage(Component.translatable(
                         "message.changed_synergy.revival.mask_spent",
                         revivalRoot.getString(BOND_NAME)));
                 return;
             }
-            if (!revivalRoot.hasUUID(OWNER) || !player.getUUID().equals(revivalRoot.getUUID(OWNER))) {
-                return;
-            }
+            if (!belongsTo(record, player)) return;
             player.server.execute(() -> beginReconstruction(player, token));
             return;
         }

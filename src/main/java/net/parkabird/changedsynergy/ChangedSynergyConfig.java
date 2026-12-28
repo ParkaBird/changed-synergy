@@ -547,7 +547,7 @@ public final class ChangedSynergyConfig {
                     .defineInRange("SearchSpeed", 0.45, 0.05, 3.0);
             firearmGunshotRadius = builder
                     .comment("Fallback gunshot radius for firearm integrations without sound-range data.",
-                            "TACZ uses its own attachment-adjusted sound distance instead.")
+                            "TaCZ and Vic's Point Blank supply their own attachment-adjusted sound distances.")
                     .defineInRange("FirearmGunshotRadius", 48.0, 0.0, 128.0);
             firearmEvasion = builder
                     .comment("Hostile creatures occasionally move laterally while pursuing an armed player.")

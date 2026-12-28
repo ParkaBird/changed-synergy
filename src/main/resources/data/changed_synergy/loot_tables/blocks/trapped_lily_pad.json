@@ -18,8 +18,8 @@
                   "op": "replace"
                 },
                 {
-                  "source": "ChangedSynergyRevivalMask",
-                  "target": "ChangedSynergyRevivalMask",
+                  "source": "ChangedSynergyBondRevival",
+                  "target": "ChangedSynergyBondRevival",
                   "op": "replace"
                 }
               ]

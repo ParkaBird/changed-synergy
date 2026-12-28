@@ -419,6 +419,7 @@ public final class StigerTailorService {
         if (order(id) == null) {
             return false;
         }
+        if (!NpcRelocation.canTakeOrder(npc, player)) return false;
         mutateProgress(npc, player, tag -> tag.putString("ActiveOrder", id));
         return true;
     }
@@ -641,6 +642,10 @@ public final class StigerTailorService {
             ServerPlayer player,
             SequenceMode mode,
             @Nullable String pitfallRewardOrderId) {
+        if (npc != null && player != null && net.parkabird.changedsynergy.ai.StructureResidentGoal.migrating(npc)) {
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.changed_synergy.move.travelling"), false);
+            return false;
+        }
         boolean subject = npc != null && AreaZeroSubject.isSubject(npc);
         boolean warped = npc != null && NetherEncounterService.isWarpedResident(npc);
         boolean allowCreative = subject || (warped && mode == SequenceMode.PLAYER_CONTROL_ABSORB);

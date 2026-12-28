@@ -5,7 +5,9 @@ import net.ltxprogrammer.changed.data.AccessorySlots;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
 import net.minecraft.core.*;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.*;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -81,7 +83,7 @@ public final class StoryNpcService {
 
     /** After shared-body release, walk home if nearby or cleanly transfer back to home snapshot if far away. */
     public static void scheduleReturnOrStation(ChangedEntity npc) {
-        if (npc == null || !isNpc(npc) || !(npc.level() instanceof ServerLevel level)) return;
+        if (npc == null || !isNpc(npc) || StructureResidentGoal.migrating(npc) || !(npc.level() instanceof ServerLevel level)) return;
         boolean hasHome = npc.getPersistentData().getCompound(StructureResidentGoal.DATA).getBoolean("Resolved");
         if (!hasHome) return;
         boolean far = !NaturalCampService.inHomeDimension(npc)
@@ -146,7 +148,7 @@ public final class StoryNpcService {
         if(!record.getString("Profile").isEmpty()||mob!=null&&isNpc(mob))return RETURN_DELAY;
         return record.getBoolean("SmallCamp")||mob!=null&&NaturalCampService.smallCamp(mob)?SMALL_CAMP_DELAY:CAMP_MEMBER_DELAY;
     }
-    private static CompoundTag currentRecord(StoryNpcData data, ChangedEntity mob) {
+    static CompoundTag currentRecord(StoryNpcData data, ChangedEntity mob) {
         var record = data.records.get(key(mob));
         int generation = mob.getPersistentData().getCompound(DATA).getInt("Generation");
         return record != null && StoryNpcData.matchesActor(record, generation, mob.getUUID()) ? record : null;
@@ -402,7 +404,7 @@ public final class StoryNpcService {
             NetherEncounterService.ensureBoundGoldenChestplate(mob, key);
         }
     }
-    private static void snapshot(ChangedEntity mob,CompoundTag record) {
+    static void snapshot(ChangedEntity mob,CompoundTag record) {
         var saved=new CompoundTag();mob.saveWithoutId(saved);saved.putString("id",BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).toString());
         record.put("Snapshot",saved);record.putLong("LastPos",mob.blockPosition().asLong());record.putString("LastDimension",mob.level().dimension().location().toString());
     }
@@ -429,6 +431,7 @@ public final class StoryNpcService {
             var data = StoryNpcData.get(level.getServer());
             var record = currentRecord(data, mob);
             if (record == null) return;
+            NpcRelocation.died(data, record, mob);
             snapshot(mob,record);record.putLong("Due",level.getServer().overworld().getGameTime()+delay(record,mob));record.putBoolean("ConfirmedGone",true);data.setDirty();
         }
     }
@@ -484,11 +487,13 @@ public final class StoryNpcService {
         if(event.phase!=TickEvent.Phase.END)return;var server=event.getServer();long now=server.overworld().getGameTime();
         NpcConversations.tick(server);
         if(now%20!=0)return;
-        var data=StoryNpcData.get(server);var records=new ArrayList<>(data.records.values());
+        var data=StoryNpcData.get(server);
+        if (!data.relocations.isEmpty() || !data.notifiedVisitors.isEmpty()) NpcRelocation.tick(server, data);
+        var records=new ArrayList<>(data.records.values());
         int batch=Math.min(records.size(),Math.max(16,(records.size()+3)/4));
         for(int checked=0;checked<batch;checked++) {
             var record=records.get(Math.floorMod(scanCursor++,records.size()));
-            if(record.getBoolean("Custom"))continue;
+            if(record.getBoolean("Custom") || record.getBoolean("Moving"))continue;
             if(actor(server,record)!=null){if(record.getLong("Due")!=0||record.getBoolean("ConfirmedGone")){record.putLong("Due",0);record.putBoolean("ConfirmedGone",false);data.setDirty();}continue;}
             if(record.hasUUID("AbsorbedBy")){
                 var holder=server.getPlayerList().getPlayer(record.getUUID("AbsorbedBy"));
@@ -496,18 +501,19 @@ public final class StoryNpcService {
                     record.remove("AbsorbedBy");data.setDirty();
                 }else continue;
             }
-            var level=server.getLevel(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,ResourceLocation.parse(record.getString("Dimension"))));
-            var home=BlockPos.containing(record.getDouble("HomeX"),record.getDouble("HomeY"),record.getDouble("HomeZ"));
-            if(level==null||!loaded(level,home))continue;
-            if(InvoluntaryTransfurNegotiation.holdsStoryNpcKey(server,record.getString("Key")))continue;
-            if(!record.getBoolean("ConfirmedGone")){
-                var last=server.getLevel(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,ResourceLocation.parse(record.getString("LastDimension"))));
-                if(last==null||!loaded(last,BlockPos.of(record.getLong("LastPos"))))continue;
+            long due = record.getLong("Due");
+            if (due > now) continue;
+            ServerLevel home = recoveryHome(server, record);
+            if (home == null) continue;
+            if (due == 0) {
+                record.putLong("Due", now + delay(record, null));
+                data.setDirty();
+            } else {
+                spawnSnapshot(server, record, home, null);
             }
-            if(record.getLong("Due")==0){record.putLong("Due",now+delay(record,null));data.setDirty();}
-            else if(record.getLong("Due")<=now)restore(server,record);
         }
     }
+
     private static boolean loaded(ServerLevel level,BlockPos pos){return level.getChunkSource().getChunkNow(pos.getX()>>4,pos.getZ()>>4)!=null&&level.areEntitiesLoaded(new net.minecraft.world.level.ChunkPos(pos).toLong());}
     private static boolean canRestoreRecord(CompoundTag record){
         if(record.getBoolean("Custom"))return false;
@@ -515,16 +521,44 @@ public final class StoryNpcService {
         if(!profileId.isEmpty())return NpcDefinitions.get(profileId)!=null;
         return record.getBoolean("Resident")&&!record.getCompound("Snapshot").getString("id").isEmpty();
     }
-    public static boolean restore(MinecraftServer server,CompoundTag record) {
-        if(!canRestoreRecord(record)||actor(server,record)!=null || record.hasUUID("AbsorbedBy")
-                || InvoluntaryTransfurNegotiation.holdsStoryNpcKey(server,record.getString("Key"))
-                ||record.getLong("Due")==0||record.getLong("Due")>server.overworld().getGameTime())return false;
-        var level=server.getLevel(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,ResourceLocation.parse(record.getString("Dimension"))));if(level==null)return false;
-        if(!loaded(level,BlockPos.containing(record.getDouble("HomeX"),record.getDouble("HomeY"),record.getDouble("HomeZ"))))return false;
-        if(!record.getBoolean("ConfirmedGone")) {
-            var last=server.getLevel(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,ResourceLocation.parse(record.getString("LastDimension"))));
-            if(last==null||!loaded(last,BlockPos.of(record.getLong("LastPos"))))return false;
+    private static ServerLevel dimension(MinecraftServer server, String name) {
+        if (name.isEmpty()) return null;
+        var id = ResourceLocation.tryParse(name);
+        return id == null ? null : server.getLevel(ResourceKey.create(Registries.DIMENSION, id));
+    }
+
+    // Both scheduled recovery and a direct return must wait for the same chunks.
+    // Callers first rule out a live actor. A missing, unconfirmed actor may just be unloaded.
+    private static ServerLevel recoveryHome(MinecraftServer server, CompoundTag record) {
+        if (!canRestoreRecord(record) || record.getBoolean("Moving") || record.hasUUID("AbsorbedBy")) return null;
+        var home = dimension(server, record.getString("Dimension"));
+        var pos = BlockPos.containing(record.getDouble("HomeX"), record.getDouble("HomeY"), record.getDouble("HomeZ"));
+        if (home == null || !loaded(home, pos)
+                || InvoluntaryTransfurNegotiation.holdsStoryNpcKey(server, record.getString("Key"))) return null;
+        if (!record.getBoolean("ConfirmedGone")) {
+            var last = dimension(server, record.getString("LastDimension"));
+            if (last == null || !loaded(last, BlockPos.of(record.getLong("LastPos")))) return null;
         }
+        return home;
+    }
+
+    public static boolean restore(MinecraftServer server, CompoundTag record) {
+        long due = record.getLong("Due");
+        if (due == 0 || due > server.overworld().getGameTime() || actor(server, record) != null) return false;
+        var home = recoveryHome(server, record);
+        return home != null && spawnSnapshot(server, record, home, null);
+    }
+
+    // The escort can unload before its leader finishes a long teleport. A successful
+    // rejoin advances Generation, so the chunk's saved copy can never re-register.
+    static void rejoinEscort(MinecraftServer server, CompoundTag record, net.minecraft.server.level.ServerPlayer host) {
+        if (!record.getBoolean("Moving") || record.hasUUID("AbsorbedBy") || actor(server, record) != null
+                || !canRestoreRecord(record) || InvoluntaryTransfurNegotiation.holdsStoryNpcKey(server, record.getString("Key"))) return;
+        spawnSnapshot(server, record, host.serverLevel(), host);
+    }
+
+    private static boolean spawnSnapshot(MinecraftServer server, CompoundTag record, ServerLevel level,
+                                         net.minecraft.server.level.ServerPlayer escort) {
         var tag=record.getCompound("Snapshot").copy();
         for(String field:List.of("UUID","Passengers","Leash","Brain","ActiveEffects","SleepingX","SleepingY","SleepingZ","Health","Fire","FallDistance","Air","Motion","PortalCooldown","HurtByTimestamp","TicksFrozen"))tag.remove(field);
         tag.putShort("DeathTime",(short)0);tag.putShort("HurtTime",(short)0);tag.putBoolean("NoAI",false);tag.putBoolean("NoGravity",false);
@@ -535,7 +569,8 @@ public final class StoryNpcService {
         var entity=EntityType.loadEntityRecursive(tag,level,e->e);if(!(entity instanceof ChangedEntity mob))return false;
         mob.setHealth(mob.getMaxHealth());mob.setTarget(null);mob.setLastHurtByMob(null);mob.stopSleeping();
         mob.clearFire();mob.fallDistance=0;mob.setAirSupply(mob.getMaxAirSupply());mob.setDeltaMovement(Vec3.ZERO);mob.setPortalCooldown(0);
-        var spot=findSpawn(level,record,mob);
+        var spot = escort == null ? findSpawn(level, record, mob)
+                : BondedTeleportSafety.findSafeLanding(level, mob, escort).orElse(null);
         if(spot!=null) {
             mob.setPos(spot.x,spot.y,spot.z);
             var previous=record.copy();record.putInt("Generation",generation);record.putUUID("Actor",id);

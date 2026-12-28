@@ -234,7 +234,7 @@ permission to ignore a disabled server feature.
 | `BEHAVIOUR.SearchSeconds` | `8` | 2 ~ 120 | Search Duration: Seconds spent investigating the last seen or heard player position. |
 | `BEHAVIOUR.AlertRadius` | `12.0` | 0.0 ~ 96.0 | Shared Alert Radius: Distance over which compatible nearby creatures share a confirmed sighting. |
 | `BEHAVIOUR.SearchSpeed` | `0.45` | 0.05 ~ 3.0 | Search Speed: Navigation speed used only while investigating or searching. |
-| `BEHAVIOUR.FirearmGunshotRadius` | `48.0` | 0.0 ~ 128.0 | Fallback Gunshot Radius: Used by firearm integrations without their own sound range. TACZ supplies its own value. |
+| `BEHAVIOUR.FirearmGunshotRadius` | `48.0` | 0.0 ~ 128.0 | Fallback Gunshot Radius: Used when a mod provides no sound range. TaCZ and Vic's Point Blank use the range of the equipped weapon and its attachments. |
 | `BEHAVIOUR.FirearmEvasion` | `true` | true / false | Firearm Evasion: Hostile creatures may move laterally while pursuing an armed player. |
 
 ### Transfur Methods and Grabs

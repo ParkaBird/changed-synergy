@@ -80,9 +80,10 @@ Synergy runs on both client and server. Every connecting player must use the sam
   through its normal pet checks. Their existing Synergy owner is used by
   collars, pet beds, recall and owner-alliance checks; strangers are not
   treated as tame. Domestication Innovation remains optional and is not bundled.
-- TACZ and Superb Warfare gunshots can alert creatures, and creatures resume
-  direct pursuit instead of strafing sideways when a firearm-wielding player is
-  reloading or aiming away. These mods remain optional.
+- TaCZ, Superb Warfare and Vic's Point Blank are optional. Gunshots alert
+  nearby creatures. Pursuers stop dodging when you reload or aim away.
+  Point Blank 2.2.0 supports both hands, hitscan weapons and projectiles.
+  Suppressors shorten the alert range and keep creatures from calling out.
 - FTB Ranks (and other mods formatting `PlayerEvent.NameFormat` /
   `TabListNameFormat`) preserve rank prefixes, suffixes, colors and click/hover
   styles alongside Synergy roleplay, merged identity and TrueTransfur

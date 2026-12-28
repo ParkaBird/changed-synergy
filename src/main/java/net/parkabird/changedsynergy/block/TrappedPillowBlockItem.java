@@ -25,6 +25,11 @@ public final class TrappedPillowBlockItem extends BlockItem {
     }
 
     @Override
+    public boolean isFoil(ItemStack stack) {
+        return super.isFoil(stack) || TrappedPillowData.hasRevivalToken(stack);
+    }
+
+    @Override
     public void appendHoverText(
             ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, level, tooltip, flag);
@@ -38,8 +43,16 @@ public final class TrappedPillowBlockItem extends BlockItem {
                     "tooltip.changed_synergy.trapped_pillow.species",
                     variant.getEntityType().getDescription()).withStyle(ChatFormatting.GRAY));
         }
-        tooltip.add(Component.translatable("tooltip.changed_synergy.trapped_pillow.hint")
-                .withStyle(ChatFormatting.DARK_GRAY));
+        if (TrappedPillowData.hasRevivalToken(stack)) {
+            tooltip.add(Component.translatable(
+                    "tooltip.changed_synergy.revival_mask.bond",
+                    TrappedPillowData.bondName(stack)).withStyle(ChatFormatting.AQUA));
+            tooltip.add(Component.translatable("tooltip.changed_synergy.trapped_pillow.revival_hint")
+                    .withStyle(ChatFormatting.DARK_GRAY));
+        } else {
+            tooltip.add(Component.translatable("tooltip.changed_synergy.trapped_pillow.hint")
+                    .withStyle(ChatFormatting.DARK_GRAY));
+        }
     }
 
     @Override

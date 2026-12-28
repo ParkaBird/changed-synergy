@@ -32,6 +32,16 @@
                   "source": "id",
                   "target": "BlockEntityTag.id",
                   "op": "replace"
+                },
+                {
+                  "source": "ChangedSynergyBondRevival",
+                  "target": "BlockEntityTag.ChangedSynergyBondRevival",
+                  "op": "replace"
+                },
+                {
+                  "source": "ChangedSynergyBondRevival",
+                  "target": "ChangedSynergyBondRevival",
+                  "op": "replace"
                 }
               ]
             }

@@ -5,10 +5,10 @@ import net.ltxprogrammer.changed.entity.TransfurCause;
 import net.ltxprogrammer.changed.entity.TransfurContext;
 import net.ltxprogrammer.changed.entity.ai.LatexAssimilationDecision;
 import net.ltxprogrammer.changed.entity.variant.TransfurVariant;
-import net.ltxprogrammer.changed.process.ProcessTransfur;
 import net.ltxprogrammer.changed.util.LevelUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -107,7 +107,7 @@ public final class TrappedLilyPadBlock extends WaterlilyBlock implements EntityB
     }
 
     private void assimilate(BlockState state, Level level, BlockPos pos, LivingEntity living) {
-        if (level.isClientSide || !living.isAlive()) {
+        if (!(level instanceof ServerLevel server) || !living.isAlive()) {
             return;
         }
         TransfurVariant<?> target = variantFor(state.getValue(PINK));
@@ -121,11 +121,7 @@ public final class TrappedLilyPadBlock extends WaterlilyBlock implements EntityB
                 target,
                 TransfurContext.hazard(TransfurCause.LATEX_PUDDLE),
                 TRANSFUR_DAMAGE);
-        if (revivalRoot != null) {
-            decision = decision.appendTransfurListener(result ->
-                    BondedRevivalService.onMediaTransfurCompleted(result, revivalRoot, null));
-        }
-        if (ProcessTransfur.progressTransfur(living, decision)) {
+        if (BondedRevivalService.triggerTrap(server, pos, living, decision, revivalRoot)) {
             level.removeBlock(pos, false);
         }
     }

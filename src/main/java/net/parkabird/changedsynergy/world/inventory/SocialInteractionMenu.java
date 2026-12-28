@@ -312,6 +312,7 @@ public final class SocialInteractionMenu extends AbstractContainerMenu
     private static CompoundTag progression(ChangedEntity creature, ServerPlayer player) {
         CompoundTag data = new CompoundTag();
         data.putBoolean("StoryNpc",net.parkabird.changedsynergy.npc.StoryNpcService.isNpc(creature));
+        if (data.getBoolean("StoryNpc")) net.parkabird.changedsynergy.npc.NpcRelocation.populate(creature, player, data);
         data.putBoolean("StandaloneNpc",net.parkabird.changedsynergy.ai.NaturalCampService.isStandaloneStoryNpc(creature));
         data.putBoolean("NoNpcDialogue",net.parkabird.changedsynergy.npc.StoryNpcService.isNpc(creature)&&!net.parkabird.changedsynergy.npc.NpcConversations.canOpen(creature));
         data.putBoolean("CampDialogue",net.parkabird.changedsynergy.npc.CampLifeService.mainCamp(creature));
@@ -633,6 +634,11 @@ public final class SocialInteractionMenu extends AbstractContainerMenu
                 && !"social_goodbye".equals(command)
                 && !"npc_dialogue".equals(command)
                 && !("social_talk".equals(command) && net.parkabird.changedsynergy.npc.NpcConversations.canOpen(creature))) {
+            return;
+        }
+        if (!negotiation && !bonded && command.startsWith("move_")) {
+            releaseAudience(origin);
+            net.parkabird.changedsynergy.npc.NpcRelocation.select(creature, origin, command, progression);
             return;
         }
         if (!negotiation && java.util.Set.of("social_seat", "social_cancel_seat", "social_disembark").contains(command)) {

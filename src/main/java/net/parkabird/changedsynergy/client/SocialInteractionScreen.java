@@ -87,6 +87,16 @@ public final class SocialInteractionScreen
         boolean standalone=menu.getProgression().getBoolean("StandaloneNpc");
         boolean chief=menu.getRole() == net.parkabird.changedsynergy.ai.CreatureLifeMemory.GroupRole.CHIEF;
         if(!fixed&&!standalone&&!menu.getProgression().getBoolean("CampDialogue")&&!chief)return List.copyOf(entries);
+        if (fixed && !menu.isNegotiationMode() && !menu.isBondedMode()) {
+            String move = menu.getProgression().getString("MoveAction");
+            if (move.equals("invite") || move.equals("again")) {
+                entries.add(changedIcon("move_" + move, "textures/gui/tamed_dl_interactions/cycle_follow.png", 16));
+                if (move.equals("again")) entries.add(new Action("move_return", CompanionSeatIcons.RETURN, 16));
+            } else if (move.equals("settle")) {
+                entries.add(synergyIcon("move_settle", "campfire_gray.png", 16));
+                entries.add(emote("move_cancel", "deny"));
+            }
+        }
         return entries.stream()
                 .filter(a->!(chief||standalone)||!a.command().equals("social_play"))
                 .filter(a->!standalone||!java.util.Set.of("social_seat","social_cancel_seat","social_disembark").contains(a.command()))
@@ -292,6 +302,17 @@ public final class SocialInteractionScreen
                     : action.command() + "_hint";
             return List.of(Component.translatable("menu.changed_synergy.player_social." + action.command()),
                     Component.translatable("menu.changed_synergy.player_social." + hint));
+        }
+        if (action.command().startsWith("move_")) {
+            String key = "menu.changed_synergy.social." + action.command();
+            if (action.command().equals("move_settle")) {
+                var state = menu.getProgression();
+                Component selected = state.contains("MoveLoom")
+                        ? Component.translatable(key + "_hint", net.minecraft.core.BlockPos.of(state.getLong("MoveLoom")).toShortString())
+                        : Component.translatable("message.changed_synergy.move.loom");
+                return List.of(Component.translatable(key), selected);
+            }
+            return List.of(Component.translatable(key), Component.translatable(key + "_hint"));
         }
         if ("social_follow".equals(action.command())) {
             if (!menu.canFriendFollow()) {
@@ -737,6 +758,7 @@ public final class SocialInteractionScreen
         }
         Action action = actions.get(section);
         ResourceLocation icon = action.texture();
+        if (icon.equals(CompanionSeatIcons.RETURN)) icon = CompanionSeatIcons.returnDoor();
         if (action.command().equals("social_seat") || action.command().equals("social_cancel_seat") || action.command().equals("social_disembark"))
             icon = CompanionSeatIcons.resolve(icon);
         int centerX = (int)x + leftPos;

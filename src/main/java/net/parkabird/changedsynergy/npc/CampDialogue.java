@@ -3,6 +3,8 @@ package net.parkabird.changedsynergy.npc;
 import com.google.gson.*;
 import java.util.*;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
+import net.ltxprogrammer.changed.process.ProcessTransfur;
+import net.parkabird.changedsynergy.compat.TrueTransfurCompat;
 import net.minecraft.nbt.*;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -39,6 +41,23 @@ public final class CampDialogue extends SimpleJsonResourceReloadListener {
     public static NpcDefinitions.Choice formEntry(){return choice("camp_body","body","explain_form","none");}
     public static NpcDefinitions.Choice reverseEntry(){return choice("camp_reverse_rite","reverse_rite","camp_reverse_rite","none");}
     public static boolean chief(ChangedEntity npc){var p=StoryNpcService.profile(npc);return p!=null&&p.chief();}
+    /** Resolve the current body again on entry and before accepting a choice from an earlier screen. */
+    static NpcDefinitions.Node formResponse(ChangedEntity npc, ServerPlayer player, NpcDefinitions.Node explanation) {
+        var body = TrueTransfurCompat.interactionBody(player);
+        var variant = ProcessTransfur.getPlayerTransfurVariant(player);
+        ChangedEntity form = body instanceof ChangedEntity shell ? shell : variant == null ? null : variant.getChangedEntity();
+        String key;
+        if (form != null) {
+            key = CampLifeService.voice(npc) + (LatexSocialRelation.sameSpecies(npc, form) ? ".same_form" : ".other_form");
+        } else {
+            if (NpcRites.canCopy(npc, player)) return null;
+            key = "status.form_unavailable";
+        }
+        if (!lines.containsKey(key)) return null; // A custom voice can keep its own authored explanation.
+        return new NpcDefinitions.Node(List.of(line(key)), explanation.choices().stream()
+                .filter(c -> c.id().equals("back") || form == null && c.condition().equals("human_join")).toList());
+    }
+
     public static String residentRoot(ChangedEntity npc,ServerPlayer player){
         var profile=CampLifeService.profile(npc);String role=npc.getPersistentData().getCompound(StructureResidentGoal.DATA).getString("DialogueRole");
         return !role.isEmpty()&&profile!=null&&profile.nodes().containsKey("resident_"+role)&&CampLifeService.atHome(npc)&&net.parkabird.changedsynergy.dialogue.NpcDialogue.canUnderstand(npc,player)?"resident_"+role:"camp_resident";

@@ -32,6 +32,8 @@ public final class TrappedLilyPadBlockItem extends PlaceOnWaterBlockItem {
                     "tooltip.changed_synergy.trapped_lily_pad.species",
                     variant.getEntityType().getDescription()).withStyle(ChatFormatting.GRAY));
         }
+        tooltip.add(Component.translatable("tooltip.changed_synergy.trapped_lily_pad.infuse")
+                .withStyle(ChatFormatting.DARK_GRAY));
         if (BondedRevivalService.hasRevivalToken(stack)) {
             tooltip.add(Component.translatable(
                     "tooltip.changed_synergy.revival_mask.bond",

@@ -5,6 +5,7 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 import net.ltxprogrammer.changed.block.Pillow;
 import net.ltxprogrammer.changed.block.entity.PillowBlockEntity;
+import net.ltxprogrammer.changed.entity.ChangedEntity;
 import net.ltxprogrammer.changed.entity.TransfurCause;
 import net.ltxprogrammer.changed.entity.TransfurContext;
 import net.ltxprogrammer.changed.entity.ai.LatexAssimilationDecision;
@@ -17,6 +18,7 @@ import net.ltxprogrammer.changed.init.ChangedTransfurVariants;
 import net.ltxprogrammer.changed.process.ProcessTransfur;
 import net.ltxprogrammer.changed.util.Color3;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.Packet;
@@ -37,15 +39,17 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.DistExecutor;
+import net.parkabird.changedsynergy.ai.BondedRevivalService;
 import net.parkabird.changedsynergy.client.PillowLatexDripParticle;
 import net.parkabird.changedsynergy.event.TransfurVisualEvents;
 import net.parkabird.changedsynergy.init.ChangedSynergyBlockEntities;
 import net.parkabird.changedsynergy.init.ChangedSynergyItems;
 
 /**
- * Stores the soaked latex species for a {@link TrappedPillowBlock}, emits species-colored drip
- * visuals, applies continuous transfur damage while a human sits on it, and reverts the block to a
- * normal Changed pillow once transfur finishes.
+ * Stores the soaked latex species (and optional bonded revival identity) for a
+ * {@link TrappedPillowBlock}, emits species-colored drip visuals, applies continuous transfur
+ * damage while a human or humanoid sits on it, and reverts the block to a normal Changed pillow
+ * once transfur finishes.
  */
 public final class TrappedPillowBlockEntity extends PillowBlockEntity {
     /** Matches Changed's AbstractPuddle transfur damage per pulse (6.0F). */
@@ -59,6 +63,8 @@ public final class TrappedPillowBlockEntity extends PillowBlockEntity {
     private boolean safe;
     @Nullable
     private UUID owner;
+    @Nullable
+    private CompoundTag revivalRoot;
 
     public TrappedPillowBlockEntity(BlockPos pos, BlockState state) {
         super(pos, state);
@@ -104,18 +110,33 @@ public final class TrappedPillowBlockEntity extends PillowBlockEntity {
         return colors != null && colors.getFirst() != null ? colors.getFirst() : Color3.WHITE;
     }
 
+    @Nullable
+    public CompoundTag copyRevivalRoot() {
+        return revivalRoot != null ? revivalRoot.copy() : null;
+    }
+
+    public boolean hasRevivalToken() {
+        return revivalRoot != null;
+    }
+
+    public void setRevivalRoot(@Nullable CompoundTag root) {
+        this.revivalRoot = TrappedPillowTagRules.validatedRevivalCopy(root);
+    }
+
     public void applyItemTag(@Nullable CompoundTag tag) {
         if (tag == null) {
             formId = null;
             hasSafe = false;
             safe = false;
             owner = null;
+            revivalRoot = null;
             return;
         }
         formId = TrappedPillowData.readFormId(tag);
         hasSafe = tag.contains(TrappedPillowData.TAG_SAFE, Tag.TAG_BYTE);
         safe = hasSafe && tag.getBoolean(TrappedPillowData.TAG_SAFE);
         owner = tag.hasUUID(TrappedPillowData.TAG_OWNER) ? tag.getUUID(TrappedPillowData.TAG_OWNER) : null;
+        revivalRoot = TrappedPillowTagRules.copyRevivalRoot(tag);
     }
 
     public CompoundTag writeVariantPayload(CompoundTag tag) {
@@ -124,7 +145,7 @@ public final class TrappedPillowBlockEntity extends PillowBlockEntity {
                 ? formId
                 : (variant != null ? variant.getFormId() : null);
         if (effectiveForm != null) {
-            TrappedPillowData.writeVariantTag(tag, effectiveForm, hasSafe, safe, owner);
+            TrappedPillowData.writeVariantTag(tag, effectiveForm, hasSafe, safe, owner, revivalRoot);
         }
         return tag;
     }
@@ -170,6 +191,16 @@ public final class TrappedPillowBlockEntity extends PillowBlockEntity {
             Level level, BlockPos pos, BlockState state, TrappedPillowBlockEntity entity) {
         RandomSource random = level.random;
         boolean seated = entity.getSeatedEntity() != null;
+        if (entity.hasRevivalToken() && random.nextInt(seated ? 16 : 44) == 0) {
+            level.addParticle(
+                    ParticleTypes.GLOW,
+                    pos.getX() + 0.25D + random.nextDouble() * 0.5D,
+                    pos.getY() + 0.28D + random.nextDouble() * 0.12D,
+                    pos.getZ() + 0.25D + random.nextDouble() * 0.5D,
+                    0.0D,
+                    0.01D,
+                    0.0D);
+        }
         if (random.nextInt(seated ? 10 : 24) != 0) {
             return;
         }
@@ -182,11 +213,16 @@ public final class TrappedPillowBlockEntity extends PillowBlockEntity {
     private static void tickServer(
             ServerLevel level, BlockPos pos, BlockState state, TrappedPillowBlockEntity entity) {
         LivingEntity seated = entity.getSeatedEntity();
-        if (!(seated instanceof ServerPlayer player)
-                || !player.isAlive()
-                || player.isCreative()
-                || player.isSpectator()
-                || ProcessTransfur.isPlayerTransfurred(player)) {
+        if (seated == null || !seated.isAlive()) {
+            return;
+        }
+        if (seated instanceof ServerPlayer player) {
+            if (player.isCreative()
+                    || player.isSpectator()
+                    || ProcessTransfur.isPlayerTransfurred(player)) {
+                return;
+            }
+        } else if (seated instanceof ChangedEntity) {
             return;
         }
 
@@ -195,20 +231,20 @@ public final class TrappedPillowBlockEntity extends PillowBlockEntity {
             return;
         }
 
-        TransfurVisualEvents.applyVisual(player, null, variant);
-        boolean transfurred = ProcessTransfur.progressTransfur(
-                player,
-                LatexAssimilationDecision.fromBlockOrItem(
-                        variant,
-                        TransfurContext.hazard(TransfurCause.FLOOR_HAZARD),
-                        TRANSFUR_DAMAGE_PER_PULSE));
-        if (transfurred) {
-            entity.convertToNormalPillow(level, pos, state, player);
+        if (seated instanceof ServerPlayer player) {
+            TransfurVisualEvents.applyVisual(player, null, variant);
+        }
+        LatexAssimilationDecision<?> decision = LatexAssimilationDecision.fromBlockOrItem(
+                variant,
+                TransfurContext.hazard(TransfurCause.FLOOR_HAZARD),
+                TRANSFUR_DAMAGE_PER_PULSE);
+        if (BondedRevivalService.triggerTrap(level, pos, seated, decision, entity.revivalRoot)) {
+            entity.convertToNormalPillow(level, pos, state, seated);
         }
     }
 
     private void convertToNormalPillow(
-            ServerLevel level, BlockPos pos, BlockState state, ServerPlayer victim) {
+            ServerLevel level, BlockPos pos, BlockState state, LivingEntity victim) {
         if (victim.getVehicle() == entityHolder) {
             victim.stopRiding();
         }
@@ -221,19 +257,7 @@ public final class TrappedPillowBlockEntity extends PillowBlockEntity {
         if (normalPillowReg == null) {
             return;
         }
-        BlockState normalState = normalPillowReg.get().defaultBlockState();
-        if (state.hasProperty(Pillow.ROTATION) && normalState.hasProperty(Pillow.ROTATION)) {
-            normalState = normalState.setValue(Pillow.ROTATION, state.getValue(Pillow.ROTATION));
-        }
-        if (state.hasProperty(Pillow.FACING) && normalState.hasProperty(Pillow.FACING)) {
-            normalState = normalState.setValue(Pillow.FACING, state.getValue(Pillow.FACING));
-        }
-        if (state.hasProperty(Pillow.WATERLOGGED) && normalState.hasProperty(Pillow.WATERLOGGED)) {
-            normalState = normalState.setValue(Pillow.WATERLOGGED, state.getValue(Pillow.WATERLOGGED));
-        }
-        if (normalState.hasProperty(Pillow.OCCUPIED)) {
-            normalState = normalState.setValue(Pillow.OCCUPIED, false);
-        }
+        BlockState normalState = TrappedPillowBlock.copyPillowProperties(state, normalPillowReg.get().defaultBlockState());
 
         Color3 dripColor = getPrimaryLatexColor();
         level.setBlock(pos, normalState, Block.UPDATE_ALL);

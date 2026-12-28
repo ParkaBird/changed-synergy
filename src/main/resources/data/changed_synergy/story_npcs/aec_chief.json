@@ -1224,7 +1224,7 @@
           "id": "confirm",
           "next": "welcome_permanent",
           "text": "npc.changed_synergy.aec_chief.confirm_permanent.choice.confirm",
-          "condition": "always",
+          "condition": "can_permanent",
           "effect": "permanent",
           "requires": []
         },

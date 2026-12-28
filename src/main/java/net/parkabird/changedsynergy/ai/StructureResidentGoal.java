@@ -85,6 +85,41 @@ public final class StructureResidentGoal extends Goal {
         } else if(!resident.isEmpty()) saved.putBoolean("ChangedSynergyStructureEyesInitialized",true);
     }
 
+    private static final String ESCORT = "ChangedSynergyMovingWith";
+
+    public static boolean migrating(ChangedEntity mob) {
+        return mob.getPersistentData().hasUUID(ESCORT);
+    }
+
+    /** Replace the cached home bounds when an escort starts or a new station is accepted. */
+    public static void changeStation(ChangedEntity mob, java.util.UUID escort) {
+        if (escort == null) mob.getPersistentData().remove(ESCORT);
+        else mob.getPersistentData().putUUID(ESCORT, escort);
+        mob.getNavigation().stop();
+        NaturalCampService.clearWantsStation(mob);
+        for (var wrapped : java.util.List.copyOf(mob.goalSelector.getAvailableGoals())) {
+            if (wrapped.getGoal() instanceof StructureResidentGoal || wrapped.getGoal() instanceof RelocationFollowGoal)
+                mob.goalSelector.removeGoal(wrapped.getGoal());
+        }
+        installCore(mob);
+    }
+
+    public static void clearEscort(CompoundTag forgeData) {
+        forgeData.remove(ESCORT);
+    }
+
+    private static final class RelocationFollowGoal extends PlayerFollowGoal {
+        RelocationFollowGoal(ChangedEntity mob) { super(mob, 28, 10); }
+        @Override double startDistance(net.minecraft.server.level.ServerPlayer leader) { return 4; }
+        @Override double stopDistance(net.minecraft.server.level.ServerPlayer leader) { return 2; }
+        @Override public boolean canUse() {
+            if (!migrating(mob)) return false;
+            player = mob.getServer().getPlayerList().getPlayer(mob.getPersistentData().getUUID(ESCORT));
+            return canWalkWith(player);
+        }
+        @Override public boolean canContinueToUse() { return migrating(mob) && canWalkWith(player); }
+    }
+
     public static void install(ChangedEntity mob) {
         if (installCore(mob)) NaturalCampService.install(mob);
     }
@@ -202,7 +237,10 @@ public final class StructureResidentGoal extends Goal {
                 });
             }
         }
-        if (mob.goalSelector.getAvailableGoals().stream().noneMatch(g -> g.getGoal() instanceof StructureResidentGoal))
+        if (migrating(mob)) {
+            if (mob.goalSelector.getAvailableGoals().stream().noneMatch(g -> g.getGoal() instanceof RelocationFollowGoal))
+                mob.goalSelector.addGoal(-7, new RelocationFollowGoal(mob));
+        } else if (mob.goalSelector.getAvailableGoals().stream().noneMatch(g -> g.getGoal() instanceof StructureResidentGoal))
             mob.goalSelector.addGoal(-7, new StructureResidentGoal(mob, data));
         return true;
     }
@@ -231,6 +269,7 @@ public final class StructureResidentGoal extends Goal {
                 && (!(mob instanceof LivingEntityDataExtension extension) || extension.getGrabbedBy() == null);
     }
     public static boolean mayFollow(ChangedEntity mob, net.minecraft.world.entity.LivingEntity leader) {
+        if (migrating(mob)) return leader != null && leader.getUUID().equals(mob.getPersistentData().getUUID(ESCORT));
         var data=mob.getPersistentData().getCompound(DATA);
         if(!data.getBoolean("Resolved"))return true;
         if(!data.getBoolean("Character")&&(!data.getBoolean("Camp")||CreatureCommunityData.isPlayerCompanion(mob)||PlayerOutpostService.hasAssignment(mob)))return true;
@@ -383,7 +422,7 @@ public final class StructureResidentGoal extends Goal {
         }
 
         private boolean idleToReturn() {
-            if (!NaturalCampService.hasIdleStation(mob) || !NaturalCampService.inHomeDimension(mob)) return false;
+            if (migrating(mob) || !NaturalCampService.hasIdleStation(mob) || !NaturalCampService.inHomeDimension(mob)) return false;
             if (!mob.isAlive() || mob.isNoAi() || mob.isSleeping() || mob.isPassenger() || mob.isUsingItem()
                     || mob.isLeashed() || mob.getTarget() != null) return false;
             if (PlayerOutpostRestGoal.sleepTime(mob)) return false;

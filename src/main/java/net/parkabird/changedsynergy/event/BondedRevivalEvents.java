@@ -20,6 +20,8 @@ import net.minecraftforge.fml.common.Mod;
 import net.parkabird.changedsynergy.ChangedSynergyMod;
 import net.parkabird.changedsynergy.ai.BondedRevivalService;
 import net.parkabird.changedsynergy.ai.BondedSuitService;
+import net.parkabird.changedsynergy.block.TrappedLilyPadData;
+import net.parkabird.changedsynergy.block.TrappedPillowData;
 import net.parkabird.changedsynergy.init.ChangedSynergyItems;
 
 /** Event edges for the item-facing phases of bonded revival. */
@@ -63,23 +65,16 @@ public final class BondedRevivalEvents {
                 && creature.getPersistentData().getBoolean("ChangedSynergyRevivalGrabAbility")) {
             BondedSuitService.ensureGrabAbility(creature);
         }
-        if (event.getEntity() instanceof ItemEntity item
-                && (BondedRevivalService.isRevivalMask(item.getItem())
-                        || BondedRevivalService.isRevivalSample(item.getItem())
-                        || BondedRevivalService.isRevivalVessel(item.getItem())
-                        || net.parkabird.changedsynergy.block.TrappedLilyPadData.isRevivalLilyPad(item.getItem()))) {
-            ItemStack normalized = BondedRevivalService.upgradeLegacyRepairedMask(item.getItem());
-            if (normalized != item.getItem()) {
-                item.setItem(normalized);
-            }
-            BondedRevivalService.normalizeDisplayName(normalized);
-            item.setGlowingTag(true);
-            if (item.getItem().is(ChangedSynergyItems.BROKEN_DARK_LATEX_MASK.get())
-                    || BondedRevivalService.isRevivalSample(item.getItem())
-                    || net.parkabird.changedsynergy.block.TrappedLilyPadData.isRevivalLilyPad(item.getItem())) {
-                item.setUnlimitedLifetime();
-            }
-        }
+        if (!(event.getEntity() instanceof ItemEntity item)) return;
+        var stack = item.getItem();
+        boolean persistent = BondedRevivalService.isRevivalSample(stack)
+                || TrappedLilyPadData.isRevivalLilyPad(stack) || TrappedPillowData.isRevivalPillow(stack);
+        if (!persistent && !BondedRevivalService.isRevivalMask(stack) && !BondedRevivalService.isRevivalVessel(stack)) return;
+        var normalized = BondedRevivalService.upgradeLegacyRepairedMask(stack);
+        if (normalized != stack) item.setItem(normalized);
+        BondedRevivalService.normalizeDisplayName(normalized);
+        item.setGlowingTag(true);
+        if (persistent || normalized.is(ChangedSynergyItems.BROKEN_DARK_LATEX_MASK.get())) item.setUnlimitedLifetime();
     }
 
     @SubscribeEvent

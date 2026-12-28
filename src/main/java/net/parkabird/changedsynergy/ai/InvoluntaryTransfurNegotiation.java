@@ -969,7 +969,8 @@ public final class InvoluntaryTransfurNegotiation {
                 || npc.level() != player.level()
                 || player.distanceToSqr(npc) > 64.0D
                 || hasReleaseHold(npc)
-                || isReleaseParticipant(player)) {
+                || isReleaseParticipant(player)
+                || !net.parkabird.changedsynergy.npc.NpcRites.canReleaseLoan(npc, player)) {
             return false;
         }
         long now = npc.level().getGameTime();
@@ -1129,11 +1130,8 @@ public final class InvoluntaryTransfurNegotiation {
         if (release.getBoolean(RELEASE_REVERSED)) {
             return true;
         }
-        return !TrueTransfurCompat.blocksReversal(player)
-                && !player.isSpectator()
-                && player.distanceToSqr(source) <= 64.0D
-                && ProcessTransfur.isPlayerTransfurred(player)
-                && net.parkabird.changedsynergy.npc.NpcRites.reversible(player);
+        return !player.isSpectator() && player.distanceToSqr(source) <= 64.0D
+                && net.parkabird.changedsynergy.npc.NpcRites.canReleaseLoan(source, player);
     }
 
     /** Starts the same secure, QTE-free hold used after a successful negotiation. */

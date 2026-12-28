@@ -48,6 +48,7 @@ public final class ChangedSynergyMixinPlugin implements IMixinConfigPlugin {
         if (target.startsWith("net.stonenibbler.changed_survive_protocol.")) return isModLoaded("changed_survive_protocol");
         if (target.startsWith("mezz.jei.")) return isModLoaded("jei");
         if (target.startsWith("net.bettercombat.")) return isModLoaded("bettercombat");
+        if (target.startsWith("com.vicmatskiv.pointblank.")) return isModClassPresent("pointblank", target);
         if (target.startsWith("com.raiiiden.taczadditions.")) {
             return isModLoaded("taczadditions")
                     || ChangedSynergyMixinPlugin.class.getClassLoader()

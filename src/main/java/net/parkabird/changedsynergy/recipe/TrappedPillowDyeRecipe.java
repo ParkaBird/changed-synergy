@@ -68,8 +68,13 @@ public final class TrappedPillowDyeRecipe extends CustomRecipe {
         }
         ItemStack out = new ItemStack(ChangedSynergyItems.TRAPPED_PILLOWS.get(dye).get());
         CompoundTag beData = BlockItem.getBlockEntityData(pillow);
-        if (beData != null) {
-            TrappedPillowData.applyBlockEntityTag(out, beData);
+        CompoundTag copy = beData != null ? beData.copy() : new CompoundTag();
+        CompoundTag revival = TrappedPillowData.readRevivalRoot(pillow);
+        if (revival != null && !copy.contains(net.parkabird.changedsynergy.ai.BondedRevivalService.MASK_ROOT)) {
+            copy.put(net.parkabird.changedsynergy.ai.BondedRevivalService.MASK_ROOT, revival);
+        }
+        if (!copy.isEmpty()) {
+            TrappedPillowData.applyBlockEntityTag(out, copy);
         }
         return out;
     }
