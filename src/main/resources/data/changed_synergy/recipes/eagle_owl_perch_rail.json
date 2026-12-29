@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FLF",
+    "L L",
+    "S S"
+  ],
+  "key": {
+    "F": { "item": "minecraft:feather" },
+    "L": { "tag": "minecraft:logs" },
+    "S": { "tag": "minecraft:stone_crafting_materials" }
+  },
+  "result": {
+    "item": "changed_synergy:eagle_owl_perch_rail"
+  }
+}

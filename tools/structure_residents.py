@@ -45,7 +45,7 @@ def bind_residents(template, name):
         for block in template['blocks']:
             tag = block.get('nbt', {})
             if 'Latex Leaf' in str(tag.get('Text', '')):
-                tag['Text'] = nbt.String(str(tag['Text']).replace('Latex Leaf', 'Latex Silk Moth'))
+                tag['Text'] = nbt.String(str(tag['Text']).replace('Latex Leaf', 'latex silk moth'))
     for entity in template.get('entities', []):
         tag = entity['nbt']
         kind = str(tag.get('id'))

@@ -65,6 +65,7 @@ public final class NpcDefinitions extends SimpleJsonResourceReloadListener {
             "always", "chief", "can_join", "cannot_join", "member",
             "can_reversible", "can_permanent", "understands", "stranger",
             "human", "transformed", "day", "night_human", "night_transformed",
+            "stiger", "spidtaur", "other_transformed",
             "human_join", "transformed_join", "hardcore", "not_hardcore",
             "high_familiarity", "low_familiarity",
             "high_familiarity_human", "low_familiarity_human",

@@ -177,7 +177,7 @@ public final class ResearchLabStructure extends Structure {
     boolean taigaLandmark() { return CampPlacementRules.isTaigaLandmark(template.getPath()); }
     private boolean swampMainCamp() { return CampPlacementRules.usesSwampGridRetry(template.getPath()); }
     private boolean swampCamp() { return CampPlacementRules.isSwampCamp(template.getPath()); }
-    private boolean jungleCamp() { return CampPlacementRules.isJungleCamp(template.getPath()); }
+    boolean jungleCamp() { return CampPlacementRules.isJungleCamp(template.getPath()); }
     boolean netherCamp() { return CampPlacementRules.isNetherCamp(template.getPath()); }
 
     /**
@@ -640,7 +640,7 @@ public final class ResearchLabStructure extends Structure {
     public static final class Piece extends TemplateStructurePiece {
         private static final int SWAMP_SKIRT = 4;
         private static final WeakHashMap<StructureTemplate, boolean[]> SWAMP_FOOTPRINTS = new WeakHashMap<>();
-        private static final WeakHashMap<StructureTemplate, boolean[]> NETHER_VOLUMES = new WeakHashMap<>();
+        private static final WeakHashMap<StructureTemplate, boolean[]> PROTECTED_VOLUMES = new WeakHashMap<>();
         private final boolean ocean;
         private final int clearingRadius;
         private final boolean underground;
@@ -723,9 +723,9 @@ public final class ResearchLabStructure extends Structure {
             return AreaZeroTerrain.interior(this, groundLevel);
         }
 
-        /** Protects every placed block and kept interior air cell of a Nether house from post-structure feature overwrites. */
-        java.util.function.Predicate<BlockPos> protectedNetherVolume() {
-            boolean[] volume = netherProtectedVolume();
+        /** Nether buildings keep interior air too. The canopy leaves room for bamboo below its decks. */
+        java.util.function.Predicate<BlockPos> protectedTemplateVolume() {
+            boolean[] volume = templateVolume();
             var size = template.getSize();
             int sx = size.getX();
             int sy = size.getY();
@@ -746,9 +746,15 @@ public final class ResearchLabStructure extends Structure {
             };
         }
 
-        private boolean[] netherProtectedVolume() {
-            synchronized (NETHER_VOLUMES) {
-                var cached = NETHER_VOLUMES.get(template);
+        private static ListTag firstPalette(CompoundTag saved) {
+            ListTag palette = saved.getList("palette", Tag.TAG_COMPOUND);
+            if (!palette.isEmpty()) return palette;
+            return saved.getList("palettes", Tag.TAG_LIST).getList(0);
+        }
+
+        private boolean[] templateVolume() {
+            synchronized (PROTECTED_VOLUMES) {
+                var cached = PROTECTED_VOLUMES.get(template);
                 if (cached != null) return cached;
             }
             var size = template.getSize();
@@ -757,9 +763,16 @@ public final class ResearchLabStructure extends Structure {
             int sz = size.getZ();
             boolean[] mask = new boolean[sx * sy * sz];
             CompoundTag saved = template.save(new CompoundTag());
+            // BambooFeature writes its tip at the first obstruction. Block that write while
+            // still allowing the stalk and leaves to generate through empty space below.
+            boolean canopy = jungleCamp();
+            ListTag palette = firstPalette(saved);
             ListTag blocks = saved.getList("blocks", Tag.TAG_COMPOUND);
             for (int i = 0; i < blocks.size(); i++) {
-                ListTag pos = blocks.getCompound(i).getList("pos", Tag.TAG_INT);
+                CompoundTag block = blocks.getCompound(i);
+                if (canopy && !CampPlacementRules.protectCanopyBlock(
+                        palette.getCompound(block.getInt("state")).getString("Name"))) continue;
+                ListTag pos = block.getList("pos", Tag.TAG_INT);
                 if (pos.size() != 3) continue;
                 int lx = pos.getInt(0);
                 int ly = pos.getInt(1);
@@ -768,8 +781,8 @@ public final class ResearchLabStructure extends Structure {
                     mask[(ly * sx + lx) * sz + lz] = true;
                 }
             }
-            synchronized (NETHER_VOLUMES) {
-                NETHER_VOLUMES.put(template, mask);
+            synchronized (PROTECTED_VOLUMES) {
+                PROTECTED_VOLUMES.put(template, mask);
             }
             return mask;
         }
@@ -801,7 +814,7 @@ public final class ResearchLabStructure extends Structure {
         private boolean shoalCamp() { return CampPlacementRules.isShoalCamp(templateName); }
         private boolean taigaLandmark() { return CampPlacementRules.isTaigaLandmark(templateName); }
         private boolean swampCamp() { return CampPlacementRules.isSwampCamp(templateName); }
-        private boolean jungleCamp() { return CampPlacementRules.isJungleCamp(templateName); }
+        boolean jungleCamp() { return CampPlacementRules.isJungleCamp(templateName); }
         boolean netherCamp() { return CampPlacementRules.isNetherCamp(templateName); }
         private boolean soulDojo() { return CampPlacementRules.isSoulDojo(templateName); }
         private boolean warpedNetherCamp() { return CampPlacementRules.isWarpedNetherCamp(templateName); }
@@ -1032,11 +1045,7 @@ public final class ResearchLabStructure extends Structure {
             int sz = size.getZ();
             boolean[] mask = new boolean[sx * sz];
             CompoundTag saved = template.save(new CompoundTag());
-            ListTag palette = saved.getList("palette", Tag.TAG_COMPOUND);
-            if (palette.isEmpty() && saved.contains("palettes", Tag.TAG_LIST)) {
-                Tag first = saved.getList("palettes", Tag.TAG_LIST).get(0);
-                if (first instanceof ListTag list) palette = list;
-            }
+            ListTag palette = firstPalette(saved);
             ListTag blocks = saved.getList("blocks", Tag.TAG_COMPOUND);
             for (int i = 0; i < blocks.size(); i++) {
                 CompoundTag block = blocks.getCompound(i);

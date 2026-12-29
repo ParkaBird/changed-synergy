@@ -301,6 +301,9 @@ public final class StigerTailorService {
             Item resultItem = BuiltInRegistries.ITEM.get(ResourceLocation.parse(pendingReward.resultItemId()));
             if (resultItem != Items.AIR) {
                 ItemStack reward = new ItemStack(resultItem);
+                // Orders saved before the tailor kept names only have the recipient's UUID.
+                String name = seen.getString("PendingPitfallName");
+                reward.setHoverName(Component.literal(name.isBlank() ? player.getGameProfile().getName() : name));
                 player.getInventory().placeItemBackInInventory(reward);
                 player.getInventory().setChanged();
                 player.inventoryMenu.broadcastChanges();
@@ -309,6 +312,7 @@ public final class StigerTailorService {
             mutateProgress(npc, player, tag -> {
                 tag.putString("LastDeliveredPitfallOrder", deliveredId);
                 tag.remove("PendingPitfallOrder");
+                tag.remove("PendingPitfallName");
                 tag.putBoolean("FatalAbsorbedPending", false);
             });
             return node;
@@ -532,6 +536,7 @@ public final class StigerTailorService {
             tag.putLong("LastTalkedAt", player.server.overworld().getGameTime());
             if (pitfallRewardOrderId != null && order(pitfallRewardOrderId) != null) {
                 tag.putString("PendingPitfallOrder", pitfallRewardOrderId);
+                tag.putString("PendingPitfallName", player.getGameProfile().getName());
             }
         });
         // Fatal absorption with the tailor grants familiarity as requested.

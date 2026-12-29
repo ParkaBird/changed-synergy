@@ -72,7 +72,7 @@ public final class NpcConversations {
         var session=new Session(npc,player,profile);if(!valid(session))return;
         if(ordinary)session.node=CampDialogue.residentRoot(npc,player);
         else if(StigerTailorService.isStigerTailor(npc))session.node=StigerTailorService.resolveEntryNode(npc,player);
-        else if (profile.nodes().containsKey("return") && seen(session).getBoolean("root")) session.node = "return";
+        else if (profile.nodes().containsKey("return") && seen(session).getBoolean(greetingKey(session))) session.node = "return";
         close(player);player.closeContainer();sessions.put(player.getUUID(),session);
         if(!ordinary)NetherEncounterService.markMet(profile,player);
         CampLifeService.register(npc);CampLifeService.rememberStores(npc);CampApproachGoal.dismiss(player);
@@ -235,6 +235,24 @@ public final class NpcConversations {
         }
         return passages;
     }
+    private static String spiderForm(ServerPlayer player) {
+        var form = CampDialogue.currentForm(player);
+        if (form instanceof net.parkabird.changedsynergy.entity.LatexSpidtaur) return "spidtaur";
+        if (form instanceof net.ltxprogrammer.changed.entity.beast.LatexStiger) return "stiger";
+        return "";
+    }
+
+    // Only profiles with a dedicated first encounter remember that form separately.
+    private static String greetingKey(Session s) {
+        var root = s.profile.nodes().get("root");
+        for (var line : root.lines()) {
+            String condition = line.condition();
+            if (("stiger".equals(condition) || "spidtaur".equals(condition)) && available(condition, s))
+                return "root." + condition;
+        }
+        return "root";
+    }
+
     private static boolean available(String condition,Session s) {
         return switch(condition) {
             case "always" -> true;
@@ -255,6 +273,8 @@ public final class NpcConversations {
             case "stranger" -> !CampMembershipService.member(s.npc,s.player);
             case "human" -> !ProcessTransfur.isPlayerTransfurred(s.player)&&TrueTransfurCompat.interactionBody(s.player)==s.player;
             case "transformed" -> ProcessTransfur.isPlayerTransfurred(s.player)||TrueTransfurCompat.interactionBody(s.player)!=s.player;
+            case "stiger", "spidtaur" -> condition.equals(spiderForm(s.player));
+            case "other_transformed" -> available("transformed",s) && spiderForm(s.player).isEmpty();
             case "day" -> s.npc.level().isDay();
             case "night_human" -> !s.npc.level().isDay()&&available("human",s);
             case "night_transformed" -> !s.npc.level().isDay()&&available("transformed",s);
@@ -406,7 +426,9 @@ public final class NpcConversations {
         var progress = owner.getCompound("Progress");
         String id = s.player.getStringUUID();
         var seen = progress.getCompound(id);
-        if (seen.getBoolean(s.node)) return;
+        String key = "root".equals(s.node) && s.profile != null ? greetingKey(s) : s.node;
+        if (seen.getBoolean(key)) return;
+        seen.putBoolean(key, true);
         seen.putBoolean(s.node, true);
         progress.put(id, seen);
         owner.put("Progress", progress);

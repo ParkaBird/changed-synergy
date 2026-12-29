@@ -1,0 +1,517 @@
+{
+  "lines": {
+    "ranger.changed": [
+      {
+        "text": "camp.changed_synergy.ranger.changed.0",
+        "emotion": "calm",
+        "effect": "none",
+        "pause": 0,
+        "intensity": 0
+      }
+    ],
+    "ranger.choose_item": [
+      {
+        "text": "camp.changed_synergy.ranger.choose_item.0",
+        "emotion": "curious",
+        "effect": "none",
+        "pause": 0,
+        "intensity": 0
+      }
+    ],
+    "ranger.danger": [
+      {
+        "text": "camp.changed_synergy.ranger.danger.0",
+        "emotion": "determined",
+        "effect": "none",
+        "pause": 0,
+        "intensity": 0
+      }
+    ],
+    "ranger.declined": [
+      {
+        "text": "camp.changed_synergy.ranger.declined.0",
+        "emotion": "calm",
+        "effect": "none",
+        "pause": 0,
+        "intensity": 0
+      }
+    ],
+    "ranger.donate": [
+      {
+        "text": "camp.changed_synergy.ranger.donate.0",
+        "emotion": "calm",
+        "effect": "none",
+        "pause": 0,
+        "intensity": 0
+      }
+    ],
+    "ranger.food_enough": [
+      {
+        "text": "camp.changed_synergy.ranger.food_enough.0",
+        "emotion": "calm",
+        "effect": "none",
+        "pause": 0,
+        "intensity": 0
+      }
+    ],
+    "ranger.food_low": [
+      {
+        "text": "camp.changed_synergy.ranger.food_low.0",
+        "emotion": "calm",
+        "effect": "none",
+        "pause": 0,
+        "intensity": 0
+      }
+    ],
+    "ranger.food_plenty": [
+      {
+        "text": "camp.changed_synergy.ranger.food_plenty.0",
+        "emotion": "calm",
+        "effect": "none",
+        "pause": 0,
+        "intensity": 0
+      }
+    ],
+    "ranger.greeting": [
+      {
+        "text": "camp.changed_synergy.ranger.greeting.0",
+        "emotion": "happy",
+        "effect": "none",
+        "pause": 0,
+        "intensity": 0
+      }
+    ],
+    "ranger.handled": [
+      {
+        "text": "camp.changed_synergy.ranger.handled.0",
+        "emotion": "calm",
+        "effect": "none",
+        "pause": 0,
+        "intensity": 0
+      }
+    ],
+    "ranger.meal": [
+      {
+        "text": "camp.changed_synergy.ranger.meal.0",
+        "emotion": "calm",
+        "effect": "none",
+        "pause": 0,
+        "intensity": 0
+      }
+    ],
+    "ranger.no_requests": [
+      {
+        "text": "camp.changed_synergy.ranger.no_requests.0",
+        "emotion": "calm",
+        "effect": "none",
+        "pause": 0,
+        "intensity": 0
+      }
+    ],
+    "ranger.outfit": [
+      {
+        "text": "camp.changed_synergy.ranger.outfit.0",
+        "emotion": "happy",
+        "effect": "none",
+        "pause": 0,
+        "intensity": 0
+      }
+    ],
+    "ranger.remember": [
+      {
+        "text": "camp.changed_synergy.ranger.remember.0",
+        "emotion": "calm",
+        "effect": "none",
+        "pause": 0,
+        "intensity": 0
+      }
+    ],
+    "ranger.request": [
+      {
+        "text": "camp.changed_synergy.ranger.request.0",
+        "emotion": "calm",
+        "effect": "none",
+        "pause": 0,
+        "intensity": 0
+      }
+    ],
+    "ranger.requests": [
+      {
+        "text": "camp.changed_synergy.ranger.requests.0",
+        "emotion": "curious",
+        "effect": "none",
+        "pause": 0,
+        "intensity": 0
+      }
+    ],
+    "ranger.reverse_rite": [
+      {
+        "text": "camp.changed_synergy.ranger.reverse_rite.0",
+        "emotion": "calm",
+        "effect": "none",
+        "pause": 0,
+        "intensity": 0
+      }
+    ],
+    "ranger.safe": [
+      {
+        "text": "camp.changed_synergy.ranger.safe.0",
+        "emotion": "calm",
+        "effect": "none",
+        "pause": 0,
+        "intensity": 0
+      }
+    ],
+    "ranger.thanks": [
+      {
+        "text": "camp.changed_synergy.ranger.thanks.0",
+        "emotion": "happy",
+        "effect": "none",
+        "pause": 0,
+        "intensity": 0
+      }
+    ],
+    "ranger.transfer": [
+      {
+        "text": "camp.changed_synergy.ranger.transfer.0",
+        "emotion": "calm",
+        "effect": "none",
+        "pause": 0,
+        "intensity": 0
+      }
+    ],
+    "ranger.watch": [
+      {
+        "text": "camp.changed_synergy.ranger.watch.0",
+        "emotion": "determined",
+        "effect": "none",
+        "pause": 0,
+        "intensity": 0
+      }
+    ],
+    "ranger.watch_thanks": [
+      {
+        "text": "camp.changed_synergy.ranger.watch_thanks.0",
+        "emotion": "happy",
+        "effect": "none",
+        "pause": 0,
+        "intensity": 0
+      }
+    ],
+    "ranger.watch_wait": [
+      {
+        "text": "camp.changed_synergy.ranger.watch_wait.0",
+        "emotion": "calm",
+        "effect": "none",
+        "pause": 0,
+        "intensity": 0
+      }
+    ],
+    "canopy_resident.away": [
+      {
+        "text": "camp.changed_synergy.canopy_resident.away.0",
+        "emotion": "calm",
+        "effect": "float",
+        "pause": 140,
+        "intensity": 0.65
+      }
+    ],
+    "canopy_resident.cautious_greeting": [
+      {
+        "text": "camp.changed_synergy.canopy_resident.cautious_greeting.0",
+        "emotion": "shy",
+        "effect": "wobble",
+        "pause": 140,
+        "intensity": 0.65
+      }
+    ],
+    "canopy_resident.cautious_request": [
+      {
+        "text": "camp.changed_synergy.canopy_resident.cautious_request.0",
+        "emotion": "shy",
+        "effect": "wobble",
+        "pause": 140,
+        "intensity": 0.65
+      }
+    ],
+    "canopy_resident.cautious_thanks": [
+      {
+        "text": "camp.changed_synergy.canopy_resident.cautious_thanks.0",
+        "emotion": "shy",
+        "effect": "wobble",
+        "pause": 140,
+        "intensity": 0.65
+      }
+    ],
+    "canopy_resident.changed": [
+      {
+        "text": "camp.changed_synergy.canopy_resident.changed.0",
+        "emotion": "calm",
+        "effect": "emphasis",
+        "pause": 140,
+        "intensity": 0.65
+      }
+    ],
+    "canopy_resident.choose_item": [
+      {
+        "text": "camp.changed_synergy.canopy_resident.choose_item.0",
+        "emotion": "calm",
+        "effect": "emphasis",
+        "pause": 140,
+        "intensity": 0.65
+      }
+    ],
+    "canopy_resident.danger": [
+      {
+        "text": "camp.changed_synergy.canopy_resident.danger.0",
+        "emotion": "determined",
+        "effect": "pulse",
+        "pause": 140,
+        "intensity": 0.65
+      }
+    ],
+    "canopy_resident.declined": [
+      {
+        "text": "camp.changed_synergy.canopy_resident.declined.0",
+        "emotion": "whisper",
+        "effect": "whisper",
+        "pause": 140,
+        "intensity": 0.65
+      }
+    ],
+    "canopy_resident.donate": [
+      {
+        "text": "camp.changed_synergy.canopy_resident.donate.0",
+        "emotion": "curious",
+        "effect": "wave",
+        "pause": 140,
+        "intensity": 0.65
+      }
+    ],
+    "canopy_resident.food_enough": [
+      {
+        "text": "camp.changed_synergy.canopy_resident.food_enough.0",
+        "emotion": "calm",
+        "effect": "emphasis",
+        "pause": 140,
+        "intensity": 0.65
+      }
+    ],
+    "canopy_resident.food_low": [
+      {
+        "text": "camp.changed_synergy.canopy_resident.food_low.0",
+        "emotion": "calm",
+        "effect": "droop",
+        "pause": 140,
+        "intensity": 0.65
+      }
+    ],
+    "canopy_resident.food_plenty": [
+      {
+        "text": "camp.changed_synergy.canopy_resident.food_plenty.0",
+        "emotion": "happy",
+        "effect": "bounce",
+        "pause": 140,
+        "intensity": 0.65
+      }
+    ],
+    "canopy_resident.gesture": [
+      {
+        "text": "camp.changed_synergy.canopy_resident.gesture.0",
+        "emotion": "whisper",
+        "effect": "whisper",
+        "pause": 140,
+        "intensity": 0.65
+      }
+    ],
+    "canopy_resident.greeting": [
+      {
+        "text": "camp.changed_synergy.canopy_resident.greeting.0",
+        "emotion": "curious",
+        "effect": "wave",
+        "pause": 140,
+        "intensity": 0.65
+      }
+    ],
+    "canopy_resident.handled": [
+      {
+        "text": "camp.changed_synergy.canopy_resident.handled.0",
+        "emotion": "happy",
+        "effect": "bounce",
+        "pause": 140,
+        "intensity": 0.65
+      }
+    ],
+    "canopy_resident.meal": [
+      {
+        "text": "camp.changed_synergy.canopy_resident.meal.0",
+        "emotion": "happy",
+        "effect": "bounce",
+        "pause": 140,
+        "intensity": 0.65
+      }
+    ],
+    "canopy_resident.no_requests": [
+      {
+        "text": "camp.changed_synergy.canopy_resident.no_requests.0",
+        "emotion": "calm",
+        "effect": "float",
+        "pause": 140,
+        "intensity": 0.65
+      }
+    ],
+    "canopy_resident.playful_greeting": [
+      {
+        "text": "camp.changed_synergy.canopy_resident.playful_greeting.0",
+        "emotion": "happy",
+        "effect": "bounce",
+        "pause": 140,
+        "intensity": 0.65
+      }
+    ],
+    "canopy_resident.playful_request": [
+      {
+        "text": "camp.changed_synergy.canopy_resident.playful_request.0",
+        "emotion": "curious",
+        "effect": "wave",
+        "pause": 140,
+        "intensity": 0.65
+      }
+    ],
+    "canopy_resident.playful_thanks": [
+      {
+        "text": "camp.changed_synergy.canopy_resident.playful_thanks.0",
+        "emotion": "happy",
+        "effect": "bounce",
+        "pause": 140,
+        "intensity": 0.65
+      }
+    ],
+    "canopy_resident.polite_greeting": [
+      {
+        "text": "camp.changed_synergy.canopy_resident.polite_greeting.0",
+        "emotion": "whisper",
+        "effect": "whisper",
+        "pause": 140,
+        "intensity": 0.65
+      }
+    ],
+    "canopy_resident.polite_request": [
+      {
+        "text": "camp.changed_synergy.canopy_resident.polite_request.0",
+        "emotion": "calm",
+        "effect": "emphasis",
+        "pause": 140,
+        "intensity": 0.65
+      }
+    ],
+    "canopy_resident.polite_thanks": [
+      {
+        "text": "camp.changed_synergy.canopy_resident.polite_thanks.0",
+        "emotion": "calm",
+        "effect": "emphasis",
+        "pause": 140,
+        "intensity": 0.65
+      }
+    ],
+    "canopy_resident.remember": [
+      {
+        "text": "camp.changed_synergy.canopy_resident.remember.0",
+        "emotion": "calm",
+        "effect": "emphasis",
+        "pause": 140,
+        "intensity": 0.65
+      }
+    ],
+    "canopy_resident.request": [
+      {
+        "text": "camp.changed_synergy.canopy_resident.request.0",
+        "emotion": "calm",
+        "effect": "emphasis",
+        "pause": 140,
+        "intensity": 0.65
+      }
+    ],
+    "canopy_resident.requests": [
+      {
+        "text": "camp.changed_synergy.canopy_resident.requests.0",
+        "emotion": "curious",
+        "effect": "wave",
+        "pause": 140,
+        "intensity": 0.65
+      }
+    ],
+    "canopy_resident.reverse_rite": [
+      {
+        "text": "camp.changed_synergy.canopy_resident.reverse_rite.0",
+        "emotion": "calm",
+        "effect": "none",
+        "pause": 0,
+        "intensity": 0
+      }
+    ],
+    "canopy_resident.safe": [
+      {
+        "text": "camp.changed_synergy.canopy_resident.safe.0",
+        "emotion": "calm",
+        "effect": "float",
+        "pause": 140,
+        "intensity": 0.65
+      }
+    ],
+    "canopy_resident.seekchief": [
+      {
+        "text": "camp.changed_synergy.canopy_resident.seekchief.0",
+        "emotion": "calm",
+        "effect": "emphasis",
+        "pause": 140,
+        "intensity": 0.65
+      }
+    ],
+    "canopy_resident.thanks": [
+      {
+        "text": "camp.changed_synergy.canopy_resident.thanks.0",
+        "emotion": "happy",
+        "effect": "bounce",
+        "pause": 140,
+        "intensity": 0.65
+      }
+    ],
+    "canopy_resident.transfer": [
+      {
+        "text": "camp.changed_synergy.canopy_resident.transfer.0",
+        "emotion": "calm",
+        "effect": "emphasis",
+        "pause": 140,
+        "intensity": 0.65
+      }
+    ],
+    "canopy_resident.watch": [
+      {
+        "text": "camp.changed_synergy.canopy_resident.watch.0",
+        "emotion": "determined",
+        "effect": "pulse",
+        "pause": 140,
+        "intensity": 0.65
+      }
+    ],
+    "canopy_resident.watch_thanks": [
+      {
+        "text": "camp.changed_synergy.canopy_resident.watch_thanks.0",
+        "emotion": "happy",
+        "effect": "bounce",
+        "pause": 140,
+        "intensity": 0.65
+      }
+    ],
+    "canopy_resident.watch_wait": [
+      {
+        "text": "camp.changed_synergy.canopy_resident.watch_wait.0",
+        "emotion": "determined",
+        "effect": "pulse",
+        "pause": 140,
+        "intensity": 0.65
+      }
+    ]
+  }
+}

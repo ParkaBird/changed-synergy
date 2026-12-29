@@ -1,6 +1,6 @@
 # Changed: Synergy — English Dialogue Trees & Structure Lore
 
-Complete English reference of all Story NPC dialogue trees, Natural Camp daily-life dialogue, and in-structure lore fragments (written books, compact discs, computer logs, clipboards, notes, and signs) in Changed: Synergy (`1.1.5-Beta.4-pre.3`), intended for direct editorial review and revision.
+English reference of Story NPC dialogue trees, Natural Camp daily-life dialogue, and in-structure lore fragments (written books, compact discs, computer logs, clipboards, notes, and signs) in Changed: Synergy (`1.1.5-Beta.4-pre.3` baseline, revised English text for `1.1.5-Beta.4-pre.4`).
 For non-tree personality chatter and mechanics/UI text, see [PERSONALITY_DIALOGUE_MATRIX.md](PERSONALITY_DIALOGUE_MATRIX.md) and [MECHANICS_DIALOGUE_AND_UI_CATALOG.md](MECHANICS_DIALOGUE_AND_UI_CATALOG.md).
 
 ## Legend
@@ -57,10 +57,10 @@ Camp-Life Voices: chief `matriarch`, residents `resident` (see Part 3)
 
 ### `root`
 
-- **Spoken** (`human`): Well now—don't just stand out there in the tall grass where the night chill can catch you, human. Come in by the fire. Tell us, what brings you to our settlement below the stars?.
-- **Thought** (`human`): (Skinny, Way too skinny! Looks like a plucked twig! Needs stew. Or a massive soup bone! Do we still have ribs in the chest?)
-- **Spoken** (`transformed`): Hey there, traveler! We welcome new faces here with a pat or a classic greet. There's one rule to consider though: as long as you respect the folks resting under this roof, you're on friendly ground.
-- **Thought** (`transformed`): (Oh, nice coat, and looks friendly too! Better not hog the best cushion by the roast.)
+- **Spoken** (`human`): Well now, a human of all things—don't just stand out there in the tall grass where the night chill can catch you. Tell us, what brings you to our settlement below the stars?
+- **Thought** (`human`): (Skinny, Way too skinny! Looks like a plucked twig! Perhaps a stew or a massive soup bone could help! Wait, do we still have ribs in the chest?)
+- **Spoken** (`transformed`): Hey there, traveler! We welcome new faces here with a pat. There's one rule to consider though: as long as you respect the folks resting under this roof, you're on friendly ground.
+- **Thought** (`transformed`): (Oh, nice coat, and looks friendly too! I just hope it doesn’t hog the best cushion by the roast.)
 
 **Choices:**
 - `hyena_chief_about` -> `about`: Are you the one in charge of this hideout?
@@ -74,7 +74,7 @@ Camp-Life Voices: chief `matriarch`, residents `resident` (see Part 3)
 
 - **Spoken**: You could say so. I keep an eye on the perimeter and make sure the storage chests stay stocked, the well has water for us to drink, and no filthy skeleton gets into the hut, if that's what you mean.
 - **Spoken**: That said, nobody here needs a boss barking orders at them. We're just a pack of friendly hyenas who agreed on one simple goal: thrive, survive, and live.
-- **Thought**: (And if a skeleton DOES show up, dibs on crunching the femur! Best sound in the world!)
+- **Thought**: (And if a skeleton DOES show up, dibs on crunching the femur! Oh… I LOVE that sound!)
 
 **Choices:**
 - `back` -> `root`: Something else…
@@ -91,8 +91,8 @@ Camp-Life Voices: chief `matriarch`, residents `resident` (see Part 3)
 
 ### `past`
 
-- **Spoken**: Hey, how dare you peek into my diary! ...But truth be told, I can't even remember how much time has passed since the incident that made us what we are today. In the beginning, I roamed the wilds alone for so many days, weeks, months, years... wondering if there was anyone else out there just like me. Then, one by one, I found my peers, all transfurred as hyenas, just like me. We pitched these posts, hung the banners, and lit the center fire. Look around at us now—honestly, all I can say today is... Life cannot be better!
-- **Thought**: (I literally put that diary on the desk at eye level so guests would read it. Totally worth it!)
+- **Spoken**: Hey, how dare you peek into my diary! ...But, truth be told, I can't even remember how much time has passed since the incident that made us what we are today. In the beginning, I roamed the wilds alone for so many days, weeks, months, years... wondering if there was anyone else out there just like me. Then, one by one, I found my peers, all transfurred as hyenas, just like me. We decided to make this settlement here, and now, well, look around by yourself—honestly, all I can say today is... Life cannot be better!
+- **Thought**: (Was not expecting it to read the diary, but it was totally worth it!)
 
 **Choices:**
 - `back` -> `root`: Something else…
@@ -100,29 +100,29 @@ Camp-Life Voices: chief `matriarch`, residents `resident` (see Part 3)
 
 ### `enrol`
 
-- **Spoken** (`transformed_join`): I only speak for our hideout here, not for every hyena roaming the savanna. But if you're willing to help tend the fire and watch your neighbors' backs, there's a cushion with your name on it.
-- **Spoken** (`human_join`): You don't need spots or fangs to sit at our fire, friend. If you want to live here as a human, we'll gladly share our roof and keep the night critters off your back. Now, if you're asking to run with us in a Spotted Hyena body whether to borrow our senses for a while or to make a permanent change, I can help you with that too. That's totally up to you.
+- **Spoken** (`transformed_join`): I only speak for our hideout here, not for every individual roaming the savanna. But if you're willing to help tend the fire and watch your neighbors' backs, there's a cushion with your name on it.
+- **Spoken** (`human_join`): You don't need spots or fangs to sit at our fire, friend. If you want to live here as a human, we'll gladly share our roof and keep the night critters off your back. Now, if you're asking to run with us in a spotted hyena body whether to borrow our senses for a while or to make a permanent change, I can help you with that too. That's totally up to you.
 - **Spoken** (`cannot_join`): This is not the best time for you to join; I see a little bit of tension in the hideout right now. Let's give the neighbors a bit of room and, once everyone feels safe around you again, we can talk about you joining us.
 
 **Choices:**
 - `join_latex` [if: `transformed_join` | effect: `join`] -> `welcome_latex`: Count me in. Let's look out for this place together.
 - `join_as_is` [if: `human_join` | effect: `join`] -> `welcome_human`: I'll join as a human. I'm ready to help keep the hideout running.
-- `copy_form` [if: `human`] -> `explain_form`: What would changing into your form mean for me?
+- `copy_form` [if: `human`] -> `explain_form`: What benefits a spotted hyena body offers?
 - `back` -> `root`: Something else…
 
 ### `explain_form`
 
-- **Spoken**: Well, that depends. First, you won't forget who you are, nor sharing my latex would cause me any harm. Now, if we do a reversible transformation, you get to feel how tough and sure-footed a hyena frame is on the trails, and you can return to your human body whenever you choose. On the other hand, if you ask for a permanent transformation, then this spotted coat is yours to keep, permanently. Of course, you can also join us as a human as well. Choice is yours.
+- **Spoken**: Well, first of all, you won't forget who you are, nor sharing my latex would cause me any harm. Now, becoming a latex spotted hyena will give you very unique digestive capabilities, including being able to eat bones, rotten flesh, and other consumables, without negative consequences. We can do a reversible transformation if you'd like, and you can return to your human body whenever you choose. On the other hand, if you ask for a permanent transformation, then this spotted coat is yours to keep, permanently. Of course, you can also join us as a human as well. The choice is yours.
 
 **Choices:**
 - `confirm_copy` [if: `can_reversible` | effect: `reversible`] -> `welcome_copy`: Let's try the reversible transformation and join.
-- `permanent_form` [if: `can_permanent`] -> `confirm_permanent`: I'm ready to make it permanent and join.
+- `permanent_form` [if: `can_permanent`] -> `confirm_permanent`: I'm ready to be a hyena permanently and be part of your settlement.
 - `join_as_is` [if: `human_join` | effect: `join`] -> `welcome_human`: I'll join as a human. I'm ready to help keep the hideout running.
 - `back` -> `root`: Something else…
 
 ### `welcome_human`
 
-- **Spoken**: Glad to have you with us! There's a few blankets in the chest you can pick once the night arrives. And don't worry about the well; if you have problems collecting water, let us know and we'll help you out.
+- **Spoken**: Glad to have you with us! Now, there's a few blankets in the chest you can pick once the night arrives. And don't worry about the well; if you have problems collecting water, let us know and we'll help you out.
 - **Thought**: (First order of business: fatten this human up with some proper campfire roast!)
 
 **Choices:**
@@ -139,7 +139,7 @@ Camp-Life Voices: chief `matriarch`, residents `resident` (see Part 3)
 
 ### `welcome_copy`
 
-- **Spoken**: Ha! Look at those ears, and such spots! So, how does it feel? Sturdy, doesn't it? It takes a lot of heart to step out and become one of us just like that. Anyway, grab a spot by the fire, neighbor—you're home!
+- **Spoken**: Ha! Look at those ears, and such spots! So, how does it feel? Sturdy, doesn't it? It takes a lot of heart to step out and become one of us just like that. Anyway, grab a spot by the fire, neighbor— consider this your new home!
 - **Thought**: (GREAT SPOTS! BIG EARS! Bet we could chew right through an iron gate now! Let's go celebrate with ribs!)
 
 **Choices:**
@@ -148,10 +148,10 @@ Camp-Life Voices: chief `matriarch`, residents `resident` (see Part 3)
 
 ### `return`
 
-- **Spoken** (`human`): Well now—don't just stand out there in the tall grass where the night chill can catch you. Come in by the fire. You've walked a long way on two feet without fur, traveler. What brings you back to our hideout? Need water or is it something else?
+- **Spoken** (`human`): Well now—a familiar face comes down our settlement. You look like you've walked a long way on two feet without fur, traveler. What brings you back to our hideout? Need water or is it something else?
 - **Thought** (`human`): (Why is that human still so skinny? Stew isn't going to be enough, we may need one or two whole cows!)
-- **Spoken** (`transformed`): Hey there, traveler! Shake the dust off your paws and pull up a cushion by the fire. You know the rules: As long as you respect the folks resting under this roof, you're on friendly ground.
-- **Thought** (`transformed`): (Good coat, and still doesn't look like trouble… Hope it doesn't take my favorite cushion.)
+- **Spoken** (`transformed`): Hey there, traveler! It's nice to see a familiar face passing through our hut. What brings you back? Perhaps a couple ribs, or is it something else?
+- **Thought** (`transformed`): (Still a good looking coat. I just hope it stays away from my favorite cushion.)
 
 **Choices:**
 - `hyena_chief_about` -> `about`: Are you the one in charge of this hideout?
@@ -178,7 +178,7 @@ Camp-Life Voices: chief `matriarch`, residents `resident` (see Part 3)
 
 ### `welcome_permanent`
 
-- **Spoken**: Ha! Look at those ears, and such spots! So, how does it feel? Sturdy, doesn't it? It takes a lot of heart to step out and become one of us just like that. Anyway, grab a spot by the fire, neighbor—you're home!
+- **Spoken**: Ha! Look at those ears, and such spots! So, how does it feel? Sturdy, doesn't it? It takes a lot of heart to step out and become one of us just like that. Anyway, grab a spot by the fire, neighbor—welcome to your new home!
 - **Thought**: (GREAT SPOTS! BIG EARS! Bet we could chew right through an iron gate now! Let's go celebrate with ribs!)
 
 **Choices:**
@@ -187,7 +187,7 @@ Camp-Life Voices: chief `matriarch`, residents `resident` (see Part 3)
 
 ### `membership`
 
-- **Spoken**: You're part of our hideout household now. The shared supply chests and any open beds or cushions are free for you to use, just don't go checking other personal stuff, as those belong to their owners. If you ever need to hit the road again, you're free to go whenever you like—we'll remember the time we shared.
+- **Spoken**: You're part of our hideout household now. The shared supply chests and any open beds or cushions are free for you to use, just don't go checking other personal stuff, as those belong to their owners. If you ever need to hit the road again, you're free to go whenever you like—but don't worry; you will not become a stranger at all to us.
 
 **Choices:**
 - `leave_menu` [if: `member`] -> `confirm_leave`: I need to leave the hideout and move on.
@@ -238,13 +238,13 @@ Camp-Life Voices: chief `weaver`, residents `resident` (see Part 3)
 
 ### `root`
 
-- **Spoken** (`human`): Oh… Isn't it the human everyone has been talking about? Welcome to the canopy. Take a breath if the climb tired you; the stairs wind quite a way up from the roots.
+- **Spoken** (`human`): Oh… Isn't it the human everyone has been talking about? Welcome to our humble treehouse. Take a breath if the climb tired you; the stairs wind quite a way up from the roots.
 - **Thought** (`human`): (Only two arms? How do they hold a teacup AND scratch their ear at the same time? Oh, not again! don't stare at the lamp… Don't stare at the lamp!)
-- **Spoken** (`transformed`): Ah, a visitor I see! Come in out of the breeze. The upper platform holds the afternoon warmth longer than the branches below, and there is plenty of room by the loom.
-- **Thought** (`transformed`): (Good, another fuzzy neighbor. Hope they didn't track tree sap onto the red rug.)
+- **Spoken** (`transformed`): Ah, a visitor I see! What brings you to our humble treehouse? Need a place to stay the night or is it something else by any chance?
+- **Thought** (`transformed`): (Good, another fuzzy neighbor. I just hope they didn't track tree sap onto the red rug.)
 
 **Choices:**
-- `canopy_chief_about` -> `about`: Who are you? Do you look after this treehouse?
+- `canopy_chief_about` -> `about`: Are you the one who looks after this treehouse?
 - `canopy_chief_home` -> `home`: Who else lives in this tree, and how do you all get along?
 - `canopy_chief_past` [requires: `about`, `home`] -> `past`: I saw the journal on your lectern. What do you think really happened to the world?
 - `join_menu` [if: `stranger`] -> `enrol`: Do you have room in the treehouse for another neighbor?
@@ -253,7 +253,7 @@ Camp-Life Voices: chief `weaver`, residents `resident` (see Part 3)
 
 ### `about`
 
-- **Spoken**: People here call on me when the roof leaks or when the loom tangles, mostly because having four hands makes sorting thread a little easier. Before the incident that changed us, I worked in the old facility underground. Now I keep the notes on the lectern and mend what needs mending.
+- **Spoken**: That is correct; they call me the weaver. People here call on me when the roof leaks or when the loom tangles, mostly because having four hands makes sorting thread a little easier. Before the incident that changed us, I worked in the old facility underground. Now I keep the notes on the lectern and mend what needs mending.
 - **Thought**: (Four hands is great until you need four sleeves… Knitting four sleeves takes forever.)
 
 **Choices:**
@@ -263,11 +263,8 @@ Camp-Life Voices: chief `weaver`, residents `resident` (see Part 3)
 
 ### `voices`
 
-- **Spoken**: It is hard to describe if you have only ever had one voice in your head. I still remember who I was before, from every habit to every old worry.
-  Yet this body wasn't mine to begin with, and sometimes I hear the Latex Silk Moth's own instinctual voice, gently suggesting what to do and what not to do.
-  At first that felt strange. Now, it is like sharing a quiet room with a sensible friend. We have a very peaceful agreement.
-  Though... I can only speak for myself. Every person settles into their shape differently.
-- **Thought**: (Right now the moth voice is suggesting I eat that wool tapestry… I'm telling it no, Mostly no…)
+- **Spoken**: Oh that… How to describe this? I still remember who I was before, from every habit to every old worry. Yet this body wasn't mine to begin with, and sometimes I hear the latex silk moth's own instinctual voice, gently suggesting what to do and what not to do. At first that felt strange. Now, it is like listening to the advice of a worrying friend. Though... I can only speak for myself. Every person settles into their shape differently.
+- **Thought**: (Right now the moth voice is suggesting I eat that wool tapestry… Tempting, but no…)
 
 **Choices:**
 - `back` -> `root`: Something else…
@@ -275,8 +272,8 @@ Camp-Life Voices: chief `weaver`, residents `resident` (see Part 3)
 
 ### `home`
 
-- **Spoken**: It is a mixed household. A few other Silk Moths share the upper boughs with me, while the deer, the squirrels, and our skunk neighbor prefer the lower platforms near the campfire. And right beneath the roots, we built a beehive with sleeping places for the Bees. Naturally, the tree takes care of us, and we take care of the tree.
-- **Thought**: (Just don't startle the skunk near the stairs! We had to air out the lower trunk for a week…)
+- **Spoken**: It is a mixed household. A few other silk moths share the upper boughs with me, while the deer, the squirrels, and our skunk neighbor prefer the lower platforms near the campfire. And right beneath the roots, we built a beehive with sleeping places for the bees. Of course, we take care of the tree, and so does the tree to us as well.
+- **Thought**: (Except when we accidentally scare the skunk… Ugh, we had to air out the lower trunk for a week…)
 
 **Choices:**
 - `furniture` -> `furniture`: Where did the furniture and that box of crayons come from?
@@ -285,7 +282,7 @@ Camp-Life Voices: chief `weaver`, residents `resident` (see Part 3)
 
 ### `furniture`
 
-- **Spoken**: A few of us explored a bit of our old facility a while back. We didn't go looking for grand machinery—just brought back some basic items, like a chair, some clipboards, and a few small items for comfort and decoration. A wooden floor feels much more homier with a rug, don't you agree?
+- **Spoken**: Oh those? A few of us explored a bit of our old facility a while back. We didn't go looking for grand machinery—just brought back some basic items, like a chair, some clipboards, and a few small items for comfort and decoration. We even brought here this cozy rug you're stepping on. A wooden floor feels much more homier with a rug, don't you agree?
 - **Thought**: (Spinning in the swivel chair with four arms out is objectively the best part of my day!)
 
 **Choices:**
@@ -294,9 +291,7 @@ Camp-Life Voices: chief `weaver`, residents `resident` (see Part 3)
 
 ### `past`
 
-- **Spoken**: Many of my former colleagues—who are goo now, just like me—still ask that exact question whenever they sit by the fire below. They wonder what actually happened at the end of the incident, and whether baseline humanity still exists somewhere as we knew it.
-  I cannot answer for certain. I don't know if whole human cities survived, or if the world beyond our forest looks anything like the maps we used to draw.
-  That is why I keep writing at the lectern. Even if we don't know the whole story, someone ought to record that we are still here... thriving and fighting, to stay alive.
+- **Spoken**: Many of my former colleagues—who are beasts now, just like me—still ask that exact question whenever they talk about the topic. They wonder what actually happened at the end of the incident, and whether baseline humanity still exists somewhere as we knew it —that is until we saw you, of course. I cannot answer for certain. I don't know if whole human cities survived, or if the world beyond our forest looks anything like the maps we used to draw. That is why I keep writing at the lectern. Even if we don't know the whole story, someone ought to record that we are still here... thriving and fighting, to stay alive.
 - **Thought**: (Deep philosophical speech: nailed it. Now if only I could remember where I put my spare spool of yarn…)
 
 **Choices:**
@@ -305,29 +300,29 @@ Camp-Life Voices: chief `weaver`, residents `resident` (see Part 3)
 
 ### `enrol`
 
-- **Spoken** (`transformed_join`): So you want to stay with us? There is always another branch for someone willing to sweep the leaves and mind the trees. I only speak for our little household here in the trunk, mind you. But if you want a quiet neighborly roof, you are welcome.
-- **Spoken** (`human_join`): You are very welcome to stay with us just as you are. Acceptance into our treehouse never requires a new body. Though, if you are ever curious what it feels like to be a Silk Moth, I can offer you that form, either as a temporary, reversible experience or as a permanent life.
+- **Spoken** (`transformed_join`): So you want to stay with us? There is always another branch for someone willing to sweep the leaves at the stairs. I only speak for our little household here in the trunk, mind you. But if you want a quiet neighborly roof, you are most certainly welcome.
+- **Spoken** (`human_join`): You are very welcome to stay with us just as you are. Acceptance into our treehouse never requires a new body. Though, if you are ever curious what it feels like to be a silk moth, I can offer you that form, either as a temporary, reversible experience or as a permanent life.
 - **Spoken** (`cannot_join`): Things are still a little unsettled up here, so I can't offer you a place in the treehouse just yet. Give our neighbors some space for now—once everyone feels at ease around you again, we can talk about you moving in.
 
 **Choices:**
 - `join_latex` [if: `transformed_join` | effect: `join`] -> `welcome_latex`: I'd be glad to share the chores and live here.
 - `join_as_is` [if: `human_join` | effect: `join`] -> `welcome_human`: I'd like to live here as a human and help look after the tree.
-- `copy_form` [if: `human`] -> `explain_form`: What would changing into your form mean for me?
+- `copy_form` [if: `human`] -> `explain_form`: A silk moth, like you? What benefits does it offer?
 - `back` -> `root`: Something else…
 
 ### `explain_form`
 
-- **Spoken**: Well, first and foremost, you won't lose your memories, and sharing my latex does not diminish or consume me either, although you may hear the Silk Moth's gentle instinct alongside your own thoughts, and adjusting to four arms may take a couple days. If we keep it reversible, it is simply a borrowed coat you can step out of whenever you wish. If you choose to make it permanent, you will remain a Silk Moth for good. And if you prefer to stay human, my welcome does not change a bit.
+- **Spoken**: Well, you won't lose your memories to begin with, so it is not harmful at all for you. Now, you will be able to leap in midair a few times, have four arms to hold many items at once, and even generate string and weave your crafts. If we keep it reversible, it is simply a borrowed coat you can step out of whenever you wish. If you choose to make it permanent, you will remain a silk moth for good. And if you prefer to stay human, my welcome does not change a bit.
 
 **Choices:**
 - `confirm_copy` [if: `can_reversible` | effect: `reversible`] -> `welcome_copy`: Let's try the reversible transformation and join.
-- `permanent_form` [if: `can_permanent`] -> `confirm_permanent`: I'm ready to make it permanent and join.
+- `permanent_form` [if: `can_permanent`] -> `confirm_permanent`: Being a silk moth sounds fun. Let’s make it permanent and join.
 - `join_as_is` [if: `human_join` | effect: `join`] -> `welcome_human`: I'd like to live here as a human and help look after the tree.
 - `back` -> `root`: Something else…
 
 ### `welcome_human`
 
-- **Spoken**: Then welcome home, neighbor! Mind your head near the beehive stairs downstairs, and if you ever want a woven blanket for the night breeze, just ask.
+- **Spoken**: Then welcome home, neighbor! Mind your head near the beehive stairs downstairs, and if you ever want a woven blanket for the night breeze, just ask. I'll be much obliged!
 - **Thought**: (Yay! someone tall enough to reach the top shelf without knocking things over with their wings!)
 
 **Choices:**
@@ -336,7 +331,7 @@ Camp-Life Voices: chief `weaver`, residents `resident` (see Part 3)
 
 ### `welcome_latex`
 
-- **Spoken**: Then welcome to the boughs! You'll get used to the rhythm here in no time.
+- **Spoken**: Welcome to the boughs, new friend! You'll get used to the rhythm here in no time, I'm sure of it!
 
 **Choices:**
 - `back` -> `root`: Something else…
@@ -344,7 +339,7 @@ Camp-Life Voices: chief `weaver`, residents `resident` (see Part 3)
 
 ### `welcome_copy`
 
-- **Spoken**: There now... take a slow breath and let your upper and lower arms settle. Can you feel the air moving through your wings? As you can see, every thought you brought in is still right where you left it, and now you have a friend sharing this quietness with you. Welcome to the treehouse, neighbor!
+- **Spoken**: There now... Let your new set of arms and small wings settle in. You can give it a try and jump a bit to test your skills, or perhaps help me weave a few blankets if you want. In any case, welcome to the treehouse, neighbor!
 - **Thought**: (SO FLUFFY! Look at those wings! Ten out of ten! Let's go stare at the porch lantern for an hour!)
 
 **Choices:**
@@ -353,13 +348,13 @@ Camp-Life Voices: chief `weaver`, residents `resident` (see Part 3)
 
 ### `return`
 
-- **Spoken** (`human`): Oh… Welcome back to the canopy, human! Take a breath if the climb tired you; the stairs wind quite a way up from the roots.
-- **Thought** (`human`): (I still don't understand how can he live with just two arms… Oh, the lamp… Is shiny…)
-- **Spoken** (`transformed`): Ah, I see you're back to us. Come in out of the breeze. The upper platform holds the afternoon warmth longer than the branches below, and there is plenty of room by the loom.
-- **Thought** (`transformed`): (Good, another fuzzy neighbor. Hope they didn't track tree sap onto the red rug.)
+- **Spoken** (`human`): Oh… Welcome back to the treehouse, human! I know, the climb up here can be a bit tiresome, so no need to rush. Tell me, what brings you back?
+- **Thought** (`human`): (I still don't understand how they can live with just two arms… Oh, the lamp… Is shiny…)
+- **Spoken** (`transformed`): Ah, I see you're back to us. Looking for a place to rest from your adventures? Oh I know! Perhaps you want something weaved?
+- **Thought** (`transformed`): (A good ol’ fuzzy neighbor I still recognize. Hope they didn't track tree sap onto the red rug.)
 
 **Choices:**
-- `canopy_chief_about` -> `about`: Who are you? Do you look after this treehouse?
+- `canopy_chief_about` -> `about`: Are you the one who looks after this treehouse?
 - `canopy_chief_home` -> `home`: Who else lives in this tree, and how do you all get along?
 - `canopy_chief_past` [requires: `about`, `home`] -> `past`: I saw the journal on your lectern. What do you think really happened to the world?
 - `join_menu` [if: `stranger`] -> `enrol`: Do you have room in the treehouse for another neighbor?
@@ -375,17 +370,15 @@ Camp-Life Voices: chief `weaver`, residents `resident` (see Part 3)
 
 ### `confirm_permanent`
 
-- **Spoken**: Before I share this form, I want to make sure this is truly what you want. A permanent transformation means this Silk Moth body will be yours for good, and ordinary reversal methods won't bring your human body back.
-  You can still choose the reversible experience instead, or stay just as you are—there is a place for you in the treehouse either way.
-  Are you sure you want to become a Silk Moth permanently?
+- **Spoken**: Before I share this form with you, I want to make sure this is truly what you want. A permanent transformation means this silk moth body will be yours for good, and ordinary reversal methods won't bring your human body back. You can still choose the reversible experience instead, or stay just as you are—there is a place for you in the treehouse either way. Are you sure you want to become a silk moth permanently?
 
 **Choices:**
-- `confirm_permanent` [if: `can_permanent` | effect: `permanent`] -> `welcome_permanent`: Yes, I understand and choose the permanent change.
+- `confirm_permanent` [if: `can_permanent` | effect: `permanent`] -> `welcome_permanent`: Yes, I understand. I want to take the silk moth form permanently.
 - `reconsider` -> `explain_form`: Let me think it over again.
 
 ### `welcome_permanent`
 
-- **Spoken**: There now... take a slow breath and let your upper and lower arms settle. Can you feel the air moving through your wings? Are you still feeling like yourself in there? Hope the change sits gently with you. Welcome to the treehouse, neighbor!
+- **Spoken**: There now... Let your new set of arms and small wings settle in. You can give it a try and jump a bit to test your skills, or perhaps help me weave a few blankets if you want. In any case, welcome to the treehouse, neighbor!
 - **Thought**: (SO FLUFFY! Look at those wings! Ten out of ten! Let's go stare at the porch lantern for an hour!)
 
 **Choices:**
@@ -394,7 +387,7 @@ Camp-Life Voices: chief `weaver`, residents `resident` (see Part 3)
 
 ### `membership`
 
-- **Spoken**: You're part of our treehouse household now. Shared supplies and unoccupied beds are open to our neighbors, while personal belongings stay with their keepers. You're free to leave whenever you need to—don't worry, we'll remember the time we spent together with us.
+- **Spoken**: You're part of our treehouse household now. Shared supplies and unoccupied beds are open to our neighbors, while personal belongings stay with their keepers. You're free to leave whenever you need to—and don't worry, we'll remember the time we spent together with us. You’ll still be a friend no matter what.
 
 **Choices:**
 - `leave_menu` [if: `member`] -> `confirm_leave`: I need to leave this household and move on.
@@ -426,60 +419,50 @@ Camp-Life Voices: chief `weaver`, residents `resident` (see Part 3)
 > Who I am.
 
 **Page 2:**
-> I have been transfurred into a Latex Silk Moth after the incident that affected all the world.
->
-> I still remember who I am, yet it is a strange feeling to be in a
+> I have been transfurred into a latex silk moth after the incident that affected all the world.
 
 **Page 3:**
-> body that is not yours to begin with.
+> I still remember who I am, yet it is a strange feeling to be in a body that is not yours to begin with.
 
 **Page 4:**
-> Sometimes, I hear the voice of the Latex Silk Moth, suggesting me what to do and what not to do. 
->
-> Even with that, we have been in a very peaceful agreement. Some
+> Sometimes, I hear the voice of the latex silk moth, suggesting to me what to do and what not to do.
 
 **Page 5:**
-> latex beasts even decided to join us and live together.
+> Even with that, we have been in a very peaceful agreement. Some latex beasts even decided to join us and live together.
 
 **Page 6:**
 > We decided to inhabit a massive tree, as it has provided us refuge and food for so many years.
->
-> It's like a latex symbiotic relationship: the tree take care of us,
 
 **Page 7:**
-> and we take care of the tree.
+> It's like a latex symbiotic relationship: the tree take care of us, and we take care of the tree.
 
 **Page 8:**
 > "What actually happened?"
 >
-> Many of my colleages, who are just goo like me, still make the question.
->
-> Moreover, they still wonder if humanity still exists as we knew
+> Many of my colleagues, who are just like me, still ask the question.
 
 **Page 9:**
-> it...
+> Moreover, they still wonder if humanity still exists as we know it...
 
 **Page 10:**
-> I cannot answer for certain if there are humans out there, or what actually happened. 
->
-> However, for the time being, I'll be keeping record of anything that happened
+> I cannot answer for certain if there are humans out there, or what actually happened.
 
 **Page 11:**
-> after the incident, while also sharing that...
+> However, for the time being, I'll be keeping record of anything that happened after the incident, while also sharing that...
 
 **Page 12:**
-> We are still here, 
+> We are still here,
 >
 > Thriving and fighting,
 >
 > To stay alive.
 
 **Page 13:**
-> PD: We decided to explore a bit our old facility, and brought back a few items for comfort and decoration.
+> PD: We decided to explore our old facility, and brought back a few items for comfort and decoration.
 
 #### 2. [Clipboard] (`changed:clipboard@[13, 30, 19]`)
 
-> The Latex Silk Moth is not an enemy...
+> The latex silk moth is not an enemy...
 >
 > It is a friend I can rely on.
 
@@ -490,25 +473,25 @@ Camp-Life Voices: chief `archivist`, residents `resident` (see Part 3)
 
 ### `root`
 
-- **Spoken** (`day`): Mmm... five more minutes, the aurora hasn't faded yet— HOO—! Oh, pardon me! Forgive my manners. I keep a nocturnal schedule up here as an owl, and the midday sun makes me terribly drowsy. Let me put the kettle on.
-- **Thought** (`day`): (TOO BRIGHT! TURN OFF THE SUN! Who left the sun on? Need tea… Need mouse… Wait, no, tea.)
-- **Spoken** (`night_human`): HOO! —AHEM! Good evening, traveler. And here I promised myself in my notebook that I would keep practicing my consonants so I wouldn't hoot at a guest! Word reached the telepathic network that a baseline human had walked out of that ancient complex alive... Is that truly you?
-- **Thought** (`night_human`): (Don't hoot… Don't hoot! You practiced this all week! Damn it, I hooted right in their face! Act dignified… Straighten the waistcoat.)
-- **Spoken** (`night_transformed`): Good evening, traveler. The highland sky is remarkably clear tonight, isn't it? Sounds like a great night to watch the stars!
-- **Thought** (`night_transformed`): (Cold talons, pretty sky. Please don't touch the telescope lens with those sticky paws.)
+- **Spoken** (`day`): Mmm... five more minutes, the aurora hasn't faded yet— HOO—! Oh, pardon me! Forgive my manners! I keep a nocturnal schedule up here as an owl, and the midday sun makes me terribly drowsy. Let me put the kettle on.
+- **Thought** (`day`): (TOO BRIGHT! TURN OFF THE SUN! Who left the sun on? Need tea… Need a mouse… Wait, no, tea.)
+- **Spoken** (`night_human`): HOO! —AHEM! Good evening, traveler! Dear me, and here I promised myself in my notebook that I would keep practicing my consonants so I wouldn't hoot at a guest! Any—HOO, word reached the telepathic network that an actual human had walked out of that ancient complex alive... Is that truly you?
+- **Thought** (`night_human`): (Don't hoot… Don't hoot! You practiced this all week! DAMN IT, I hooted right in their face! I need to make a recovery, that was so embarrassing!)
+- **Spoken** (`night_transformed`): Good evening, traveler. The highland sky is remarkably clear tonight, isn't it? Sounds like a great night to watch the stars! Or perhaps you have other plans?
+- **Thought** (`night_transformed`): (Would be fantastic to have another star lover watching the night sky with me. However, I won't let it touch my telescope.)
 
 **Choices:**
 - `observatory_chief_about` -> `about`: What do you do up here on the mountain?
 - `observatory_chief_neighbors` -> `neighbors`: Tell me about the camp and the others living around the observatory.
 - `observatory_chief_observations` [requires: `about`, `neighbors`] -> `observations`: I read the notebook by your bed and perch—about Spacecraft No. 4 and the rumors.
-- `join_menu` [if: `stranger`] -> `enrol`: Do you have room at the Observatory Camp for another neighbor?
+- `join_menu` [if: `stranger`] -> `enrol`: Do you have room at the observatory camp for another neighbor?
 - `membership` [if: `member`] -> `membership`: About living here…
 - `goodbye` -> `goodbye`: Clear skies. I'll let you get back to your lens.
 
 ### `about`
 
-- **Spoken**: I keep records of the sky, oil the dome's brass gears so the frost doesn't seize them, and brew tea for whoever climbs the mountain paths. Huh, now that I think about it, it is interesting that, even though I have a bed, I always end up waking up on that perch in my room. I guess old habits and owl instincts are a funny pair.
-- **Thought**: (Mattresses are flat. How does anyone grip a flat rectangle with talons? Perch is ten times better!)
+- **Spoken**: I keep records of the sky, oil the dome's brass gears so the frost doesn't seize them, and brew tea for whoever climbs the mountain paths. Huh, now that I think about it, it is interesting that, even though I have a bed, I always end up waking up HOO-ked up in that perch in my room. I guess old habits and owl instincts are a funny pair.
+- **Thought**: (Hooted again! Gah! But truth be told, how does anyone grip a flat rectangle with talons? Perch is ten times better!)
 
 **Choices:**
 - `back` -> `root`: Something else…
@@ -516,8 +499,8 @@ Camp-Life Voices: chief `archivist`, residents `resident` (see Part 3)
 
 ### `neighbors`
 
-- **Spoken**: We are a small mountain household—a couple Yuins, a Blue Wolf, one Pink Wyvern, and myself, all living within the dome and the annex, while sharing some meals by the campfire outside. On clear nights, two of the youngsters love to scramble up onto the domed roof to keep watch with me, and even watch at the starry night until morning.
-- **Thought**: (They think the Pink Wyvern is Pink and the Blue Wolf is Blue. Without my goggles on, everyone here is just different shades of grey fluff…)
+- **Spoken**: We are a small mountain household—a couple yuins, a blue wolf, one pink wyvern, and myself, all living within the dome and the small igloo next to it, while sharing some meals by the campfire outside. On clear nights, two of the youngsters love to scramble up onto the domed roof to keep watch with me, and even watch at the starry night until morning.
+- **Thought**: (They say the pink wyvern is pink and the blue wolf is blue. To be honest, without my goggles on, everyone here is just different shades of grey fluff…)
 
 **Choices:**
 - `back` -> `root`: Something else…
@@ -527,7 +510,7 @@ Camp-Life Voices: chief `archivist`, residents `resident` (see Part 3)
 
 - **Spoken**: Ah, my November and December entries. Yes—in the early hours of November second, I caught the reflected glint of Spacecraft No. 4 passing three degrees south of Orion's Belt. From what my lens can measure, it is holding its course and right on schedule.
   Where it is ultimately bound, or how life looks aboard it now, I cannot tell you; the light reaching my telescope is already several years old.
-- **Thought**: (Still flying straight. Good for them. Glad I'm down here with a kettle instead of stuck in a tin can…)
+- **Thought**: (Still flying straight and within parameters. Wonder how things are up above in the stars… Anyway! I prefer my kettle instead of being stuck in a tin can.)
 
 **Choices:**
 - `old_note` -> `old_note`: What about the old note saying 'Never forget… November 1st 2026'?
@@ -536,7 +519,7 @@ Camp-Life Voices: chief `archivist`, residents `resident` (see Part 3)
 
 ### `old_note`
 
-- **Spoken**: I found that slip tucked here long ago, and I left it untouched. I don't know who wrote it, or what November first meant to them back in 2026. A good archivist doesn't invent answers just to fill a blank page—sometimes the most respectful thing we can do is keep the note dry.
+- **Spoken**: That note? No idea. I found that slip tucked here long ago, and I left it untouched. I don't know who wrote it, or what November first meant to them back in 2026. However, a good archivist doesn't invent answers just to fill a blank page—sometimes the most respectful thing we can do is keep the note dry.
 
 **Choices:**
 - `back` -> `root`: Something else…
@@ -544,8 +527,8 @@ Camp-Life Voices: chief `archivist`, residents `resident` (see Part 3)
 
 ### `enrol`
 
-- **Spoken** (`transformed_join`): I only speak for our little camp around the dome, not the whole mountain range. But we are always glad for another lantern-holder. The paths get snowy, and good neighbors make the winter short.
-- **Spoken** (`human_join`): You are welcome at our campfire and inside the annex just as you are. If you want to join us as a human, you're welcome to do so; having someone with human fingers to help calibrate the smaller brass fine-adjustment screws would honestly be a blessing! That said, if you wish to experience the night sky through an Eagle Owl's eyes either as a temporary, reversible flight or a permanent change, I can share my form with you, provided the consequences are completely clear first.
+- **Spoken** (`transformed_join`): Would be delightful to have you around, but be careful, as I can speak only on behalf of our few neighbors and myself, not the whole mountain range. So, are you sure you want to join?
+- **Spoken** (`human_join`): You are welcome at our campfire and inside the annex just as you are. If you want to join us as a human, you're welcome to do so; having someone with human fingers to help calibrate the smaller brass fine-adjustment screws would honestly be a blessing! That said, if you wish to experience the night sky through an eagle owl's eyes either as a temporary, reversible form or a permanent change, I can share it with you if you want it, provided the consequences are completely clear first.
 - **Spoken** (`cannot_join`): The camp is still a little unsettled at the moment, so I cannot offer you a place at the observatory just yet. Give our neighbors on the ridge some space for now—once everyone feels comfortable around you again, we can talk about you staying.
 
 **Choices:**
@@ -556,18 +539,18 @@ Camp-Life Voices: chief `archivist`, residents `resident` (see Part 3)
 
 ### `explain_form`
 
-- **Spoken**: For starters, you won't forget who you are; your memories will be intact. Also, this won't hurt me at all, so don't worry about it. However, an Eagle Owl's eyes trade away color vision in exchange for extraordinary nocturnal sensitivity. Without an Aviator Outfit equipped with color-correcting goggles —like the pair I am wearing right now, you will see the world entirely in crisp monochrome. A reversible transformation lets you borrow this feathered form and its night sight while keeping the ability to return to your human body. A permanent transformation makes this owl body yours forever. And if you prefer to decline both, then I don't mind sharing a coup of tea with a friendly human.
+- **Spoken**: For starters, an eagle owl's eyes trade away color vision in exchange for extraordinary nocturnal sensitivity. Without an Aviator Outfit equipped with color-correcting goggles —like the pair I am wearing right now— you will see the world entirely in crisp monochrome. Naturally, we are very capable of performing a noiseless, seamless flight. A reversible transformation lets you borrow this feathered form and its night sight while keeping the ability to return to your human body. A permanent transformation makes this owl body yours forever. And if you prefer to decline both, then I don't mind sharing a coup of tea with a friendly human.
 
 **Choices:**
 - `confirm_copy` [if: `can_reversible` | effect: `reversible`] -> `welcome_copy`: Let's try the reversible transformation and join.
-- `permanent_form` [if: `can_permanent`] -> `confirm_permanent`: I'm ready to make it permanent and join.
-- `join_as_is` [if: `human_join` | effect: `join`] -> `welcome_human`: I'll join as a human. I'd be happy to help with the instruments and camp chores.
+- `permanent_form` [if: `can_permanent`] -> `confirm_permanent`: I'm completely sure. I want to be an eagle owl permanently.
+- `join_as_is` [if: `human_join` | effect: `join`] -> `welcome_human`: I'll join as a human. I'd be happy to help in any way I can.
 - `back` -> `root`: Something else…
 
 ### `welcome_human`
 
 - **Spoken**: Splendid! Help yourself to a tent by the fire or a warm corner in the annex—and if you see the youngsters climbing the dome roof at midnight, do remind them not to lean on the main lens housing.
-- **Thought**: (YES! Opposable thumbs with fingernails! Finally someone who can pick up dropped brass washers off the floor!)
+- **Thought**: (YES! Opposable thumbs with fingernails! Finally someone HOO can pick up dropped brass washers off the floor!)
 
 **Choices:**
 - `back` -> `root`: Something else…
@@ -575,7 +558,7 @@ Camp-Life Voices: chief `archivist`, residents `resident` (see Part 3)
 
 ### `welcome_latex`
 
-- **Spoken**: Welcome to the Observatory Camp, neighbor. The upstairs perch has a wonderful view of the starry night whenever you want a quiet hour.
+- **Spoken**: Welcome to the Observatory Camp, neighbor. We may be a little bit short of beds, but if you find one, don't hesitate to place it inside the dome. The upstairs perch also has a wonderful view of the starry night whenever you want a quiet hour.
 
 **Choices:**
 - `back` -> `root`: Something else…
@@ -583,8 +566,8 @@ Camp-Life Voices: chief `archivist`, residents `resident` (see Part 3)
 
 ### `welcome_copy`
 
-- **Spoken**: There we are... mind your ear-tufts in the doorway, and look up at the sky now. Everything is in shades of silver and grey without color vision, yet the starlight is fifty times brighter, isn't it? We will get you fitted with an Aviator Outfit and goggles soon so you can see the greens and violets of the aurora again.
-- **Thought**: (Everything is grey! Wait… where did my colors go?! Oh right, goggles! Also, did a mouse just rustle under the snow three hundred yards away?!)
+- **Spoken**: There we are... So, how does everything look? Everything is in shades of silver and grey without color vision, yet the starlight is fifty times brighter, isn't it? Oh don't worry, we will get you fitted with an Aviator Outfit and goggles soon so you can see the greens and violets of the aurora again.
+- **Thought**: (Everything is grey! Wait… where did my colors go?! Oh right, goggles!)
 
 **Choices:**
 - `back` -> `root`: Something else…
@@ -592,12 +575,12 @@ Camp-Life Voices: chief `archivist`, residents `resident` (see Part 3)
 
 ### `return`
 
-- **Spoken** (`day`): Mmm... five more minutes, the aurora hasn't faded yet— Hoo—! Oh, pardon me! Forgive my manners. I keep a nocturnal schedule up here as an owl, and the midday sun makes me terribly drowsy. Let me put the kettle on.
-- **Thought** (`day`): (TOO BRIGHT! TURN OFF THE SUN! Who left the sun on? Need tea… Need mouse… Wait, no, tea.)
-- **Spoken** (`night_human`): Hoo! —Ahem. Good evening, traveler. And here I promised myself in my notebook that I would keep practicing my consonants so I wouldn't hoot at a guest! Word reached the telepathic network that a baseline human had walked out of that ancient complex alive... Is that truly you?
-- **Thought** (`night_human`): (Don't hoot… Don't hoot! You practiced this all week! Damn it, I hooted right in their face! Act dignified… Straighten the waistcoat.)
-- **Spoken** (`night_transformed`): Good evening, traveler. Mind the frost on the balcony steps—the highland sky is remarkably clear tonight.
-- **Thought** (`night_transformed`): (Cold talons, pretty sky. Please don't touch the telescope lens with sticky paws.)
+- **Spoken** (`day`): Mmm... five more minutes, the aurora hasn't faded yet— HOO—! Oh, pardon me! Forgive my manners! I keep a nocturnal schedule up here as an owl, and the midday sun makes me terribly drowsy. Let me put the kettle on.
+- **Thought** (`day`): (TOO BRIGHT! TURN OFF THE SUN! Who left the sun on? Need tea… Need a mouse… Wait, no, tea.)
+- **Spoken** (`night_human`): HOO! —AHEM! Ugh… I did it again… Anyway, it's been a while, traveler! What brings you back into our small observatory camp?
+- **Thought** (`night_human`): (Why do I keep hooting?! So much practice for nothing! This is infuriating!)
+- **Spoken** (`night_transformed`): Good evening, traveler. We got a beautiful night sky in our —paws, or wings? Any-HOO! What are your plans for this beautiful night?
+- **Thought** (`night_transformed`): (As long as they don't touch my telescope, we'll get along just fine.)
 
 **Choices:**
 - `observatory_chief_about` -> `about`: What do you do up here on the mountain?
@@ -616,9 +599,7 @@ Camp-Life Voices: chief `archivist`, residents `resident` (see Part 3)
 
 ### `confirm_permanent`
 
-- **Spoken**: Let us be completely sure before we begin. A permanent change leaves you with this feathered body and its monochrome sight for good; ordinary reversal methods cannot restore your human body. Goggles will bring back the colors, but they do not undo the transformation itself.
-  You may still choose a reversible experience instead, or join us just as you are.
-  Do you want to make the Eagle Owl form permanent?
+- **Spoken**: Let us be completely sure before we begin. A permanent change leaves you with this feathered body and its monochrome sight for good; ordinary reversal methods cannot restore your human body. Goggles will bring back the colors, but they do not undo the transformation itself. You may still choose a reversible experience instead, or join us just as you are. Do you want to make the eagle owl form permanent?
 
 **Choices:**
 - `confirm_permanent` [if: `can_permanent` | effect: `permanent`] -> `welcome_permanent`: Yes, I understand and choose the permanent change.
@@ -626,8 +607,8 @@ Camp-Life Voices: chief `archivist`, residents `resident` (see Part 3)
 
 ### `welcome_permanent`
 
-- **Spoken**: There we are... mind your ear-tufts in the doorway, and look up at the sky now. Everything is in shades of silver and grey without color vision, yet the starlight is fifty times brighter, isn't it? We will get you fitted with an Aviator Outfit and goggles soon so you can see the greens and violets of the aurora again.
-- **Thought**: (Everything is grey! Wait… where did my colors go?! Oh right, goggles! Also, did a mouse just rustle under the snow three hundred yards away?!)
+- **Spoken**: There we are... So, how does everything look? Everything is in shades of silver and grey without color vision, yet the starlight is fifty times brighter, isn't it? Oh don't worry, we will get you fitted with an Aviator Outfit and goggles soon so you can see the greens and violets of the aurora again.
+- **Thought**: (Everything is grey! Wait… where did my colors go?! Oh right, goggles!)
 
 **Choices:**
 - `back` -> `root`: Let's talk about something else.
@@ -703,13 +684,13 @@ Camp-Life Voices: chief `pathfinder`, residents `desert_resident` (see Part 3)
 
 ### `root`
 
-- **Spoken** (`human`): Oh—come in, human! I heard your steps on the upper stairs a minute ago, though I have to admit, I wasn't expecting a human to walk in out of the sun. Welcome to the refuge. Be careful not to fall to the bottom floor, although water could soften your fall.
+- **Spoken** (`human`): Aha! I knew it! I heard your peculiar steps on the upper stairs a minute ago, though I have to admit, I wasn't expecting a human to walk in out of the sun. Welcome to our refuge. Be careful not to fall to the bottom floor, although water could soften your fall.
 - **Thought** (`human`): Hard-soled boots on stone tile! It sounded like someone rolling barrels down the stairwell. And how do they walk upright without a tail for counterbalance? I'd pitch straight onto my nose!
 - **Spoken** (`transformed`): Hello there. My ears picked up your steps by the glass before you rounded the corner. Come in out of the glare. The wind blows grit through the hatch up here, but it's much cooler down on the middle floor.
 - **Thought** (`transformed`): I hope they shook the sand off their paws before walking past the air intake. I REFUSE to clean sand out of the entrance!
 
 **Choices:**
-- `about` -> `about`: Who are you? Are you the one in charge of this bunker?
+- `about` -> `about`: Are you the one in charge of this bunker?
 - `home` -> `home`: How do you and the others live down here under the sand?
 - `records` [requires: `about`, `home`] -> `records`: I saw the sealed lab rooms and the old clipboards downstairs. What happened in this facility?
 - `enrol` [if: `stranger`] -> `enrol`: Do you have room in the refuge for another resident?
@@ -756,7 +737,7 @@ Camp-Life Voices: chief `pathfinder`, residents `desert_resident` (see Part 3)
 
 ### `clipboards`
 
-- **Spoken**: Oh, you mean the notes by the main room? No idea at all. All I see is some numbers, maybe they are some kind of code…? I don't know.
+- **Spoken**: Oh, you mean the notes by the main room? I don't think any of the ones living here right now wrote those. Maybe they are some kind of code…? I don't know.
 
 **Choices:**
 - `back` -> `root`: Something else…
@@ -765,18 +746,18 @@ Camp-Life Voices: chief `pathfinder`, residents `desert_resident` (see Part 3)
 ### `enrol`
 
 - **Spoken** (`transformed_join`): I don't mind you joining us, but let me be clear: I only speak for the six of us living under this roof, not for every creature out in the dunes. Still, if you're willing to lend a hand with the garden, respect everyone's chests, and watch your footing around the shaft, then you're free to stay. We'd be glad to have you as a neighbor.
-- **Spoken** (`human_join`): Having a human around us? That would be interesting. We don't mind you joining our household, especially since you could stack crates and prune the upper branches of the orange tree. Of course, if you're curious what it's like to get around as a Latex Jerboa, whether as a temporary, reversible experience or as a permanent change, I can share the form with you…
+- **Spoken** (`human_join`): Having a human around us? That would be interesting. We don't mind you joining our household, especially since you could stack crates and prune the upper branches of the orange tree. Of course, if you're curious what it's like to get around as a latex jerboa, whether as a temporary, reversible experience or as a permanent change, I can share the form with you…
 - **Spoken** (`cannot_join`): Everyone downstairs is still a little unsettled right now, so I can't offer you a bunk yet. Give our neighbors some space for the time being. Once folks feel at ease around you again, we can talk about you moving in.
 
 **Choices:**
 - `join_latex` [if: `transformed_join` | effect: `join`] -> `welcome_latex`: I'd be glad to share the chores and live here.
 - `join_human` [if: `human_join` | effect: `join`] -> `welcome_human`: I'll join as a human. I'd be happy to help with the garden and the refuge.
-- `form` [if: `human`] -> `explain_form`: A Latex Jerboa? What would that change mean for me?
+- `form` [if: `human`] -> `explain_form`: A latex jerboa? What would that change mean for me?
 - `back` -> `root`: Something else…
 
 ### `explain_form`
 
-- **Spoken**: Well, you're not going to miss your memories at all, nor will that process harm me in any way. Now, a Jerboa form has a few pluses and downsides. First, you'll be lighter and more delicate than most forms, so you can't shrug off heavy blows the way they do. However, in exchange, you're much quicker on your feet, your ears catch every sound in the corridors, and holding the jump key lets your hind legs spring into a high jump of several blocks tall. You can make this form reversible or permanent, or if you want you can just join us as a human.
+- **Spoken**: Well, you're not going to miss your memories at all, nor will that process harm me in any way. Now, a jerboa form has a few pluses and downsides. First, you'll be lighter and more delicate than most forms, so you can't shrug off heavy blows the way they do. However, in exchange, you're much quicker on your feet, your ears catch every sound in the corridors, and spring into a high jump of several blocks tall. You can make this form reversible or permanent, or if you want you can just join us as a human.
 
 **Choices:**
 - `reversible` [if: `can_reversible` | effect: `reversible`] -> `welcome_copy`: I'm curious. Let's try the reversible transformation and join.
@@ -786,7 +767,7 @@ Camp-Life Voices: chief `pathfinder`, residents `desert_resident` (see Part 3)
 
 ### `confirm_permanent`
 
-- **Spoken**: Let's be sure before we begin. Making this permanent means this Latex Jerboa body is yours for good. Even if you leave the refuge, you'll keep that form for ever, and ordinary reversal methods won't restore your human body. You can still choose the reversible experience instead, or move in as you are. Are you certain you want this change to be permanent?
+- **Spoken**: Let's be sure before we begin. Making this permanent means this latex jerboa body is yours for good. Even if you leave the refuge, you'll keep that form forever, no matter what method you attempt to use. You can still choose the reversible experience instead, or move in as you are. Are you certain you want this change to be permanent?
 
 **Choices:**
 - `permanent_confirm` [if: `can_permanent` | effect: `permanent`] -> `welcome_permanent`: Yes, I understand and choose the permanent change.
@@ -794,7 +775,7 @@ Camp-Life Voices: chief `pathfinder`, residents `desert_resident` (see Part 3)
 
 ### `welcome_human`
 
-- **Spoken**: Then welcome home, neighbor! You can pick any unoccupied bed on the bottom floor, and if you're hungry, help yourself to the oranges and soup in the common room whenever you're hungry.
+- **Spoken**: Say no more then! You can pick any unoccupied bed on the bottom floor, and if you're hungry, help yourself to the oranges and soup in the common room whenever you're hungry.
 - **Thought**: Plus, without ears sticking up a foot above your head, you won't brush them against the ceiling ducts every time you pass a vent! I'm a little envious.
 
 **Choices:**
@@ -811,7 +792,7 @@ Camp-Life Voices: chief `pathfinder`, residents `desert_resident` (see Part 3)
 
 ### `welcome_copy`
 
-- **Spoken**: There we are… shift your stance onto your hind paws and let your tail balance your weight. Can you hear the water lapping all the way at the bottom of the shaft? That's a Jerboa feat there. Oh, and be careful with the ceiling lights before you test out a full jump indoors!
+- **Spoken**: There we are… shift your stance onto your hind paws and let your tail balance your weight. Can you hear the water lapping all the way at the bottom of the shaft? That's a jerboa feat there. Oh, and be careful with the ceiling lights before you test out a full jump indoors!
 - **Thought**: Don't jump inside… Don't jump inside… Don't jump inside… Don't jump inside…
 
 **Choices:**
@@ -820,7 +801,7 @@ Camp-Life Voices: chief `pathfinder`, residents `desert_resident` (see Part 3)
 
 ### `welcome_permanent`
 
-- **Spoken**: There we are… shift your stance onto your hind paws and let your tail balance your weight. Can you hear the water lapping all the way at the bottom of the shaft? That's a Jerboa feat there. Oh, and be careful with the ceiling lights before you test out a full jump indoors!
+- **Spoken**: There we are… shift your stance onto your hind paws and let your tail balance your weight. Can you hear the water lapping all the way at the bottom of the shaft? That's a jerboa feat there. Oh, and be careful with the ceiling lights before you test out a full jump indoors!
 - **Thought**: Don't jump inside… Don't jump inside… Don't jump inside… Don't jump inside…
 
 **Choices:**
@@ -841,7 +822,7 @@ Camp-Life Voices: chief `pathfinder`, residents `desert_resident` (see Part 3)
 
 **Choices:**
 - `confirm_leave` [effect: `leave`] -> `left`: Yes, I'm ready to move on.
-- `back` -> `root`: Something else…
+- `back` -> `root`: On second thought…
 
 ### `left`
 
@@ -849,7 +830,7 @@ Camp-Life Voices: chief `pathfinder`, residents `desert_resident` (see Part 3)
 
 **Choices:**
 - `back` -> `root`: Something else…
-- `goodbye` -> `goodbye`: I'll let you get back to your desk.
+- `goodbye` -> `goodbye`: I won't. Thank you for everything!
 
 ### `goodbye`
 
@@ -863,10 +844,10 @@ Camp-Life Voices: chief `pathfinder`, residents `desert_resident` (see Part 3)
 - **Spoken** (`human`): Oh—I recognize those steps anywhere. I wasn't expecting to see you again so soon, human. Welcome back to the refuge.
 - **Thought** (`human`): Ha! I knew it was the human! I am so good at learning other's footsteps!
 - **Spoken** (`transformed`): Hello there. I recognized your footing from several blocks away. What brings you back to our refuge in the middle of the dunes?
-- **Thought** (`transformed`): I see a bit of sand by the entrance, I am NOT going to clean it!
+- **Thought** (`transformed`): I see a bit of sand by the entrance… I am NOT going to clean it!
 
 **Choices:**
-- `about` -> `about`: Who are you? Are you the one in charge of this bunker?
+- `about` -> `about`: Are you the one in charge of this bunker?
 - `home` -> `home`: How do you and the others live down here under the sand?
 - `records` [requires: `about`, `home`] -> `records`: I saw the sealed lab rooms and the old clipboards downstairs. What happened in this facility?
 - `enrol` [if: `stranger`] -> `enrol`: Do you have room in the refuge for another resident?
@@ -877,7 +858,7 @@ Camp-Life Voices: chief `pathfinder`, residents `desert_resident` (see Part 3)
 
 #### `resident_dorm_0`
 
-- **Spoken**: Beds are on the bottom layer of the refuge, and you can read any books you find, but the chests by the beds belong to the residents.
+- **Spoken**: If you're looking for the beds, they're on the bottom layer of the refuge, and you can read any books you find. Just don't open the chests by the beds, as they belong to the residents.
 
 **Choices:**
 - `back` -> `resident_dorm`: Something else…
@@ -903,7 +884,7 @@ Camp-Life Voices: chief `pathfinder`, residents `desert_resident` (see Part 3)
 
 #### `resident_study_2`
 
-- **Spoken**: Oh, you mean that chest is in the middle-floor garden? Yes, of course! We keep all crops, spare leather pieces, paper, and whatever the neighbors bring to share there. Also, just a reminder: the chests by the blue beds are private. Leave those alone.
+- **Spoken**: Oh, you mean that chest is in the middle-floor garden? Yes, of course! We keep all crops, spare leather pieces, paper, and whatever the neighbors bring to share there. Also, just a reminder: the chests by the dorms are private. Leave those alone.
 
 **Choices:**
 - `back` -> `resident_study`: Something else…
@@ -920,7 +901,7 @@ Camp-Life Voices: chief `pathfinder`, residents `desert_resident` (see Part 3)
 #### `resident_study`
 
 - **Spoken**: Hmmm… Oh! Don't mind me, I was just going to check on the computer. It produces a heat so comfortable, even better than that nasty noon sunlight.
-- **Thought**: Warm computer fan, quiet study, soft blue rug. Beats baking on a flat rock out in the noon sun any day of the week!
+- **Thought**: That warm computer fan, quiet study, and soft blue rug are WAAAAY better than that nasty noon sun any day of the week!
 
 **Choices:**
 - `topic_2` -> `resident_study_2`: Sorry, is that double chest shared?
@@ -946,7 +927,7 @@ Camp-Life Voices: chief `pathfinder`, residents `desert_resident` (see Part 3)
 #### `resident_garden`
 
 - **Spoken**: It's a nice change of pace here, isn't it? Outside it's dry dunes for miles, and in here you smell orange blossoms and damp soil the moment you open the door.
-- **Thought**: Best room in the bunker! Warm grow-lamps, damp air, and every few hours a ripe orange drops straight onto my desk.
+- **Thought**: Best room in the bunker; warm grow-lamps, damp air, and every few hours a ripe orange drops straight onto my desk.
 
 **Choices:**
 - `topic_4` -> `resident_garden_4`: How do the underground crops grow?
@@ -964,7 +945,7 @@ Camp-Life Voices: chief `pathfinder`, residents `desert_resident` (see Part 3)
 #### `resident_lab`
 
 - **Spoken**: AHH!!! Oh, you startled me! Sorry… Just thinking about that room, it freaks me out!
-- **Thought**: Why would anyone build a transparent floor right over the creepy stasis room?! Don't look down. Do not look down!
+- **Thought**: I don't even want to think about what happened in that creepy stasis room! Don't peek inside. DON'T PEEK INSIDE!!!
 
 **Choices:**
 - `topic_6` -> `resident_lab_6`: "That room"? You mean the lab?
@@ -1024,7 +1005,7 @@ Camp-Life Voices: chief `pathfinder`, residents `desert_resident` (see Part 3)
 
 > 568712...
 >
-> Why these numbers resound so hard on my head?
+> Why do these numbers sound so hard on my head?
 
 ## 5. Lush Cabin — Caretaker (`cavern_chief`)
 
@@ -1035,11 +1016,11 @@ Camp-Life Voices: chief `cavern`, residents `cavern_resident` (see Part 3)
 
 - **Spoken** (`human`): Of all places to see a human… It is impressive you've found this place. Welcome to our humble cabin! Feel free to warm up by the downstairs campfire or rest up here, just watch your footing around the mossy floorboards.
 - **Thought** (`human`): (Four legs, four arms, and they still manage to get around on just two. Oh no! The attic hatch! Did I close it?)
-- **Spoken** (`transformed`): Hey there, welcome in! Watch your step on the wet planks by the stairs. Always nice to see another traveler make it down out of the glare. Have a seat under the glowberries or grab a pillow downstairs anytime you need a breather.
-- **Thought** (`transformed`): (Polite company, thank goodness. Please don't look straight up at the attic rafters right away... I swear I will clear those cobwebs tomorrow.)
+- **Spoken** (`transformed`): Hey there, welcome in! It is always nice to see another traveler make it down out of the glare. Have a seat under the glowberries or grab a pillow downstairs anytime you need a breather. Is there something we can help you with?
+- **Thought** (`transformed`): (Such a polite company, thank goodness. Please don't look straight up at the attic rafters right away... I swear I will clear those cobwebs tomorrow.)
 
 **Choices:**
-- `about` -> `about`: Who are you? And why did you move all the way down into a cave?
+- `about` -> `about`: Why did you move all the way down into a cave?
 - `home` -> `home`: How do you all live down here? And why is the cabin so bright?
 - `amethyst` -> `amethyst`: You keep a lot of amethyst around here. Are you fond of it in some way?
 - `chores` -> `chores`: Need any help with repairs or chores around the cabin?
@@ -1049,13 +1030,13 @@ Camp-Life Voices: chief `cavern`, residents `cavern_resident` (see Part 3)
 
 ### `return`
 
-- **Spoken** (`human`): Back again? Come on out of the damp. Grab something warm from the kitchen smokers or kick back by the campfire downstairs whenever you like.
+- **Spoken** (`human`): Back again? Perhaps you forgot something the last time you came, or perhaps you wanted to see how things were going here?
 - **Thought** (`human`): (They remembered the slick stairs this time. Wonder if they brought dry planks or just came down for a breather.)
 - **Spoken** (`transformed`): Good to see you back down here! Everything's quiet in the cavern today, so pull up a pillow and make yourself comfortable.
 - **Thought** (`transformed`): (Wait, did I put my tools back on the shelf or leave them beside the jukebox again? Keep smiling, look calm.)
 
 **Choices:**
-- `about` -> `about`: Who are you? And why did you move all the way down into a cave?
+- `about` -> `about`: Why did you move all the way down into a cave?
 - `home` -> `home`: How do you all live down here? And why is the cabin so bright?
 - `amethyst` -> `amethyst`: You keep a lot of amethyst around here. Are you fond of it in some way?
 - `chores` -> `chores`: Need any help with repairs or chores around the cabin?
@@ -1066,7 +1047,7 @@ Camp-Life Voices: chief `cavern`, residents `cavern_resident` (see Part 3)
 ### `about`
 
 - **Spoken**: Folks around here call me the Caretaker, mostly because half my mornings go to patching damp planks and reminding guests not to slip on wet moss. As for moving underground? Well, I cannot say I don't miss the sunlight. However, some of us, myself included, are very sensitive to strong light, which is why we rarely go up to the surface. Most likely, if we have to go up there, we would do it at night.
-- **Thought**: (One bright sunbeam at noon and all my eyes start watering at once. Give me cool cave stone and soft glowberry vines any day of the week.)
+- **Thought**: (One bright sunbeam at noon and all my eyes start watering at once. Give me cool cave stones and soft glowberry vines any day of the week.)
 
 **Choices:**
 - `back` -> `root`: Something else…
@@ -1074,7 +1055,7 @@ Camp-Life Voices: chief `cavern`, residents `cavern_resident` (see Part 3)
 
 ### `home`
 
-- **Spoken**: Let me see, I think there's six of us in the cabin right now: two Stigers, a Translucent Lizard by the kitchen, a Traffic Cone Dragon parked near the entrance, a Kobold upstairs in the dorm, and me, just watching all over. Oh, and about this place's brightness… See those small bulb-like fruits on the vines around us? Those are glowberries. Hence their name, they give off a strong light, much like lanterns or torches, without hurting our eyes. Also, they taste very sweet!
+- **Spoken**: Let me see, I think there's six of us in the cabin right now: two stigers, a translucent lizard by the kitchen, a traffic cone dragon parked near the entrance, a kobold upstairs in the dorm, and me, just watching all over. Oh, and about this place's brightness… See those small bulb-like fruits on the vines around us? Those are glowberries. Hence their name, they give off a strong light, much like lanterns or torches, without hurting our eyes. Also, they taste very sweet!
 - **Thought**: (Plus, half the reason the kitchen stays lit all evening is so nobody has to haul coal up from the lower caves just to read a recipe.)
 
 **Choices:**
@@ -1100,7 +1081,7 @@ Camp-Life Voices: chief `cavern`, residents `cavern_resident` (see Part 3)
 - **Thought**: (WHY DID I MENTION THE ATTIC?! NOW IT WILL GO UP AND CHECK THAT MESS!!)
 
 **Choices:**
-- `attic` -> `attic`: Why skip the attic? Wait… it's full of cobwebs up there, isn't it?
+- `attic` -> `attic`: Why skip the attic? Wait… Is there something wrong up there?
 - `back` -> `home`: Back to how the cabin runs…
 - `goodbye` -> `goodbye`: I'll let you get back to looking after the place.
 
@@ -1117,7 +1098,7 @@ Camp-Life Voices: chief `cavern`, residents `cavern_resident` (see Part 3)
 ### `bond`
 
 - **Spoken**: A bond, yes. It's like when you and your latex friend trust each other to a point where you'd both "take a bullet" for one another, so to speak. Heck, some even fuse their bodies, just temporarily, to travel together or shield a partner in danger. We call this temporary fusion a "suiting".
-- **Thought**: (Wait, did explaining "suiting" to a guest just make it sound weirder? No, no, they looked curious, not scared. Is that guest… no, no, no.)
+- **Thought**: (Wait, did explaining "suiting" to a guest just make it sound weirder? No, no, they looked curious, not scared. Is that guest…? no, no, no.)
 
 **Choices:**
 - `back` -> `amethyst`: Back to the amethysts…
@@ -1136,7 +1117,7 @@ Camp-Life Voices: chief `cavern`, residents `cavern_resident` (see Part 3)
 
 ### `attic`
 
-- **Spoken**: Ah… eh, hehe… That is my fault, I'm sorry! I really just haven't had the time to clean it out! Feel free to clear away the cobwebs and those white wool clumps if they bother you, and honestly you can keep any ores you mine up there. Feel free to pick anything you find up there; we have no use for them down here.
+- **Spoken**: Ah… eh, hehe… That is my fault, I'm sorry! I really just haven't had the time to clean it out! Feel free to clear away the cobwebs and those white wool clumps if they bother you, and honestly you can keep any ores you mine up there. We have no use for them down here.
 - **Thought**: (How embarrassing! Why did I tell him to do my chores? Well, at least he will take those ores as payment. It's a win-win!)
 
 **Choices:**
@@ -1146,7 +1127,7 @@ Camp-Life Voices: chief `cavern`, residents `cavern_resident` (see Part 3)
 
 ### `enrol`
 
-- **Spoken** (`transformed_join`): We've got open bunks in the third-floor dorm and plenty of glowberries to spare. As long as you respect everyone's bedside chests and help keep the place dry, you're welcome to move right in as a neighbor.
+- **Spoken** (`transformed_join`): We've got open bunks in the top-floor dorm and plenty of glowberries to spare. As long as you respect everyone's bedside chests and help keep the place dry, you're welcome to move right in as a neighbor.
 - **Spoken** (`human_join`): You don't have to change a single thing about yourself to live with us, mind you. Having someone around in sturdy boots who can haul supplies and won't get blinded by midday light is honestly a huge help. Of course, if you're curious what getting around in my form feels like, reversible or permanent, I don't mind sharing. Up to you.
 - **Spoken** (`cannot_join`): Folks around the cabin are still pretty tense right now, so I have to hold off on offering you a bunk. Give our neighbors a little space for a while. Once everyone feels comfortable around you again, we can talk about you moving in.
 
@@ -1158,7 +1139,7 @@ Camp-Life Voices: chief `cavern`, residents `cavern_resident` (see Part 3)
 
 ### `explain_form`
 
-- **Spoken**: First off, I will not be harmed at all if you accept this proposal. On the other hand, taking my form does change how you move. With four legs underneath, four arms up top, and a sturdy frame, you can climb straight up walls, charge up a springy leap across cavern gaps with plenty of landing cushion, spin cobwebs without getting stuck in them yourself, and a vision powerful enough to see even in the darkest of tunnels. The trade-offs? Bright daylight and harsh lamps still bother sensitive eyes, and a wide four-legged frame takes a little extra room on tight cabin stairs. Keep it reversible, and it's just like a borrowed coat you can take off later—or if you leave the cabin. Make it permanent, and this body stays yours for good. Either way, you're just as welcome by the campfire.
+- **Spoken**: First off, I will not be harmed at all if you accept this proposal. On the other hand, taking my form does change how you move. With four legs underneath, four arms up top, and a sturdy frame, you can climb straight up walls, charge up a springy leap across cavern gaps with plenty of landing cushion, spin cobwebs without getting stuck in them yourself, and a vision powerful enough to see even in the darkest of tunnels. The trade-offs? A wide four-legged frame takes a little extra room in tight places. Keep it reversible, and it's just like a borrowed coat you can take off later—or if you leave the cabin. Make it permanent, and this body stays yours for good. Either way, you're just as welcome by the campfire.
 
 **Choices:**
 - `reversible` [if: `can_reversible` | effect: `reversible`] -> `welcome_copy`: Let's try the reversible transformation and join.
@@ -1168,10 +1149,10 @@ Camp-Life Voices: chief `cavern`, residents `cavern_resident` (see Part 3)
 
 ### `confirm_permanent`
 
-- **Spoken**: Let's be certain before we begin, just so there are no surprises later. Making this permanent means my form is yours to keep. Unlike borrowing a reversible form, leaving the cabin won't turn you back, and normal reversal methods won't restore a human body. You can still pick the reversible form instead, or stay human. Are you sure you want to lock it in permanently?
+- **Spoken**: Let's be certain before we begin, just so there are no surprises later. Making this permanent means my form is yours to keep. Unlike borrowing a reversible form, leaving the cabin won't turn you back, and normal reversal methods won't restore your human body. You can still pick the reversible form instead, or stay human. Are you sure you want to lock it in permanently?
 
 **Choices:**
-- `permanent_confirm` [if: `can_permanent` | effect: `permanent`] -> `welcome_permanent`: Yes, I understand and choose the permanent change.
+- `permanent_confirm` [if: `can_permanent` | effect: `permanent`] -> `welcome_permanent`: Yes, I understand. I want to be a spidtaur.
 - `reconsider` -> `explain_form`: Let me think it over again.
 
 ### `welcome_human`
@@ -1181,7 +1162,7 @@ Camp-Life Voices: chief `cavern`, residents `cavern_resident` (see Part 3)
 
 **Choices:**
 - `back` -> `root`: Something else…
-- `goodbye` -> `goodbye`: I'll settle in downstairs.
+- `goodbye` -> `goodbye`: That's all for now. See you later!
 
 ### `welcome_latex`
 
@@ -1189,29 +1170,29 @@ Camp-Life Voices: chief `cavern`, residents `cavern_resident` (see Part 3)
 
 **Choices:**
 - `back` -> `root`: Something else…
-- `goodbye` -> `goodbye`: I'll settle in downstairs.
+- `goodbye` -> `goodbye`: That's all for now. See you later!
 
 ### `welcome_copy`
 
-- **Spoken**: There we go… Ease your weight onto all four lower legs first, and give those extra arms a stretch before picking anything fragile off a shelf. Hope the sudden rush of extra senses didn't rattle you. Welcome home, neighbor, and make sure to test out that jumping-spider leap outside on open ground. Just, don't do it near the jukebox…
-- **Thought**: (Look at that wide-eyed pause the second they realize all four hands actually work at once. Happens every single time. Still, I really hope they remember which door leads out before trying a wall climb!)
+- **Spoken**: There we go… Ease your weight onto all four lower legs first, and give those extra arms a stretch before picking anything fragile off a shelf. Hope the sudden rush of extra senses didn't rattle you… In any case, welcome home, neighbor! Make sure to test out that jumping-spider leap outside on open ground.
+- **Thought**: (Look at that wide-eyed pause the second they realize all four hands actually work at once. Still, I really hope they remember which door leads out before trying a wall climb!)
 
 **Choices:**
 - `back` -> `root`: Something else…
-- `goodbye` -> `goodbye`: I'll settle in downstairs.
+- `goodbye` -> `goodbye`: That's all for now. See you later!
 
 ### `welcome_permanent`
 
-- **Spoken**: There we go… Ease your weight onto all four lower legs first, and give those extra arms a stretch before picking anything fragile off a shelf. Hope the sudden rush of extra senses didn't rattle you. Welcome home, neighbor, and make sure to test out that jumping-spider leap outside on open ground. Just, don't do it near the jukebox…
-- **Thought**: (Look at that wide-eyed pause the second they realize all four hands actually work at once. Happens every single time. Still, I really hope they remember which door leads out before trying a wall climb!)
+- **Spoken**: There we go… Ease your weight onto all four lower legs first, and give those extra arms a stretch before picking anything fragile off a shelf. Hope the sudden rush of extra senses didn't rattle you. Welcome home, neighbor, and make sure to test out that jumping-spider leap outside on open ground.
+- **Thought**: (Look at that wide-eyed pause the second they realize all four hands actually work at once. Still, I really hope they remember which door leads out before trying a wall climb!)
 
 **Choices:**
 - `back` -> `root`: Something else…
-- `goodbye` -> `goodbye`: I'll settle in downstairs.
+- `goodbye` -> `goodbye`: That's all for now. See you later!
 
 ### `membership`
 
-- **Spoken**: You're one of the household here. The ground-floor reserve chests by the campfire pillows and any empty bunk in the dorm are open to you, while private bedside chests stay with their owners. If you ever need to move on, you can leave whenever you want. We'll remember the help you lent us, and if you only tried on our form for your stay here, heading out will let you go back to normal.
+- **Spoken**: You're one of the household here. The ground-floor reserve chests by the campfire pillows and any empty bunk in the dorm are open to you right now, while private bedside chests stay with their owners. If you ever need to move on, you can leave whenever you want. We'll remember the help you lent us, and if you only tried on our form for your stay here, heading out will let you go back to normal.
 
 **Choices:**
 - `leave` -> `confirm_leave`: I need to leave this household and move on.
@@ -1219,7 +1200,7 @@ Camp-Life Voices: chief `cavern`, residents `cavern_resident` (see Part 3)
 
 ### `confirm_leave`
 
-- **Spoken**: Uh… Are you absolutely sure? You're always welcome back down out of the sun anytime you pass by, though if you only borrowed our form for a spell, heading out lets it fade back to how you came.
+- **Spoken**: Uh… Are you absolutely sure? You're always welcome back down out of the sun anytime you pass by, though if you only borrowed our form temporarily, heading out will make it fall off.
 
 **Choices:**
 - `confirm_leave` [effect: `leave`] -> `left`: Yes, I'm ready to move on.
@@ -1227,11 +1208,11 @@ Camp-Life Voices: chief `cavern`, residents `cavern_resident` (see Part 3)
 
 ### `left`
 
-- **Spoken**: Done, you're all signed out. Watch your footing along the wet cave ledges on your way up, neighbor. We're glad you spent time down here with us.
+- **Spoken**: Done, you're all signed out. We're glad you spent time down here with us. And don’t worry, we'll never forget you.
 
 **Choices:**
 - `back` -> `root`: Before I go…
-- `goodbye` -> `goodbye`: Safe travels and stay dry.
+- `goodbye` -> `goodbye`: Neither will I. Wish you all the best.
 
 ### `goodbye`
 
@@ -1244,8 +1225,8 @@ Camp-Life Voices: chief `cavern`, residents `cavern_resident` (see Part 3)
 
 #### `resident_spring`
 
-- **Spoken**: Hey there, traveler. Mind the wet stones by the geode pool—The splashing near the campfire keeps the patio slick.
-- **Thought**: (Nice, didn't knock the cauldron over or bump the cave bell. Maybe they actually notice where their feet go.)
+- **Spoken**: Hey there, traveler. We sure struck gold with this natural spring pool in our small settlement here, didn't we?
+- **Thought**: (Drinkable water, and next to a geode? Not even a stack of diamonds beat that!)
 
 **Choices:**
 - `topic_0` -> `resident_spring_0`: Can you actually drink from that pool around the amethyst?
@@ -1254,7 +1235,7 @@ Camp-Life Voices: chief `cavern`, residents `cavern_resident` (see Part 3)
 
 #### `resident_spring_0`
 
-- **Spoken**: That water pouring near the amethyst geode comes straight from an underground spring. Cold, clear, way better than scooping stagnant moss water from the caves outside. Just wash your boots somewhere else!
+- **Spoken**: That water pouring near the amethyst geode comes straight from an underground spring. Cold, clear, way better than scooping stagnant moss water from the caves outside.
 
 **Choices:**
 - `back` -> `resident_spring`: Something else…
@@ -1262,7 +1243,7 @@ Camp-Life Voices: chief `cavern`, residents `cavern_resident` (see Part 3)
 
 #### `resident_spring_1`
 
-- **Spoken**: The double chest tucked right behind these campfire pillows is for everybody, snacks and repair supplies alike. And the bell? The Caretaker hung it there for cavern alerts, though mostly folks only ring it by accident when carrying too many boxes.
+- **Spoken**: The double chest tucked right behind these campfire pillows is for everybody, snacks and repair supplies alike. And the bell? The Caretaker hung it there for cavern alerts or whenever food is ready, though mostly folks only ring it by accident when carrying too many boxes.
 
 **Choices:**
 - `back` -> `resident_spring`: Something else…
@@ -1270,17 +1251,17 @@ Camp-Life Voices: chief `cavern`, residents `cavern_resident` (see Part 3)
 
 #### `resident_kitchen`
 
-- **Spoken**: Oh! Watch your elbow near the smoker exhaust, it gets hot fast. The caves stay cool most hours, so I hang around the stoves keeping broth and glowberry skewers warm. And what brings you here? Hungry perhaps?
-- **Thought**: (Warm brick under my tail, sweet roast smell in the air, no drafts… Best spot in the whole cabin, hands down.)
+- **Spoken**: Hey, careful! Watch your elbow near the smoker exhaust, it gets hot fast. The caves stay cool most hours, so I hang around the stoves keeping broth and glowberry skewers warm. And what brings you here? Hungry perhaps?
+- **Thought**: (Having a warm brick under my tail and a sweet roast smell in the air makes this the best spot in the whole cabin, hands down.)
 
 **Choices:**
-- `topic_0` -> `resident_kitchen_0`: You run all those smokers and furnaces just for six folks?
+- `topic_0` -> `resident_kitchen_0`: You run all those smokers and furnaces alone for all the cabin's inhabitants?
 - `topic_1` -> `resident_kitchen_1`: I keep noticing these glowberry vines hanging near the kitchen.
 - `close` [effect: `close`] -> `resident_kitchen`: See you around.
 
 #### `resident_kitchen_0`
 
-- **Spoken**: Hey, cold cave air drains heat fast, and Stigers eat twice as much after patrolling the tunnels. In other words, I need to keep watch in the kitchen so the others won't get hungry… And I don't get cold. Oh, and if you're hungry, there's a few rations in the barrel you can take, just don't empty the whole thing.
+- **Spoken**: Hey, cold cave air drains heat fast, and stigers eat twice as much after patrolling the tunnels. In other words, I need to keep watch in the kitchen so the others won't get hungry… And I don't get cold. Oh, and if you're hungry, there's a few rations in the barrel you can take, just don't empty the whole thing.
 
 **Choices:**
 - `back` -> `resident_kitchen`: Something else…
@@ -1306,7 +1287,7 @@ Camp-Life Voices: chief `cavern`, residents `cavern_resident` (see Part 3)
 
 #### `resident_lounge_0`
 
-- **Spoken**: Eh? These boxes only have a bit of spare items and scrap from old tunnels, while the good stuff is in the boxes upstairs. Unlike the ground-floor reserve chests by the campfire, these personal stacks stay organized the way we left them, mostly.
+- **Spoken**: These boxes only have a bit of spare items and scrap from old tunnels, while the good stuff is in the boxes upstairs. Unlike the ground-floor reserve chests by the campfire, these personal stacks stay organized the way we left them, mostly.
 
 **Choices:**
 - `back` -> `resident_lounge`: Something else…
@@ -1323,7 +1304,7 @@ Camp-Life Voices: chief `cavern`, residents `cavern_resident` (see Part 3)
 #### `resident_dorm`
 
 - **Spoken**: Shh, easy on the floorboards if anyone's snoozing after night patrol! Between six beds, extra lounge pillows, and the Caretaker pacing around the east study, there's usually plenty of quiet space up here.
-- **Thought**: (Fluffed every single pillow twice this morning. If somebody comes in with muddy cave feet and steps straight on the pink cushion, I'm going to get mad!)
+- **Thought**: (Fluffed every single pillow twice this morning. If somebody comes in with muddy cave feet and steps straight on the pink cushion… Oh, I'm going to get SO mad!)
 
 **Choices:**
 - `topic_0` -> `resident_dorm_0`: Which beds are open for guests, and whose armor stand is across the hall?
@@ -1340,7 +1321,7 @@ Camp-Life Voices: chief `cavern`, residents `cavern_resident` (see Part 3)
 
 #### `resident_dorm_1`
 
-- **Spoken**: Almost never! That humming pipe record drowns out dripping water from the upper cave stones and keeps folks calm when the dark gets too quiet. Even the Caretaker taps a couple extra feet to the beat sometimes.
+- **Spoken**: Not even a second. That humming pipe record drowns out dripping water from the upper cave stones and keeps folks calm when the dark gets too quiet. Even the Caretaker taps a couple extra feet to the beat sometimes.
 
 **Choices:**
 - `back` -> `resident_dorm`: Something else…
@@ -1366,7 +1347,7 @@ Camp-Life Voices: chief `cavern`, residents `cavern_resident` (see Part 3)
 
 #### `resident_attic_1`
 
-- **Spoken**: Ah yeah, those belong to the Caretaker. He found them while exploring, and… To be honest, he pretty much has no use for them. None of us mine or trade jewelry down here anyway—amethyst means friendship, while iron and diamonds just collect dust. Help yourself if the Caretaker gives the okay on cleaning up!
+- **Spoken**: Ah yeah, those belong to the Caretaker. He found them while exploring, and… To be honest, he pretty much has no use for them. None of us trade jewelry down here anyway, besides amethysts of course…. Anyway, help yourself if the Caretaker gives the okay on cleaning up.
 
 **Choices:**
 - `back` -> `resident_attic`: Something else…
@@ -1385,7 +1366,7 @@ Camp-Life Voices: chief `supervisor`, residents `supervisor_resident` (see Part 
 
 ### `root`
 
-- **Spoken** (`human`): Oh... Wait… *AHEM*. You're actually a baseline human, aren't you? Sorry, had to clear my throat a bit, we mostly talk mind to mind around here, and almost never see an actual human. What brings you to this cold corner of the world?
+- **Spoken** (`human`): Oh... Wait… AHEM. You're actually an actual human, aren't you? Sorry, had to clear my throat a bit, we mostly talk mind to mind around here, and almost never see a human around these cold places. What brings you to this cold corner of the world?
 - **Thought** (`human`): (For a moment I thought that clipboard rumor about a wandering human was just the kitchen Snep trying to get people out of the vents. No wonder CRISSCROSS has had cameras trained on the south corridor all morning.)
 - **Spoken** (`transformed`): Hey! Did you check if no snow got stuck into your feet? We don't mind sharing with friendly neighbors, but at least make sure you're not making a mess on the floor.
 - **Thought** (`transformed`): (Wait... something feels different from this individual… maybe…?)
@@ -1400,7 +1381,7 @@ Camp-Life Voices: chief `supervisor`, residents `supervisor_resident` (see Part 
 
 ### `return`
 
-- **Spoken** (`human`): Back out of the snow again? We've been keeping the facility warm as much as we could, so all our neighbors can take a rest properly.
+- **Spoken** (`human`): Back out of the snow again? Well, can't blame you. The snow outside is just too much for some of us. So, looking for a bit of heat yourself?
 - **Thought** (`human`): (Notice how they kept one eye on the Field Coat stands when coming in. At least someone reads the doorway memos.)
 - **Spoken** (`transformed`): Good to see you back inside. The generators are humming along steady today, and nobody's lost another book into the ceiling vents yet. What's on your mind?
 - **Thought** (`transformed`): (I hope the blue dragon remembered to push the blankets back away from the drafty wall before the wind picks up tonight.)
@@ -1425,7 +1406,7 @@ Camp-Life Voices: chief `supervisor`, residents `supervisor_resident` (see Part 
 
 ### `aec`
 
-- **Spoken**: Yes, unfortunately. But fear not! After the incident we took extra precautions into making the Alternate Energy Core stable. Dr. S built this demonstration unit to run at much lower output than the old regional grid, with the containment ring locked down over obsidian framing. It provides energy to the facility without risk.
+- **Spoken**: Yes, unfortunately. But fear not! After the incident we took extra precautions into making the Alternate Energy Core stable. Back in the day, Dr. S built a demonstration unit to run at much lower output than the old regional grid, with the containment ring locked down over obsidian framing. It provides energy to the facility without risk.
 - **Thought**: (Last thing anyone needs is someone smacking obsidian-shielded end crystal energy with a pickaxe just to see what happens.)
 
 **Choices:**
@@ -1469,7 +1450,7 @@ Camp-Life Voices: chief `supervisor`, residents `supervisor_resident` (see Part 
 
 ### `humanity`
 
-- **Spoken**: Even as an AI, Humanity is very affectionate and keeps track of old spoken languages, well outside the usual telepathy network boundaries. It has a soft spot for human-shaped bodies and sometimes walks around in one, though that can also make it the target of some... not-so-friendly latex beasts around the halls.
+- **Spoken**: Even as an AI, Humanity is very affectionate and keeps track of old spoken languages, well outside the usual telepathy network boundaries. It has a soft spot for human-shaped bodies and sometimes walks around in one, though that can also make it the target of some... not-so-friendly beasts around the halls.
 - **Thought**: (Watching a wild snow leopard sprint past the lockers after a human-shaped AI while Humanity politely scolds them in three dead dialects is... honestly kind of a sight.)
 
 **Choices:**
@@ -1509,8 +1490,7 @@ Camp-Life Voices: chief `supervisor`, residents `supervisor_resident` (see Part 
 
 ### `manul`
 
-- **Spoken**: Oh, so you saw the book Dr. O wrote...
-  Yeah, we hold records on several newer species found around the world: muntjacs, hyenas, silk moths, even swordfish. There is one very elusive species we still have trouble locating, though: the Latex Manuls. We know they are cat-like latexes, much like our friend snep over there, with slightly different traits mentioned in old field notes. Unfortunately those last pages are torn out beyond salvation, so we don't know what else they said.
+- **Spoken**: Oh, so you saw the book Dr. O wrote... Yeah, we hold records on several newer species found around the world: muntjacs, hyenas, silk moths, even swordfish. There is one very elusive species we still have trouble locating, though: the Latex Manuls. We know they are cat-like latexes, much like our friend Snep over there, with slightly different traits mentioned in old field notes. Unfortunately those last pages are torn out beyond salvation, so we don't know what else they said.
 - **Thought**: (Tried holding those torn scraps up to the reactor light once, hoping the ink pressed through to the back page. Nothing left but shredded asterisks, though an old margin stamp did mention the snowy taiga pines further out...)
 
 **Choices:**
@@ -1520,7 +1500,7 @@ Camp-Life Voices: chief `supervisor`, residents `supervisor_resident` (see Part 
 
 ### `notes`
 
-- **Spoken**: Half those memos are older rules we still follow because they make sense. Stepping outside onto the plains without a Field Coat lets the frost bite right through ordinary cloth, a careless mistake with the keypad once let a subject wander right through the gate, and the active laser bay stays sealed off because nobody wants a lab accident turning into an unplanned transformation. As for "1000 Uses for Boxes"... only the snep knows what it is about.
+- **Spoken**: Half those memos are older rules we still follow because they make sense. Stepping outside onto the plains without a Field Coat lets the frost bite right through ordinary cloth, a careless mistake with the keypad once let a subject wander right through the gate, and the active laser bay stays sealed off because nobody wants a lab accident turning into an unplanned transformation. As for "1000 Uses for Boxes"... only the Snep knows what it is about.
 
 **Choices:**
 - `back` -> `archives`: Check other notes in the archive.
@@ -1540,24 +1520,24 @@ Camp-Life Voices: chief `supervisor`, residents `supervisor_resident` (see Part 
 
 ### `explain_form`
 
-- **Spoken**: Being a Grizzly means carrying serious weight and thick brown fur that brushes off snowy wind a whole lot better than thin cotton. Your claws are as strong as iron and can tear straight through stone easily, though working bare-clawed burns calories fast, so you can just pull your claws back in whenever you want to build casually or handle fragile gear. There's also the option to try this change temporarily. So, still want to try?
+- **Spoken**: Being a grizzly means being stronger than any average beast. Your claws are as strong as iron and can tear straight through stone easily, though working bare-clawed burns calories fast, so you can just pull your claws back in whenever you want to build casually or handle fragile gear. There's also the option to try this change temporarily. So, still want to try?
 
 **Choices:**
-- `reversible` [if: `can_reversible` | effect: `reversible`] -> `welcome_copy`: Give me a reversible Grizzly coat to test out.
-- `permanent` [if: `can_permanent`] -> `confirm_permanent`: I want to stay a Latex Grizzly for good.
+- `reversible` [if: `can_reversible` | effect: `reversible`] -> `welcome_copy`: Give me a reversible grizzly coat to test out.
+- `permanent` [if: `can_permanent`] -> `confirm_permanent`: I want to stay a latex grizzly for good.
 - `back` -> `enrol`: Let me check my other options.
 
 ### `confirm_permanent`
 
-- **Spoken**: Hold on, let's be clear about this one. Taking the Grizzly form permanently means leaving isn't going to snap you back into your old body later. Are you absolutely sure this is what you really want?
+- **Spoken**: Hold on, let's be clear about this one. Taking the grizzly form permanently means leaving isn't going to snap you back into your old body later. Are you absolutely sure this is what you really want?
 
 **Choices:**
 - `confirm` [effect: `permanent`] -> `welcome_permanent`: I'm sure. Make it permanent.
-- `back` -> `explain_form`: Wait, go back.
+- `back` -> `explain_form`: Wait, let me think about it carefully.
 
 ### `welcome_human`
 
-- **Spoken**: Done, you're down on our roster. Grab any free bed in the second-floor quarters, just keep a blanket against the cold gap until we fix the skylight, and help yourself with rations from the shared chest near the kitchen if you need a meal.
+- **Spoken**: Very well, you're officially a part of our roster. Grab any free bed in the second-floor quarters, just keep a blanket against the cold gap until we fix the skylight, and help yourself with rations from the shared chest near the kitchen if you need a meal.
 
 **Choices:**
 - `close` [effect: `close`] -> `welcome_human`: Glad to join the facility.
@@ -1579,7 +1559,7 @@ Camp-Life Voices: chief `supervisor`, residents `supervisor_resident` (see Part 
 
 ### `welcome_permanent`
 
-- **Spoken**: There... set your feet firmly and take a deep breath. Heavy chest, warm fur, and claws that won't quit on deep stone, all yours for good now. Just keep plenty of meals from the kitchen chest handy if you plan on digging all afternoon, and leave the AEC glass alone!
+- **Spoken**: There... set your feet firmly and take a deep breath. Heavy chest, warm fur, and claws that won't quit on deep stone, all yours for good now. Just keep plenty of meals from the kitchen chest handy if you plan on digging all afternoon.
 - **Thought** (`understands`): (Solid stance right off the bat. Better clear an extra large bunk in the quarters tomorrow.)
 
 **Choices:**
@@ -1595,18 +1575,18 @@ Camp-Life Voices: chief `supervisor`, residents `supervisor_resident` (see Part 
 
 ### `confirm_leave`
 
-- **Spoken**: All right. Before I cross your name off the facility list and free your bunk, make sure you want to leave. If you only borrowed the Grizzly shape for your stay here, stepping off the roster lets you go back to how you looked before.
+- **Spoken**: All right. Before I uncheck your name off the facility list and free your bunk, make sure you want to leave. If you only borrowed the grizzly shape for your stay here, stepping off the roster lets you go back to how you looked before.
 
 **Choices:**
-- `confirm` [effect: `leave`] -> `left`: Yes, cross my name off.
+- `confirm` [effect: `leave`] -> `left`: Yes, uncheck my name off the list.
 - `back` -> `membership`: Actually, leave me on the roster.
 
 ### `left`
 
-- **Spoken**: Done, signed you out cleanly. Keep your Field Coat buttoned if you're crossing the snowfields alone, and drop by the south door whenever you're back in the area.
+- **Spoken**: Done, signed you out cleanly. Drop by the south door whenever you're back in the area. It would be very heartwarming to see your face around again anytime.
 
 **Choices:**
-- `close` [effect: `close`] -> `left`: See you around.
+- `close` [effect: `close`] -> `left`: Would be happy to visit again. Bye!
 
 ### `goodbye`
 
@@ -1619,11 +1599,11 @@ Camp-Life Voices: chief `supervisor`, residents `supervisor_resident` (see Part 
 
 #### `resident_library`
 
-- **Spoken**: Oh! Easy near the bookshelves, I just straightened the enchanted manuals on the top row!
+- **Spoken**: Please, careful! You have no idea how much it took me to sort out all those books.
 - **Thought**: (Nobody checked the vent grate above the corner shelf today... good. "1000 Uses for Boxes" stays right where nobody tries filing it alphabetically.)
 
 **Choices:**
-- `topic_0` -> `resident_library_0`: That ink painting hanging in the center of the library... is that red plum blossoms in snow?
+- `topic_0` -> `resident_library_0`: That ink painting hanging in the center of the library... is that red plum blossoming in snow?
 - `topic_1` [if: `clue:box_note`] -> `resident_library_1`: Someone put up a note downstairs asking a Snep not to steal a book about cardboard boxes...
 - `close` [effect: `close`] -> `resident_library`: I'll let you get back to it.
 
@@ -1637,7 +1617,7 @@ Camp-Life Voices: chief `supervisor`, residents `supervisor_resident` (see Part 
 
 #### `resident_library_1`
 
-- **Spoken**: Listen... cardboard insulation holds heat twice as cleanly as cold steel vents, okay?! Tell the White Tiger I'll return his precious handbook right after I finish testing an air-tight corner box, and not a moment before!
+- **Spoken**: Listen... cardboard insulation holds heat twice as cleanly as cold steel vents, okay?! Tell the white tiger I'll return his precious handbook right after I finish testing an air-tight corner box, and not a moment before!
 
 **Choices:**
 - `back` -> `resident_library`: Ask something else.
@@ -1663,7 +1643,7 @@ Camp-Life Voices: chief `supervisor`, residents `supervisor_resident` (see Part 
 
 #### `resident_kitchen_1`
 
-- **Spoken**: Hands off those two by the sign! The supervisor keeps those racks strictly as display models so everyone remembers what standard outdoor gear looks like! You want one for yourself? Convince him then.
+- **Spoken**: Hands off those two! The supervisor keeps those racks strictly as display models so everyone remembers what standard outdoor gear looks like! You want one for yourself? Convince him then.
 
 **Choices:**
 - `back` -> `resident_kitchen`: Ask something else.
@@ -1671,8 +1651,8 @@ Camp-Life Voices: chief `supervisor`, residents `supervisor_resident` (see Part 
 
 #### `resident_hearth`
 
-- **Spoken**: Ah… This fireplace is the warmest corner down here.. With bookshelves at our backs, snowfields beyond the glass, and grey cushions right beside the embers. Pulling up a pillow and warming my paws, nothing beats it!
-- **Thought**: (Picked three oranges off the yard trees outside before noon. Even sour as they are, maybe Gas Tiger will trade snacks for one if he stops hogging the microscope.)
+- **Spoken**: Ah… This fireplace is the warmest corner down here. With bookshelves at our backs, snowfields beyond the glass, and cushions right beside the embers. Pulling up a pillow and warming my paws, nothing beats it!
+- **Thought**: (Picked three oranges off the yard trees outside before noon. Even sour as they are, maybe the gas tiger will trade snacks for one if he stops hogging the microscope.)
 
 **Choices:**
 - `topic_0` -> `resident_hearth_0`: How do orange trees grow right outside in the ice and snow?
@@ -1701,13 +1681,13 @@ Camp-Life Voices: chief `supervisor`, residents `supervisor_resident` (see Part 
 - **Thought**: (Generators humming on steady load, and somebody STILL moved my wrench off the anvil again. Had to be either the dragon or the Supervisor's big paws bumping the bench. I'm sure of it!)
 
 **Choices:**
-- `topic_0` -> `resident_generators_0`: All six of these generators run off that crystal in the next room?
+- `topic_0` -> `resident_generators_0`: All those generators run off that crystal in the next room?
 - `topic_1` -> `resident_generators_1`: Is the core chamber safe to walk around from down here?
 - `close` [effect: `close`] -> `resident_generators`: I'll let you get back to it.
 
 #### `resident_generators_0`
 
-- **Spoken**: Yeah, they balance and step down the load from the Alternate Energy Core, keeping heat loops, lights, and doors running cleanly. Honestly, the machines behave better than the roof upstairs, at least they didn't blow open.
+- **Spoken**: Yeah, they balance and step down the load from the Alternate Energy Core, keeping heat loops, lights, and doors running cleanly. Honestly, the machines behave better than the roof upstairs. At least they didn't blow open.
 
 **Choices:**
 - `back` -> `resident_generators`: Ask something else.
@@ -1759,7 +1739,7 @@ Camp-Life Voices: chief `supervisor`, residents `supervisor_resident` (see Part 
 
 #### `resident_quarters_0`
 
-- **Spoken**: Came from a blown conduit junction right between our quarters and the east walkway. That's why the concrete along the top wall is still cracked all the way to the charger bay. The Supervisor and White Tiger locked down the AEC safeguards right after so it won't repeat.
+- **Spoken**: Came from a blown conduit junction right between our quarters and the east walkway. That's why the concrete along the top wall is still cracked all the way to the charger bay. The Supervisor and the white tiger locked down the AEC safeguards right after so it won't repeat.
 
 **Choices:**
 - `back` -> `resident_quarters`: Ask something else.
@@ -1767,7 +1747,7 @@ Camp-Life Voices: chief `supervisor`, residents `supervisor_resident` (see Part 
 
 #### `resident_quarters_1`
 
-- **Spoken**: Hauling heavy core shielding and clearing snow drifts outside when even Grizzly muscles want backup. Most days it sits docked there soaking charge, unless Technology decides to manifest inside it and spend an hour re-bolting the joints for fun.
+- **Spoken**: Hauling heavy core shielding and clearing snow drifts outside when even grizzly muscles want backup. Most days it sits docked there soaking charge, unless Technology decides to manifest inside it and spend an hour re-bolting the joints for fun.
 
 **Choices:**
 - `back` -> `resident_quarters`: Ask something else.
@@ -1917,7 +1897,7 @@ Camp-Life Voices: chief `supervisor`, residents `supervisor_resident` (see Part 
 > - ****e***
 
 **Page 10:**
-> **The rest of the document is ininteligible.
+> **The rest of the document is unintelligible.
 
 #### 3. [Clipboard] (`changed:clipboard@[21, 3, 31]`)
 
@@ -1950,7 +1930,7 @@ Camp-Life Voices: chief `steward`, residents `burrow_resident` (see Part 3)
 
 ### `root`
 
-- **Spoken** (`human`): …She let a human downstairs. Of course she did… Anyway, wipe the snow off your boots before you step on the rug. There's hot food on the counter if you're hungry; help yourself and don't leave empty cans by the stoves.
+- **Spoken** (`human`): …She let a human downstairs. Of course she did… Whatever, hungry? Help yourself and don't leave empty cans by the stoves.
 - **Thought** (`human`): (Boots are worn out, nose is red… probably walked three miles in the snow. Better put the soup pot back on low heat…)
 - **Spoken** (`transformed`): Keep your voice down, will you? Most of our residents are crepuscular and prefer to rest during noon and midnight hours. If you want food, you can pick some from the counter. Want to talk? Search for the Lookout, she's the one for that. I am not the talkative type myself.
 - **Thought** (`transformed`): (This peace is a blessing, and no sudden shouting near the soup pot.. I really don't want any accidental spilling here.)
@@ -1967,7 +1947,7 @@ Camp-Life Voices: chief `steward`, residents `burrow_resident` (see Part 3)
 
 ### `return`
 
-- **Spoken**: Back again. Feet wiped? Good, no dirt on the floor. The stoves are lit if you need a warm corner or need a bowl of warm soup.
+- **Spoken**: Back again, and with feet wiped. Seems you're learning. The stoves are lit if you need a warm corner or need a bowl of warm soup.
 - **Thought**: (Doesn't slam doors, doesn't pester the kids in the dorms. Honestly, better houseguest than half the people I used to work with… Or those who worked on me.)
 
 **Choices:**
@@ -2057,7 +2037,7 @@ Camp-Life Voices: chief `steward`, residents `burrow_resident` (see Part 3)
 
 ### `confirm_permanent`
 
-- **Spoken**: Think carefully before giving your final word. Permanent means this dense Manul fur becomes your body for good; stepping outside the Burrow won't change you back, and basic remedies won't undo it. You can still choose to keep it temporary or stay human. Are you certain you want this forever?
+- **Spoken**: Think carefully before giving your final word. Permanent means this Manul fur becomes your body for good; stepping outside the Burrow won't change you back, and basic remedies won't undo it. You can still choose to keep it temporary or stay human. Are you certain you want this forever?
 
 **Choices:**
 - `confirm` [if: `can_permanent` | effect: `permanent`] -> `welcome_permanent`: Yes, I'm sure. Make it permanent.
@@ -2116,11 +2096,11 @@ Camp-Life Voices: chief `steward`, residents `burrow_resident` (see Part 3)
 
 ### `left`
 
-- **Spoken**: Safe travels. Grab a couple of rations for the road if you need them, and stay warm out there in the cold.
+- **Spoken**: Alright, up to you then. Grab a couple of rations for the road if you need them, and stay warm out there in the cold.
 
 **Choices:**
 - `back` -> `return`: Something else…
-- `goodbye` -> `goodbye`: I'll leave you to your cooking.
+- `goodbye` -> `goodbye`: I will, thank you for everything.
 
 ### `goodbye`
 
@@ -2136,14 +2116,13 @@ Camp-Life Voices: chief `lookout`, residents `burrow_resident` (see Part 3)
 
 ### `root`
 
-- **Spoken** (`human`): Oh! Hey, come on in, shut the trap… eh, well, there's no door up there, hehe… just step down out of the cold wind! I didn't expect a human to wander all the way out to our snowbank. Take a minute to warm up. Nobody down here bites, though half of them might duck into another room if you make eye contact…
+- **Spoken** (`human`): Oh, hey! I didn't expect a human to wander all the way out to our snowbank. Take a minute to warm up. Nobody down here bites, though half of them might duck into another room if you make eye contact…
 - **Thought** (`human`): (A real human! And they actually came inside instead of walking past the fence! Wait… stay calm, don't talk too fast, you'll scare them off!)
-- **Spoken** (`transformed`): Hey there! Come on down off the stairs before you freeze your paws off!
-  You picked a quiet spot to drop in. Most folks here aren't big on visitors, so I'm usually the one upstairs saying hello.
+- **Spoken** (`transformed`): Hey there! Are you a new face? Lucky for you, you picked a quiet spot to drop in. Most folks here aren't big on visitors, so I'm usually the one saying hello.
 - **Thought** (`transformed`): (Yes! Someone new to talk to! Do not immediately tell them my entire life story. Start normal…)
 
 **Choices:**
-- `gray_fox_about` -> `about`: Who are you? Do you run this place?
+- `gray_fox_about` -> `about`: Do you run this place?
 - `gray_fox_home` -> `home`: Why is everything built underground?
 - `gray_fox_past` [requires: `about`, `home`] -> `past`: How did you and the Manul end up starting a place like this?
 - `gray_fox_clue_terminal` [if: `clue:burrow_terminal`] -> `clue_terminal`: I read the old file on the computer in the bottom bedroom.
@@ -2154,11 +2133,11 @@ Camp-Life Voices: chief `lookout`, residents `burrow_resident` (see Part 3)
 
 ### `return`
 
-- **Spoken**: Hey, you're back! Shake the snow off before you head downstairs, or the kitchen boss will give us both that flat stare again.
+- **Spoken**: Hey, you're back! Oh, and do not forget to shake the snow off before you head downstairs, or the kitchen boss will give us both that flat stare again.
 - **Thought**: (Wait, did I leave snow on the steps earlier? Eh, it's fine. He won't get mad at me.)
 
 **Choices:**
-- `gray_fox_about` -> `about`: Who are you? Do you run this place?
+- `gray_fox_about` -> `about`: Do you run this place?
 - `gray_fox_home` -> `home`: Why is everything built underground?
 - `gray_fox_past` [requires: `about`, `home`] -> `past`: How did you and the Manul end up starting a place like this?
 - `gray_fox_clue_terminal` [if: `clue:burrow_terminal`] -> `clue_terminal`: I read the old file on the computer in the bottom bedroom.
@@ -2169,7 +2148,7 @@ Camp-Life Voices: chief `lookout`, residents `burrow_resident` (see Part 3)
 
 ### `about`
 
-- **Spoken**: I handle the outside end of things: checking the fence, trading when travelers pass by, and greeting anyone brave enough to climb down our stairs. Back when the transformation first went around, I took it early. My old human body wasn't going to last much longer anyway. Having legs that don't hurt and lungs that actually work in cold air? I still haven't gotten tired of it!
+- **Spoken**: I handle the outside end of things: checking the fence, trading when travelers pass by, and greeting anyone brave enough to go down our stairs. Back when the transformation first went around, I took it early. My old human body wasn't going to last much longer anyway. Having legs that don't hurt and lungs that actually work in cold air? I still haven't gotten tired of it!
 - **Thought**: (Seriously, running through knee-deep snow without coughing once is still the best thing ever!)
 
 **Choices:**
@@ -2179,7 +2158,7 @@ Camp-Life Voices: chief `lookout`, residents `burrow_resident` (see Part 3)
 
 ### `manul`
 
-- **Spoken**: Oh, him? He runs everything inside the den: the kitchen, the stores, making sure everyone eats without having to make small talk first. Don't take it personally if he looks like he's scowling at you; that's just his face. If you're polite and don't leave a mess on his bar counter, he'll warm up faster than he'd ever admit. It took him a while for him to get used to me, but when he did, we grew close! Although… that was when we were human.
+- **Spoken**: Oh, him? He runs everything inside the den: the kitchen, the stores, making sure everyone eats without having to make small talk first. Don't take it personally if he looks like he's scowling at you; that's just his face. If you're polite and don't leave a mess on his bar counter, he'll warm up faster than he'd ever admit. It took a while for him to get used to me, but when he did, we grew close! Although… that was when we were human.
 - **Thought**: (His face when I sneak up and hug him with snow on my nose is priceless! He acts mad for five seconds and then hands me a bowl of soup anyway.)
 
 **Choices:**
@@ -2206,7 +2185,7 @@ Camp-Life Voices: chief `lookout`, residents `burrow_resident` (see Part 3)
 
 ### `clue_terminal`
 
-- **Spoken**: Oh, you wandered all the way down to our bedroom on the bottom floor? He left that file on the computer years ago, probably forgetting it's still sitting on the desktop. Ah… reading it back now feels weird, back then I was scared of every hospital checkup, and he was pretending he wasn't terrified of it as well. Look at us now: a shared double bed, warm-air heaters fighting a whole pile of ice and snow because his Manul fur is the thickest in the entire Burrow, and a house full of roommates who complain if I hum too loud.
+- **Spoken**: Oh, you wandered all the way down to our bedroom on the bottom floor? He left that file on the computer years ago, probably forgetting it's still sitting on the desktop. Ah… reading it back now feels weird, back then I was scared of every hospital checkup, and he was pretending he wasn't terrified of it as well. Look at us now: a shared double bed, warm-air heaters fighting a whole pile of ice and snow because his manul fur is the thickest in the entire Burrow, and a house full of roommates who complain if I hum too loud.
 
 **Choices:**
 - `back` -> `return`: Something else…
@@ -2229,12 +2208,12 @@ Camp-Life Voices: chief `lookout`, residents `burrow_resident` (see Part 3)
 **Choices:**
 - `join_latex` [if: `transformed_join` | effect: `join`] -> `welcome_latex`: I'll settle in as I am.
 - `join_human` [if: `human_join` | effect: `join`] -> `welcome_human`: I'd like to stay human and live here with you.
-- `explain_form` [if: `can_reversible`] -> `explain_form`: How does it feel to step into the gray fox form?
+- `explain_form` [if: `can_reversible`] -> `explain_form`: How does it feel to step into a gray fox form?
 - `back` -> `return`: Something else…
 
 ### `explain_form`
 
-- **Spoken**: Ah, well, as you can see, you won't ever forget who you are, and this doesn't affect me either. Being a gray fox means nimble paws, light steps, and ears sharp enough to catch every footstep on the icy stairs. Plus, a huge bushy tail makes the absolute best blanket when cold drafts sweep in! If we leave it as a temporary change, you can slip back into your human skin whenever you miss it. If you make it permanent, this fur stays with you for good. But staying human is completely fine too!
+- **Spoken**: Ah, well, being a gray fox means nimble paws capable of climbing, light steps, and ears sharp enough to catch every footstep on the icy stairs. Plus, a huge bushy tail makes the absolute best blanket when cold drafts sweep in! If we leave it as a temporary change, you can slip back into your human skin whenever you miss it. If you make it permanent, this fur stays with you for good. But staying human is completely fine too!
 
 **Choices:**
 - `reversible` [if: `can_reversible` | effect: `reversible`] -> `welcome_copy`: Let's try the gray fox form temporarily and make this home.
@@ -2269,7 +2248,7 @@ Camp-Life Voices: chief `lookout`, residents `burrow_resident` (see Part 3)
 
 ### `welcome_copy`
 
-- **Spoken**: Look at that! Give your ears a little flick and take a couple steps, feels feather-light, doesn't it?You're completely yourself inside, just with a cozy new coat to keep the snow off. Welcome home, new neighbor!
+- **Spoken**: Look at that! Give your ears a little flick and take a couple steps, feels feather-light, doesn't it? You're completely yourself inside, just with a cozy new coat to keep the snow off. Welcome home, new neighbor!
 - **Thought**: (Ooh, look at those gray ears! Wait till he sees there's two of us now, he's going to groan so loud!)
 
 **Choices:**
@@ -2278,7 +2257,7 @@ Camp-Life Voices: chief `lookout`, residents `burrow_resident` (see Part 3)
 
 ### `welcome_permanent`
 
-- **Spoken**: Look at that! Give your ears a little flick and take a couple steps, feels feather-light, doesn't it? As you can see, you haven't forgotten at all who you are, you just have a cozy new coat to keep the snow off. Welcome home, new neighbor!
+- **Spoken**: Look at that! Give your ears a little flick and take a couple steps, feels feather-light, doesn't it? As you can see, you haven't forgotten at all who you are, you just have a cozy new body to keep the snow off. Welcome home, new neighbor!
 - **Thought**: (Ooh, look at those gray ears! Wait till he sees there's two of us now, he's going to groan so loud!)
 
 **Choices:**
@@ -2307,7 +2286,7 @@ Camp-Life Voices: chief `lookout`, residents `burrow_resident` (see Part 3)
 
 **Choices:**
 - `back` -> `return`: Something else…
-- `goodbye` -> `goodbye`: I'll let you get back to it.
+- `goodbye` -> `goodbye`: Absolutely!
 
 ### `goodbye`
 
@@ -2320,8 +2299,8 @@ Camp-Life Voices: chief `lookout`, residents `burrow_resident` (see Part 3)
 
 #### `resident_upstairs`
 
-- **Spoken**: Oh. Another visitor. Great. Look, if you're here to talk, she's standing literally two feet away from me. I'm just sitting on my pillows.
-- **Thought**: (Why do I always sit in the front room? Oh right. Warm air from the heater, packed ice right by the pillow, just the right balance, and the canned peaches are within arm's reach.)
+- **Spoken**: Oh. Another visitor. Great. Look, if you're here to talk, she's standing literally there for you to talk with. I'm not leaving my pillow for a mere talk.
+- **Thought**: (The warm air from the heater and packed ice right by the pillow are the only reasons I'm still here. I never agreed to welcome any visitors.)
 
 **Choices:**
 - `topic_0` -> `resident_upstairs_0`: If you hate visitors, why stay upstairs right by the entrance?
@@ -2338,7 +2317,7 @@ Camp-Life Voices: chief `lookout`, residents `burrow_resident` (see Part 3)
 #### `resident_farm`
 
 - **Spoken**: Hey. Watch the fence gate—if the sheep get out into the wheat again, I'm not chasing them down the stairs. You need something, or are you just looking at the cows?
-- **Thought**: (Cows are great. They chew grass, they mind their own business, and they never ask what I'm doing this weekend.)
+- **Thought**: (Speaking of cows, the Steward asked me to collect some milk for his next dish. Better pick it up before I forget about it.)
 
 **Choices:**
 - `topic_0` -> `resident_farm_0`: Do you mind taking care of the farm all by yourself?
@@ -2354,16 +2333,16 @@ Camp-Life Voices: chief `lookout`, residents `burrow_resident` (see Part 3)
 
 #### `resident_pond`
 
-- **Spoken**: Hey, don't splash the water! The salmon get jumpy when strangers stomp around the edge. Wait—you're not here to tell me I should "go fish in a real river," are you? Because she already tried that last Tuesday.
-- **Thought**: (No wind, no sleet, no random wanderers asking if the fish are biting. This basement pond is peak civilization.)
+- **Spoken**: Hm… I wonder how the fish are in the pond. Wait—you're not here to tell me I should "go fish in a real river," are you? Because she already tried that last Tuesday.
+- **Thought**: (No wind, no sleet, no random wanderers asking if the fish are biting. Our basement pond is all I need.)
 
 **Choices:**
-- `topic_0` -> `resident_pond_0`: What's with the giant banner mural on the back wall?
+- `topic_0` -> `resident_pond_0`: What's with the giant banner mural on the back wall of the pond?
 - `close` [effect: `close`] -> `root`: I'll leave you to it.
 
 #### `resident_pond_0`
 
-- **Spoken**: That's our mountain view: a compilation of hand-made banners made by all of us. Look at it: dark peaks, little red moon, even a bird. Zero snowstorms, zero small talk. Tell me a real mountain beats that.
+- **Spoken**: That's our mountain view: a compilation of hand-made banners made by all of us. Look at it: dark peaks, little red moon, even a bird. Zero snowstorms, zero small talk. Not even a real mountain beats it.
 
 **Choices:**
 - `back` -> `resident_pond`: Something else…
@@ -2388,11 +2367,11 @@ Camp-Life Voices: chief `lookout`, residents `burrow_resident` (see Part 3)
 
 #### `resident_library`
 
-- **Spoken**: Uh… hi. Eh, sorry, but I'm right in the middle of a chapter. Was there something urgent, or did the gray fox send you down here to "make friends"?
+- **Spoken**: Uh… hi. Eh, sorry, but I'm right in the middle of a chapter. Was there something urgent, or did the Lookout send you down here to "make friends"?
 - **Thought**: (Please don't ask what book it is. If I explain the plot I'll have to talk for three whole minutes.)
 
 **Choices:**
-- `topic_0` -> `resident_library_0`: You and the wyvern next to you don't seem to talk much.
+- `topic_0` -> `resident_library_0`: You and the wyvern don't seem to talk much…
 - `close` [effect: `close`] -> `root`: I'll leave you to it.
 
 #### `resident_library_0`
@@ -2462,9 +2441,9 @@ Camp-Life Voices: chief `scavenger`, residents `shoal_resident` (see Part 3)
 
 ### `root`
 
-- **Spoken** (`human`): No way—a human actually made it out to my shack! I haven't seen one of you folks out here in… well, ever. Oh, sorry, how rude of me. Everyone around here calls me the Scavenger—just an ol' hand who still likes combing the ocean floor for treasure. Come on in, take a load off. Mi casa es tu casa!
+- **Spoken** (`human`): No way—a human actually made it out to my shack! I haven't seen one of you folks out here in… well, ever. Oh, sorry, that was rude of me! Everyone around here calls me the Scavenger—just an ol' hand who still likes combing the ocean floor for treasure. Come on in, take a load off. Mi casa es tu casa!
 - **Thought** (`human`): (Whoa, a real human on the pier! Angle the nose away, angle the nose away… last thing we need is poking our first human guest in the shoulder.)
-- **Spoken** (`transformed`): Hey there, new face! Welcome out to The Shoal. Guys around here call me the Scavenger. We don't mind welcoming new faces around, so come and relax! Mi casa es tu casa!
+- **Spoken** (`transformed`): Hey there, new face! Welcome out to the Shoal. Guys around here call me the Scavenger. We don't mind welcoming new faces around, so come and relax! Mi casa es tu casa!
 - **Thought** (`transformed`): (Friendly face! Wonder if they came from the shore, and more importantly, if they've got any oranges in their pack.)
 
 **Choices:**
@@ -2500,7 +2479,7 @@ Camp-Life Voices: chief `scavenger`, residents `shoal_resident` (see Part 3)
 
 **Choices:**
 - `containers` -> `containers`: Those huge shipping containers out on the deck… did you haul them up yourself?
-- `swordfish` -> `swordfish`: Such a long nose… are you a Latex Swordfish?
+- `swordfish` -> `swordfish`: Such a long nose… are you a latex swordfish?
 - `back` -> `return`: Something else…
 - `goodbye` -> `goodbye`: I'll let you get back to your work. See you!
 
@@ -2515,12 +2494,11 @@ Camp-Life Voices: chief `scavenger`, residents `shoal_resident` (see Part 3)
 
 ### `swordfish`
 
-- **Spoken**: Sharp eyes, pal! Yeah, I'm a Latex Swordfish. This rostrum isn't just decoration: it's sharper than any spear and cuts water drag down to almost nothing.
-  Give me open water and I can shoot forward and launch straight into the air like a rocket, so long as I'm starting from the water, anyway. On dry planks I mostly have to remember not to turn around too fast near the furniture.
+- **Spoken**: Sharp eyes, pal! Yeah, I'm a latex swordfish. This rostrum isn't just decoration: it's sharper than any spear and cuts water drag down to almost nothing. Give me open water and I can shoot forward and launch straight into the air like a rocket, so long as I'm starting from the water, anyway. On dry planks I mostly have to remember not to turn around too fast near the furniture.
 - **Thought**: (Also impossible to hug someone from the front without jabbing them. Side-hugs only. Learned that the hard way…)
 
 **Choices:**
-- `explain_form` [if: `can_reversible`] -> `explain_form`: Could I try becoming a Latex Swordfish myself?
+- `explain_form` [if: `can_reversible`] -> `explain_form`: Could I try becoming a latex swordfish myself?
 - `back` -> `return`: Something else…
 - `goodbye` -> `goodbye`: I'll let you get back to your work. See you!
 
@@ -2540,7 +2518,7 @@ Camp-Life Voices: chief `scavenger`, residents `shoal_resident` (see Part 3)
 - **Thought**: (Okay, maybe one thing: eating a fresh orange without getting juice all over a three-foot nose. Still working on that technique.)
 
 **Choices:**
-- `diving_suit` -> `diving_suit`: If you can breathe underwater now, why do you still wear that wet suit?
+- `diving_suit` -> `diving_suit`: If you're such a great swimmer, why do you still wear that wet suit?
 - `back` -> `return`: Something else…
 - `goodbye` -> `goodbye`: I'll let you get back to your work. See you!
 
@@ -2571,19 +2549,19 @@ Camp-Life Voices: chief `scavenger`, residents `shoal_resident` (see Part 3)
 
 ### `enrol`
 
-- **Spoken** (`transformed_join`): Life stays pretty lively out on the water, pal, always planks to patch, nets to check, and food to haul in. I only speak for our crew here on the shoal, not every swimmer in the sea. If you're up for helping out and sharing the deck, we'd love to have you on board!
-- **Spoken** (`human_join`): Life moves pretty quickly out on the ocean, and I haven't made a proper run to the shore in ages, so an extra pair of hands around here would be huge! We welcome humans and latexes alike, no pressure at all. You can join the crew just as you are, or if you're curious what it's like to swim as a Latex Swordfish, I can share the form temporarily or for good. Your call, champ.
+- **Spoken** (`transformed_join`): Life stays pretty lively out on the water, pal. There's always planks to patch, nets to check, and food to haul in. I only speak for our crew here on the shoal, not every swimmer in the sea. If you're up for helping out and sharing the deck, we'd love to have you on board!
+- **Spoken** (`human_join`): Life moves pretty quickly out on the ocean, and I haven't made a proper run to the shore in ages, so an extra pair of hands around here would be huge! We welcome humans and latexes alike, no pressure at all. You can join the crew just as you are, or if you're curious what it's like to swim as a latex swordfish, I can share the form temporarily or for good. Your call, champ.
 - **Spoken** (`cannot_join`): Hold up a bit, pal: the crew's still a little rattled right now, so I can't sign you onto the shoal just yet. Give folks a little space to cool off, and we'll talk about bunking down once things settle.
 
 **Choices:**
 - `join_latex` [if: `transformed_join` | effect: `join`] -> `welcome_latex`: Count me in, I'll join the crew as I am.
 - `join_human` [if: `human_join` | effect: `join`] -> `welcome_human`: I'll help out as much as I can, sign me in as a human!
-- `explain_form` [if: `can_reversible`] -> `explain_form`: What's it like becoming a Latex Swordfish?
+- `explain_form` [if: `can_reversible`] -> `explain_form`: What's it like becoming a latex swordfish?
 - `back` -> `return`: Something else…
 
 ### `explain_form`
 
-- **Spoken**: As a Latex Swordfish, you get a long, spear-sharp rostrum for hunting fish, fast swimming in deep water, underwater breathing, and the ability to launch yourself out of the waves like a rocket. Breathing regular air can feel a little weird at first, though you get the hang of it pretty quick—and you'll want to take doorways wide so you don't clip the frames! Go reversible and you can switch back to human whenever you want. Go permanent and the ocean coat is yours for good. Staying human is completely fine too—same spot by the campfire either way.
+- **Spoken**: As a latex swordfish, you get a long, spear-sharp rostrum for hunting fish, fast swimming in deep water, underwater breathing, and the ability to launch yourself out of the waves like a rocket. Breathing regular air can feel a little weird at first, though you get the hang of it pretty quick—and you'll want to take doorways wide so you don't clip the frames! Go reversible and you can switch back to human whenever you want. Go permanent and the ocean coat is yours for good. Staying human is completely fine too—same spot by the campfire either way.
 
 **Choices:**
 - `reversible` [if: `can_reversible` | effect: `reversible`] -> `welcome_copy`: Alright, I'm in. Let's try the reversible swordfish form and join!
@@ -2640,10 +2618,10 @@ Camp-Life Voices: chief `scavenger`, residents `shoal_resident` (see Part 3)
 
 ### `membership`
 
-- **Spoken**: You're part of The Shoal crew. The shared chest near the campfire and any free bed in the dorm are yours to use; private crates and bedside storage stay with their owners. If the tide ever pulls you somewhere else, just let me know: no hard feelings, and your body stays your own.
+- **Spoken**: You're part of the Shoal crew. The shared chest near the campfire and any free bed in the dorm are yours to use; private crates and bedside storage stay with their owners. If the tide ever pulls you somewhere else, just let me know: no hard feelings, and your body stays your own.
 
 **Choices:**
-- `leave_menu` [if: `member`] -> `confirm_leave`: I need to leave The Shoal and move on.
+- `leave_menu` [if: `member`] -> `confirm_leave`: I need to leave the Shoal and move on.
 - `back` -> `return`: Something else…
 
 ### `confirm_leave`
@@ -2660,7 +2638,7 @@ Camp-Life Voices: chief `scavenger`, residents `shoal_resident` (see Part 3)
 
 **Choices:**
 - `back` -> `return`: Something else…
-- `goodbye` -> `goodbye`: I'll let you get back to your work. See you!
+- `goodbye` -> `goodbye`: I'll let you get back to your work.
 
 ### `goodbye`
 
@@ -2675,7 +2653,7 @@ Camp-Life Voices: chief `scavenger`, residents `shoal_resident` (see Part 3)
 #### `resident_fishing`
 
 - **Spoken**: Hey there. Watch where you put your feet on the dock. It may look flimsy, but they hold even my weight just fine.
-- **Thought**: (Salmon's biting, water's calm, sun's warm on my back. Best seat in the whole ocean!)
+- **Thought**: (I can see a school of salmon right below the dock… I'll get them, eventually…)
 
 **Choices:**
 - `topic_0` -> `resident_fishing_0`: You handle the fishing and the cooking pot out here?
@@ -2683,7 +2661,7 @@ Camp-Life Voices: chief `scavenger`, residents `shoal_resident` (see Part 3)
 
 #### `resident_fishing_0`
 
-- **Spoken**: Most days, yeah. The Scavenger dives for the big heavy scrap, the sharks sort and fix it, and I make sure nobody forgets to eat dinner. We grow greens right here in the deck planters, and we keep wheat up on the red roof. The only thing we can't grow out on the stilts is oranges, so if you ever bring a few from the shore, you'll make the boss' whole week.
+- **Spoken**: Most of the days, yeah. The Scavenger dives for the big heavy scrap, the sharks sort and fix it, and I make sure nobody forgets to eat dinner. We grow greens right here in the deck planters, and we keep wheat up on the red roof. The only thing we can't grow out on the stilts is oranges, so if you ever bring a few from the shore, you'll make the boss' whole week.
 
 **Choices:**
 - `back` -> `resident_fishing`: Back.
@@ -2691,7 +2669,7 @@ Camp-Life Voices: chief `scavenger`, residents `shoal_resident` (see Part 3)
 
 #### `resident_dorm`
 
-- **Spoken**: Oh… hey. Come on in, just try not to drip saltwater all over the rugs if you just climbed out of the sea. Looking for a spot to crash?
+- **Spoken**: Yawn… Oh… hey. Looking for a spot to crash? Just try not to drip saltwater all over the rugs if you just climbed out of the sea.
 - **Thought**: (I feel… the urge… to take… a nap…)
 
 **Choices:**
@@ -2700,7 +2678,7 @@ Camp-Life Voices: chief `scavenger`, residents `shoal_resident` (see Part 3)
 
 #### `resident_dorm_0`
 
-- **Spoken**: Eh, not once you get used to it; the waves hitting the stilts underneath actually put me right to sleep. Just a heads-up if you stay the night: those oranges on the nightstand belong to the Scavenger's emergency stash. Touch those without asking and youmay get impaled…
+- **Spoken**: Eh, not once you get used to it; the waves hitting the stilts underneath actually put me right to sleep. Just a heads-up if you stay the night: do you see those oranges on the nightstand? They belong to the Scavenger's emergency stash. Touch those without asking and you may get impaled…
 
 **Choices:**
 - `back` -> `resident_dorm`: Back.
@@ -2725,11 +2703,11 @@ Camp-Life Voices: chief `scavenger`, residents `shoal_resident` (see Part 3)
 
 #### `resident_workshop`
 
-- **Spoken**: Ooop! Careful where you're stepping! I'm still checking some mushy planks that need repairing. If you need to use the crafting table or the furnace, please do so.
+- **Spoken**: Ooop! Careful where you're stepping! I'm still checking some mushy planks that need repairing.
 - **Thought**: (Wood planks: pending for patching. Windmill blades: tightened. Doorframe next to the dorm: still has a neat sword-shaped dent in it… Yeah, I'm leaving that one as a warning.)
 
 **Choices:**
-- `topic_0` -> `resident_workshop_0`: Must take a lot of work keeping a wooden house standing in saltwater.
+- `topic_0` -> `resident_workshop_0`: Must take a lot of work keeping a wooden house standing in saltwater…
 - `close` [effect: `close`] -> `root`: See you around.
 
 #### `resident_workshop_0`
@@ -2791,7 +2769,7 @@ Template: `inverted_crib` | Species: `Warped Kitsune` | Trait: `SHOW_OFF` | Titl
 
 ### `root`
 
-- **Spoken** (`human`): Huh?! Look what stumbled out of the fog: A human! Still got both feet on the ground and zero sense of self-preservation, walking straight up to my steps! What are you staring at? Yeah, the house is upside down, so what? Speak up before I decide you're trespassing.
+- **Spoken** (`human`): Huh?! Look at what stumbled here of all places: A human! Still got both feet on the ground and zero sense of self-preservation, walking straight up to my steps! What are you staring at? Yeah, the house is upside down, so what? Speak up before I decide you're trespassing.
 - **Thought** (`human`): (Human! Right on my porch! All six tails are bristling—wait, calm down, let them talk first. Let's see what they're up to.)
 - **Spoken** (`transformed`): Hey! Halt right there! Don't tell me that red snob from across the lava sent you over to complain about the noise. Oh, you're just passing through? Fine. Spit it out then, what are you doing here?
 - **Thought** (`transformed`): (Not from the crimson side—good for her. Yet a faint smell, like Overworld dust. I wonder how jumpy they are.)
@@ -2865,7 +2843,7 @@ Template: `inverted_crib` | Species: `Warped Kitsune` | Trait: `SHOW_OFF` | Titl
 
 ### `crimson_neighbor`
 
-- **Spoken**: Ugh, don't get me started on that red peacock across the chasm. Sits up on her fancy little balcony brushing spores off her coat, talking slow like she owns the whole Nether, bragging about shiny gold trinkets and those dumb little mushrooms on her ears. She couldn't last five seconds in a real brawl with an Enderman! Wait—did you come straight from there? You smell like weeping vines. Gross.
+- **Spoken**: Ugh, don't get me started on that red peacock across the chasm. Sits up on her fancy little balcony brushing spores off her coat, talking slowly like she owns the whole Nether, bragging about shiny gold trinkets and those dumb little mushrooms on her ears. She couldn't last five seconds in a real brawl with an Enderman! Wait—did you come straight from there? You smell like weeping vines. Ugh, such a gross smell…
 - **Thought**: (And she stole warped planks for her front door just to look fancy. Who does that?!)
 
 **Choices:**
@@ -2919,7 +2897,7 @@ Template: `crimson_house` | Species: `Crimson Nekomata` | Trait: `SHOW_OFF` | Ti
 ### `gold_armor`
 
 - **Spoken**: Ah, poor little thing. You really don't know the Nether, do you? Perhaps you've seen those pig-like creatures roaming around the stems? They adore gold. Wear even a single piece of gold armor, and they practically treat you as one of their own. Better yet, flash a couple of gold ingots at them, and they turn surprisingly helpful. You should give it a try.
-- **Thought**: (Gold trim next to my golden eye is unbeatable, too. Iron is for people with no sense of style.)
+- **Thought**: (Gold trim next to my golden eye is unbeatable as well. Iron is for people with no sense of style.)
 
 **Choices:**
 - `something_else` -> `return`: Something else…
@@ -2946,7 +2924,7 @@ Template: `crimson_house` | Species: `Crimson Nekomata` | Trait: `SHOW_OFF` | Ti
 ### `warped_neighbor`
 
 - **Spoken**: Oh, that loud teal thing over in the blue trees? Yes, we've crossed paths once or twice. Too many tails, zero patience, and he built his entire house using an upside-down tree out of sheer stubbornness. He even picks fights with endermen for fun. Charming in a chaotic way, I suppose, if you enjoy getting grabbed by the collar. A little advice, however: Do watch your tongue if you ever visit that porch.
-- **Thought**: (Six tails and not a single mushroom on any of them. Honestly, what a waste of good silhouette.)
+- **Thought**: (Six tails and not a single mushroom on any of them. Honestly, what a waste of a good silhouette.)
 
 **Choices:**
 - `something_else` -> `return`: Something else…
@@ -2963,7 +2941,7 @@ Template: `crimson_house` | Species: `Crimson Nekomata` | Trait: `SHOW_OFF` | Ti
 
 ### `tf_confirm`
 
-- **Spoken**: Very well. Do not move while the crimson settles. And… there. Look at those twin tails! And such a beautiful cap blooming between your ears. Much better suited to the heat, wouldn't you say? But if you miss your old human skin, just come back and ask.
+- **Spoken**: Very well. Do not move while the crimson coat settles. And… there. Look at those twin tails! And such a beautiful cap blooming between your ears. Much better suited to the heat, wouldn't you say? But if you miss your old human skin, just come back and ask.
 - **Thought**: (Still not quite as polished as the original, of course, but a very respectable second place.)
 
 **Choices:**
@@ -3036,7 +3014,7 @@ Template: `area_zero` | Species: `Custom Latex` | Trait: `PLAYFUL` | Title: `X-1
 - **Spoken**: Me? I don't know myself. They kept calling me X-112. I think that's actually my host's name.
 - **Thought (Host)**: Host: Yeah, that is MY code name—and please, can I at least take control for a moment? I have so many questions for them.
 - **Thought (X-112)**: X-112: No, I want to talk to them.
-- **Spoken**: And who put me here? I was born in here, so nobody really 'put' me here. I just opened my eyes one day and there I was, inside this containment chamber.
+- **Spoken**: And who put me here? I was born here, so nobody really 'put' me here. I just opened my eyes one day and there I was, inside this containment chamber.
 - **Thought (Host)**: Host: Someone DID put me here. A bunch of crazy researchers trying to 'help humanity,' or so they claimed. Crazy people, if you ask me. Now let me talk!
 - **Thought (X-112)**: X-112: NO, I SAID!
 
@@ -3058,10 +3036,7 @@ Template: `area_zero` | Species: `Custom Latex` | Trait: `PLAYFUL` | Title: `X-1
 
 ### `ruined_facility`
 
-- **Spoken**: I still remember that. Many years ago, a massive gas leak tore through the whole facility—blue gas that turns humans into wolves, green gas that turns them into skunks.
-  Everyone panicked like it'd kill them on the spot and ran for the stairs as fast as they could, tearing half the place apart on the way out.
-  And the worst part? They left me behind in here with a lame excuse saying, 'You're a latex beast, you'll be fine.'
-  Most of the gas faded out over the years, though a few closed rooms probably still have some sitting around.
+- **Spoken**: I still remember that. Many years ago, a massive gas leak tore through the whole facility—blue gas that turns humans into wolves, green gas that turns them into skunks. Everyone panicked like it'd kill them on the spot and ran for the stairs as fast as they could, tearing half the place apart on the way out. And the worst part? They left me behind here with a lame excuse saying, 'You're a latex beast, you'll be fine.' Most of the gas faded out over the years, though a few closed rooms probably still have some sitting around.
 - **Thought (Host)**: Host: And the idiots completely forgot about me…
 - **Thought (X-112)**: X-112: Buddy, news flash: you're not a human anymore.
 - **Thought (Host)**: Host: …Point taken.
@@ -3106,7 +3081,7 @@ Template: `area_zero` | Species: `Custom Latex` | Trait: `PLAYFUL` | Title: `X-1
 ### `borrow_shape_confirm`
 
 - **Spoken**: Alrighty, say no more. One coat of latex coming right up!
-- **Thought (Host)**: Host: And now they're a latex too… There goes humanity's hope.
+- **Thought (Host)**: Host: And now they're latex too… There goes humanity's hope.
 - **Thought (X-112)**: X-112: For real, what's wrong with you? They asked for it, didn't they?
 
 **Choices:**
@@ -3201,12 +3176,12 @@ Template: `area_zero` | Species: `Custom Latex` | Trait: `PLAYFUL` | Title: `X-1
 #### 1. [Book] [3 pages] (`minecraft:lectern@[46, 50, 65]`)
 
 **Page 1:**
-> To who I call colleages, friends, companions, and so on...
+> To whom I call colleagues, friends, companions, and so on...
 
 **Page 2:**
 > During the past few months, I've been filled with so much joy and happiness...
 >
-> No matter if it was a casual conversation, an opinion sharing, or a raw, unfilthered discussion, all those moments are something I'll never ever forget.
+> No matter if it was a casual conversation, an opinion sharing, or a raw, unfiltered discussion, all those moments are something I'll never ever forget.
 
 **Page 3:**
 > To Sword, Dibby, Mercurial, Lazzer, and especially Parka...
@@ -3271,8 +3246,8 @@ Template: `area_zero` | Species: `Custom Latex` | Trait: `PLAYFUL` | Title: `X-1
 >
 > Gas Effects:
 > - Fur all over the body.
-> - Growling and howling instincs.
-> - Enhanced strenght and speed.
+> - Growling and howling instincts.
+> - Enhanced strength and speed.
 
 #### 6. [Clipboard] (`changed:clipboard@[15, 74, 38]`)
 
@@ -3686,23 +3661,20 @@ Template: `green_lab` | Species: `Gas Wolf` | Trait: `CURIOUS` | Title: `Researc
 
 ### `root`
 
-- **Spoken** (`human`): Oh! A visitor— arf! —Ahem. Excuse the bark, the lupine muzzle still catches me off guard when I speak too fast!
-  Wait a second. No fur, no latex drip, standard plantigrade posture... You're an actual baseline human! Come in, come in—watch your step on the white puddles, though, they're terribly sticky!
+- **Spoken** (`human`): Oh! A visitor— arf! —Ahem. Excuse the bark, the lupine muzzle still catches me off guard when I speak too fast! Wait a second. No fur, no latex drip, standard plantigrade posture... I can't remember when was the last time I've seen one of yours around!
 - **Thought** (`human`): (A PERSON! A REAL HUMAN! TAIL STOP HITTING THE DESK! DO NOT SNIFF THEIR SHOES! WE HAVE A DOCTORATE!)
-- **Spoken** (`transformed`): Hello there! Come on up, just mind the cardboard boxes by the stairs, I'm still in the middle of sorting the upper shelves. And please ignore my tail knocking against the desk; it does that whenever someone drops by to chat.
-- **Thought** (`transformed`): (COMPANY! PLAY?! No, wait, we're in a lab coat, talk about science! Did I leave an orange on the counter?!)
+- **Spoken** (`transformed`): Hello there! Apologies, but I'm still in the middle of sorting the upper shelves. And please ignore my tail knocking against the desk; it does that whenever someone drops by to chat.
+- **Thought** (`transformed`): (COMPANY! PLAY?! No, wait, we're still sorting cardboxes. Duty first, playing later!)
 
 **Choices:**
-- `lab_researcher_about` [if: `clue:green_doctors_note`] -> `about`: You tested the Gas Latex sample on yourself, didn't you? How is the new body?
+- `lab_researcher_about` [if: `clue:green_doctors_note`] -> `about`: You tested the Gas Latex sample on yourself, didn't you?
 - `lab_researcher_farewell` [if: `clue:green_farewell`] -> `farewell`: I found your 'Farewell Note' in that cardboard box. Didn't you leave for the wilds?
 - `lab_researcher_experiment` [if: `clue:green_reports` | requires: `about`, `farewell`] -> `experiment`: I looked around the lower laboratory. What's the story behind all those reports downstairs?
 - `goodbye` -> `goodbye`: Enjoy sorting your bookshelves, Doctor. See you around.
 
 ### `about`
 
-- **Spoken**: You read my book on the shelf! Yes, everyone used to panic that transforming would wipe out our consciousness and leave a mindless beast behind. So I catalyzed a docile Gas Latex strain, ran it through a modified diffuser, and proved once and for all that your mind stays completely sharp!
-  And honestly? No aching joints, no fatigue, sleek fur… wolf paws get a solid ten out of ten!
-  Though... ...writing with paws is harder than it looks. I snapped three pencil tips in half just trying to grade the floor on that clipboard.
+- **Spoken**: So you read my book on the shelf! Yes, everyone used to panic that transforming would wipe out our consciousness and leave a mindless beast behind. So I catalyzed a docile Gas Latex strain, ran it through a modified diffuser, and proved once and for all that your mind stays completely sharp! And honestly? No aching joints, no fatigue, sleek fur… wolf paws get a solid ten out of ten! Though... ...writing with paws is harder than it looks. I snapped three pencil tips in half just trying to grade the floor on that clipboard.
 - **Thought**: (Wait until they see how high I can jump over the couch! No, don't jump right now, look intellectual!)
 
 **Choices:**
@@ -3714,7 +3686,7 @@ Template: `green_lab` | Species: `Gas Wolf` | Trait: `CURIOUS` | Title: `Researc
 
 - **Spoken**: It is a serious breach of scientific composure! If the air vent clicks, my ears swivel toward it before I even notice. And if someone compliments my necktie or frankly, every time I think about lunch, my tail starts wagging all by itself!
   Do you know how hard it is to deliver an objective peer review when your own hindquarters are betraying how happy you are?
-- **Thought**: (Oh no, I said the word 'lunch' out loud and now the tail is going at Mach 3 again!)
+- **Thought**: (Oh no, I said the word 'lunch'! Tail, please calm down, CALM DOWN!!!)
 
 **Choices:**
 - `back` -> `root`: Something else…
@@ -3722,9 +3694,7 @@ Template: `green_lab` | Species: `Gas Wolf` | Trait: `CURIOUS` | Title: `Researc
 
 ### `farewell`
 
-- **Spoken**: Ah… you looked in the cardboard box! That note sounds terribly dramatic now, doesn't it?
-  Back when the facility emptied out, I really thought I was leaving for good.
-  At first, hearing my transformed colleagues bark and chirp made me fear their minds were gone—until I looked closer and realized we could actually interact with them. So I packed up, left that note behind for any stragglers, and went outside to find my old friends under the trees!
+- **Spoken**: Ah… you looked in the cardboard box! That note sounds terribly dramatic now, doesn't it? Please, be not afraid. Back when the facility emptied out, I really thought I was leaving for good. At first, hearing my transformed colleagues bark and chirp made me fear their minds were gone—until I looked closer and realized we could actually interact with them; all those noises were like actually made out of happiness. So I packed up, left that note behind for any stragglers, and went outside to find my old friends under the trees!
 
 **Choices:**
 - `returned` -> `returned`: Then why did you come back to the laboratory?
@@ -3733,8 +3703,7 @@ Template: `green_lab` | Species: `Gas Wolf` | Trait: `CURIOUS` | Title: `Researc
 
 ### `returned`
 
-- **Spoken**: Well, once I caught up with everyone in the jungle and saw they were doing wonderfully, I realized we'd left years of botanical notes and research scattered all over the floors! Plus, I missed my bookshelf and my bed.
-  So I trotted back to sort the records into boxes—and I kept my old Farewell Note in that little box as a souvenir. Oh, and if you haven't checked the lower vault yet, the dome-count hint at the bottom of that note still works!
+- **Spoken**: Well, once I caught up with everyone in the jungle and saw they were doing wonderfully, I realized we'd left years of botanical notes and research scattered all over the floors! Plus, I missed my bookshelf and my bed. So I trotted back to sort the records into boxes—and I kept my old farewell note in that little box as a souvenir. Oh, and if you haven't checked the lower vault yet, the dome-count hint at the bottom of that note still works!
 - **Thought**: (Also the jungle had giant mosquitoes and my bed has three pillows. Easy decision.)
 
 **Choices:**
@@ -3743,9 +3712,7 @@ Template: `green_lab` | Species: `Gas Wolf` | Trait: `CURIOUS` | Title: `Researc
 
 ### `experiment`
 
-- **Spoken**: Oh, the lower wings are a regular time capsule! Several different researchers worked down there before the building emptied out. You probably saw Dr. O's watering reminders by the planters and Report N°23-B tracking the accelerated plant growth.
-  According to the Botanical Sync Log disc in the chest, ambient Dust has completely stabilized the greenhouse flora—so those orange trees will keep bearing fruit for centuries even if the sprinklers rust through!
-  Just remember: my experiment upstairs worked so cleanly because I catalyzed a docile Gas strain first. Don't go diving into random puddles downstairs assuming every strain is equally polite!
+- **Spoken**: Oh, the lower wings are a regular time capsule! Several different researchers worked down there before the building emptied out. You probably saw Dr. O's watering reminders by the planters and Report N°23-B tracking the accelerated plant growth. According to the Botanical Sync Log disc in the chest, ambient Dust has completely stabilized the greenhouse flora—so those orange trees will keep bearing fruit for centuries even if the sprinklers rust through! Just remember: my experiment upstairs worked so cleanly because I catalyzed a docile gas strain first. Don't go diving into random puddles downstairs assuming every strain is equally polite!
 - **Thought**: (Wait... are the oranges ripe downstairs right now? I could eat four oranges. Easy.)
 
 **Choices:**
@@ -3757,9 +3724,7 @@ Template: `green_lab` | Species: `Gas Wolf` | Trait: `CURIOUS` | Title: `Researc
 
 ### `muntjacs`
 
-- **Spoken**: Report No. 205678! One of our field survey teams logged that one. Apparently those shy little jungle Muntjacs only live in deep tropical undergrowth, and the males have prominent downward-curving fangs alongside their antlers—mostly for spirited sparring and stripping tough bark for snacks.
-  The report claims they emit 'sharp, dog-like barks' when startled before bounding into the vines.
-  Which I find highly unscientific! A cervine bark sounds nothing like a proper lupine bark. Not that any of them have agreed to visit the lab so we could compare!
+- **Spoken**: Report No. 205678! One of our field survey teams logged that one. Apparently those shy little jungle Muntjacs only live in deep tropical undergrowth, and the males have prominent downward-curving fangs alongside their antlers—mostly for spirited sparring and stripping tough bark for snacks. The report claims they emit 'sharp, dog-like barks' when startled before bounding into the vines. Which I find highly unscientific! A cervine bark sounds nothing like a proper lupine bark. Not that any of them have agreed to visit the lab so we could compare, yet I've heard word that one of them has made a massive canopy village in a jungle, yet I've never seen it myself.
 - **Thought**: (Okay, stripping tree bark with fangs actually sounds super satisfying. I wonder if I could gnaw a branch without anyone seeing…)
 
 **Choices:**
@@ -3790,7 +3755,7 @@ Template: `green_lab` | Species: `Gas Wolf` | Trait: `CURIOUS` | Title: `Researc
 
 ### `goodbye`
 
-- **Spoken**: Drop by anytime! Grab an orange from downstairs on your way out, and don't step on the white puddles if you value your shoes— woof! —Ahem. Safe travels out there, my friend!
+- **Spoken**: Drop by anytime! Grab an orange from downstairs on your way out, and don't step on the white puddles if you value your shoes— woof! — AHEM! Safe travels out there, my friend!
 - **Thought**: (COME BACK SOON! WE CAN CHASE MUNTJACS!)
 
 **Choices:**
@@ -3798,14 +3763,13 @@ Template: `green_lab` | Species: `Gas Wolf` | Trait: `CURIOUS` | Title: `Researc
 
 ### `return`
 
-- **Spoken** (`human`): Oh! A visitor— arf! —Ahem. Excuse the bark, the lupine muzzle still catches me off guard when I speak too fast!
-  Wait a second. No fur, no latex drip, standard plantigrade posture... You're an actual baseline human! Come in, come in—watch your step on the white puddles, though, they're terribly sticky!
-- **Thought** (`human`): (A PERSON! A REAL HUMAN! TAIL STOP HITTING THE DESK! DO NOT SNIFF THEIR SHOES! WE HAVE A DOCTORATE!)
-- **Spoken** (`transformed`): Hello there! Come on up, just mind the cardboard boxes by the stairs, I'm still in the middle of sorting the upper shelves. And please ignore my tail knocking against the desk; it does that whenever someone drops by to chat.
-- **Thought** (`transformed`): (COMPANY! PLAY?! No, wait, we're in a lab coat, talk about science! Did I leave an orange on the counter?!)
+- **Spoken** (`human`): Woof! AHEM! Sorry, friend. I'm just to see a friendly face again in this forgotten lab. So, what brings you back? Perhaps you got another question for me?
+- **Thought** (`human`): (PLEASE FETCH! I WANT TO PLAY FETCH! MY TAIL CAN'T STOP WAGGING!)
+- **Spoken** (`transformed`): Hello there! Sorry, I haven't finished sorting all boxes and shelves, but If I can be of help, please go on. What questions do you have for me?
+- **Thought** (`transformed`): (THEY'RE BACK! NOW WE PLAY! No, wait… We should finish sorting things here.)
 
 **Choices:**
-- `lab_researcher_about` [if: `clue:green_doctors_note`] -> `about`: You tested the Gas Latex sample on yourself, didn't you? How is the new body?
+- `lab_researcher_about` [if: `clue:green_doctors_note`] -> `about`: You tested the gas latex sample on yourself, didn't you?
 - `lab_researcher_farewell` [if: `clue:green_farewell`] -> `farewell`: I found your 'Farewell Note' in that cardboard box. Didn't you leave for the wilds?
 - `lab_researcher_experiment` [if: `clue:green_reports` | requires: `about`, `farewell`] -> `experiment`: I looked around the lower laboratory. What's the story behind all those reports downstairs?
 - `goodbye` -> `goodbye`: Enjoy sorting your bookshelves, Doctor. See you around.
@@ -3988,14 +3952,14 @@ Template: `green_lab` | Species: `Gas Wolf` | Trait: `CURIOUS` | Title: `Researc
 ### Matriarch (Hyena's Hideout) (`matriarch`)
 
 - `greeting`: Back by the fire again, eh? Good to see you. What's on your mind?
-- `food_low`: Food's running a little low. We can manage on our own, mind you, but if you have spare rations from the road, feel free to bring some back.
+- `food_low`: Food's running a little low. We can still manage on our own, but it would be great to get some extra rations in our chest.
 - `food_enough`: There's food in the chests and nobody's going hungry. In my book, that makes it a good day.
 - `food_plenty`: We've got plenty of food for everyone to enjoy. Stick around the fire later—if you want a good cushion, you'd better claim it early.
 - `safe`: Everything's quiet around the fences right now. Good time to rest your legs.
 - `danger`: There's trouble right by the camp! Let's look after our neighbors first, then we can sit down and rest.
 - `remember`: I remember everything you've done to help us out. Coming home empty-handed now and then doesn't change that one bit.
 - `requests`: There are a few things we could use a hand with. Pick one if you feel like it—nobody here is keeping track of how busy you are.
-- `no_requests`: Nothing urgent needs doing right now. Come warm yourself by the fire.
+- `no_requests`: Nothing urgent needs doing right now. Why don't you come and warm yourself by the fire?
 - `handled`: That one's already taken care of. Someone around here has quick feet!
 - `watch`: If any hostiles come chasing our neighbors, help drive them off. Leave our own livestock alone, though—got it? Come tell me once things settle down.
 - `request`: When you have the time, bring us %s %s for the hideout to share. No rush—just come back once you've gathered the full amount.
@@ -4016,7 +3980,7 @@ Template: `green_lab` | Species: `Gas Wolf` | Trait: `CURIOUS` | Title: `Researc
 - `greeting`: It is always good having another familiar face up among the branches.
 - `food_low`: We could use a little extra help to gather resources. If you have any spare food, you can place it on the community chest.
 - `food_enough`: There's enough in the food chests to go around. The neighbors have been keeping a steady eye on our stores.
-- `food_plenty`: The food chests are well stocked right now. If you're free later, would be nice to share a meal by the fire with all the residents.
+- `food_plenty`: The food chests are well stocked right now. If you're free later, it would be nice to share a meal by the fire with all the residents.
 - `safe`: Everything is quiet along the walkways right now—a good time to rest your feet, mend your gear, or check in on the neighbors.
 - `danger`: Some of our neighbors are dealing with trouble nearby right now! Let's make sure everyone is safe before we gather around the fire.
 - `remember`: I remember the help you've given us before. You don't need to prove you belong here every time you come home.

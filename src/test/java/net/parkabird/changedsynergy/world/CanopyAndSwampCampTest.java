@@ -7,6 +7,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtIo;
@@ -54,6 +57,72 @@ class CanopyAndSwampCampTest {
     }
 
     @Test
+    void canopyDecksStopBambooWithoutBlockingTheSpaceBelow() throws Exception {
+        assertFalse(CampPlacementRules.protectCanopyBlock("minecraft:bamboo"));
+        assertFalse(CampPlacementRules.protectCanopyBlock("minecraft:bamboo_sapling"));
+        assertTrue(CampPlacementRules.protectCanopyBlock("minecraft:bamboo_block"));
+        for (String name : List.of("canopy_village.nbt", "canopy_village_fd.nbt")) {
+            var root = readNbt(DATA.resolve("structures/" + name));
+            var palette = root.getList("palette", Tag.TAG_COMPOUND);
+            var cells = new HashMap<List<Integer>, CompoundTag>();
+            for (var entry : root.getList("blocks", Tag.TAG_COMPOUND)) {
+                var block = (CompoundTag) entry;
+                var p = block.getList("pos", Tag.TAG_INT);
+                cells.put(List.of(p.getInt(0), p.getInt(1), p.getInt(2)), palette.getCompound(block.getInt("state")));
+            }
+            var floor = cells.get(List.of(9, 9, 10));
+            assertEquals("minecraft:jungle_slab", floor.getString("Name"));
+            assertTrue(CampPlacementRules.protectCanopyBlock(floor.getString("Name")));
+            for (int y = 4; y < 9; y++) {
+                var below = cells.get(List.of(9, y, 10));
+                assertTrue(below == null || !CampPlacementRules.protectCanopyBlock(below.getString("Name")));
+            }
+            var bridge = cells.get(List.of(18, 22, 36));
+            assertEquals("minecraft:bamboo_slab", bridge.getString("Name"));
+            assertEquals("top", bridge.getCompound("Properties").getString("type"));
+            assertTrue(CampPlacementRules.protectCanopyBlock(bridge.getString("Name")));
+            for (int y = 23; y <= 24; y++) assertEquals("minecraft:air", cells.get(List.of(18, y, 36)).getString("Name"));
+        }
+    }
+
+    @Test
+    void canopyVillagePlacesOnlyTheRangerInUniformAndFiveUnclothedResidents() throws Exception {
+        var homes = Map.of(
+                "changed_synergy:latex_muntjac_male", List.of(12, 35, 21),
+                "changed:latex_red_panda", List.of(31, 31, 22),
+                "changed:latex_mimic_plant", List.of(33, 27, 30),
+                "changed:latex_watermelon_cat", List.of(10, 10, 6),
+                "changed_synergy:latex_dragonfly_male", List.of(18, 23, 36),
+                "changed_synergy:latex_muntjac_female", List.of(25, 11, 25));
+        for (String name : List.of("canopy_village.nbt", "canopy_village_fd.nbt")) {
+            var root = readNbt(DATA.resolve("structures/" + name));
+            var remaining = new HashMap<>(homes);
+            for (var value : root.getList("entities", Tag.TAG_COMPOUND)) {
+                var entity = (CompoundTag) value;
+                var tag = entity.getCompound("nbt");
+                String id = tag.getString("id");
+                if (id.equals("minecraft:painting") || id.equals("changed:biped_armor_stand")) continue;
+                var pos = entity.getList("blockPos", Tag.TAG_INT);
+                assertEquals(List.of(pos.getInt(0), pos.getInt(1), pos.getInt(2)), remaining.remove(id), name + " " + id);
+                var resident = tag.getCompound("ForgeData").getCompound("ChangedSynergyStructureResident");
+                assertEquals("canopy_village", resident.getString("Template"));
+                assertEquals(root.get("size"), resident.get("Size"));
+                assertEquals(entity.get("pos"), resident.get("LocalPos"));
+                assertEquals(entity.get("pos"), tag.get("Pos"));
+                assertEquals(tag.getList("Rotation", Tag.TAG_FLOAT).getFloat(0), resident.getFloat("Yaw"));
+                assertTrue(tag.getBoolean("PersistenceRequired") && resident.getBoolean("Camp"));
+                boolean chief = id.equals("changed_synergy:latex_muntjac_male");
+                assertEquals(chief, resident.getBoolean("Character"));
+                assertEquals(!chief, tag.getCompound("ForgeData").getBoolean("ChangedSynergyRandomStructureEyes"));
+                assertEquals(chief ? "changed_synergy:ranger_outfit" : "", resident.getString("Outfit"));
+                assertFalse(resident.contains("OutfitChance"));
+                assertFalse(tag.contains("ChangedAccessorySlots"));
+            }
+            assertTrue(remaining.isEmpty(), name + " missing " + remaining.keySet());
+        }
+    }
+
+    @Test
     void canopyVillageTemplatesHavePublicStorageCuratedLootAndNoExteriorAirBox() throws Exception {
         for (String name : new String[]{"canopy_village.nbt", "canopy_village_fd.nbt"}) {
             CompoundTag root = readNbt(DATA.resolve("structures/" + name));
@@ -63,6 +132,8 @@ class CanopyAndSwampCampTest {
 
             int publicStorage = 0;
             int lootContainers = 0;
+            int logs = 0;
+            int receipts = 0;
             for (int i = 0; i < blocks.size(); i++) {
                 CompoundTag block = blocks.getCompound(i);
                 String blockName = palette.getCompound(block.getInt("state")).getString("Name");
@@ -70,13 +141,30 @@ class CanopyAndSwampCampTest {
                     assertFalse(blockName.startsWith("farmersdelight:"), "FD block leaked into base template: " + blockName);
                 }
                 ListTag pos = block.getList("pos", Tag.TAG_INT);
+                String text = block.getCompound("nbt").getString("Text");
+                if (text.startsWith("CANOPY PATROL LOG — ENTRY 412")) {
+                    assertEquals("changed:clipboard", blockName);
+                    assertTrue(text.endsWith("black coffee, though."));
+                    logs++;
+                }
+                if (text.startsWith("CAVE TAILOR CUSTOM ORDER — PAID IN FULL")) {
+                    assertEquals("changed:note", blockName);
+                    assertEquals(List.of(18, 36, 20), List.of(pos.getInt(0), pos.getInt(1), pos.getInt(2)));
+                    assertTrue(text.endsWith("DO NOT LET HIM UP THE BRIDGE."));
+                    receipts++;
+                }
                 if (pos.getInt(1) <= 1) {
                     assertFalse("minecraft:grass".equals(blockName) || "minecraft:tall_grass".equals(blockName),
                             "Wild flat-ground grass must be stripped from " + name);
                 }
                 if ("minecraft:chest".equals(blockName) || "minecraft:barrel".equals(blockName)) {
-                    boolean reserve = (pos.getInt(0) == 33 || pos.getInt(0) == 34)
-                            && pos.getInt(1) == 31 && pos.getInt(2) == 25;
+                    int x = pos.getInt(0), y = pos.getInt(1), z = pos.getInt(2);
+                    boolean reserve = (x == 33 || x == 34) && y == 31 && z == 25
+                            || y == 10 && (x == 6 && (z == 6 || z == 7) || x == 13 && z == 9);
+                    if (x == 6 && y == 10 && z == 6) {
+                        assertEquals("changed_synergy:chests/canopy_village_pantry",
+                                block.getCompound("nbt").getString("LootTable"));
+                    }
                     CompoundTag flags = block.getCompound("nbt").getCompound("ForgeData");
                     assertEquals(reserve, flags.getBoolean("ChangedSynergyPublicStorage"), name + " " + pos);
                     assertEquals(!reserve, flags.getBoolean("ChangedSynergyPrivate"), name + " " + pos);
@@ -95,8 +183,10 @@ class CanopyAndSwampCampTest {
                     }
                 }
             }
-            assertEquals(2, publicStorage, name + " must have campfire-side Community Supplies double chest");
+            assertEquals(5, publicStorage, name + " must have two shared double chests and one shared single chest");
             assertEquals(9, lootContainers, name + " must have 9 curated loot containers");
+            assertEquals(1, logs, name);
+            assertEquals(1, receipts, name);
 
             int displays = 0;
             ListTag entities = root.getList("entities", Tag.TAG_COMPOUND);

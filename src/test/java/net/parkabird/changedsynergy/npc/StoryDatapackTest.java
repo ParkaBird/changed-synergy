@@ -161,6 +161,30 @@ class StoryDatapackTest {
         Map<String, NpcDefinitions.Profile> loaded = NpcDefinitions.parseAll(files, diagnostics);
         assertEquals(files.size(), loaded.size());
         assertEquals(List.of(), diagnostics, "Built-in NPC files produced unexpected diagnostics: " + diagnostics);
+        var ranger = loaded.get("changed_synergy:canopy_village_chief");
+        assertNotNull(ranger);
+        assertTrue(ranger.chief());
+        assertEquals("canopy_village", ranger.template());
+        assertEquals("changed_synergy:latex_muntjac_male", ranger.species());
+        assertEquals(List.of("changed_synergy:ranger_outfit"), ranger.equipment());
+        assertEquals("PROTECTIVE", ranger.trait());
+        assertTrue(ranger.dialogue());
+        for (String entry : List.of("root", "return")) {
+            var greeting = ranger.nodes().get(entry);
+            for (String form : List.of("human", "other_transformed", "stiger", "spidtaur")) {
+                assertEquals(List.of("spoken", "mental"), greeting.lines().stream()
+                        .filter(line -> form.equals(line.condition())).map(NpcDefinitions.Line::channel).toList());
+            }
+            assertTrue(greeting.choices().stream().anyMatch(c -> c.next().equals("tailor") && c.condition().equals("stiger")));
+            assertTrue(greeting.choices().stream().anyMatch(c -> c.next().equals("past") && c.requires().equals(List.of("about", "home"))));
+            for (String clue : List.of("canopy_log", "canopy_tailor_receipt", "green_muntjac")) {
+                assertTrue(greeting.choices().stream().anyMatch(c -> c.condition().equals("clue:" + clue)));
+            }
+        }
+        for (String role : List.of("storage", "dorm", "dining", "farm", "walkway")) {
+            assertTrue(ranger.nodes().containsKey("resident_" + role));
+            assertTrue(ranger.nodes().containsKey("resident_" + role + "_0"));
+        }
     }
 
     @Test
@@ -172,7 +196,7 @@ class StoryDatapackTest {
             var lang = JsonParser.parseString(Files.readString(resources.resolve(
                     "assets/changed_synergy/lang/" + locale + ".json"))).getAsJsonObject();
             for (var voice : List.of("matriarch", "weaver", "archivist", "pathfinder", "cavern",
-                    "supervisor", "steward", "lookout", "scavenger")) {
+                    "supervisor", "steward", "lookout", "scavenger", "ranger")) {
                 for (var response : List.of(".same_form", ".other_form")) {
                     assertTrue(lines.has(voice + response), voice + response);
                 }
@@ -198,7 +222,8 @@ class StoryDatapackTest {
         var dir = Path.of("src/main/resources/data/changed_synergy/story_npcs");
         try (var files = Files.newDirectoryStream(dir, "*_chief.json")) {
             for (var file : files) {
-                var nodes = JsonParser.parseString(Files.readString(file)).getAsJsonObject().getAsJsonObject("nodes");
+                var profile = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+                var nodes = profile.getAsJsonObject("nodes");
                 var choices = nodes.getAsJsonObject("confirm_permanent").getAsJsonArray("choices");
                 boolean confirm = false, back = false;
                 for (var element : choices) {

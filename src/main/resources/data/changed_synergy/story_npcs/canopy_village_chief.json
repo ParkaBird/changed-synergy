@@ -1,0 +1,2000 @@
+{
+  "template": "canopy_village",
+  "species": "changed_synergy:latex_muntjac_male",
+  "trait": "PROTECTIVE",
+  "chief": true,
+  "dialogue": true,
+  "equipment": [
+    "changed_synergy:ranger_outfit"
+  ],
+  "nodes": {
+    "root": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "human",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.root.0.0",
+              "emotion": "curious",
+              "effect": "wave",
+              "speed": 1,
+              "intensity": 0.18,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.root.0.1",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 145
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "condition": "human",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.root.1.0",
+              "emotion": "whisper",
+              "effect": "whisper",
+              "speed": 0.96,
+              "intensity": 0.25,
+              "pause": 0
+            }
+          ]
+        },
+        {
+          "channel": "spoken",
+          "condition": "other_transformed",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.root.2.0",
+              "emotion": "curious",
+              "effect": "wave",
+              "speed": 1,
+              "intensity": 0.18,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.root.2.1",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 145
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "condition": "other_transformed",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.root.3.0",
+              "emotion": "whisper",
+              "effect": "whisper",
+              "speed": 0.96,
+              "intensity": 0.25,
+              "pause": 0
+            }
+          ]
+        },
+        {
+          "channel": "spoken",
+          "condition": "stiger",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.root.4.0",
+              "emotion": "surprised",
+              "effect": "impact",
+              "speed": 1,
+              "intensity": 0.72,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.root.4.1",
+              "emotion": "fearful",
+              "effect": "tremble",
+              "speed": 1,
+              "intensity": 0.28,
+              "pause": 145
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "condition": "stiger",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.root.5.0",
+              "emotion": "whisper",
+              "effect": "whisper",
+              "speed": 0.96,
+              "intensity": 0.25,
+              "pause": 0
+            }
+          ]
+        },
+        {
+          "channel": "spoken",
+          "condition": "spidtaur",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.root.6.0",
+              "emotion": "surprised",
+              "effect": "impact",
+              "speed": 1,
+              "intensity": 0.72,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.root.6.1",
+              "emotion": "fearful",
+              "effect": "tremble",
+              "speed": 1,
+              "intensity": 0.28,
+              "pause": 145
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "condition": "spidtaur",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.root.7.0",
+              "emotion": "whisper",
+              "effect": "whisper",
+              "speed": 0.96,
+              "intensity": 0.25,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "tailor",
+          "next": "tailor",
+          "text": "npc.changed_synergy.canopy_village_chief.root.choice.tailor",
+          "condition": "stiger",
+          "effect": "none",
+          "requires": []
+        },
+        {
+          "id": "ranger_about",
+          "next": "about",
+          "text": "npc.changed_synergy.canopy_village_chief.root.choice.ranger_about",
+          "condition": "always",
+          "effect": "none",
+          "requires": []
+        },
+        {
+          "id": "ranger_home",
+          "next": "home",
+          "text": "npc.changed_synergy.canopy_village_chief.root.choice.ranger_home",
+          "condition": "always",
+          "effect": "none",
+          "requires": []
+        },
+        {
+          "id": "ranger_past",
+          "next": "past",
+          "text": "npc.changed_synergy.canopy_village_chief.root.choice.ranger_past",
+          "condition": "always",
+          "effect": "none",
+          "requires": [
+            "about",
+            "home"
+          ]
+        },
+        {
+          "id": "clue_tailor",
+          "next": "clue_tailor",
+          "text": "npc.changed_synergy.canopy_village_chief.root.choice.clue_tailor",
+          "condition": "clue:canopy_tailor_receipt",
+          "effect": "none",
+          "requires": []
+        },
+        {
+          "id": "clue_log",
+          "next": "clue_log",
+          "text": "npc.changed_synergy.canopy_village_chief.root.choice.clue_log",
+          "condition": "clue:canopy_log",
+          "effect": "none",
+          "requires": []
+        },
+        {
+          "id": "clue_muntjac_report",
+          "next": "clue_muntjac_report",
+          "text": "npc.changed_synergy.canopy_village_chief.root.choice.clue_muntjac_report",
+          "condition": "clue:green_muntjac",
+          "effect": "none",
+          "requires": []
+        },
+        {
+          "id": "enrol",
+          "next": "enrol",
+          "text": "npc.changed_synergy.canopy_village_chief.root.choice.enrol",
+          "condition": "stranger",
+          "effect": "none",
+          "requires": []
+        },
+        {
+          "id": "membership",
+          "next": "membership",
+          "text": "npc.changed_synergy.canopy_village_chief.root.choice.membership",
+          "condition": "member",
+          "effect": "none",
+          "requires": []
+        },
+        {
+          "id": "goodbye",
+          "next": "goodbye",
+          "text": "npc.changed_synergy.canopy_village_chief.root.choice.goodbye",
+          "condition": "always",
+          "effect": "none",
+          "requires": []
+        }
+      ]
+    },
+    "return": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "human",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.return.0.0",
+              "emotion": "curious",
+              "effect": "wave",
+              "speed": 1,
+              "intensity": 0.18,
+              "pause": 0
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "condition": "human",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.return.1.0",
+              "emotion": "whisper",
+              "effect": "whisper",
+              "speed": 0.96,
+              "intensity": 0.25,
+              "pause": 0
+            }
+          ]
+        },
+        {
+          "channel": "spoken",
+          "condition": "other_transformed",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.return.2.0",
+              "emotion": "curious",
+              "effect": "wave",
+              "speed": 1,
+              "intensity": 0.18,
+              "pause": 0
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "condition": "other_transformed",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.return.3.0",
+              "emotion": "whisper",
+              "effect": "whisper",
+              "speed": 0.96,
+              "intensity": 0.25,
+              "pause": 0
+            }
+          ]
+        },
+        {
+          "channel": "spoken",
+          "condition": "stiger",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.return.4.0",
+              "emotion": "surprised",
+              "effect": "impact",
+              "speed": 1,
+              "intensity": 0.72,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.return.4.1",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 145
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "condition": "stiger",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.return.5.0",
+              "emotion": "whisper",
+              "effect": "whisper",
+              "speed": 0.96,
+              "intensity": 0.25,
+              "pause": 0
+            }
+          ]
+        },
+        {
+          "channel": "spoken",
+          "condition": "spidtaur",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.return.6.0",
+              "emotion": "fearful",
+              "effect": "tremble",
+              "speed": 1,
+              "intensity": 0.28,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.return.6.1",
+              "emotion": "fearful",
+              "effect": "tremble",
+              "speed": 1,
+              "intensity": 0.28,
+              "pause": 145
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "condition": "spidtaur",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.return.7.0",
+              "emotion": "whisper",
+              "effect": "whisper",
+              "speed": 0.96,
+              "intensity": 0.25,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "tailor",
+          "next": "tailor",
+          "text": "npc.changed_synergy.canopy_village_chief.return.choice.tailor",
+          "condition": "stiger",
+          "effect": "none",
+          "requires": []
+        },
+        {
+          "id": "ranger_about",
+          "next": "about",
+          "text": "npc.changed_synergy.canopy_village_chief.return.choice.ranger_about",
+          "condition": "always",
+          "effect": "none",
+          "requires": []
+        },
+        {
+          "id": "ranger_home",
+          "next": "home",
+          "text": "npc.changed_synergy.canopy_village_chief.return.choice.ranger_home",
+          "condition": "always",
+          "effect": "none",
+          "requires": []
+        },
+        {
+          "id": "ranger_past",
+          "next": "past",
+          "text": "npc.changed_synergy.canopy_village_chief.return.choice.ranger_past",
+          "condition": "always",
+          "effect": "none",
+          "requires": [
+            "about",
+            "home"
+          ]
+        },
+        {
+          "id": "clue_tailor",
+          "next": "clue_tailor",
+          "text": "npc.changed_synergy.canopy_village_chief.return.choice.clue_tailor",
+          "condition": "clue:canopy_tailor_receipt",
+          "effect": "none",
+          "requires": []
+        },
+        {
+          "id": "clue_log",
+          "next": "clue_log",
+          "text": "npc.changed_synergy.canopy_village_chief.return.choice.clue_log",
+          "condition": "clue:canopy_log",
+          "effect": "none",
+          "requires": []
+        },
+        {
+          "id": "clue_muntjac_report",
+          "next": "clue_muntjac_report",
+          "text": "npc.changed_synergy.canopy_village_chief.return.choice.clue_muntjac_report",
+          "condition": "clue:green_muntjac",
+          "effect": "none",
+          "requires": []
+        },
+        {
+          "id": "enrol",
+          "next": "enrol",
+          "text": "npc.changed_synergy.canopy_village_chief.return.choice.enrol",
+          "condition": "stranger",
+          "effect": "none",
+          "requires": []
+        },
+        {
+          "id": "membership",
+          "next": "membership",
+          "text": "npc.changed_synergy.canopy_village_chief.return.choice.membership",
+          "condition": "member",
+          "effect": "none",
+          "requires": []
+        },
+        {
+          "id": "goodbye",
+          "next": "goodbye",
+          "text": "npc.changed_synergy.canopy_village_chief.return.choice.goodbye",
+          "condition": "always",
+          "effect": "none",
+          "requires": []
+        }
+      ]
+    },
+    "tailor": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.tailor.0.0",
+              "emotion": "curious",
+              "effect": "wave",
+              "speed": 1,
+              "intensity": 0.18,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.tailor.0.1",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 145
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.tailor.1.0",
+              "emotion": "whisper",
+              "effect": "whisper",
+              "speed": 0.96,
+              "intensity": 0.25,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "back",
+          "next": "return",
+          "text": "npc.changed_synergy.canopy_village_chief.tailor.choice.back",
+          "condition": "always",
+          "effect": "none",
+          "requires": []
+        },
+        {
+          "id": "goodbye",
+          "next": "goodbye",
+          "text": "npc.changed_synergy.canopy_village_chief.tailor.choice.goodbye",
+          "condition": "always",
+          "effect": "none",
+          "requires": []
+        }
+      ]
+    },
+    "about": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.about.0.0",
+              "emotion": "determined",
+              "effect": "emphasis",
+              "speed": 1,
+              "intensity": 0.23,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.about.0.1",
+              "emotion": "determined",
+              "effect": "emphasis",
+              "speed": 1,
+              "intensity": 0.23,
+              "pause": 145
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.about.1.0",
+              "emotion": "whisper",
+              "effect": "whisper",
+              "speed": 0.96,
+              "intensity": 0.25,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "back",
+          "next": "return",
+          "text": "npc.changed_synergy.canopy_village_chief.about.choice.back",
+          "condition": "always",
+          "effect": "none",
+          "requires": []
+        },
+        {
+          "id": "goodbye",
+          "next": "goodbye",
+          "text": "npc.changed_synergy.canopy_village_chief.about.choice.goodbye",
+          "condition": "always",
+          "effect": "none",
+          "requires": []
+        }
+      ]
+    },
+    "home": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.home.0.0",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.home.0.1",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 145
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.home.1.0",
+              "emotion": "whisper",
+              "effect": "whisper",
+              "speed": 0.96,
+              "intensity": 0.25,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "village_layout",
+          "next": "village_layout",
+          "text": "npc.changed_synergy.canopy_village_chief.home.choice.village_layout",
+          "condition": "always",
+          "effect": "none",
+          "requires": []
+        },
+        {
+          "id": "back",
+          "next": "return",
+          "text": "npc.changed_synergy.canopy_village_chief.home.choice.back",
+          "condition": "always",
+          "effect": "none",
+          "requires": []
+        },
+        {
+          "id": "goodbye",
+          "next": "goodbye",
+          "text": "npc.changed_synergy.canopy_village_chief.home.choice.goodbye",
+          "condition": "always",
+          "effect": "none",
+          "requires": []
+        }
+      ]
+    },
+    "village_layout": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.village_layout.0.0",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.village_layout.0.1",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 145
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.village_layout.1.0",
+              "emotion": "whisper",
+              "effect": "whisper",
+              "speed": 0.96,
+              "intensity": 0.25,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "back",
+          "next": "return",
+          "text": "npc.changed_synergy.canopy_village_chief.village_layout.choice.back",
+          "condition": "always",
+          "effect": "none",
+          "requires": []
+        },
+        {
+          "id": "goodbye",
+          "next": "goodbye",
+          "text": "npc.changed_synergy.canopy_village_chief.village_layout.choice.goodbye",
+          "condition": "always",
+          "effect": "none",
+          "requires": []
+        }
+      ]
+    },
+    "past": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.past.0.0",
+              "emotion": "dreamy",
+              "effect": "float",
+              "speed": 1,
+              "intensity": 0.17,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.past.0.1",
+              "emotion": "dreamy",
+              "effect": "float",
+              "speed": 1,
+              "intensity": 0.17,
+              "pause": 145
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.past.1.0",
+              "emotion": "whisper",
+              "effect": "whisper",
+              "speed": 0.96,
+              "intensity": 0.25,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "back",
+          "next": "return",
+          "text": "npc.changed_synergy.canopy_village_chief.past.choice.back",
+          "condition": "always",
+          "effect": "none",
+          "requires": []
+        },
+        {
+          "id": "goodbye",
+          "next": "goodbye",
+          "text": "npc.changed_synergy.canopy_village_chief.past.choice.goodbye",
+          "condition": "always",
+          "effect": "none",
+          "requires": []
+        }
+      ]
+    },
+    "clue_tailor": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.clue_tailor.0.0",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.clue_tailor.0.1",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 145
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.clue_tailor.1.0",
+              "emotion": "whisper",
+              "effect": "whisper",
+              "speed": 0.96,
+              "intensity": 0.25,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "back",
+          "next": "return",
+          "text": "npc.changed_synergy.canopy_village_chief.clue_tailor.choice.back",
+          "condition": "always",
+          "effect": "none",
+          "requires": []
+        },
+        {
+          "id": "goodbye",
+          "next": "goodbye",
+          "text": "npc.changed_synergy.canopy_village_chief.clue_tailor.choice.goodbye",
+          "condition": "always",
+          "effect": "none",
+          "requires": []
+        }
+      ]
+    },
+    "clue_log": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.clue_log.0.0",
+              "emotion": "curious",
+              "effect": "wave",
+              "speed": 1,
+              "intensity": 0.18,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.clue_log.0.1",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 145
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.clue_log.1.0",
+              "emotion": "whisper",
+              "effect": "whisper",
+              "speed": 0.96,
+              "intensity": 0.25,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "back",
+          "next": "return",
+          "text": "npc.changed_synergy.canopy_village_chief.clue_log.choice.back",
+          "condition": "always",
+          "effect": "none",
+          "requires": []
+        },
+        {
+          "id": "goodbye",
+          "next": "goodbye",
+          "text": "npc.changed_synergy.canopy_village_chief.clue_log.choice.goodbye",
+          "condition": "always",
+          "effect": "none",
+          "requires": []
+        }
+      ]
+    },
+    "clue_muntjac_report": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.clue_muntjac_report.0.0",
+              "emotion": "surprised",
+              "effect": "impact",
+              "speed": 1,
+              "intensity": 0.72,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.clue_muntjac_report.0.1",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 145
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.clue_muntjac_report.1.0",
+              "emotion": "whisper",
+              "effect": "whisper",
+              "speed": 0.96,
+              "intensity": 0.25,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "back",
+          "next": "return",
+          "text": "npc.changed_synergy.canopy_village_chief.clue_muntjac_report.choice.back",
+          "condition": "always",
+          "effect": "none",
+          "requires": []
+        },
+        {
+          "id": "goodbye",
+          "next": "goodbye",
+          "text": "npc.changed_synergy.canopy_village_chief.clue_muntjac_report.choice.goodbye",
+          "condition": "always",
+          "effect": "none",
+          "requires": []
+        }
+      ]
+    },
+    "enrol": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "transformed_join",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.enrol.0.0",
+              "emotion": "determined",
+              "effect": "emphasis",
+              "speed": 1,
+              "intensity": 0.23,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.enrol.0.1",
+              "emotion": "determined",
+              "effect": "emphasis",
+              "speed": 1,
+              "intensity": 0.23,
+              "pause": 145
+            }
+          ]
+        },
+        {
+          "channel": "spoken",
+          "condition": "human_join",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.enrol.1.0",
+              "emotion": "determined",
+              "effect": "emphasis",
+              "speed": 1,
+              "intensity": 0.23,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.enrol.1.1",
+              "emotion": "determined",
+              "effect": "emphasis",
+              "speed": 1,
+              "intensity": 0.23,
+              "pause": 145
+            }
+          ]
+        },
+        {
+          "channel": "spoken",
+          "condition": "cannot_join",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.enrol.2.0",
+              "emotion": "determined",
+              "effect": "emphasis",
+              "speed": 1,
+              "intensity": 0.23,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "join_latex",
+          "next": "welcome_latex",
+          "text": "npc.changed_synergy.canopy_village_chief.enrol.choice.join_latex",
+          "condition": "transformed_join",
+          "effect": "join",
+          "requires": []
+        },
+        {
+          "id": "join_human",
+          "next": "welcome_human",
+          "text": "npc.changed_synergy.canopy_village_chief.enrol.choice.join_human",
+          "condition": "human_join",
+          "effect": "join",
+          "requires": []
+        },
+        {
+          "id": "explain_form",
+          "next": "explain_form",
+          "text": "npc.changed_synergy.canopy_village_chief.enrol.choice.explain_form",
+          "condition": "can_reversible",
+          "effect": "none",
+          "requires": []
+        },
+        {
+          "id": "back",
+          "next": "return",
+          "text": "npc.changed_synergy.canopy_village_chief.enrol.choice.back",
+          "condition": "always",
+          "effect": "none",
+          "requires": []
+        }
+      ]
+    },
+    "explain_form": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.explain_form.0.0",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.explain_form.0.1",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 145
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "reversible",
+          "next": "welcome_copy",
+          "text": "npc.changed_synergy.canopy_village_chief.explain_form.choice.reversible",
+          "condition": "can_reversible",
+          "effect": "reversible",
+          "requires": []
+        },
+        {
+          "id": "permanent_menu",
+          "next": "confirm_permanent",
+          "text": "npc.changed_synergy.canopy_village_chief.explain_form.choice.permanent_menu",
+          "condition": "can_permanent",
+          "effect": "none",
+          "requires": []
+        },
+        {
+          "id": "join_human",
+          "next": "welcome_human",
+          "text": "npc.changed_synergy.canopy_village_chief.explain_form.choice.join_human",
+          "condition": "human_join",
+          "effect": "join",
+          "requires": []
+        },
+        {
+          "id": "back",
+          "next": "return",
+          "text": "npc.changed_synergy.canopy_village_chief.explain_form.choice.back",
+          "condition": "always",
+          "effect": "none",
+          "requires": []
+        }
+      ]
+    },
+    "confirm_permanent": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.confirm_permanent.0.0",
+              "emotion": "determined",
+              "effect": "emphasis",
+              "speed": 1,
+              "intensity": 0.23,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.confirm_permanent.0.1",
+              "emotion": "determined",
+              "effect": "emphasis",
+              "speed": 1,
+              "intensity": 0.23,
+              "pause": 145
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "confirm",
+          "next": "welcome_permanent",
+          "text": "npc.changed_synergy.canopy_village_chief.confirm_permanent.choice.confirm",
+          "condition": "can_permanent",
+          "effect": "permanent",
+          "requires": []
+        },
+        {
+          "id": "rethink",
+          "next": "explain_form",
+          "text": "npc.changed_synergy.canopy_village_chief.confirm_permanent.choice.rethink",
+          "condition": "always",
+          "effect": "none",
+          "requires": []
+        }
+      ]
+    },
+    "welcome_human": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.welcome_human.0.0",
+              "emotion": "happy",
+              "effect": "bounce",
+              "speed": 1,
+              "intensity": 0.16,
+              "pause": 0
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.welcome_human.1.0",
+              "emotion": "whisper",
+              "effect": "whisper",
+              "speed": 0.96,
+              "intensity": 0.25,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "back",
+          "next": "return",
+          "text": "npc.changed_synergy.canopy_village_chief.welcome_human.choice.back",
+          "condition": "always",
+          "effect": "none",
+          "requires": []
+        },
+        {
+          "id": "goodbye",
+          "next": "goodbye",
+          "text": "npc.changed_synergy.canopy_village_chief.welcome_human.choice.goodbye",
+          "condition": "always",
+          "effect": "none",
+          "requires": []
+        }
+      ]
+    },
+    "welcome_latex": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.welcome_latex.0.0",
+              "emotion": "happy",
+              "effect": "bounce",
+              "speed": 1,
+              "intensity": 0.16,
+              "pause": 0
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.welcome_latex.1.0",
+              "emotion": "whisper",
+              "effect": "whisper",
+              "speed": 0.96,
+              "intensity": 0.25,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "back",
+          "next": "return",
+          "text": "npc.changed_synergy.canopy_village_chief.welcome_latex.choice.back",
+          "condition": "always",
+          "effect": "none",
+          "requires": []
+        },
+        {
+          "id": "goodbye",
+          "next": "goodbye",
+          "text": "npc.changed_synergy.canopy_village_chief.welcome_latex.choice.goodbye",
+          "condition": "always",
+          "effect": "none",
+          "requires": []
+        }
+      ]
+    },
+    "welcome_copy": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.welcome_copy.0.0",
+              "emotion": "happy",
+              "effect": "bounce",
+              "speed": 1,
+              "intensity": 0.16,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.welcome_copy.0.1",
+              "emotion": "happy",
+              "effect": "bounce",
+              "speed": 1,
+              "intensity": 0.16,
+              "pause": 145
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.welcome_copy.1.0",
+              "emotion": "whisper",
+              "effect": "whisper",
+              "speed": 0.96,
+              "intensity": 0.25,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "back",
+          "next": "return",
+          "text": "npc.changed_synergy.canopy_village_chief.welcome_copy.choice.back",
+          "condition": "always",
+          "effect": "none",
+          "requires": []
+        },
+        {
+          "id": "goodbye",
+          "next": "goodbye",
+          "text": "npc.changed_synergy.canopy_village_chief.welcome_copy.choice.goodbye",
+          "condition": "always",
+          "effect": "none",
+          "requires": []
+        }
+      ]
+    },
+    "welcome_permanent": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.welcome_permanent.0.0",
+              "emotion": "happy",
+              "effect": "bounce",
+              "speed": 1,
+              "intensity": 0.16,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.welcome_permanent.0.1",
+              "emotion": "happy",
+              "effect": "bounce",
+              "speed": 1,
+              "intensity": 0.16,
+              "pause": 145
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.welcome_permanent.1.0",
+              "emotion": "whisper",
+              "effect": "whisper",
+              "speed": 0.96,
+              "intensity": 0.25,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "back",
+          "next": "return",
+          "text": "npc.changed_synergy.canopy_village_chief.welcome_permanent.choice.back",
+          "condition": "always",
+          "effect": "none",
+          "requires": []
+        },
+        {
+          "id": "goodbye",
+          "next": "goodbye",
+          "text": "npc.changed_synergy.canopy_village_chief.welcome_permanent.choice.goodbye",
+          "condition": "always",
+          "effect": "none",
+          "requires": []
+        }
+      ]
+    },
+    "membership": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.membership.0.0",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.membership.0.1",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 145
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "leave_menu",
+          "next": "confirm_leave",
+          "text": "npc.changed_synergy.canopy_village_chief.membership.choice.leave_menu",
+          "condition": "member",
+          "effect": "none",
+          "requires": []
+        },
+        {
+          "id": "back",
+          "next": "return",
+          "text": "npc.changed_synergy.canopy_village_chief.membership.choice.back",
+          "condition": "always",
+          "effect": "none",
+          "requires": []
+        }
+      ]
+    },
+    "confirm_leave": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.confirm_leave.0.0",
+              "emotion": "determined",
+              "effect": "emphasis",
+              "speed": 1,
+              "intensity": 0.23,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "confirm_leave",
+          "next": "left",
+          "text": "npc.changed_synergy.canopy_village_chief.confirm_leave.choice.confirm_leave",
+          "condition": "member",
+          "effect": "leave",
+          "requires": []
+        },
+        {
+          "id": "back",
+          "next": "return",
+          "text": "npc.changed_synergy.canopy_village_chief.confirm_leave.choice.back",
+          "condition": "always",
+          "effect": "none",
+          "requires": []
+        }
+      ]
+    },
+    "left": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.left.0.0",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.left.1.0",
+              "emotion": "whisper",
+              "effect": "whisper",
+              "speed": 0.96,
+              "intensity": 0.25,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "back",
+          "next": "return",
+          "text": "npc.changed_synergy.canopy_village_chief.left.choice.back",
+          "condition": "always",
+          "effect": "none",
+          "requires": []
+        },
+        {
+          "id": "goodbye",
+          "next": "goodbye",
+          "text": "npc.changed_synergy.canopy_village_chief.left.choice.goodbye",
+          "condition": "always",
+          "effect": "none",
+          "requires": []
+        }
+      ]
+    },
+    "goodbye": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "stranger",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.goodbye.0.0",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
+            }
+          ]
+        },
+        {
+          "channel": "spoken",
+          "condition": "member",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.goodbye.1.0",
+              "emotion": "determined",
+              "effect": "emphasis",
+              "speed": 1,
+              "intensity": 0.23,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "close",
+          "next": "root",
+          "text": "npc.changed_synergy.canopy_village_chief.goodbye.choice.close",
+          "condition": "always",
+          "effect": "close",
+          "requires": []
+        }
+      ]
+    },
+    "resident_storage": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.resident_storage.0.0",
+              "emotion": "curious",
+              "effect": "wave",
+              "speed": 1,
+              "intensity": 0.18,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.resident_storage.0.1",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 145
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.resident_storage.1.0",
+              "emotion": "whisper",
+              "effect": "whisper",
+              "speed": 0.96,
+              "intensity": 0.25,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "topic_0",
+          "next": "resident_storage_0",
+          "text": "npc.changed_synergy.canopy_village_chief.resident_storage.choice.topic_0",
+          "condition": "always",
+          "effect": "none",
+          "requires": []
+        },
+        {
+          "id": "close",
+          "next": "root",
+          "text": "npc.changed_synergy.canopy_village_chief.resident_storage.choice.close",
+          "condition": "always",
+          "effect": "close",
+          "requires": []
+        }
+      ]
+    },
+    "resident_storage_0": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.resident_storage_0.0.0",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "back",
+          "next": "resident_storage",
+          "text": "npc.changed_synergy.canopy_village_chief.resident_storage_0.choice.back",
+          "condition": "always",
+          "effect": "none",
+          "requires": []
+        },
+        {
+          "id": "close",
+          "next": "root",
+          "text": "npc.changed_synergy.canopy_village_chief.resident_storage_0.choice.close",
+          "condition": "always",
+          "effect": "close",
+          "requires": []
+        }
+      ]
+    },
+    "resident_dorm": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.resident_dorm.0.0",
+              "emotion": "curious",
+              "effect": "wave",
+              "speed": 1,
+              "intensity": 0.18,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.resident_dorm.0.1",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 145
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.resident_dorm.1.0",
+              "emotion": "whisper",
+              "effect": "whisper",
+              "speed": 0.96,
+              "intensity": 0.25,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "topic_0",
+          "next": "resident_dorm_0",
+          "text": "npc.changed_synergy.canopy_village_chief.resident_dorm.choice.topic_0",
+          "condition": "always",
+          "effect": "none",
+          "requires": []
+        },
+        {
+          "id": "close",
+          "next": "root",
+          "text": "npc.changed_synergy.canopy_village_chief.resident_dorm.choice.close",
+          "condition": "always",
+          "effect": "close",
+          "requires": []
+        }
+      ]
+    },
+    "resident_dorm_0": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.resident_dorm_0.0.0",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "back",
+          "next": "resident_dorm",
+          "text": "npc.changed_synergy.canopy_village_chief.resident_dorm_0.choice.back",
+          "condition": "always",
+          "effect": "none",
+          "requires": []
+        },
+        {
+          "id": "close",
+          "next": "root",
+          "text": "npc.changed_synergy.canopy_village_chief.resident_dorm_0.choice.close",
+          "condition": "always",
+          "effect": "close",
+          "requires": []
+        }
+      ]
+    },
+    "resident_walkway": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.resident_walkway.0.0",
+              "emotion": "curious",
+              "effect": "wave",
+              "speed": 1,
+              "intensity": 0.18,
+              "pause": 0
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.resident_walkway.1.0",
+              "emotion": "whisper",
+              "effect": "whisper",
+              "speed": 0.96,
+              "intensity": 0.25,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "topic_0",
+          "next": "resident_walkway_0",
+          "text": "npc.changed_synergy.canopy_village_chief.resident_walkway.choice.topic_0",
+          "condition": "always",
+          "effect": "none",
+          "requires": []
+        },
+        {
+          "id": "close",
+          "next": "root",
+          "text": "npc.changed_synergy.canopy_village_chief.resident_walkway.choice.close",
+          "condition": "always",
+          "effect": "close",
+          "requires": []
+        }
+      ]
+    },
+    "resident_walkway_0": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.resident_walkway_0.0.0",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "back",
+          "next": "resident_walkway",
+          "text": "npc.changed_synergy.canopy_village_chief.resident_walkway_0.choice.back",
+          "condition": "always",
+          "effect": "none",
+          "requires": []
+        },
+        {
+          "id": "close",
+          "next": "root",
+          "text": "npc.changed_synergy.canopy_village_chief.resident_walkway_0.choice.close",
+          "condition": "always",
+          "effect": "close",
+          "requires": []
+        }
+      ]
+    },
+    "resident_farm": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.resident_farm.0.0",
+              "emotion": "curious",
+              "effect": "wave",
+              "speed": 1,
+              "intensity": 0.18,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.resident_farm.0.1",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 145
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.resident_farm.1.0",
+              "emotion": "whisper",
+              "effect": "whisper",
+              "speed": 0.96,
+              "intensity": 0.25,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "topic_0",
+          "next": "resident_farm_0",
+          "text": "npc.changed_synergy.canopy_village_chief.resident_farm.choice.topic_0",
+          "condition": "always",
+          "effect": "none",
+          "requires": []
+        },
+        {
+          "id": "close",
+          "next": "root",
+          "text": "npc.changed_synergy.canopy_village_chief.resident_farm.choice.close",
+          "condition": "always",
+          "effect": "close",
+          "requires": []
+        }
+      ]
+    },
+    "resident_farm_0": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.resident_farm_0.0.0",
+              "emotion": "happy",
+              "effect": "bounce",
+              "speed": 1,
+              "intensity": 0.16,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.resident_farm_0.0.1",
+              "emotion": "happy",
+              "effect": "bounce",
+              "speed": 1,
+              "intensity": 0.16,
+              "pause": 145
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "back",
+          "next": "resident_farm",
+          "text": "npc.changed_synergy.canopy_village_chief.resident_farm_0.choice.back",
+          "condition": "always",
+          "effect": "none",
+          "requires": []
+        },
+        {
+          "id": "close",
+          "next": "root",
+          "text": "npc.changed_synergy.canopy_village_chief.resident_farm_0.choice.close",
+          "condition": "always",
+          "effect": "close",
+          "requires": []
+        }
+      ]
+    },
+    "resident_dining": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.resident_dining.0.0",
+              "emotion": "curious",
+              "effect": "wave",
+              "speed": 1,
+              "intensity": 0.18,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.resident_dining.0.1",
+              "emotion": "calm",
+              "effect": "none",
+              "speed": 1,
+              "intensity": 0,
+              "pause": 145
+            }
+          ]
+        },
+        {
+          "channel": "mental",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.resident_dining.1.0",
+              "emotion": "whisper",
+              "effect": "whisper",
+              "speed": 0.96,
+              "intensity": 0.25,
+              "pause": 0
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "topic_0",
+          "next": "resident_dining_0",
+          "text": "npc.changed_synergy.canopy_village_chief.resident_dining.choice.topic_0",
+          "condition": "always",
+          "effect": "none",
+          "requires": []
+        },
+        {
+          "id": "close",
+          "next": "root",
+          "text": "npc.changed_synergy.canopy_village_chief.resident_dining.choice.close",
+          "condition": "always",
+          "effect": "close",
+          "requires": []
+        }
+      ]
+    },
+    "resident_dining_0": {
+      "lines": [
+        {
+          "channel": "spoken",
+          "condition": "always",
+          "parts": [
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.resident_dining_0.0.0",
+              "emotion": "happy",
+              "effect": "bounce",
+              "speed": 1,
+              "intensity": 0.16,
+              "pause": 0
+            },
+            {
+              "text": "npc.changed_synergy.canopy_village_chief.resident_dining_0.0.1",
+              "emotion": "happy",
+              "effect": "bounce",
+              "speed": 1,
+              "intensity": 0.16,
+              "pause": 145
+            }
+          ]
+        }
+      ],
+      "choices": [
+        {
+          "id": "back",
+          "next": "resident_dining",
+          "text": "npc.changed_synergy.canopy_village_chief.resident_dining_0.choice.back",
+          "condition": "always",
+          "effect": "none",
+          "requires": []
+        },
+        {
+          "id": "close",
+          "next": "root",
+          "text": "npc.changed_synergy.canopy_village_chief.resident_dining_0.choice.close",
+          "condition": "always",
+          "effect": "close",
+          "requires": []
+        }
+      ]
+    }
+  }
+}

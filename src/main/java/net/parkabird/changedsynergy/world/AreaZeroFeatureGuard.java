@@ -20,7 +20,8 @@ public interface AreaZeroFeatureGuard {
             if (!(entry.getKey() instanceof ResearchLabStructure lab)) continue;
             boolean areaZero = lab.taigaLandmark();
             boolean nether = lab.netherCamp();
-            if (!areaZero && !nether) continue;
+            boolean canopy = lab.jungleCamp();
+            if (!areaZero && !nether && !canopy) continue;
             for (long packed : entry.getValue()) {
                 var source = region.getChunk(ChunkPos.getX(packed), ChunkPos.getZ(packed), ChunkStatus.STRUCTURE_STARTS, false);
                 if (source == null) continue;
@@ -31,8 +32,8 @@ public interface AreaZeroFeatureGuard {
                     Predicate<BlockPos> guard = null;
                     if (areaZero && site.areaZero()) {
                         guard = site.protectedInterior();
-                    } else if (nether && site.netherCamp()) {
-                        guard = site.protectedNetherVolume();
+                    } else if ((nether && site.netherCamp()) || (canopy && site.jungleCamp())) {
+                        guard = site.protectedTemplateVolume();
                     }
                     if (guard != null) {
                         combined = combined == OUTSIDE ? guard : combined.or(guard);

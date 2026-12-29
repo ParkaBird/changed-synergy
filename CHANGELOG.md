@@ -1,5 +1,26 @@
 # Changelog
 
+## Changed: Synergy 1.1.5-Beta.4-pre.4
+
+Changes since **1.1.5-Beta.4-pre.3**.
+
+### Stiger Tailor and communities
+
+- At **40 familiarity**, choose **Invite to move in** on the Stiger Tailor’s wheel. She can follow you across dimensions. Set up a loom and three regular or trapped pillows on the same floor within five blocks of it. Keep the work area, pillows and paths at block light 7 or higher, then choose **Confirm move**.
+- The tailor leaves a message on the clipboard in her old hut. You can move her again or send her home. If you remove her loom, she pauses new orders until you replace it.
+- When the tailor uses silk from your **fatal absorption** to finish a promised outfit, the finished piece bears your player name.
+- Community leaders now recognize when you already share their species or have a different form. If you borrowed your form from their community, you can ask them to reverse it.
+
+### Traps and crafting
+
+- Right-click a placed **Pillow** with a latex flask to make a **Trapped Pillow**, or use a **Latex Lily Cat** flask on a lily pad to make a **Trapped Lily Pad**. You get the empty flask back.
+- **Trapped Pillows** made with a fallen partner’s sample can revive them by assimilating a humanoid or their bonded owner. Both traps return the unused sample if another player triggers the transfur.
+- **Standing Bird Perches** and **Horizontal Bird Perches** are now craftable. Pick up a feather to unlock both recipes.
+
+### Compatibility
+
+- Added support for **Vic’s Point Blank 2.2.0**. Gunfire alerts nearby latex creatures, suppressors shorten the alert range, and pursuers stop dodging while you reload. Both hands, hitscan weapons and projectiles are supported.
+
 ## Changed: Synergy 1.1.5-Beta.4-pre.3
 
 Changes since **1.1.5-Beta.4-pre.2**.

@@ -1,0 +1,19 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_feather": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          { "items": ["minecraft:feather"] }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "changed_synergy:eagle_owl_perch_stand",
+      "changed_synergy:eagle_owl_perch_rail"
+    ]
+  }
+}

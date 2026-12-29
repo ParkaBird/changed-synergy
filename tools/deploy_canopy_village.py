@@ -5,11 +5,10 @@ Applies natural-camp alignment and jungle terrain integration:
    and the stray dirt block at (17, 2, 9) so real jungle terrain and vegetation remain intact.
 2. Omits exterior air blocks (keeping interior headroom around floors, stairs, beds, farms,
    climbing ropes, and entities) so hillside terrain and surrounding jungle trees are never sheared.
-3. Marks the campfire-side empty double chest (33..34, 31, 25) as the Community Supplies chest
-   (ChangedSynergyPublicStorage), marks all other chests and barrels private, and curates
-   9 themed loot containers across all village tiers.
+3. Shares the campfire double chest and the supply deck chests. Keep all barrels and
+   bedroom chests private and retain 9 loot tables, including the shared pantry.
 4. Strips foreign mod entity tags (structure_gel, BalmData, CitadelData, curios:inventory).
-5. Produces both canopy_village_fd.nbt (with Farmer's Delight) and canopy_village.nbt (FD-free).
+5. Places the Ranger and five residents in both variants.
 """
 from __future__ import annotations
 
@@ -28,7 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 STRUCT_DIR = ROOT / "src/main/resources/data/changed_synergy/structures"
 
 PUBLIC_STORAGE_MARKER = "ChangedSynergyPublicStorage"
-PUBLIC_CHEST_POSITIONS = {(33, 31, 25), (34, 31, 25)}
+PUBLIC_CHEST_POSITIONS = {(33, 31, 25), (34, 31, 25), (6, 10, 6), (6, 10, 7), (13, 10, 9)}
 
 CURATED_LOOT: dict[tuple[int, int, int], str] = {
     (6, 10, 6): "changed_synergy:chests/canopy_village_pantry",
@@ -212,17 +211,8 @@ def apply_storage_and_loot(tpl: nbt.File) -> tuple[int, int, int]:
         name = str(palette[int(b["state"])]["Name"])
         if pos in PUBLIC_CHEST_POSITIONS:
             assert name == "minecraft:chest", f"Expected chest at {pos}, got {name}"
-            b["nbt"] = Compound(
-                {
-                    "id": String("minecraft:chest"),
-                    "Items": List[Compound](),
-                    "CustomName": String(json.dumps({"translate": "container.changed_synergy.community_supplies"})),
-                    "ForgeData": Compound({PUBLIC_STORAGE_MARKER: Byte(1)}),
-                }
-            )
             found_public_positions.add(pos)
             public_count += 1
-            continue
 
         if name not in ("minecraft:chest", "minecraft:barrel"):
             continue
@@ -342,17 +332,20 @@ def convert_to_non_fd(fd_tpl: nbt.File) -> nbt.File:
     return tpl
 
 
-def mark_private_storage(tpl: nbt.File) -> None:
+def mark_storage(tpl: nbt.File) -> None:
     # Run on the final palette: the FD-free version substitutes barrels for some furniture.
     for block in tpl["blocks"]:
         name = str(tpl["palette"][int(block["state"])]["Name"])
         if name not in ("minecraft:chest", "minecraft:barrel"):
             continue
         pos = tuple(map(int, block["pos"]))
-        if pos in PUBLIC_CHEST_POSITIONS:
-            continue
         be = block.setdefault("nbt", Compound({"id": String(name)}))
         flags = be.setdefault("ForgeData", Compound())
+        if pos in PUBLIC_CHEST_POSITIONS:
+            flags.pop("ChangedSynergyPrivate", None)
+            flags[PUBLIC_STORAGE_MARKER] = Byte(1)
+            be["CustomName"] = String(json.dumps({"translate": "container.changed_synergy.community_supplies"}))
+            continue
         flags.pop(PUBLIC_STORAGE_MARKER, None)
         flags["ChangedSynergyPrivate"] = Byte(1)
 
@@ -372,9 +365,94 @@ def equip_ranger_display(tpl: nbt.File) -> None:
     })
 
 
+def place_residents(tpl: nbt.File) -> None:
+    # Feet are centered over full planks or the upper surface of a slab.
+    residents = (
+        ("changed_synergy:latex_muntjac_male",   (12, 35, 21),   45),  # upper suite
+        ("changed:latex_red_panda",              (31, 31, 22),  -90),  # campfire
+        ("changed:latex_mimic_plant",            (33, 27, 30),    0),  # edge of the crop plot
+        ("changed:latex_watermelon_cat",         (10, 10,  6),  135),  # supplies
+        ("changed_synergy:latex_dragonfly_male", (18, 23, 36),   90),  # bamboo walkway
+        ("changed_synergy:latex_muntjac_female", (25, 11, 25),  155),  # yellow beds
+    )
+    key = "ChangedSynergyStructureResident"
+    entities = tpl["entities"]
+    # Each resident is a different species/sex. Moving a station must update the original entity.
+    existing = {}
+    for entity in entities:
+        tag = entity["nbt"]
+        if tag.get("ForgeData", {}).get(key, {}).get("Template") == "canopy_village":
+            if tag["id"] in existing:
+                raise ValueError(f"Duplicate canopy resident: {tag['id']}")
+            existing[tag["id"]] = entity
+    for kind, (x, y, z), yaw in residents:
+        chief = kind == "changed_synergy:latex_muntjac_male"
+        pos = List[nbt.Double]([x + .5, y, z + .5])
+        entity = existing.get(kind)
+        if entity is None:
+            resident = Compound({
+                "Template": String("canopy_village"), "Size": deepcopy(tpl["size"]),
+                "Camp": Byte(1), "Character": Byte(chief),
+                "Outfit": String("changed_synergy:ranger_outfit" if chief else ""),
+            })
+            flags = Compound({key: resident, "ChangedSynergyLightReputationGroup": String("jungle")})
+            tag = Compound({"id": String(kind), "PersistenceRequired": Byte(1), "ForgeData": flags})
+            if chief:
+                tag["CustomName"] = String('{"translate":"npc.changed_synergy.canopy_village_chief.title"}')
+            else:
+                flags["ChangedSynergyRandomStructureEyes"] = Byte(1)
+            entity = Compound({"nbt": tag})
+            entities.append(entity)
+        tag = entity["nbt"]
+        flags = tag["ForgeData"]
+        if chief:  # StoryNpcService applies the Ranger's fixed eye preset.
+            flags.pop("ChangedSynergyRandomStructureEyes", None)
+        entity["blockPos"] = List[Int]([x, y, z])
+        entity["pos"] = pos
+        tag["Pos"] = deepcopy(pos)
+        tag["Rotation"] = List[nbt.Float]([yaw, 0])
+        flags[key]["LocalPos"] = deepcopy(pos)
+        flags[key]["Yaw"] = nbt.Float(yaw)
+
+
+def place_ranger_documents(tpl: nbt.File) -> None:
+    log = """CANOPY PATROL LOG — ENTRY 412
+A heavy monsoon struck the village overnight. We noticed the south bridge railing loose by two pegs; currently tightened before noon.
+Cocoa pods on the lower entrance trunk are ripening fast. Remind the youngsters to harvest before parrots strip the lot.
+Lower bamboo shoots pushed right through the dorm floorboards again. Trimmed them back.
+Side note: Forty years as a human ranger and I could barely climb two flights of fire-tower stairs by the end. Climbed the whole canopy twice before breakfast today and my knees didn't pop once. Still miss a proper mug of black coffee, though."""
+    receipt = """CAVE TAILOR CUSTOM ORDER — PAID IN FULL
+1x Forest-Green Ranger Tunic (reinforced sleeves, gold chevrons)
+1x Wide-Brimmed Hat (custom antler & ear cutouts — extra neat!)
+1x Canvas Bedroll Harness & Canteen Strap
+Total: 6 Emeralds :)
+Pleasure doing business with you, Mr. Grumpy! Drop by the caves anytime for a free fitting!!
+[Scribbled in heavy dark ink at the bottom:]
+GOOD STITCHING. TERRIBLE MANNERS.
+NEXT ORDER: LEAVE EMERALDS ON LOWER STEP #3. DO NOT LET HIM UP THE BRIDGE."""
+    blocks = {tuple(b["pos"]): b for b in tpl["blocks"]}
+    palette = tpl["palette"]
+    desk = blocks[12, 36, 29]
+    wall = blocks[18, 36, 20]
+    if palette[desk["state"]]["Name"] != "changed:clipboard" or desk["nbt"].get("Text") not in ("", log):
+        raise ValueError("Expected the Ranger's desk clipboard")
+    if (palette[blocks[19, 36, 20]["state"]]["Name"] != "minecraft:bamboo_block"
+            or palette[wall["state"]]["Name"] not in ("minecraft:air", "changed:note")
+            or wall.get("nbt", {}).get("Text", "") not in ("", receipt)):
+        raise ValueError("Expected a free wall beside the Ranger's armor stand")
+    desk["nbt"]["Text"] = String(log)
+    note = make_state("changed:note", {"facing": "west"})
+    if note not in palette:
+        palette.append(note)
+    wall["state"] = Int(palette.index(note))
+    wall["nbt"] = Compound({"id": String("changed:text_block_entity"), "Text": String(receipt)})
+
+
 def write_nbt(tpl: nbt.File, dest: Path) -> None:
-    mark_private_storage(tpl)
+    mark_storage(tpl)
     equip_ranger_display(tpl)
+    place_residents(tpl)
+    place_ranger_documents(tpl)
     buf = io.BytesIO()
     tpl.write(buf)
     dest.write_bytes(gzip.compress(buf.getvalue(), mtime=0))

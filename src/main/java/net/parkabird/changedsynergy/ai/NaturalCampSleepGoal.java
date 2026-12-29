@@ -73,7 +73,11 @@ public final class NaturalCampSleepGoal extends Goal {
         CreatureComfortGoal.endSeatedActivity(mob);
         Set<BlockPos> chiefBeds = CampBedDesignation.chiefBeds(mob, level);
         boolean chief = CampBedDesignation.isChiefOwner(mob);
+        // Remove private beds before retry selection, even when no public bed is reachable.
+        boolean privateBeds = !chief && !chiefBeds.isEmpty() && !CampBedDesignation.allowsResidentFallback(
+                mob.getPersistentData().getCompound(StructureResidentGoal.DATA).getString("Template"));
         List<BlockPos> candidates = NaturalCampService.sites(mob).beds().stream()
+                .filter(p -> !privateBeds || !chiefBeds.contains(p))
                 .filter(p -> PlayerOutpostRestGoal.free(mob, level, p)
                         && CreatureNavigationSafety.hasSafeBedClearance(level, mob, p))
                 .sorted(Comparator.<BlockPos>comparingInt(p -> level.getBlockState(p).getBlock()
@@ -88,7 +92,7 @@ public final class NaturalCampSleepGoal extends Goal {
         failedBed = null;
         List<BlockPos> primary;
         List<BlockPos> fallback;
-        if (chiefBeds.isEmpty()) {
+        if (chiefBeds.isEmpty() || privateBeds) {
             primary = candidates;
             fallback = List.of();
         } else if (chief) {

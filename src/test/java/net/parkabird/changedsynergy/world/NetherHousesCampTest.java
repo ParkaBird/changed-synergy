@@ -64,7 +64,8 @@ class NetherHousesCampTest {
         String mixinsJson = Files.readString(Path.of("src/main/resources/changed_synergy.mixins.json"));
         assertTrue(mixinsJson.contains("\"StructureHugeFungusExclusionMixin\""));
         String guardSrc = Files.readString(Path.of("src/main/java/net/parkabird/changedsynergy/world/AreaZeroFeatureGuard.java"));
-        assertTrue(guardSrc.contains("protectedNetherVolume()"));
+        assertTrue(guardSrc.contains("nether && site.netherCamp()"));
+        assertTrue(guardSrc.contains("protectedTemplateVolume()"));
 
         // Verify _fd templates classify identically to base templates across snowy/shoal/swamp/jungle/nether rules.
         assertTrue(CampPlacementRules.isSnowyCamp("changed_synergy:burrow_fd"));

@@ -7,6 +7,7 @@ import net.ltxprogrammer.changed.entity.ChangedEntity;
 import net.ltxprogrammer.changed.entity.LivingEntityDataExtension;
 import net.ltxprogrammer.changed.init.ChangedAccessorySlots;
 import net.minecraft.core.BlockPos;
+import net.parkabird.changedsynergy.entity.LatexDragonfly;
 import net.parkabird.changedsynergy.npc.AreaZeroSubject;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -172,8 +173,15 @@ public final class StructureResidentGoal extends Goal {
             data.remove("LocalPos"); data.remove("Size"); data.remove("Yaw");
         }
         mob.setPersistenceRequired();
+        if (mob instanceof LatexDragonfly && "canopy_village".equals(data.getString("Template"))
+                && !data.getBoolean("Character") && data.getBoolean("Camp") && !migrating(mob)) {
+            updateWalkwayStation(mob, data);
+        }
         if(!data.getBoolean("Character")&&!data.contains("DialogueRole")){
             switch(data.getString("Template")){
+                case "canopy_village" -> assignDefaultRole(data,
+                        new String[]{"storage","dorm","farm","dining"},
+                        new double[][]{{10.5,10,6.5},{25.5,11,25.5},{33.5,27,30.5},{31.5,31,22.5}});
                 case "desert_refuge" -> assignDefaultRole(data,
                         new String[]{"dorm","study","garden","lab","corridor"},
                         new double[][]{{31.5,7,18.5},{1.5,7,18.5},{6.5,14,15.5},{25.5,14,6},{25.5,21,18.5}});
@@ -243,6 +251,23 @@ public final class StructureResidentGoal extends Goal {
         } else if (mob.goalSelector.getAvailableGoals().stream().noneMatch(g -> g.getGoal() instanceof StructureResidentGoal))
             mob.goalSelector.addGoal(-7, new StructureResidentGoal(mob, data));
         return true;
+    }
+
+    private static void updateWalkwayStation(ChangedEntity mob, CompoundTag data) {
+        if (!data.contains("PlacementOrigin") || !NaturalCampService.hasIdleStation(mob)) return;
+        var rotation = Rotation.values()[Math.floorMod(data.getInt("PlacementRotation"), 4)];
+        var origin = BlockPos.of(data.getLong("PlacementOrigin"));
+        var old = StructureTemplate.transform(new BlockPos(24, 33, 23), Mirror.NONE, rotation, BlockPos.ZERO).offset(origin);
+        var bridge = StructureTemplate.transform(new BlockPos(18, 23, 36), Mirror.NONE, rotation, BlockPos.ZERO).offset(origin);
+        var home = NaturalCampService.homeAnchor(mob);
+        if (home.distanceToSqr(Vec3.atBottomCenterOf(old)) < .01) {
+            // Keep the original resident identity. Let the normal idle goal take it back after any activity.
+            data.putDouble("HomeX", bridge.getX() + .5);
+            data.putDouble("HomeY", bridge.getY());
+            data.putDouble("HomeZ", bridge.getZ() + .5);
+            NaturalCampService.markWantsStation(mob);
+        } else if (home.distanceToSqr(Vec3.atBottomCenterOf(bridge)) >= .01) return;
+        if (!data.contains("DialogueRole")) data.putString("DialogueRole", "walkway");
     }
 
     private static void assignDefaultRole(CompoundTag data, String[] roles, double[][] positions) {

@@ -45,6 +45,7 @@ public final class StoryNpcService {
         static final Map<String, AppearancePreset> BY_ID = Map.ofEntries(
             Map.entry("changed_synergy:hyena_chief", AppearancePreset.uniform(4, net.ltxprogrammer.changed.entity.EyeStyle.V2, 0xB8744C)),
             Map.entry("changed_synergy:canopy_chief", AppearancePreset.uniform(3, net.ltxprogrammer.changed.entity.EyeStyle.TALL, 0x90B8C2)),
+            Map.entry("changed_synergy:canopy_village_chief", AppearancePreset.uniform(3, net.ltxprogrammer.changed.entity.EyeStyle.V2, 0xC38B42, 0xFFFFFF)),
             Map.entry("changed_synergy:lab_researcher", AppearancePreset.uniform(3, net.ltxprogrammer.changed.entity.EyeStyle.V1, 0x65C98C)),
             Map.entry("changed_synergy:desert_chief", AppearancePreset.uniform(2, net.ltxprogrammer.changed.entity.EyeStyle.TALL, 0x70B7A5, 0xFFFFFF)),
             Map.entry("changed_synergy:cavern_chief", AppearancePreset.uniform(3, net.ltxprogrammer.changed.entity.EyeStyle.TALL, 0x9B6FD6)),
@@ -259,6 +260,9 @@ public final class StoryNpcService {
                 tag.putInt("BoundOutfitVersion", 1);
             }
         }
+        // Keep the existing identity when upgrading the Canopy Village dragonfly's station.
+        boolean updateHome = record == null || ("canopy_village".equals(resident.getString("Template"))
+                && "walkway".equals(resident.getString("DialogueRole")) && !resident.getBoolean("Character"));
         if (record == null) {
             record = new CompoundTag();
             record.putString("Key", key);
@@ -272,11 +276,15 @@ public final class StoryNpcService {
                         || !CampLifeService.mainCamp(mob) && resident.getBoolean("ReserveOnly"));
             }
             for (String axis : List.of("X", "Y", "Z")) {
-                record.putDouble("Home" + axis, resident.getDouble("Home" + axis));
                 record.putDouble("Min" + axis, resident.getDouble("Min" + axis));
                 record.putDouble("Max" + axis, resident.getDouble("Max" + axis));
             }
             store.records.put(key, record);
+        }
+        if (updateHome) {
+            for (String axis : List.of("X", "Y", "Z")) {
+                record.putDouble("Home" + axis, resident.getDouble("Home" + axis));
+            }
         }
         record.putInt("Generation", tag.getInt("Generation"));
         markPresent(store, mob, record);

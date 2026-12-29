@@ -1,6 +1,7 @@
 package net.parkabird.changedsynergy.ai;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
@@ -8,6 +9,16 @@ import net.minecraft.core.BlockPos;
 import org.junit.jupiter.api.Test;
 
 class CampBedDesignationTest {
+    @Test
+    void canopyVillageSuiteIsNeverAFallbackForResidents() {
+        for (String template : List.of("canopy_village", "changed_synergy:canopy_village_fd")) {
+            assertEquals(List.of(new BlockPos(8, 35, 23), new BlockPos(8, 35, 24)),
+                    CampBedDesignation.localBedsForTemplate(template));
+            assertFalse(CampBedDesignation.allowsResidentFallback(template));
+        }
+        assertTrue(CampBedDesignation.allowsResidentFallback("forest_treehouse_fd"));
+    }
+
     @Test
     void bindsChiefBedsAcrossCanonicalAndFdTemplates() {
         assertEquals(

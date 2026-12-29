@@ -41,11 +41,16 @@ public final class CampDialogue extends SimpleJsonResourceReloadListener {
     public static NpcDefinitions.Choice formEntry(){return choice("camp_body","body","explain_form","none");}
     public static NpcDefinitions.Choice reverseEntry(){return choice("camp_reverse_rite","reverse_rite","camp_reverse_rite","none");}
     public static boolean chief(ChangedEntity npc){var p=StoryNpcService.profile(npc);return p!=null&&p.chief();}
+    static ChangedEntity currentForm(ServerPlayer player) {
+        var body = TrueTransfurCompat.interactionBody(player);
+        if (body instanceof ChangedEntity shell) return shell;
+        var variant = ProcessTransfur.getPlayerTransfurVariant(player);
+        return variant == null ? null : variant.getChangedEntity();
+    }
+
     /** Resolve the current body again on entry and before accepting a choice from an earlier screen. */
     static NpcDefinitions.Node formResponse(ChangedEntity npc, ServerPlayer player, NpcDefinitions.Node explanation) {
-        var body = TrueTransfurCompat.interactionBody(player);
-        var variant = ProcessTransfur.getPlayerTransfurVariant(player);
-        ChangedEntity form = body instanceof ChangedEntity shell ? shell : variant == null ? null : variant.getChangedEntity();
+        ChangedEntity form = currentForm(player);
         String key;
         if (form != null) {
             key = CampLifeService.voice(npc) + (LatexSocialRelation.sameSpecies(npc, form) ? ".same_form" : ".other_form");
@@ -146,7 +151,7 @@ public final class CampDialogue extends SimpleJsonResourceReloadListener {
         if(key.endsWith(".donate.0"))args=List.of(offered.getHoverName());
         if(key.equals(PREFIX+"choice.give"))args=List.of(Component.literal(choice.substring("camp_give_".length())),offered.getHoverName());
         if(key.endsWith(".transfer.0")){
-            var old=CampLifeData.get(player.server).camps.get(CampMembershipService.membership(player).getString("HomeKey"));String home=old==null?"previous":switch(old.getString("Template")){case "forest_treehouse"->"weaver";case "hyena_hideout"->"matriarch";case "observatory"->"archivist";case "desert_refuge"->"pathfinder";case "lush_cabin"->"cavern";case "point_prometheus"->"supervisor";case "burrow"->"burrow";case "the_shoal"->"shoal";default->"previous";};
+            var old=CampLifeData.get(player.server).camps.get(CampMembershipService.membership(player).getString("HomeKey"));String home=old==null?"previous":switch(old.getString("Template")){case "forest_treehouse"->"weaver";case "canopy_village"->"ranger";case "hyena_hideout"->"matriarch";case "observatory"->"archivist";case "desert_refuge"->"pathfinder";case "lush_cabin"->"cavern";case "point_prometheus"->"supervisor";case "burrow"->"burrow";case "the_shoal"->"shoal";default->"previous";};
             args=List.of(Component.translatable(PREFIX+"home."+home));
         }
         if(args.isEmpty()&&key.startsWith("npc.changed_synergy.stiger_tailor.")){

@@ -39,6 +39,7 @@ public final class CampLifeService {
     public static String voice(ChangedEntity npc){
         return switch(template(npc)){
             case "forest_treehouse"->"weaver";
+            case "canopy_village"->"ranger";
             case "hyena_hideout"->"matriarch";
             case "observatory"->"archivist";
             case "desert_refuge"->"pathfinder";
@@ -67,9 +68,10 @@ public final class CampLifeService {
         if(tag==null){tag=new CompoundTag();var resident=npc.getPersistentData().getCompound(StructureResidentGoal.DATA);for(String field:List.of("MinX","MinY","MinZ","MaxX","MaxY","MaxZ"))tag.putDouble(field,resident.getDouble(field));tag.putString("Template",template(npc));tag.putString("Key",key);var fixed=StoryNpcData.get(level.getServer()).records.get(StoryNpcService.key(npc));tag.putString("Dimension",fixed==null?level.dimension().location().toString():fixed.getString("Dimension"));tag.put("Requests",new ListTag());store.camps.put(key,tag);store.setDirty();}
         var resident=npc.getPersistentData().getCompound(StructureResidentGoal.DATA);String dimension=resident.getString("Dimension");
         tag.putBoolean("RoutinesOnly",!mainCamp(npc));
-        if(CampTemplateCatalog.usesAuthoredStorageLayout(template(npc))&&tag.getInt("StorageLayout")<2){
+        int layoutVersion = "canopy_village".equals(template(npc)) ? 3 : 2;
+        if(CampTemplateCatalog.usesAuthoredStorageLayout(template(npc))&&tag.getInt("StorageLayout")<layoutVersion){
             var positions=NaturalCampService.authoredPublicStores(npc);
-            if(!positions.isEmpty()){tag.putLongArray("PublicStores",positions.stream().mapToLong(BlockPos::asLong).toArray());tag.remove("Stores");tag.putInt("StorageLayout",2);store.setDirty();}
+            if(!positions.isEmpty()){tag.putLongArray("PublicStores",positions.stream().mapToLong(BlockPos::asLong).toArray());tag.remove("Stores");tag.putInt("StorageLayout",layoutVersion);store.setDirty();}
         }
         if(!dimension.isEmpty()&&!dimension.equals(tag.getString("Dimension"))){tag.putString("Dimension",dimension);store.setDirty();}
         return tag;

@@ -4,6 +4,7 @@ import net.ltxprogrammer.changed.entity.ChangedEntity;
 import net.ltxprogrammer.changed.process.ProcessTransfur;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.*;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.AABB;
 import net.parkabird.changedsynergy.ai.*;
@@ -98,7 +99,10 @@ public final class CampMembershipService {
         }
     }
     public static boolean sharedStorage(ChangedEntity npc,ServerPlayer player,BlockPos pos) {
-        return protectedMember(npc,player)&&(!CampLifeService.mainCamp(npc)||CampLifeService.atHome(npc)&&usableStorage(npc,pos))&&NaturalCampService.ownsStorage(npc,pos)&&!privateStorage(npc,pos);
+        // A member can open a public chest to roll its loot. NPCs must wait for that first opening.
+        return protectedMember(npc,player) && (!CampLifeService.mainCamp(npc)
+                || CampLifeService.atHome(npc) && NaturalCampService.publicStorage((ServerLevel) npc.level(),pos))
+                && NaturalCampService.ownsStorage(npc,pos) && !privateStorage(npc,pos);
     }
     public static boolean privateStorage(ChangedEntity npc,BlockPos pos) {
         if(!npc.level().hasChunkAt(pos))return true;

@@ -33,7 +33,7 @@ for entity in template['entities']:
         assert not any(bool(tag.get(key)) for key in ('NoAI','NoGravity','Invulnerable'))
 assert len(template['entities']) == 12
 assert sum(str(e['nbt']['id']) == 'changed:latex_bee' for e in template['entities']) == 3
-assert any('Latex Silk Moth' in str(b.get('nbt', {}).get('Text', '')) for b in template['blocks'])
+assert any('latex silk moth' in str(b.get('nbt', {}).get('Text', '')) for b in template['blocks'])
 assert not any('Latex Leaf' in str(b.get('nbt', {}).get('Text', '')) for b in template['blocks'])
 assert sum(str(e['nbt']['id']) == 'changed_synergy:latex_silk_moth_male' for e in template['entities']) == 2
 before = deepcopy(template)
@@ -43,11 +43,11 @@ books = [b['nbt']['Book'] for b in template['blocks'] if 'Book' in b.get('nbt', 
 assert len(books) == 1 and str(books[0]['id']) == 'minecraft:writable_book'
 pages = books[0]['tag']['pages']
 text = ''.join(map(str, pages))
-assert text.count('Latex Silk Moth') == 2 and 'Latex Leaf' not in text
+assert text.count('latex silk moth') == 2 and 'Latex Leaf' not in text
 assert 'author' not in books[0]['tag']
 assert update_canopy_book(template) == 0 and template == before
 # Reconstruct an unsplit old journal to test the conversion, including whitespace.
-books[0]['tag']['pages'] = nbt.List[nbt.String]([text.replace('Latex Silk Moth', 'Latex Leaf')])
+books[0]['tag']['pages'] = nbt.List[nbt.String]([text.replace('latex silk moth', 'Latex Leaf')])
 assert update_canopy_book(template) == 1
 assert ''.join(map(str, books[0]['tag']['pages'])) == text, 'Only species wording and page boundaries may change'
 assert all(len(str(p)) <= 165 for p in books[0]['tag']['pages'])

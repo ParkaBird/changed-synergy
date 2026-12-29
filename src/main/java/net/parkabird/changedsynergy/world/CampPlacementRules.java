@@ -53,6 +53,14 @@ final class CampPlacementRules {
         return "canopy_village".equals(canonicalPath(templatePath));
     }
 
+    static boolean protectCanopyBlock(String block) {
+        return switch (block) {
+            case "minecraft:air", "minecraft:cave_air", "minecraft:void_air", "minecraft:structure_void",
+                    "minecraft:bamboo", "minecraft:bamboo_sapling" -> false;
+            default -> true;
+        };
+    }
+
     static boolean isSnowyCamp(String templatePath) {
         String p = canonicalPath(templatePath);
         return "point_prometheus".equals(p) || "burrow".equals(p) || "area_zero".equals(p);

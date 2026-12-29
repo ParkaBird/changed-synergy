@@ -92,6 +92,7 @@ public final class CampTemplateCatalog {
 
     public static String residentVoice(String template) {
         return switch (stripNamespace(canonicalTemplate(template))) {
+            case "canopy_village" -> "canopy_resident";
             case "desert_refuge" -> "desert_resident";
             case "lush_cabin" -> "cavern_resident";
             case "point_prometheus" -> "supervisor_resident";

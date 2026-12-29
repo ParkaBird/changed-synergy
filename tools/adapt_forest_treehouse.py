@@ -35,7 +35,7 @@ def update_canopy_book(template):
                 assert str(value['id']) == 'minecraft:writable_book'
                 updated = []
                 for page in pages:
-                    text = str(page).replace('Latex Leaf', 'Latex Silk Moth')
+                    text = str(page).replace('Latex Leaf', 'latex silk moth')
                     updated.extend(textwrap.wrap(text, width=165, replace_whitespace=False,
                                                  drop_whitespace=False, break_long_words=False,
                                                  break_on_hyphens=False) if len(text) > 165 else [text])

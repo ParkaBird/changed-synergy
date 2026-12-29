@@ -296,6 +296,38 @@
         "pause": 0,
         "intensity": 0
       }
+    ],
+    "ranger.same_form": [
+      {
+        "text": "camp.changed_synergy.ranger.same_form.0",
+        "emotion": "happy",
+        "effect": "wave",
+        "pause": 0,
+        "intensity": 0.35
+      },
+      {
+        "text": "camp.changed_synergy.ranger.same_form.1",
+        "emotion": "calm",
+        "effect": "none",
+        "pause": 135,
+        "intensity": 0
+      }
+    ],
+    "ranger.other_form": [
+      {
+        "text": "camp.changed_synergy.ranger.other_form.0",
+        "emotion": "calm",
+        "effect": "emphasis",
+        "pause": 0,
+        "intensity": 0.35
+      },
+      {
+        "text": "camp.changed_synergy.ranger.other_form.1",
+        "emotion": "calm",
+        "effect": "none",
+        "pause": 135,
+        "intensity": 0
+      }
     ]
   }
 }

@@ -18,6 +18,7 @@ final class CampBedDesignation {
             "hyena_hideout", List.of(new BlockPos(21, 4, 22)),
             "green_lab", List.of(new BlockPos(34, 13, 24)),
             "forest_treehouse", List.of(new BlockPos(9, 29, 14)),
+            "canopy_village", List.of(new BlockPos(8, 35, 23), new BlockPos(8, 35, 24)),
             "desert_refuge", List.of(new BlockPos(1, 7, 20), new BlockPos(1, 7, 21)),
             "the_shoal", List.of(new BlockPos(7, 5, 30)),
             "lush_cabin", List.of(new BlockPos(15, 15, 23)));
@@ -28,11 +29,18 @@ final class CampBedDesignation {
         return CampDialogue.chief(mob) || NaturalCampService.laboratoryResident(mob);
     }
 
-    static List<BlockPos> localBedsForTemplate(String template) {
+    private static String templatePath(String template) {
         String canonical = CampTemplateCatalog.canonicalTemplate(template);
         int colon = canonical.indexOf(':');
-        String path = colon >= 0 ? canonical.substring(colon + 1) : canonical;
-        return CHIEF_BEDS.getOrDefault(path, List.of());
+        return colon >= 0 ? canonical.substring(colon + 1) : canonical;
+    }
+
+    static List<BlockPos> localBedsForTemplate(String template) {
+        return CHIEF_BEDS.getOrDefault(templatePath(template), List.of());
+    }
+
+    static boolean allowsResidentFallback(String template) {
+        return !"canopy_village".equals(templatePath(template));
     }
 
     static Set<BlockPos> chiefBeds(ChangedEntity mob, ServerLevel level) {
