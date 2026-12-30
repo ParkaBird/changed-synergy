@@ -337,8 +337,8 @@ permission to ignore a disabled server feature.
 | `TELEPATHY.PopupHeightOffset` | `0.0` | -0.75 ~ 0.75 | Dialogue Popup Height Offset: Vertical offset as a fraction of screen height. Negative moves up, positive moves down; 0 keeps the original placement. |
 | `TELEPATHY.DanmakuHeightOffset` | `0.0` | -0.75 ~ 0.75 | Scrolling Dialogue Height Offset: Moves scrolling dialogue independently of popups. Negative moves up, positive moves down; 0 keeps the original placement. |
 | `TELEPATHY.DialogueDisplayMode` | `"AUTO"` | AUTO, POPUP, DANMAKU | Dialogue Display Style: Choose random popups or horizontal danmaku. Auto uses popups for English and danmaku for CJK languages. |
-| `TELEPATHY.TerritoryHud` | `true` | true / false | Territory HUD: Show biome entry subtitles and allow the facility HUD. |
-| `TELEPATHY.FacilityHud` | `true` | true / false | Facility HUD: Show the persistent top-left facility room readout when inside a facility. Requires TerritoryHud. |
+| `TELEPATHY.TerritoryHud` | `true` | true / false | Show a brief territory subtitle when entering a biome. |
+| `TELEPATHY.FacilityHud` | `true` | true / false | Show the facility code and current zone in the top left while inside a facility, even when Territory HUD is off. |
 
 ### Mechanic Hints
 

@@ -38,8 +38,9 @@ The configuration screen has three separate tabs:
   **Done**, which submits ordinary `/gamerule` commands with the server's usual
   permission checks. Main-menu world rules are read-only defaults.
 - **Client Visuals**: each player's local UI and presentation preferences,
-  including a separate **Facility HUD** toggle (`FacilityHud`) to hide the
-  persistent top-left facility room readout while keeping biome-entry subtitles.
+  including independent **Territory HUD** (`TerritoryHud`) and **Facility HUD**
+  (`FacilityHud`) toggles. You can keep the facility readout visible while
+  hiding biome-entry subtitles, or keep the subtitles and hide the readout.
 
 The Exoskeleton Hypnosis Visual setting is a
 client preference there; any older value under `[TAKEOVER]` in the common file

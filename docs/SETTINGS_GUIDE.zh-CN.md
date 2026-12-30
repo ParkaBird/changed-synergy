@@ -326,8 +326,8 @@
 | `TELEPATHY.PopupHeightOffset` | `0.0` | -0.75 ~ 0.75 | 台词弹窗高度偏移: 按屏幕高度比例调整。负数上移，正数下移，0 保持原位置。 |
 | `TELEPATHY.DanmakuHeightOffset` | `0.0` | -0.75 ~ 0.75 | 横向弹幕高度偏移: 独立调整横向弹幕的位置。负数上移，正数下移，0 保持原位置。 |
 | `TELEPATHY.DialogueDisplayMode` | `"AUTO"` | AUTO, POPUP, DANMAKU | 台词展示方式: 选择随机弹窗或横向弹幕；自动模式会为英文使用弹窗，为中日韩语言使用弹幕。 |
-| `TELEPATHY.TerritoryHud` | `true` | true / false | 领地 HUD: 显示群系进入字幕，并允许设施 HUD 显示。 |
-| `TELEPATHY.FacilityHud` | `true` | true / false | 设施 HUD: 位于设施内时在左上角显示常驻房间信息，需要开启领地 HUD。 |
+| `TELEPATHY.TerritoryHud` | `true` | true / false | 进入生物群系时短暂显示领地信息。 |
+| `TELEPATHY.FacilityHud` | `true` | true / false | 在设施内时，左上角持续显示设施编号与当前区域。关闭领地 HUD 后仍可单独开启。 |
 
 ### 机制提示
 

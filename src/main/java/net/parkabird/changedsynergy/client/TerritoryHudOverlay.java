@@ -39,9 +39,7 @@ public final class TerritoryHudOverlay {
             int screenWidth,
             int screenHeight) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (!ChangedSynergyClientConfig.CLIENT.territoryHud.get()
-                || minecraft.options.hideGui
-                || minecraft.player == null) {
+        if (minecraft.options.hideGui || minecraft.player == null) {
             return;
         }
         TerritorySyncPacket state = TerritoryClientState.current();
@@ -54,7 +52,7 @@ public final class TerritoryHudOverlay {
                     graphics,
                     state);
         }
-        if (TerritoryClientState.subtitleActive()) {
+        if (ChangedSynergyClientConfig.CLIENT.territoryHud.get() && TerritoryClientState.subtitleActive()) {
             renderSubtitle(
                     minecraft.font,
                     graphics,

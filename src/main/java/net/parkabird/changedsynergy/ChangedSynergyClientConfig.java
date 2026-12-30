@@ -110,10 +110,10 @@ public final class ChangedSynergyClientConfig {
                             "DialogueDisplayMode",
                             DialogueDisplayMode.AUTO);
             territoryHud = builder
-                    .comment("Show biome entry subtitles and allow the facility HUD.")
+                    .comment("Show a brief territory subtitle when entering a biome.")
                     .define("TerritoryHud", true);
             facilityHud = builder
-                    .comment("Show the persistent top-left facility room readout when inside a facility. Requires TerritoryHud.")
+                    .comment("Show the facility code and current zone in the top left while inside a facility.")
                     .define("FacilityHud", true);
             builder.pop();
 
