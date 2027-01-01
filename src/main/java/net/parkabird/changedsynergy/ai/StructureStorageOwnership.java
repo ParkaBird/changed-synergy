@@ -13,6 +13,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** Authored container positions survive loot unpacking, including in older saved camps. */
 final class StructureStorageOwnership {
+    enum Claim { CAMP, LOOT, UNKNOWN }
     private static final String MARKER = "ChangedSynergyStructureStorage";
     private record Store(BlockPos pos, String block, boolean privateStore, boolean publicStore) {}
     private record Resident(Vec3 pos, String type) {}
@@ -36,24 +37,45 @@ final class StructureStorageOwnership {
         return new Placement(layout, origin, rotation);
     }
 
-    static boolean owns(ChangedEntity mob, BlockPos pos) {
-        if (!(mob.level() instanceof ServerLevel level) || !level.hasChunkAt(pos)) return false;
+    static Claim resolveClaim(ChangedEntity mob, BlockPos pos) {
+        if (!(mob.level() instanceof ServerLevel level) || !level.hasChunkAt(pos)) return Claim.UNKNOWN;
         var be = level.getBlockEntity(pos);
-        if (be == null) return false;
+        if (be == null) return Claim.UNKNOWN;
         var data = mob.getPersistentData().getCompound(StructureResidentGoal.DATA);
-        if (be.getPersistentData().getBoolean(MARKER) && !CampTemplateCatalog.usesAuthoredStorageLayout(data.getString("Template"))) return true;
+        if (be.getPersistentData().getBoolean(MARKER) && !CampTemplateCatalog.usesAuthoredStorageLayout(data.getString("Template"))) return Claim.CAMP;
         var placement = resolvePlacement(mob, level, data);
-        if (placement == null) return false;
+        if (placement == null) return Claim.UNKNOWN;
         var origin = placement.origin();
         var rotation = placement.rotation();
         var oldExtra=switch(data.getString("Template")){case "oasis"->new BlockPos(10,3,17);case "muddy_campsite"->new BlockPos(6,5,8);default->null;};
         if(oldExtra!=null&&StructureTemplate.transform(oldExtra,Mirror.NONE,rotation,BlockPos.ZERO).offset(origin).equals(pos)){
             // Retire the old added reserve without deleting a player's stored items or the chest itself.
-            be.getPersistentData().remove(NaturalCampService.PUBLIC_STORAGE);be.getPersistentData().remove(MARKER);level.blockEntityChanged(pos);return false;
+            be.getPersistentData().remove(NaturalCampService.PUBLIC_STORAGE);be.getPersistentData().remove(MARKER);level.blockEntityChanged(pos);return Claim.UNKNOWN;
         }
         for (var store : placement.layout().stores()) {
             var placed = StructureTemplate.transform(store.pos(), Mirror.NONE, rotation, BlockPos.ZERO).offset(origin);
             if (!placed.equals(pos) || !BuiltInRegistries.BLOCK.getKey(be.getBlockState().getBlock()).toString().equals(store.block())) continue;
+            // Only the canopy's unmarked chests are free loot. The template remains authoritative
+            // after the first opening removes LootTable from the live block entity.
+            if (!store.privateStore() && !store.publicStore() && "canopy_village".equals(data.getString("Template"))
+                    && be instanceof net.minecraft.world.level.block.entity.ChestBlockEntity chest) {
+                var flags = chest.getPersistentData();
+                boolean dirty = flags.contains(MARKER) || flags.contains(NaturalCampService.PUBLIC_STORAGE)
+                        || flags.contains("ChangedSynergyPrivate");
+                if (dirty) {
+                    flags.remove(MARKER);
+                    flags.remove(NaturalCampService.PUBLIC_STORAGE);
+                    flags.remove("ChangedSynergyPrivate");
+                }
+                if (chest.getCustomName() != null && chest.getCustomName().getContents()
+                        instanceof net.minecraft.network.chat.contents.TranslatableContents name
+                        && name.getKey().equals("container.changed_synergy.community_supplies")) {
+                    chest.setCustomName(null);
+                    dirty = true;
+                }
+                if (dirty) level.blockEntityChanged(pos);
+                return Claim.LOOT;
+            }
             if (store.privateStore() || store.publicStore()) {
                 var flags=be.getPersistentData();
                 boolean dirty = flags.getBoolean("ChangedSynergyPrivate")!=store.privateStore()||flags.getBoolean(NaturalCampService.PUBLIC_STORAGE)!=store.publicStore();
@@ -70,9 +92,9 @@ final class StructureStorageOwnership {
             }
             be.getPersistentData().putBoolean(MARKER, true);
             level.blockEntityChanged(pos);
-            return true;
+            return Claim.CAMP;
         }
-        return false;
+        return Claim.UNKNOWN;
     }
 
     static List<BlockPos> publicPositions(ChangedEntity mob){

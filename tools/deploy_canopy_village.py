@@ -5,8 +5,8 @@ Applies natural-camp alignment and jungle terrain integration:
    and the stray dirt block at (17, 2, 9) so real jungle terrain and vegetation remain intact.
 2. Omits exterior air blocks (keeping interior headroom around floors, stairs, beds, farms,
    climbing ropes, and entities) so hillside terrain and surrounding jungle trees are never sheared.
-3. Shares the campfire double chest and the supply deck chests. Keep all barrels and
-   bedroom chests private and retain 9 loot tables, including the shared pantry.
+3. Shares only the campfire double chest. The supply deck chests are ordinary loot.
+   All barrels and bedroom chests remain private.
 4. Strips foreign mod entity tags (structure_gel, BalmData, CitadelData, curios:inventory).
 5. Places the Ranger and five residents in both variants.
 """
@@ -27,10 +27,12 @@ ROOT = Path(__file__).resolve().parents[1]
 STRUCT_DIR = ROOT / "src/main/resources/data/changed_synergy/structures"
 
 PUBLIC_STORAGE_MARKER = "ChangedSynergyPublicStorage"
-PUBLIC_CHEST_POSITIONS = {(33, 31, 25), (34, 31, 25), (6, 10, 6), (6, 10, 7), (13, 10, 9)}
+PUBLIC_CHEST_POSITIONS = {(33, 31, 25), (34, 31, 25)}
+LOOT_CHEST_POSITIONS = {(6, 10, 6), (6, 10, 7), (13, 10, 9)}
 
 CURATED_LOOT: dict[tuple[int, int, int], str] = {
     (6, 10, 6): "changed_synergy:chests/canopy_village_pantry",
+    (13, 10, 9): "changed_synergy:chests/canopy_village_supplies",
     (6, 10, 9): "changed_synergy:chests/canopy_village_supplies",
     (24, 11, 22): "changed_synergy:chests/canopy_village_supplies",
     (13, 16, 21): "changed_synergy:chests/canopy_village_supplies",
@@ -204,15 +206,15 @@ def apply_storage_and_loot(tpl: nbt.File) -> tuple[int, int, int]:
     loot_count = 0
     cleared_count = 0
     found_loot_positions: set[tuple[int, int, int]] = set()
-    found_public_positions: set[tuple[int, int, int]] = set()
+    found_chests: set[tuple[int, int, int]] = set()
 
     for b in tpl["blocks"]:
         pos = tuple(map(int, b["pos"]))
         name = str(palette[int(b["state"])]["Name"])
-        if pos in PUBLIC_CHEST_POSITIONS:
+        if pos in PUBLIC_CHEST_POSITIONS or pos in LOOT_CHEST_POSITIONS:
             assert name == "minecraft:chest", f"Expected chest at {pos}, got {name}"
-            found_public_positions.add(pos)
-            public_count += 1
+            found_chests.add(pos)
+            public_count += int(pos in PUBLIC_CHEST_POSITIONS)
 
         if name not in ("minecraft:chest", "minecraft:barrel"):
             continue
@@ -232,7 +234,7 @@ def apply_storage_and_loot(tpl: nbt.File) -> tuple[int, int, int]:
                 be.pop("LootTableSeed", None)
                 cleared_count += 1
 
-    assert found_public_positions == PUBLIC_CHEST_POSITIONS, f"Missing public chest: {found_public_positions}"
+    assert found_chests == PUBLIC_CHEST_POSITIONS | LOOT_CHEST_POSITIONS, f"Check chest layout: {found_chests}"
     assert found_loot_positions == set(CURATED_LOOT.keys()), (
         f"Missing curated loot positions: {set(CURATED_LOOT.keys()) - found_loot_positions}"
     )
@@ -347,6 +349,14 @@ def mark_storage(tpl: nbt.File) -> None:
             be["CustomName"] = String(json.dumps({"translate": "container.changed_synergy.community_supplies"}))
             continue
         flags.pop(PUBLIC_STORAGE_MARKER, None)
+        if pos in LOOT_CHEST_POSITIONS:
+            flags.pop("ChangedSynergyPrivate", None)
+            flags.pop("ChangedSynergyStructureStorage", None)
+            if not flags:
+                be.pop("ForgeData", None)
+            if "CustomName" in be and json.loads(be["CustomName"]) == {"translate": "container.changed_synergy.community_supplies"}:
+                be.pop("CustomName")
+            continue
         flags["ChangedSynergyPrivate"] = Byte(1)
 
 

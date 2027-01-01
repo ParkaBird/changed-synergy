@@ -339,7 +339,10 @@ public final class NaturalCampService {
                         ||STOVE_ID.equals(net.minecraftforge.registries.ForgeRegistries.BLOCKS.getKey(entity.getBlockState().getBlock())))fires.add(pos);
                 else if(entity instanceof net.minecraft.world.level.block.entity.BedBlockEntity
                         && level.getBlockState(pos).getOptionalValue(net.minecraft.world.level.block.BedBlock.PART).orElse(null)==net.minecraft.world.level.block.state.properties.BedPart.HEAD)beds.add(pos);
-                else if(member(mob)&&PlayerOutpostData.container(level,pos)!=null){storage.add(pos);StructureStorageOwnership.owns(mob,pos);}
+                else if (member(mob) && PlayerOutpostData.container(level, pos) != null
+                        && StructureStorageOwnership.resolveClaim(mob, pos) != StructureStorageOwnership.Claim.LOOT) {
+                    storage.add(pos);
+                }
             }
         }
         found=new Sites(List.copyOf(storage),List.copyOf(fires),List.copyOf(beds),level.getGameTime()+200);cache.put(key,found);return found;
@@ -385,7 +388,8 @@ public final class NaturalCampService {
     public static boolean ownsStorage(ChangedEntity mob, BlockPos pos) {
         if(!member(mob) || !(mob.level() instanceof ServerLevel level))return false;
         var container=PlayerOutpostData.container(level,pos);if(container==null)return false;
-        StructureStorageOwnership.owns(mob,pos);
+        var claim = StructureStorageOwnership.resolveClaim(mob, pos);
+        if (claim == StructureStorageOwnership.Claim.LOOT) return false;
         var box=bounds(mob);
         boolean inside=box.contains(Vec3.atCenterOf(pos));
         BlockPos other=null;
@@ -398,7 +402,8 @@ public final class NaturalCampService {
         if(!inside) return false;
         if(publicStorage(level,pos)||net.parkabird.changedsynergy.npc.CampMembershipService.privateStorage(mob,pos))return true;
         if(net.parkabird.changedsynergy.npc.CampMembershipService.readableStory(mob,pos))return true;
-        return StructureStorageOwnership.owns(mob,pos)||other!=null&&StructureStorageOwnership.owns(mob,other);
+        return claim == StructureStorageOwnership.Claim.CAMP || other != null
+                && StructureStorageOwnership.resolveClaim(mob, other) == StructureStorageOwnership.Claim.CAMP;
     }
     public static boolean isStorage(ServerLevel level, BlockPos pos) {
         return level.getEntitiesOfClass(ChangedEntity.class,new AABB(pos).inflate(64),m->ownsStorage(m,pos)).size()>0;

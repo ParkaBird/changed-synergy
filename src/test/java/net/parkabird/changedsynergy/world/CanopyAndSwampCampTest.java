@@ -159,15 +159,24 @@ class CanopyAndSwampCampTest {
                 }
                 if ("minecraft:chest".equals(blockName) || "minecraft:barrel".equals(blockName)) {
                     int x = pos.getInt(0), y = pos.getInt(1), z = pos.getInt(2);
-                    boolean reserve = (x == 33 || x == 34) && y == 31 && z == 25
-                            || y == 10 && (x == 6 && (z == 6 || z == 7) || x == 13 && z == 9);
+                    boolean reserve = (x == 33 || x == 34) && y == 31 && z == 25;
+                    boolean lootChest = y == 10 && (x == 6 && (z == 6 || z == 7) || x == 13 && z == 9);
+                    if (lootChest) {
+                        assertEquals("minecraft:chest", blockName);
+                        assertFalse(block.getCompound("nbt").contains("CustomName"));
+                        assertFalse(block.getCompound("nbt").getCompound("ForgeData").contains("ChangedSynergyStructureStorage"));
+                    }
+                    if (x == 13 && y == 10 && z == 9) {
+                        assertEquals("changed_synergy:chests/canopy_village_supplies",
+                                block.getCompound("nbt").getString("LootTable"));
+                    }
                     if (x == 6 && y == 10 && z == 6) {
                         assertEquals("changed_synergy:chests/canopy_village_pantry",
                                 block.getCompound("nbt").getString("LootTable"));
                     }
                     CompoundTag flags = block.getCompound("nbt").getCompound("ForgeData");
                     assertEquals(reserve, flags.getBoolean("ChangedSynergyPublicStorage"), name + " " + pos);
-                    assertEquals(!reserve, flags.getBoolean("ChangedSynergyPrivate"), name + " " + pos);
+                    assertEquals(!reserve && !lootChest, flags.getBoolean("ChangedSynergyPrivate"), name + " " + pos);
                 }
                 if (block.contains("nbt", Tag.TAG_COMPOUND)) {
                     CompoundTag nbt = block.getCompound("nbt");
@@ -183,8 +192,8 @@ class CanopyAndSwampCampTest {
                     }
                 }
             }
-            assertEquals(5, publicStorage, name + " must have two shared double chests and one shared single chest");
-            assertEquals(9, lootContainers, name + " must have 9 curated loot containers");
+            assertEquals(2, publicStorage, name + " shares only the two halves of the campfire chest");
+            assertEquals(10, lootContainers, name + " must have 10 curated loot containers");
             assertEquals(1, logs, name);
             assertEquals(1, receipts, name);
 
