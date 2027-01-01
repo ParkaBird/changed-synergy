@@ -3,6 +3,7 @@ package net.parkabird.changedsynergy.mixin;
 import net.minecraft.client.KeyboardHandler;
 import net.minecraft.client.Minecraft;
 import net.parkabird.changedsynergy.client.AbilityWheelInput;
+import net.parkabird.changedsynergy.client.BreakawayBandClient;
 import net.parkabird.changedsynergy.client.HypnosisQteClientState;
 import net.parkabird.changedsynergy.client.TakeoverClientState;
 import net.parkabird.changedsynergy.client.WhiteLatexPillarGrabClientState;
@@ -45,6 +46,10 @@ public abstract class ClientKeyboardInputMixin {
                 callback.cancel();
                 return;
             }
+        }
+        if (mc.screen == null && BreakawayBandClient.handle(keyCode, scanCode, -1, action)) {
+            callback.cancel();
+            return;
         }
         if (action == GLFW.GLFW_PRESS) {
             // Let Forge publish the shared radial-wheel key through its normal

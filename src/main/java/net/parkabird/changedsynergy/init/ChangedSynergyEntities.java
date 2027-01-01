@@ -581,6 +581,7 @@ public final class ChangedSynergyEntities {
             event.accept(ChangedSynergyItems.BURROW_SHAWL);
             event.accept(ChangedSynergyItems.HONEY_VEST_OUTFIT);
             event.accept(ChangedSynergyItems.RANGER_OUTFIT);
+            event.accept(ChangedSynergyItems.BREAKAWAY_BAND);
             var outfit = new ItemStack(ChangedSynergyItems.HYENA_TRAILCLOTH_OUTFIT.get());
             ItemStack clothesAnchor = null;
             for (var entry : event.getEntries()) if (entry.getKey().is(ChangedItems.WETSUIT.get())) clothesAnchor = entry.getKey();

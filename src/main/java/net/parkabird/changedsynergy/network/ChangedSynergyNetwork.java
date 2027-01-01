@@ -8,7 +8,7 @@ import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ChangedSynergyNetwork {
-    private static final String PROTOCOL = "72";
+    private static final String PROTOCOL = "73";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             ResourceLocation.fromNamespaceAndPath(ChangedSynergyMod.MOD_ID, "network"),
             () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
@@ -22,6 +22,12 @@ public final class ChangedSynergyNetwork {
             return;
         }
         registered = true;
+        CHANNEL.registerMessage(51, BreakawayBandPacket.Trigger.class, BreakawayBandPacket.Trigger::encode,
+                BreakawayBandPacket.Trigger::decode, BreakawayBandPacket.Trigger::handle,
+                Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(52, BreakawayBandPacket.class, BreakawayBandPacket::encode,
+                BreakawayBandPacket::decode, BreakawayBandPacket::handle,
+                Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(50, FireflyGlowStatePacket.class, FireflyGlowStatePacket::encode,
                 FireflyGlowStatePacket::decode, FireflyGlowStatePacket::handle,
                 Optional.of(NetworkDirection.PLAY_TO_CLIENT));

@@ -2,6 +2,7 @@ package net.parkabird.changedsynergy.mixin;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
+import net.parkabird.changedsynergy.client.BreakawayBandClient;
 import net.parkabird.changedsynergy.client.HypnosisQteClientState;
 import net.parkabird.changedsynergy.client.TakeoverClientState;
 import net.parkabird.changedsynergy.client.WhiteLatexPillarGrabClientState;
@@ -56,6 +57,10 @@ public abstract class ClientMouseInputMixin {
             return;
         }
         if (mc.screen == null && WhiteLatexPillarGrabClientState.handleMousePress(button, action)) {
+            callback.cancel();
+            return;
+        }
+        if (mc.screen == null && BreakawayBandClient.handle(-1, -1, button, action)) {
             callback.cancel();
             return;
         }

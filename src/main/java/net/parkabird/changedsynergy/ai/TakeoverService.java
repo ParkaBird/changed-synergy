@@ -203,6 +203,27 @@ public final class TakeoverService {
 
     public static boolean active(Player player) { return player != null && (ACTIVE.containsKey(player.getUUID()) || InstinctConfinementService.active(player)); }
 
+    /** Strict punitive captures include story encounters. Kin confinement also uses strict
+     * borrowing, but is a protective session and must not enable the band. */
+    @Nullable static UUID hostileSession(ServerPlayer player, ChangedEntity carrier) {
+        Entry e = ACTIVE.get(player.getUUID());
+        if (e == null || e.confinement || e.atoned || e.transfurApplied
+                || !carrier.getUUID().equals(e.carrierId) || !e.session.isStrictBorrow()
+                || e.session.getKind() != TakeoverSession.Kind.ORDINARY) return null;
+        return switch (e.session.getPhase()) {
+            case CONTROLLED, STRUGGLE, SLEEPING, BORROWED -> e.id;
+            case RELEASING, FINISHED -> null;
+        };
+    }
+
+    static boolean breakAway(ServerPlayer player, ChangedEntity carrier, UUID sessionId) {
+        if (!sessionId.equals(hostileSession(player, carrier))) return false;
+        Entry e = ACTIVE.get(player.getUUID());
+        if (!e.session.breakAway(now(player.server))) return false;
+        tryRelease(e, player, carrier, true);
+        return !ACTIVE.containsKey(player.getUUID());
+    }
+
     /** Administrative escape used by Changed's /untf and /untransfur aliases. */
     public static boolean forceReleaseByCommand(ServerPlayer player) {
         if(InstinctConfinementService.release(player))return true;
@@ -1360,6 +1381,7 @@ public final class TakeoverService {
         boolean emergency = e.session.getReleaseReason() == TakeoverSession.ReleaseReason.EMERGENCY
                 || e.session.getReleaseReason() == TakeoverSession.ReleaseReason.INTERRUPTED;
         boolean directRelease = e.session.getReleaseReason() == TakeoverSession.ReleaseReason.BREAKOUT
+                || e.session.getReleaseReason() == TakeoverSession.ReleaseReason.BREAKAWAY
                 || e.session.getReleaseReason() == TakeoverSession.ReleaseReason.NEGOTIATED
                 || e.session.getReleaseReason() == TakeoverSession.ReleaseReason.EMERGENCY
                 || e.hostileFatalOutcome && e.session.getReleaseReason() == TakeoverSession.ReleaseReason.SLEEP
@@ -1493,7 +1515,8 @@ public final class TakeoverService {
         // clears this ordinary grace through FactionReputationEvents.
         boolean fatalBreakout = e.hostileFatalOutcome
                 && e.session.getReleaseReason() == TakeoverSession.ReleaseReason.BREAKOUT;
-        if (e.session.getKind() == TakeoverSession.Kind.ORDINARY && !fatalBreakout)
+        if (e.session.getKind() == TakeoverSession.Kind.ORDINARY && !fatalBreakout
+                && e.session.getReleaseReason() != TakeoverSession.ReleaseReason.BREAKAWAY)
             FactionHostilityGrace.beginGlobal(player);
         if (ChangedSynergyConfig.COMMON.takeoverWakeProne.get()
                 && e.session.isStruggleUsed() && !e.hostileFatalOutcome

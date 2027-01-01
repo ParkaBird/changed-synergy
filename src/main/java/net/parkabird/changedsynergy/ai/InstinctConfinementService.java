@@ -114,6 +114,15 @@ public final class InstinctConfinementService {
         if(session.owner.connection!=null)ChangedSynergyNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(()->session.owner),packet);
         if(session.human.connection!=null)ChangedSynergyNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(()->session.human),packet);
     }
+    @javax.annotation.Nullable
+    static UUID hostileSession(ServerPlayer human, ChangedEntity body) {
+        Session session = ACTIVE.get(human.getUUID());
+        return session != null && session.human == human && session.body == body
+                && session.owner == TrueTransfurCompat.bodyOwner(body) && session.owner.isAlive()
+                && !PlayerFriendshipData.friends(session.owner, human) && ownsTemporaryForm(human, session.form)
+                ? session.id : null;
+    }
+
     public static boolean release(ServerPlayer human) {
         Session session=ACTIVE.remove(human.getUUID());if(session==null)return false;
         if(session.grab.grabbedEntity==human)session.grab.releaseEntity(false);

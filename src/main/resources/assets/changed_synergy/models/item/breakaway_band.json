@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:item/generated",
+  "loader": "forge:item_layers",
+  "textures": {
+    "layer0": "changed_synergy:item/breakaway_band_item_0",
+    "layer1": "changed_synergy:item/breakaway_band_item_0_emissive"
+  },
+  "forge_data": {
+    "layers": {
+      "1": {
+        "block_light": 15,
+        "sky_light": 15,
+        "ambient_occlusion": false
+      }
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "changed_synergy:charge": 0.25
+      },
+      "model": "changed_synergy:item/breakaway_band_1"
+    },
+    {
+      "predicate": {
+        "changed_synergy:charge": 0.5
+      },
+      "model": "changed_synergy:item/breakaway_band_2"
+    },
+    {
+      "predicate": {
+        "changed_synergy:charge": 0.75
+      },
+      "model": "changed_synergy:item/breakaway_band_3"
+    },
+    {
+      "predicate": {
+        "changed_synergy:charge": 1.0
+      },
+      "model": "changed_synergy:item/breakaway_band_4"
+    }
+  ]
+}

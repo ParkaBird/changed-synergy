@@ -484,6 +484,10 @@ public abstract class GrabQteSyncMixin extends AbstractAbilityInstance
         }
         LivingEntity releasedPeer = changedSynergy$releasedPeer;
         changedSynergy$releasedPeer = null;
+        if (grabbedEntity == null && releasedPeer instanceof ServerPlayer wearer) {
+            net.parkabird.changedsynergy.ai.BreakawayBandService.released(
+                    wearer, (GrabEntityAbilityInstance)(Object)this);
+        }
         if (grabbedEntity == null && entity.getEntity() instanceof net.parkabird.changedsynergy.entity.LatexEagleOwl) {
             // Addon's grab wind-up can outlive the humanoid. Both animators read the controller.
             ((GrabEntityAbilityInstance)(Object)this).getController().resetHoldTicks();

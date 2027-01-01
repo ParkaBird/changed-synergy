@@ -1,4 +1,8 @@
 {
+  "breakaway_band_charge": {
+    "subtitle": "subtitles.changed_synergy.breakaway_band_charge",
+    "sounds": ["changed_synergy:breakaway_band_charge"]
+  },
   "swordfish_rush": {
     "subtitle": "subtitles.item.trident.riptide",
     "sounds": ["changed_synergy:ability/swordfish_rush"]

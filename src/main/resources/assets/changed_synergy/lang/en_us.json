@@ -1,4 +1,9 @@
 {
+  "item.changed_synergy.breakaway_band": "Breakaway Band",
+  "item.changed_synergy.breakaway_band.charges": "Discharges left: %s / 5",
+  "item.changed_synergy.breakaway_band.usage": "During a hostile grab, press %s before takeover to charge and break free.",
+  "item.changed_synergy.breakaway_band.danger": "The shock can kill either of you.",
+  "subtitles.changed_synergy.breakaway_band_charge": "Breakaway Band charges",
   "menu.changed_synergy.social.move_invite": "Invite to move in",
   "menu.changed_synergy.social.move_invite_hint": "%s and three cushions.",
   "menu.changed_synergy.social.move_again": "Move again",

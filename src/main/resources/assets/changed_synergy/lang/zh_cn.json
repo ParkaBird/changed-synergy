@@ -1,4 +1,9 @@
 {
+  "item.changed_synergy.breakaway_band": "脱困腕带",
+  "item.changed_synergy.breakaway_band.charges": "剩余放电次数：%s / 5",
+  "item.changed_synergy.breakaway_band.usage": "遭遇敌意抓取时，须在接管前按 %s 蓄能脱困。",
+  "item.changed_synergy.breakaway_band.danger": "电击会伤害双方，可能致死。",
+  "subtitles.changed_synergy.breakaway_band_charge": "脱困腕带：蓄能",
   "menu.changed_synergy.social.move_invite": "迁移",
   "menu.changed_synergy.social.move_invite_hint": "新居需要%s和三个坐垫。",
   "menu.changed_synergy.social.move_again": "再次迁移",

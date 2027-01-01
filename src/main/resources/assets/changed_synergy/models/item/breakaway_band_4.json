@@ -1,0 +1,17 @@
+{
+  "parent": "minecraft:item/generated",
+  "loader": "forge:item_layers",
+  "textures": {
+    "layer0": "changed_synergy:item/breakaway_band_item_4",
+    "layer1": "changed_synergy:item/breakaway_band_item_4_emissive"
+  },
+  "forge_data": {
+    "layers": {
+      "1": {
+        "block_light": 15,
+        "sky_light": 15,
+        "ambient_occlusion": false
+      }
+    }
+  }
+}

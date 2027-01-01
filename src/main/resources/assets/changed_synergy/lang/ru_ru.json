@@ -1,4 +1,9 @@
 {
+  "item.changed_synergy.breakaway_band": "Браслет освобождения",
+  "item.changed_synergy.breakaway_band.charges": "Осталось разрядов: %s / 5",
+  "item.changed_synergy.breakaway_band.usage": "При враждебном захвате нажмите %s до потери контроля, чтобы зарядить браслет и вырваться.",
+  "item.changed_synergy.breakaway_band.danger": "Разряд может убить вас обоих.",
+  "subtitles.changed_synergy.breakaway_band_charge": "Браслет освобождения заряжается",
   "menu.changed_synergy.social.move_invite": "Пригласить переехать",
   "menu.changed_synergy.social.move_invite_hint": "Для нового дома нужны три подушки и %s.",
   "menu.changed_synergy.social.move_again": "Снова переехать",

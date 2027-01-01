@@ -23,6 +23,9 @@ public final class ChangedSynergySoundEvents {
     public static final RegistryObject<SoundEvent> SWORDFISH_RUSH =
             register("swordfish_rush");
 
+    public static final RegistryObject<SoundEvent> BREAKAWAY_BAND_CHARGE =
+            register("breakaway_band_charge");
+
     private ChangedSynergySoundEvents() {
     }
 

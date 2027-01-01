@@ -18,7 +18,7 @@ public final class TakeoverSession {
     public enum Blocker { NONE, COMBAT, AIRBORNE, UNSAFE_WATER, CRITICAL_WORK }
     public enum Result { ACCEPTED, DISABLED, WRONG_KIND, WRONG_PHASE, TOO_EARLY, COOLDOWN,
         BLOCKED, USED, BAD_SEQUENCE, BAD_INDEX, TOO_FAST, WRONG_KEY, INSUFFICIENT_TIME }
-    public enum ReleaseReason { NONE, BREAKOUT, SLEEP, TRANSFUR, EMERGENCY, INTERRUPTED, NEGOTIATED, TIMEOUT }
+    public enum ReleaseReason { NONE, BREAKOUT, SLEEP, TRANSFUR, EMERGENCY, INTERRUPTED, NEGOTIATED, TIMEOUT, BREAKAWAY }
 
     public static final long PREPARE_TICKS = 0, CHALLENGE_TICKS = 200,
         SLEEP_TICKS = 200, EYE_CLOSE_TICKS = 40, EYE_OPEN_TICKS = 40,
@@ -383,6 +383,13 @@ public final class TakeoverSession {
         releaseReason = reason;
         long limit = boundedAfter(at, RELEASE_WAIT_TICKS);
         releaseDeadline = releaseDeadline < 0 ? limit : Math.min(releaseDeadline, limit);
+    }
+
+    /** Never override a committed outcome or grant an ordinary breakout reward. */
+    boolean breakAway(long now) {
+        if (kind != Kind.ORDINARY || !strictBorrow || phase == Phase.RELEASING || phase == Phase.FINISHED)
+            return false;
+        return recover(now, ReleaseReason.BREAKAWAY);
     }
 
     /** Invoke before tick/input processing when an emergency shares the same tick. */
