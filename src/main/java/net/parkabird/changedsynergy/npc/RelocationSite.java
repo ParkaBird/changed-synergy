@@ -1,40 +1,92 @@
 package net.parkabird.changedsynergy.npc;
 
 import java.util.*;
+import net.ltxprogrammer.changed.block.OfficeChair;
+import net.ltxprogrammer.changed.block.Pillow;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
+import net.ltxprogrammer.changed.init.ChangedBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.Vec3;
 import net.parkabird.changedsynergy.ai.BondedTeleportSafety;
-import net.ltxprogrammer.changed.block.Pillow;
 
-/** A bounded, same-floor survey. Run only on a player's request, never in the AI tick. */
-final class TailorWorkshop {
+/** Only fixed, standalone characters have a relocation contract. No furniture scan in AI ticks. */
+enum RelocationSite {
+    TAILOR, RESEARCHER, SUBJECT, HERMIT, HOSTESS;
+
+    static RelocationSite forProfile(String id) {
+        return switch (id) {
+            case StigerTailorService.PROFILE_ID -> TAILOR;
+            case "changed_synergy:lab_researcher" -> RESEARCHER;
+            case AreaZeroSubject.ID -> SUBJECT;
+            case NetherEncounterService.WARPED_RESIDENT_ID -> HERMIT;
+            case NetherEncounterService.CRIMSON_RESIDENT_ID -> HOSTESS;
+            default -> null;
+        };
+    }
+
+    private Block furniture() {
+        return switch (this) {
+            case TAILOR -> Blocks.LOOM;
+            case RESEARCHER -> Blocks.BOOKSHELF;
+            case SUBJECT -> Blocks.SMOKER;
+            case HERMIT -> Blocks.SHROOMLIGHT;
+            case HOSTESS -> ChangedBlocks.OFFICE_CHAIR.get();
+        };
+    }
+
+    String furnitureKey() {
+        return this == RESEARCHER ? "message.changed_synergy.move.shelves" : furniture().getDescriptionId();
+    }
+
+    private boolean matches(ServerLevel level, BlockPos pos) {
+        if (!level.hasChunkAt(pos) || !level.getWorldBorder().isWithinBounds(pos)) return false;
+        var state = level.getBlockState(pos);
+        if (this == RESEARCHER && state.is(Blocks.CHISELED_BOOKSHELF)) return true;
+        if (!state.is(furniture())) return false;
+        if (this != HOSTESS) return true;
+        var top = level.getBlockState(pos.above());
+        return state.getValue(OfficeChair.HALF) == DoubleBlockHalf.LOWER
+                && top.is(furniture()) && top.getValue(OfficeChair.HALF) == DoubleBlockHalf.UPPER;
+    }
+
     static final int RADIUS = 5;
     private static final int LIGHT = 7, PILLOWS = 3;
     record Survey(BlockPos station, String error, int count) {}
 
-    static BlockPos nearestLoom(ServerLevel level, BlockPos center, int vertical) {
+    BlockPos nearest(ServerLevel level, BlockPos center, int vertical) {
         BlockPos best = null;
         for (var pos : BlockPos.betweenClosed(center.offset(-RADIUS, -vertical, -RADIUS),
                 center.offset(RADIUS, vertical, RADIUS))) {
-            if (level.hasChunkAt(pos) && level.getBlockState(pos).is(Blocks.LOOM)
-                    && (best == null || pos.distSqr(center) < best.distSqr(center))) best = pos.immutable();
+            if ((best == null || pos.distSqr(center) < best.distSqr(center)) && matches(level, pos))
+                best = pos.immutable();
         }
         return best;
     }
 
-    static Survey inspect(ServerLevel level, ChangedEntity npc, BlockPos loom) {
-        if (loom == null || !level.hasChunkAt(loom) || !level.getBlockState(loom).is(Blocks.LOOM))
-            return new Survey(null, "loom", 0);
+    Survey inspect(ServerLevel level, ChangedEntity npc, BlockPos anchor) {
+        if (anchor == null || !matches(level, anchor)) return new Survey(null, "missing", 0);
+        var result = inspectFloor(level, npc, anchor);
+        // The hermit specifically likes shroomlights at eye level. Never pool cushions across floors.
+        if (this == HERMIT && result.station() == null) {
+            var lower = inspectFloor(level, npc, anchor.below());
+            if (lower.station() != null || lower.count() > result.count() || result.error().equals("space"))
+                return lower;
+        }
+        return result;
+    }
+
+    private static Survey inspectFloor(ServerLevel level, ChangedEntity npc, BlockPos center) {
         Set<BlockPos> walk = new HashSet<>(), lit = new HashSet<>(), pillows = new HashSet<>();
         List<BlockPos> stations = new ArrayList<>();
-        for (var cursor : BlockPos.betweenClosed(loom.offset(-RADIUS, 0, -RADIUS), loom.offset(RADIUS, 0, RADIUS))) {
+        for (var cursor : BlockPos.betweenClosed(center.offset(-RADIUS, 0, -RADIUS), center.offset(RADIUS, 0, RADIUS))) {
             BlockPos p = cursor.immutable();
             if (!level.hasChunkAt(p) || !level.getWorldBorder().isWithinBounds(p)) continue;
             var block = level.getBlockState(p);
@@ -50,12 +102,12 @@ final class TailorWorkshop {
                     || BondedTeleportSafety.isDangerous(level.getBlockState(q)))) continue;
             walk.add(p);
             if (pillow) pillows.add(p);
-            else if (rise == 0 && p.distSqr(loom) <= 2) stations.add(p);
+            else if (rise == 0 && !p.equals(center) && p.distSqr(center) <= 2) stations.add(p);
             if (level.getBrightness(LightLayer.BLOCK, pillow ? p.above() : p) >= LIGHT) lit.add(p);
         }
         if (stations.isEmpty()) return new Survey(null, "space", 0);
         if (pillows.size() < PILLOWS) return new Survey(null, "pillows", pillows.size());
-        // A single connected component must contain the operator and all three cushions.
+        // A single connected component must contain a standing spot and all three cushions.
         int reachable = 0;
         for (var station : stations) {
             if (count(station, lit, pillows) >= PILLOWS) return new Survey(station, "", PILLOWS);

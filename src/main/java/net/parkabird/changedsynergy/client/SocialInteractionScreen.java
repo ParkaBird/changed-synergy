@@ -305,12 +305,17 @@ public final class SocialInteractionScreen
         }
         if (action.command().startsWith("move_")) {
             String key = "menu.changed_synergy.social." + action.command();
+            var state = menu.getProgression();
+            var furniture = Component.translatable(state.getString("MoveFurniture"));
             if (action.command().equals("move_settle")) {
-                var state = menu.getProgression();
-                Component selected = state.contains("MoveLoom")
-                        ? Component.translatable(key + "_hint", net.minecraft.core.BlockPos.of(state.getLong("MoveLoom")).toShortString())
-                        : Component.translatable("message.changed_synergy.move.loom");
+                Component selected = state.contains("MoveAnchor")
+                        ? Component.translatable(key + "_hint", furniture, net.minecraft.core.BlockPos.of(state.getLong("MoveAnchor")).toShortString())
+                        : Component.translatable("message.changed_synergy.move.missing", furniture);
                 return List.of(Component.translatable(key), selected);
+            }
+            if (action.command().equals("move_invite") || action.command().equals("move_again")) {
+                return List.of(Component.translatable(key), Component.translatable(key + "_hint", furniture),
+                        Component.translatable(state.getString("MoveHint")));
             }
             return List.of(Component.translatable(key), Component.translatable(key + "_hint"));
         }

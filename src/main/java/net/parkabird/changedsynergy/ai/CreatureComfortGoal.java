@@ -456,6 +456,7 @@ public final class CreatureComfortGoal extends Goal {
 
     private boolean idleAvailable(boolean allowOwnSeat) {
         if (!mob.isAlive()
+                || StructureResidentGoal.migrating(mob)
                 || mob.isNoAi()
                 || mob.isSleeping()
                 || mob.isLeashed()

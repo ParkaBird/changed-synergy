@@ -210,6 +210,11 @@ public final class NpcConversations {
     private static boolean executeMandatoryChoice(Session s,ServerPlayer player,NpcDefinitions.Choice selected) {
         var mode=mandatoryMode(selected.effect());
         if(mode==null)return false;
+        if (StructureResidentGoal.migrating(s.npc)) {
+            close(player);
+            player.displayClientMessage(Component.translatable("message.changed_synergy.move.travelling"), false);
+            return true;
+        }
         String orderId="stiger_fatal_absorb_pitfall_reward".equals(selected.effect())
                 ? StigerTailorService.selectedOrderId(s.npc,player) : null;
         complete(s);close(player);player.closeContainer();
@@ -254,6 +259,8 @@ public final class NpcConversations {
     }
 
     private static boolean available(String condition,Session s) {
+        if (StructureResidentGoal.migrating(s.npc) && (condition.startsWith("x112_can_")
+                || condition.startsWith("crimson_can_"))) return false;
         return switch(condition) {
             case "always" -> true;
             case "chief" -> CampDialogue.chief(s.npc);

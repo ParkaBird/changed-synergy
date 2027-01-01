@@ -85,9 +85,12 @@ public final class NpcRelocation {
     }
 
     private static CompoundTag record(ChangedEntity npc) {
-        if (!(npc.level() instanceof ServerLevel level) || !StigerTailorService.isStigerTailor(npc)) return null;
+        if (!(npc.level() instanceof ServerLevel level) || npc.getUnderlyingPlayer() != null) return null;
+        var profile = StoryNpcService.profile(npc);
+        if (profile == null || profile.chief() || RelocationSite.forProfile(profile.id()) == null) return null;
         var r = StoryNpcService.currentRecord(StoryNpcData.get(level.getServer()), npc);
-        return r == null || r.getBoolean("Custom") || !r.contains("HomeX") ? null : r;
+        return r == null || r.getBoolean("Custom") || !r.contains("HomeX")
+                || !profile.id().equals(r.getString("Profile")) ? null : r;
     }
 
     private static String action(ChangedEntity npc, ServerPlayer player, CompoundTag r) {
@@ -97,6 +100,7 @@ public final class NpcRelocation {
             return r.getBoolean(MOVING) ? "settle" : "again";
         }
         if (CreaturePersonality.familiarity(npc, player) < 40) return "";
+        if (AreaZeroSubject.ID.equals(r.getString("Profile")) && !AreaZeroSubject.unlocked(npc)) return "";
         var data = StoryNpcData.get(player.server);
         for (String key : data.relocations) {
             var other = data.records.get(key);
@@ -107,13 +111,19 @@ public final class NpcRelocation {
     }
 
     public static void populate(ChangedEntity npc, ServerPlayer player, CompoundTag menu) {
-        String action = action(npc, player, record(npc));
+        var r = record(npc);
+        String action = action(npc, player, r);
         if (action.isEmpty()) return;
+        String profile = r.getString("Profile");
+        var site = RelocationSite.forProfile(profile);
         menu.putString("MoveAction", action);
+        menu.putString("MoveFurniture", site.furnitureKey());
         if (action.equals("settle")) {
             var body = TrueTransfurCompat.interactionBody(player);
-            BlockPos loom = TailorWorkshop.nearestLoom(player.serverLevel(), body.blockPosition(), 2);
-            if (loom != null) menu.putLong("MoveLoom", loom.asLong());
+            BlockPos anchor = site.nearest(player.serverLevel(), body.blockPosition(), 2);
+            if (anchor != null) menu.putLong("MoveAnchor", anchor.asLong());
+        } else {
+            menu.putString("MoveHint", "npc." + profile.replace(':', '.') + ".move_hint");
         }
     }
 
@@ -124,43 +134,52 @@ public final class NpcRelocation {
                 || npc.isRemoved() || npc.level() != player.level() || !player.isAlive() || player.isSpectator()
                 || npc.distanceToSqr(TrueTransfurCompat.interactionBody(player)) > 64) return;
         if (NpcConversations.holds(npc) || npc.isLeashed() || npc.isPassenger() || npc.isVehicle()
-                || CreatureGrabService.isGrabberBusy(npc) || npc.isSleeping() || npc.getTarget() != null) {
+                || CreatureGrabService.isGrabberBusy(npc) || TakeoverService.carrying(npc)
+                || npc.isSleeping() || npc.getTarget() != null) {
             player.displayClientMessage(Component.translatable("npc.changed_synergy.busy"), true);
             return;
         }
         var data = StoryNpcData.get(player.server);
+        String profile = r.getString("Profile");
+        var site = RelocationSite.forProfile(profile);
         if (command.equals("move_" + expected)) {
             if (expected.equals("settle")) {
-                BlockPos loom = menu.contains("MoveLoom") ? BlockPos.of(menu.getLong("MoveLoom")) : null;
+                BlockPos anchor = menu.contains("MoveAnchor") ? BlockPos.of(menu.getLong("MoveAnchor")) : null;
                 var body = TrueTransfurCompat.interactionBody(player);
-                if (loom != null && (!body.blockPosition().closerThan(loom, 8) || !npc.blockPosition().closerThan(loom, 9))) {
-                    tell(player, "near");
+                var furniture = Component.translatable(site.furnitureKey());
+                if (anchor != null && (!body.blockPosition().closerThan(anchor, 8) || !npc.blockPosition().closerThan(anchor, 9))) {
+                    tell(player, "near", furniture);
                     return;
                 }
-                var survey = TailorWorkshop.inspect(player.serverLevel(), npc, loom);
+                var survey = site.inspect(player.serverLevel(), npc, anchor);
                 if (survey.station() == null) {
-                    tell(player, survey.error(), survey.count());
+                    tell(player, survey.error(), furniture, survey.count());
                     return;
                 }
-                settle(npc, r, loom, survey.station());
-                tell(player, "settled");
+                settle(npc, r, anchor, survey.station());
+                tell(player, "settled", title(profile));
             } else {
                 r.putUUID(HOST, player.getUUID());
                 r.putBoolean(MOVING, true);
                 data.relocations.add(r.getString("Key"));
                 CreaturePeerInteractionService.cancel(npc);
                 StructureResidentGoal.changeStation(npc, player.getUUID());
-                tell(player, "started");
+                tell(player, "started", title(profile), Component.translatable(site.furnitureKey()));
+                if (site == RelocationSite.HERMIT) tell(player, "shroomlight");
             }
             StoryNpcService.snapshot(npc, r);
             data.setDirty();
         } else if (command.equals("move_cancel") && expected.equals("settle")) {
             sendHome(player.server, r, npc, false);
-            tell(player, "cancelled");
+            tell(player, "cancelled", title(profile));
         } else if (command.equals("move_return") && expected.equals("again")) {
             sendHome(player.server, r, npc, true);
-            tell(player, "returned");
+            tell(player, "returned", title(profile));
         }
+    }
+
+    private static Component title(String profile) {
+        return Component.translatable("npc." + profile.replace(':', '.') + ".title");
     }
 
     private static void tell(ServerPlayer player, String key, Object... args) {
@@ -171,26 +190,26 @@ public final class NpcRelocation {
         for (String field : ADDRESS) if (from.contains(field)) to.put(field, from.get(field).copy());
     }
 
-    private static void settle(ChangedEntity npc, CompoundTag r, BlockPos loom, BlockPos station) {
+    private static void settle(ChangedEntity npc, CompoundTag r, BlockPos anchor, BlockPos station) {
         if (!r.contains(ORIGINAL)) {
             var origin = new CompoundTag();
             copyAddress(r, origin);
             r.put(ORIGINAL, origin);
         }
         r.remove(MOVING);
-        r.putLong("Loom", loom.asLong());
+        if (StigerTailorService.PROFILE_ID.equals(r.getString("Profile"))) r.putLong("Loom", anchor.asLong());
         r.putString("Dimension", npc.level().dimension().location().toString());
         var feet = Vec3.atBottomCenterOf(station);
         r.putDouble("HomeX", feet.x);
         r.putDouble("HomeY", feet.y);
         r.putDouble("HomeZ", feet.z);
-        int radius = TailorWorkshop.RADIUS;
-        r.putDouble("MinX", loom.getX() - radius);
-        r.putDouble("MaxX", loom.getX() + radius + 1);
-        r.putDouble("MinZ", loom.getZ() - radius);
-        r.putDouble("MaxZ", loom.getZ() + radius + 1);
-        r.putDouble("MinY", loom.getY() - 1);
-        r.putDouble("MaxY", loom.getY() + 4);
+        int radius = RelocationSite.RADIUS;
+        r.putDouble("MinX", anchor.getX() - radius);
+        r.putDouble("MaxX", anchor.getX() + radius + 1);
+        r.putDouble("MinZ", anchor.getZ() - radius);
+        r.putDouble("MaxZ", anchor.getZ() + radius + 1);
+        r.putDouble("MinY", station.getY() - 1);
+        r.putDouble("MaxY", station.getY() + 4);
         copyAddress(r, npc.getPersistentData().getCompound(StructureResidentGoal.DATA));
         StructureResidentGoal.changeStation(npc, null);
         NaturalCampService.markWantsStation(npc);
@@ -198,10 +217,10 @@ public final class NpcRelocation {
 
     static boolean canTakeOrder(ChangedEntity npc, ServerPlayer player) {
         var r = record(npc);
-        if (r == null || !r.contains(ORIGINAL)) return true;
+        if (r == null || !r.contains(ORIGINAL) || !StigerTailorService.PROFILE_ID.equals(r.getString("Profile"))) return true;
         var level = player.serverLevel();
         if (level.dimension().location().toString().equals(r.getString("Dimension"))
-                && TailorWorkshop.nearestLoom(level, BlockPos.of(r.getLong("Loom")), 0) != null) return true;
+                && RelocationSite.TAILOR.nearest(level, BlockPos.of(r.getLong("Loom")), 0) != null) return true;
         tell(player, "closed");
         return false;
     }
@@ -221,7 +240,7 @@ public final class NpcRelocation {
         StructureResidentGoal.clearEscort(npc.getPersistentData());
     }
 
-    // A remote workshop need not be loaded. Retire the old generation immediately and
+    // A remote home need not be loaded. Retire the old generation immediately and
     // let the normal story recovery path place the actor when the destination loads.
     private static void sendHome(MinecraftServer server, CompoundTag r, ChangedEntity npc, boolean original) {
         var data = StoryNpcData.get(server);
@@ -274,7 +293,7 @@ public final class NpcRelocation {
                     if (visitor.level().dimension().location().toString().equals(origin.getString("Dimension"))
                             && visitor.distanceToSqr(origin.getDouble("HomeX"), origin.getDouble("HomeY"), origin.getDouble("HomeZ")) <= 36
                             && visitors.add(visitor.getUUID()) && !data.notifiedVisitors.contains(visitor.getUUID())) {
-                        visitor.displayClientMessage(Component.translatable(PREFIX + "gone"), true);
+                        visitor.displayClientMessage(Component.translatable(PREFIX + "gone", title(r.getString("Profile"))), true);
                     }
                 }
             }

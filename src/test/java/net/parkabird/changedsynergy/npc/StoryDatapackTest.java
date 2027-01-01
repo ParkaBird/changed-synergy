@@ -39,18 +39,54 @@ class StoryDatapackTest {
     }
 
     @Test
+    void relocationHasOneSitePerStandaloneCharacterAndNoCampChiefs() throws Exception {
+        var expected = Map.of(
+                "stiger_tailor", RelocationSite.TAILOR, "lab_researcher", RelocationSite.RESEARCHER,
+                "area_zero_x112", RelocationSite.SUBJECT, "inverted_crib_resident", RelocationSite.HERMIT,
+                "crimson_abode_resident", RelocationSite.HOSTESS);
+        var directory = Path.of("src/main/resources/data/changed_synergy/story_npcs");
+        for (var entry : expected.entrySet()) {
+            var json = JsonParser.parseString(Files.readString(directory.resolve(entry.getKey() + ".json"))).getAsJsonObject();
+            assertFalse(json.get("chief").getAsBoolean());
+            assertEquals(entry.getValue(), RelocationSite.forProfile("changed_synergy:" + entry.getKey()));
+        }
+        try (var files = Files.list(directory)) {
+            for (var file : files.filter(p -> p.toString().endsWith(".json")).toList()) {
+                if (JsonParser.parseString(Files.readString(file)).getAsJsonObject().get("chief").getAsBoolean())
+                    assertNull(RelocationSite.forProfile("changed_synergy:" + file.getFileName().toString().replace(".json", "")));
+            }
+        }
+        assertNull(RelocationSite.forProfile("custom:lab_researcher"));
+        for (String language : List.of("en_us", "zh_cn", "ru_ru")) {
+            var file = Path.of("src/main/resources/assets/changed_synergy/lang", language + ".json");
+            var text = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+            for (String role : expected.keySet()) {
+                for (String suffix : List.of(".title", ".move_hint")) {
+                    String key = "npc.changed_synergy." + role + suffix;
+                    assertTrue(text.has(key) && !text.get(key).getAsString().isBlank(), language + " " + key);
+                }
+            }
+        }
+    }
+
+    @Test
     void relocationIndexRestoresBothEscortsAndWorkshopsUnderTheirOriginalKeys() {
         var data = new StoryNpcData();
         for (String key : List.of("home", "following", "workshop")) {
             var record = new CompoundTag();
             record.putString("Key", key);
-            record.putString("Profile", "changed_synergy:stiger_tailor");
+            record.putString("Profile", switch (key) {
+                case "following" -> AreaZeroSubject.ID;
+                case "workshop" -> StigerTailorService.PROFILE_ID;
+                default -> NetherEncounterService.WARPED_RESIDENT_ID;
+            });
             record.putString("Dimension", "minecraft:overworld");
             if (!key.equals("home")) record.putUUID("Host", UUID.randomUUID());
             data.records.put(key, record);
         }
         data.records.get("following").putBoolean("Moving", true);
         var workshop = data.records.get("workshop");
+        workshop.putUUID("Host", data.records.get("following").getUUID("Host"));
         var home = new CompoundTag();
         home.putString("Dimension", "minecraft:overworld");
         home.putDouble("HomeX", -12.5);

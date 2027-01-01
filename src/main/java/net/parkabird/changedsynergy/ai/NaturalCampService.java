@@ -308,7 +308,8 @@ public final class NaturalCampService {
             mob.goalSelector.addGoal(0,new PlayerOutpostGoal.FireEscape(mob));
     }
     static boolean available(ChangedEntity mob) {
-        return restsHere(mob) && inHomeDimension(mob) && net.parkabird.changedsynergy.ChangedSynergyConfig.COMMON.naturalCampRoutines.get()
+        return restsHere(mob) && !StructureResidentGoal.migrating(mob) && inHomeDimension(mob)
+                && net.parkabird.changedsynergy.ChangedSynergyConfig.COMMON.naturalCampRoutines.get()
                 && CreatureLifeMemory.enabled(mob) && !mob.isNoAi() && mob.isAlive() && mob.getUnderlyingPlayer()==null
                 && !followingOwner(mob) && !PlayerOutpostService.hasAssignment(mob)
                 && !mob.isLeashed() && !CreaturePeerInteractionService.active(mob)
