@@ -34,6 +34,8 @@
     "SurvivalProtocolTakeoverMixin",
     "CampfireFoodRecipeMixin",
     "CompanionFishingSpeedMixin",
+    "CompanionBowSlotMixin",
+    "CompanionSkeletonBowMixin",
     "OutpostContainerOpenersMixin",
     "PiglinWrappedTargetMixin",
     "TransfurVariantInstanceDataMixin",

@@ -8,6 +8,7 @@ import net.ltxprogrammer.changed.data.AccessorySlotType;
 import net.ltxprogrammer.changed.data.AccessorySlots;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
 import net.ltxprogrammer.changed.init.ChangedRegistry;
+import net.parkabird.changedsynergy.ai.CompanionBow;
 import net.parkabird.changedsynergy.ai.CreatureArmorService;
 import net.parkabird.changedsynergy.compat.curios.CuriosCompat;
 import net.parkabird.changedsynergy.init.ChangedSynergyMenus;
@@ -759,6 +760,13 @@ public final class BondedCreatureInventoryMenu extends AbstractContainerMenu {
                 int x,
                 int y) {
             super(container, containerSlot, x, y);
+        }
+
+        @Override
+        public void setChanged() {
+            super.setChanged();
+            if (pet != null && !pet.level().isClientSide)
+                CompanionBow.playerEdited(pet, container, getContainerSlot());
         }
 
         @Override

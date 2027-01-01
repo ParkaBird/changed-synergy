@@ -3,6 +3,7 @@ package net.parkabird.changedsynergy.mixin;
 import net.ltxprogrammer.changed.entity.ChangedEntity;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
+import net.parkabird.changedsynergy.ai.CompanionBow;
 import net.parkabird.changedsynergy.ai.LatexCreatureCombatRules;
 import net.parkabird.changedsynergy.ai.LatexSocialMemory;
 import net.parkabird.changedsynergy.ai.BondedPetSettings;
@@ -32,6 +33,10 @@ public abstract class SocialTargetGuardMixin {
             CallbackInfo callback) {
         ChangedEntity mob = (ChangedEntity)(Object)this;
         if (mob.level().isClientSide) {
+            return;
+        }
+        if (target != null && CompanionBow.convertedBy(mob, target)) {
+            callback.cancel();
             return;
         }
         if (!net.parkabird.changedsynergy.compat.TrueTransfurPvpGuard.allows(mob, target)) {

@@ -1,6 +1,7 @@
 package net.parkabird.changedsynergy.event;
 
 import net.parkabird.changedsynergy.ai.CreatureGrabService;
+import net.parkabird.changedsynergy.ai.CompanionBowGoal;
 
 import java.util.HashMap;
 import java.util.Comparator;
@@ -237,6 +238,8 @@ public final class LatexSocialEvents {
             mob.goalSelector.addGoal(10, new net.parkabird.changedsynergy.ai.HostileArmGrabGoal(mob));
         }
         // Keep door and companion guards after optional mods rebuild native selectors, too.
+        if (personalSocial && mob.goalSelector.getAvailableGoals().stream().noneMatch(g -> g.getGoal() instanceof CompanionBowGoal))
+            mob.goalSelector.addGoal(0, new CompanionBowGoal(mob));
         if (personalSocial && mob.goalSelector.getAvailableGoals().stream().noneMatch(wrapped -> wrapped.getGoal()
                 instanceof net.parkabird.changedsynergy.ai.CompanionAutoEatGoal))
             mob.goalSelector.addGoal(-2,new net.parkabird.changedsynergy.ai.CompanionAutoEatGoal(mob));

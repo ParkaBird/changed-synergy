@@ -35,6 +35,7 @@ import net.parkabird.changedsynergy.ChangedSynergyMod;
 import net.parkabird.changedsynergy.event.NpcDispositionEvents;
 import net.parkabird.changedsynergy.init.ChangedSynergyGameRules;
 import net.parkabird.changedsynergy.world.inventory.BondedCreatureInventory;
+import net.parkabird.changedsynergy.world.inventory.BondedInventoryService;
 
 /** Shared checks and direct interactions for creature equipment. */
 @Mod.EventBusSubscriber(modid = ChangedSynergyMod.MOD_ID)
@@ -178,8 +179,7 @@ public final class CreatureArmorService {
 
     /**
      * Includes ordinary and modded melee weapons which advertise positive
-     * main-hand attack damage. Bows, crossbows and shields remain outside this
-     * interaction even when another mod adds attributes to them.
+     * main-hand attack damage. Ranged weapons and shields never count as melee weapons.
      */
     public static boolean isMeleeWeapon(ItemStack stack) {
         if (stack.isEmpty()
@@ -201,6 +201,7 @@ public final class CreatureArmorService {
     /** Changed can remove a bonded body before its ordinary equipment-drop pass. */
     public static void dropBondedEquipment(ChangedEntity creature) {
         if (creature.level().isClientSide) return;
+        CompanionBow.forget(creature);
         CompanionAutoEatGoal.cleanup(creature);
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             ItemStack equipped = creature.getItemBySlot(slot);
@@ -214,14 +215,18 @@ public final class CreatureArmorService {
         }
     }
 
+    private static boolean isWeapon(ItemStack stack) {
+        return CompanionBow.isRangedWeapon(stack) || isMeleeWeapon(stack);
+    }
+
     /** Consumes shift+equipment interactions, including refusals, before native handlers. */
     public static boolean handleInteraction(PlayerInteractEvent.EntityInteract event) {
         ItemStack offered = event.getItemStack();
         ArmorItem armor = offered.getItem() instanceof ArmorItem item ? item : null;
-        boolean weapon = armor == null && isMeleeWeapon(offered);
+        boolean weapon = armor == null && isWeapon(offered);
         boolean retrieveWeapon = offered.isEmpty()
                 && event.getTarget() instanceof ChangedEntity candidate
-                && isMeleeWeapon(candidate.getMainHandItem())
+                && isWeapon(candidate.getMainHandItem())
                 && !(candidate.getMainHandItem().hasTag()
                         && candidate.getMainHandItem().getTag().getBoolean(
                                 "ChangedSynergyTemporaryGatheringTool"));
@@ -258,13 +263,18 @@ public final class CreatureArmorService {
             return true;
         }
         if (weapon || retrieveWeapon) {
+            if (CompanionBow.isRangedWeapon(offered) && !BondedInventoryService.canAccess(player, creature)) {
+                tell(player, true, "requires_inventory");
+                return true;
+            }
             // A provisioner's displayed work tool is only a temporary copy.
             // Restore the real main hand before deciding whether it is free.
             GatheringToolPresentation.restore(creature);
         }
         if (retrieveWeapon) {
             ItemStack removed = creature.getMainHandItem();
-            if (!isMeleeWeapon(removed)) return true;
+            if (!isWeapon(removed)) return true;
+            CompanionBow.forget(creature);
             creature.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
             player.getInventory().placeItemBackInInventory(removed);
             return true;
@@ -278,7 +288,7 @@ public final class CreatureArmorService {
         ItemStack held = player.getItemInHand(event.getHand());
         boolean valid = !held.isEmpty()
                 && (weapon
-                        ? isMeleeWeapon(held)
+                        ? isWeapon(held)
                                 && creature.isItemAllowedInSlot(held, slot)
                         : held.getItem() == armor
                                 && held.canEquip(slot, creature)
@@ -305,6 +315,7 @@ public final class CreatureArmorService {
         }
         creature.setDropChance(slot, 2.0F);
         creature.setPersistenceRequired();
+        if (weapon) CompanionBow.equipped(creature, equipped);
         // setItemSlot already invokes vanilla's equip sound and equipment synchronization.
         if (!weapon) {
             player.displayClientMessage(Component.translatable(

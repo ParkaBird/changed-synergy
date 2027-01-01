@@ -80,6 +80,17 @@ Organic creatures respect the same neutral species relations as other creatures,
 
 The relationship wheel's group-play option calls available contacts within fourteen blocks to briefly approach and react. Sneaking selects a quiet shared rest instead. The activity has its own thirty-second cooldown, and play's affection gains still use the care cooldown and allowance. Social signals prompt a brief reaction from available contacts within twelve blocks and line of sight. Sleeping, occupied or fighting creatures do not interrupt those activities to respond.
 
+## Equipping a bow or crossbow
+
+Once you can open a creature's inventory, put arrows in its 24 storage slots. Sneak and right-click the idle creature with a bow or crossbow to equip it. If it already holds a weapon, sneak and right-click with an empty hand to take that weapon back first.
+
+The creature uses the first compatible stack in slot order. Place tipped, spectral or latex arrows ahead of ordinary arrows to use them first. When a latex arrow completes a transformation, the shooter stops attacking that target. A hit that only adds transfur progress won’t end the fight.
+
+- **Bow** — The creature switches to melee when its target comes within three blocks. Infinity saves ordinary arrows only and requires at least one in storage.
+- **Crossbow** — The creature keeps aiming at close range until its target lands a melee hit within three blocks. It uses one arrow per load, even with Multishot. Quick Charge and Piercing work as usual. A loaded crossbow stays loaded when put away.
+
+Both weapons lose durability when fired. Once out of ammunition, the creature also switches to melee. It prefers a sword, then an axe or trident, and fights empty-handed if it has none. If the bag is full and there’s no weapon to swap, it keeps the ranged weapon without firing. It returns to its original weapon when ammunition is available and the target retreats to at least five blocks or combat ends. Taking that weapon out or changing it yourself ends automatic switching.
+
 ## Tools for companion work
 
 Companion mining uses the actual pickaxe's mining speed and Efficiency. Fortune and Silk Touch affect the harvested items; successful mining wears the stored tool normally. Fishing uses Lure to shorten the wait and Luck of the Sea to affect catches. Under default timing, a cast takes eight seconds without Lure, or two seconds with Lure III.
