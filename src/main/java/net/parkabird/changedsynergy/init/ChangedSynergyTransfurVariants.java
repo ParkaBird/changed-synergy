@@ -1,5 +1,7 @@
 package net.parkabird.changedsynergy.init;
 
+import net.ltxprogrammer.changed.entity.ChangedEntity;
+import net.ltxprogrammer.changed.entity.beast.LatexTaur;
 import net.ltxprogrammer.changed.entity.variant.TransfurVariant;
 import net.ltxprogrammer.changed.init.ChangedRegistry;
 import net.minecraftforge.registries.DeferredRegister;
@@ -8,6 +10,7 @@ import net.minecraftforge.registries.RegisterEvent;
 import net.minecraftforge.registries.ForgeRegistry;
 import net.minecraftforge.registries.MissingMappingsEvent;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EntityType;
 import net.parkabird.changedsynergy.ChangedSynergyMod;
 import net.parkabird.changedsynergy.entity.LatexSilkMoth;
 import net.parkabird.changedsynergy.entity.LatexSwordfish;
@@ -83,21 +86,19 @@ public final class ChangedSynergyTransfurVariants {
             REGISTRY.register("form_latex_muntjac/female", () -> TransfurVariant.Builder
                     .<LatexMuntjacFemale>of(ChangedSynergyEntities.LATEX_MUNTJAC_FEMALE).build());
 
+    // Changed's rideable() grants Access Chest to the player carrying the pack.
+    private static <T extends ChangedEntity & LatexTaur<T>> TransfurVariant.Builder<T> taur(
+            RegistryObject<EntityType<T>> type) {
+        return TransfurVariant.Builder.of(type).quadrupedal().cameraZOffset(7.0F / 16.0F).rideable();
+    }
+
     public static final RegistryObject<TransfurVariant<LatexCervineFusionTaur>> LATEX_CERVINE_FUSION_TAUR_MALE =
-            REGISTRY.register("form_latex_cervine_fusion_taur/male", () -> TransfurVariant.Builder
-                    .<LatexCervineFusionTaur>of(ChangedSynergyEntities.LATEX_CERVINE_FUSION_TAUR_MALE)
-                    .quadrupedal()
-                    .cameraZOffset(7.0F / 16.0F)
-                    .rideable()
-                    .build());
+            REGISTRY.register("form_latex_cervine_fusion_taur/male",
+                    () -> taur(ChangedSynergyEntities.LATEX_CERVINE_FUSION_TAUR_MALE).build());
 
     public static final RegistryObject<TransfurVariant<LatexCervineFusionTaur>> LATEX_CERVINE_FUSION_TAUR_FEMALE =
-            REGISTRY.register("form_latex_cervine_fusion_taur/female", () -> TransfurVariant.Builder
-                    .<LatexCervineFusionTaur>of(ChangedSynergyEntities.LATEX_CERVINE_FUSION_TAUR_FEMALE)
-                    .quadrupedal()
-                    .cameraZOffset(7.0F / 16.0F)
-                    .rideable()
-                    .build());
+            REGISTRY.register("form_latex_cervine_fusion_taur/female",
+                    () -> taur(ChangedSynergyEntities.LATEX_CERVINE_FUSION_TAUR_FEMALE).build());
 
     public static final RegistryObject<TransfurVariant<LatexSpottedHyena>> LATEX_SPOTTED_HYENA_MALE =
             REGISTRY.register("form_latex_spotted_hyena/male", () -> TransfurVariant.Builder
@@ -108,9 +109,7 @@ public final class ChangedSynergyTransfurVariants {
                     .<LatexSpottedHyena>of(ChangedSynergyEntities.LATEX_SPOTTED_HYENA_FEMALE).build());
 
     public static final RegistryObject<TransfurVariant<LatexSpidtaur>> LATEX_SPIDTAUR =
-            REGISTRY.register("form_latex_spidtaur", () -> TransfurVariant.Builder
-                    .<LatexSpidtaur>of(ChangedSynergyEntities.LATEX_SPIDTAUR)
-                    .quadrupedal()
+            REGISTRY.register("form_latex_spidtaur", () -> taur(ChangedSynergyEntities.LATEX_SPIDTAUR)
                     .canClimb()
                     .extraHands()
                     .nightVision()
