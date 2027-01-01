@@ -48,6 +48,19 @@ public final class CreatureNavigationSafety {
 
     private CreatureNavigationSafety() {}
 
+    /** Check once per land search, including random strolls and automatic path recomputations. */
+    public static boolean avoidCampDrops(ChangedEntity mob) {
+        if (mob.getUnderlyingPlayer() != null || mob.getTarget() != null
+                || !(mob.level() instanceof ServerLevel level)
+                || !(mob.getNavigation() instanceof net.minecraft.world.entity.ai.navigation.GroundPathNavigation)) return false;
+        if (PlayerOutpostService.hasAssignment(mob)) {
+            var home = PlayerOutpostData.get(level.getServer()).byMember(mob.getUUID()).orElse(null);
+            var member = home == null ? null : home.members.get(mob.getUUID());
+            return member != null && member.role != PlayerOutpostData.Role.CREW && PlayerOutpostService.operational(mob);
+        }
+        return NaturalCampService.member(mob) && !NaturalCampService.followingOwner(mob);
+    }
+
     public static boolean canShrinkPathWidthToSingleBlock(float bbWidth) {
         return bbWidth < MAX_SINGLE_BLOCK_DOOR_WIDTH;
     }

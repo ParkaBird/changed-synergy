@@ -149,8 +149,8 @@ public final class NaturalCampSleepGoal extends Goal {
             if (standToBed.size() >= 32) break;
         }
         if (standToBed.isEmpty()) return false;
-        Path path = NaturalCampService.pathAny(mob, standToBed.keySet(), 1);
-        if (NaturalCampService.canApproach(mob, path)) {
+        Path path = CreatureTaskNavigation.campPath(mob, standToBed.keySet(), 1);
+        if (path != null) {
             BlockPos pathTarget = path.getTarget();
             BlockPos chosenStand = pathTarget;
             BlockPos chosenBed = standToBed.get(pathTarget);
@@ -195,7 +195,7 @@ public final class NaturalCampSleepGoal extends Goal {
         } else if (shoreStage && access != null) {
             mob.getNavigation().moveTo(access.getX() + 0.5D, access.getY(), access.getZ() + 0.5D, WALK_SPEED);
         } else if (!closeEnoughToLieDown(bed) && access != null) {
-            CreatureTaskNavigation.moveTo(mob, access, 1, WALK_SPEED);
+            CreatureTaskNavigation.moveToCamp(mob, access, 1, WALK_SPEED);
         } else {
             mob.getNavigation().stop();
         }
@@ -271,7 +271,7 @@ public final class NaturalCampSleepGoal extends Goal {
             // Wide walkers aim half a block past a node's center. With an extra block
             // of tolerance the navigator can finish just outside the bedside radius.
             int accuracy = mob.getBbWidth() > 1.0F && mob.distanceToSqr(Vec3.atBottomCenterOf(access)) < 9.0D ? 0 : 1;
-            if (!CreatureTaskNavigation.moveTo(mob, access, accuracy, WALK_SPEED)) {
+            if (!CreatureTaskNavigation.moveToCamp(mob, access, accuracy, WALK_SPEED)) {
                 if (!retargetAlternateApproach()) {
                     stalledTicks = MAX_STALLED_TICKS;
                     return;
@@ -287,7 +287,7 @@ public final class NaturalCampSleepGoal extends Goal {
         List<BlockPos> stands = approachSpots(level, mob, bed);
         for (BlockPos stand : stands) {
             if (stand.equals(access)) continue;
-            if (CreatureTaskNavigation.moveTo(mob, stand, 1, WALK_SPEED)) {
+            if (CreatureTaskNavigation.moveToCamp(mob, stand, 1, WALK_SPEED)) {
                 access = stand;
                 return true;
             }
@@ -335,11 +335,7 @@ public final class NaturalCampSleepGoal extends Goal {
     }
 
     private boolean nearBlock(BlockPos pos, double horizontalSqr) {
-        if (pos == null) return false;
-        double dx = mob.getX() - (pos.getX() + 0.5D);
-        double dy = mob.getY() - pos.getY();
-        double dz = mob.getZ() - (pos.getZ() + 0.5D);
-        return dy > -0.35D && dy < 1.35D && dx * dx + dz * dz <= horizontalSqr;
+        return pos != null && CreatureTaskNavigation.atPlace(mob, pos, horizontalSqr);
     }
 
     static List<BlockPos> approachSpots(ServerLevel level, ChangedEntity mob, BlockPos bed) {

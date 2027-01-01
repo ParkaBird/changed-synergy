@@ -64,6 +64,8 @@ public final class PlayerOutpostGoal extends Goal {
     private int harvestTicks;
     private float miningProgress;
     private BlockPos destination;
+    private Path homePath;
+    private long nextHomeSearch;
     private ServerPlayer crewOwner;
     private LivingEntity crewTarget;
     private int repath;
@@ -106,6 +108,7 @@ public final class PlayerOutpostGoal extends Goal {
                 || !PlayerOutpostWorkGoal.allowsGather(member))) return false;
         if (member.role == Role.SUPPLY && level.getGameTime() < nextAttemptTick) return false;
         startedRole = member.role;
+        homePath = null;
         crewOwner = null;
         crewTarget = null;
         if (member.role == Role.CREW) {
@@ -132,22 +135,37 @@ public final class PlayerOutpostGoal extends Goal {
         }
         if (destination == null) {
             if (member.role == Role.HOLD && member.holdPosition != null) destination = member.holdPosition;
-            else if (member.role == Role.RETURN || member.role == Role.RETREAT || member.role == Role.GUARD
-                    || !(member.role == Role.SUPPLY ? outpost.workContains(mob.blockPosition())
-                            : outpost.contains(mob.blockPosition()))) destination = homeStand(level);
+            else if (needsHomeStand()) destination = homeStand(level);
         }
         if (member.role == Role.SUPPLY) member.workStatus = harvest != null ? "harvesting" : hasCargo(mob) ? "returning" : "idle";
         if (destination == null) {
             if (member.role == Role.SUPPLY) nextAttemptTick = level.getGameTime() + 100L;
             return false;
         }
-        if (member.role == Role.RETURN && mob.distanceToSqr(Vec3.atCenterOf(destination)) < 16.0D) {
+        if (member.role == Role.RETURN && reachedDestination()) {
             PlayerOutpostData.get(level.getServer()).role(outpost, member.id, Role.RESIDENT, mob.blockPosition());
             return false;
         }
-        return mob.distanceToSqr(Vec3.atCenterOf(destination)) > 5.0D
+        return !reachedDestination()
                 || harvest != null
                 || hasCargo(mob);
+    }
+
+    private boolean needsHomeStand() {
+        return switch (member.role) {
+            case RETURN, RETREAT, GUARD -> true;
+            case SUPPLY -> !outpost.workContains(mob.blockPosition());
+            case RESIDENT -> !outpost.contains(mob.blockPosition())
+                    || (Math.abs(mob.getY() - outpost.marker.getY()) > 2.5D
+                    && !PlayerOutpostRestGoal.sleepTime(mob) && !PlayerOutpostRestGoal.isResting(mob)
+                    && !PlayerOutpostMealGoal.wantsMeal(mob));
+            default -> false;
+        };
+    }
+
+    private boolean reachedDestination() {
+        return homePath != null ? CreatureTaskNavigation.atPlace(mob, destination, 2.25D)
+                : mob.distanceToSqr(Vec3.atCenterOf(destination)) <= 5.0D;
     }
 
     @Override
@@ -169,8 +187,8 @@ public final class PlayerOutpostGoal extends Goal {
                 && (harvestBlock == null || outpost.gatherContains(harvestBlock))
                 && (fishingSite == null || outpost.gatherContains(fishingSite.water()))
                 && (fish == null || fish.isAlive() && outpost.gatherContains(fish.blockPosition()))
-                && (member.role == Role.CREW
-                        || mob.distanceToSqr(Vec3.atCenterOf(destination)) > 5.0D
+                && (member.role == Role.CREW || member.role == Role.RETURN
+                        || !reachedDestination()
                         || harvest != null || hasCargo(mob));
     }
 
@@ -192,6 +210,7 @@ public final class PlayerOutpostGoal extends Goal {
                     CompanionToolEffects.gatheringPickaxe(mob, mob.level().getBlockState(harvestBlock)).stack());
         }
         mob.getNavigation().stop();
+        if (homePath != null) mob.getNavigation().moveTo(homePath, SPEED);
     }
 
     @Override
@@ -294,15 +313,15 @@ public final class PlayerOutpostGoal extends Goal {
             nextAttemptTick = level.getGameTime() + 100L;
         }
         if (destination == null) { mob.getNavigation().stop(); return; }
-        if (member.role == Role.RETURN
-                && mob.distanceToSqr(Vec3.atCenterOf(destination)) < 16.0D) {
+        if (member.role == Role.RETURN && reachedDestination()) {
             PlayerOutpostData.get(level.getServer()).role(outpost, member.id, Role.RESIDENT, mob.blockPosition());
             return;
         }
         if (--repath <= 0) {
             repath = 10;
-            boolean routed = walkTo(mob, destination, destination.getY(), SPEED);
-            if (member.role == Role.CREW) member.workStatus = routed ? "following" : "unreachable";
+            if (homePath != null) {
+                if (!CreatureTaskNavigation.moveToCamp(mob, destination, 0, SPEED)) remainingTicks = 0;
+            } else walkTo(mob, destination, destination.getY(), SPEED);
         }
     }
 
@@ -320,6 +339,7 @@ public final class PlayerOutpostGoal extends Goal {
         }
         clearHarvest();
         destination = null;
+        homePath = null;
         crewOwner = null;
         crewTarget = null;
         startedRole = null;
@@ -491,29 +511,26 @@ public final class PlayerOutpostGoal extends Goal {
     }
 
     private BlockPos homeStand(ServerLevel level) {
+        if (level.getGameTime() < nextHomeSearch || !canNavigate(mob)) return null;
         BlockPos marker = outpost.marker;
-        BlockPos best = null;
-        double bestDistance = Double.MAX_VALUE;
+        var sameFloor = new LinkedHashSet<BlockPos>();
+        var steps = new LinkedHashSet<BlockPos>();
         for (int dy = -1; dy <= 1; dy++) {
             for (int dx = -2; dx <= 2; dx++) {
                 for (int dz = -2; dz <= 2; dz++) {
                     if (dx == 0 && dz == 0) continue;
                     BlockPos pos = marker.offset(dx, dy, dz);
-                    if (!level.hasChunkAt(pos)
-                            || !level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()
-                            || !level.getBlockState(pos.above()).getCollisionShape(level, pos.above()).isEmpty()
-                            || !level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP)
-                            || Idle.unsafe(level.getBlockState(pos.below()))
-                            || onCampfire(level, mob.getBoundingBox().move(Vec3.atBottomCenterOf(pos).subtract(mob.position())))) continue;
-                    double distance = mob.blockPosition().distSqr(pos);
-                    if (distance < bestDistance) {
-                        bestDistance = distance;
-                        best = pos;
-                    }
+                    if (!NaturalCampService.walkableSurface(level, mob, pos)
+                            || Idle.unsafe(level.getBlockState(pos.below()))) continue;
+                    (dy == 0 ? sameFloor : steps).add(pos);
                 }
             }
         }
-        return best;
+        homePath = CreatureTaskNavigation.campPath(mob, sameFloor, 0);
+        if (homePath == null) homePath = CreatureTaskNavigation.campPath(mob, steps, 0);
+        if (homePath != null) return homePath.getTarget();
+        nextHomeSearch = level.getGameTime() + 60L + Math.floorMod(mob.getId(), 20);
+        return null;
     }
 
     /** Distant camp tasks can be approached in native pathfinding-sized segments. */
@@ -940,7 +957,7 @@ public final class PlayerOutpostGoal extends Goal {
             for (int radius = 0; radius <= 3; radius++) {
                 for (int dx = -radius; dx <= radius; dx++) for (int dz = -radius; dz <= radius; dz++) {
                     if (Math.max(Math.abs(dx), Math.abs(dz)) != radius) continue;
-                    for (int dy = -2; dy <= 2; dy++) {
+                    for (int dy : FLOOR_ORDER) {
                         BlockPos point = origin.offset(dx, dy, dz);
                         if (!region.contains(Vec3.atCenterOf(point)) || !camp.workContains(point) || !level.hasChunkAt(point)
                                 || !level.getFluidState(point).isEmpty()
@@ -957,6 +974,8 @@ public final class PlayerOutpostGoal extends Goal {
             }
             return null;
         }
+
+        private static final int[] FLOOR_ORDER = {0, 1, -1, 2, -2};
 
         static boolean unsafe(BlockState state) {
             return state.is(Blocks.MAGMA_BLOCK) || state.is(Blocks.CACTUS) || state.is(Blocks.SWEET_BERRY_BUSH)

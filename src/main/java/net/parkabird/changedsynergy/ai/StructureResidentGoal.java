@@ -337,7 +337,7 @@ public final class StructureResidentGoal extends Goal {
     @Override public boolean requiresUpdateEveryTick() { return true; }
 
     @Override public void tick() {
-        if (ticks++ % 40 == 0) CreatureTaskNavigation.moveTo(mob, BlockPos.containing(home), 1, .35);
+        if (ticks++ % 40 == 0) CreatureTaskNavigation.moveToCamp(mob, BlockPos.containing(home), 1, .35);
         if (ticks % 20 == 0) {
             if (mob.position().distanceToSqr(lastProgress) >= .25) {
                 stalledTicks = 0;
@@ -492,7 +492,7 @@ public final class StructureResidentGoal extends Goal {
         @Override public void tick() {
             if (ticks++ % 40 == 0) {
                 var home = NaturalCampService.homeAnchor(mob);
-                if (!CreatureTaskNavigation.moveTo(mob, BlockPos.containing(home), 1, .30D)) ticks = 300;
+                if (!CreatureTaskNavigation.moveToCamp(mob, BlockPos.containing(home), 1, .30D)) ticks = 300;
             }
         }
 

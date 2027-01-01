@@ -167,7 +167,7 @@ public final class NaturalCampGoal extends Goal {
         for(var candidate:points) {
             boolean openFire=level.getBlockState(candidate).getBlock() instanceof CampfireBlock;
             var places=new ArrayList<BlockPos>();
-            for(var p:BlockPos.betweenClosed(candidate.offset(-8,-2,-8),candidate.offset(8,2,8))) {
+            for(var p:BlockPos.betweenClosed(candidate.offset(-8,-1,-8),candidate.offset(8,1,8))) {
                 if(!bounds.contains(Vec3.atCenterOf(p))
                         || (openFire && p.distSqr(candidate)<4) || !level.hasChunkAt(p))continue;
                 if (occupied.contains(p)) continue;
@@ -180,7 +180,7 @@ public final class NaturalCampGoal extends Goal {
             }
             places.sort(Comparator.<BlockPos>comparingInt(p->CreatureRestPlaces.rank(level,p)).thenComparingDouble(p->p.distSqr(candidate)));
             for(var pos:places) {
-                if(CreatureRestPlaces.rank(level,pos)<=2) {
+                if(pos.getY()==candidate.getY()) {
                     if(preferredToFire.size()<24)preferredToFire.putIfAbsent(pos, candidate);
                 } else if(fallbackToFire.size()<24) {
                     fallbackToFire.putIfAbsent(pos, candidate);
@@ -193,12 +193,12 @@ public final class NaturalCampGoal extends Goal {
     private boolean tryMealRoute(java.util.Map<BlockPos, BlockPos> seatToFire) {
         if(seatToFire.isEmpty())return false;
         for(var seat:seatToFire.keySet()) {
-            if(mob.distanceToSqr(Vec3.atCenterOf(seat))<=4.0D) {
+            if(CreatureTaskNavigation.atPlace(mob,seat,2.25D)) {
                 target=seat;fire=seatToFire.get(seat);initialPath=null;return true;
             }
         }
-        var path=NaturalCampService.pathAny(mob, seatToFire.keySet(), 1);
-        if (NaturalCampService.canApproach(mob, path)) {
+        var path=CreatureTaskNavigation.campPath(mob, seatToFire.keySet(), 1);
+        if (path!=null) {
             var chosen=path.getTarget();
             var candidateFire=seatToFire.get(chosen);
             if(candidateFire==null)candidateFire=seatToFire.values().iterator().next();
@@ -220,7 +220,7 @@ public final class NaturalCampGoal extends Goal {
         CreatureComfortGoal.endSeatedActivity(mob);
         if(mob.isPassenger()&&mob.getVehicle() instanceof net.ltxprogrammer.changed.entity.SeatEntity&&!CompanionSeatingService.commandedSeat(mob))mob.stopRiding();
         if(work==Work.MEAL && target!=null)ACTIVE_MEALS.put(mob,target);
-        if(work==Work.MEAL && initialPath!=null && target!=null && mob.distanceToSqr(Vec3.atCenterOf(target))>4.0D)mob.getNavigation().moveTo(initialPath,MEAL_WALK_SPEED);
+        if(work==Work.MEAL && initialPath!=null && target!=null && !CreatureTaskNavigation.atPlace(mob,target,2.25D))mob.getNavigation().moveTo(initialPath,MEAL_WALK_SPEED);
         else mob.getNavigation().stop();
         initialPath=null;
     }
@@ -259,8 +259,9 @@ public final class NaturalCampGoal extends Goal {
             }
             return;
         }
-        double reachSq=work==Work.MEAL?4.0D:6.0D;
-        if(mob.distanceToSqr(Vec3.atCenterOf(target))>reachSq) {
+        boolean arrived = work==Work.MEAL ? CreatureTaskNavigation.atPlace(mob,target,2.25D)
+                : mob.distanceToSqr(Vec3.atCenterOf(target))<=6.0D;
+        if(!arrived) {
             if(work==Work.MEAL) {
                 if(ticks%20==0) {
                     double movedSqr=lastPos==null?1.0D:mob.position().distanceToSqr(lastPos);
@@ -270,7 +271,7 @@ public final class NaturalCampGoal extends Goal {
                 if(stalledTicks>=MAX_STALLED_TICKS)return;
                 if ((mob.getNavigation().isDone() || stalledTicks >= 40) && ticks % 15 == 1 && PlayerOutpostGoal.canNavigate(mob)) {
                     // Ordinary walk + failure backoff — avoid accuracy-0 grinding into blocked cells.
-                    if(!CreatureTaskNavigation.moveTo(mob,target,1,MEAL_WALK_SPEED))stalledTicks=Math.min(MAX_STALLED_TICKS,stalledTicks+20);
+                    if(!CreatureTaskNavigation.moveToCamp(mob,target,1,MEAL_WALK_SPEED))stalledTicks=Math.min(MAX_STALLED_TICKS,stalledTicks+20);
                 }
             } else if(ticks%40==1 && !CreatureTaskNavigation.moveTo(mob,target,1,.35))ticks=300;
             return;

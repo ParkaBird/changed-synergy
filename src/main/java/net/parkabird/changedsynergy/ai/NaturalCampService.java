@@ -176,8 +176,11 @@ public final class NaturalCampService {
         var end = path.getEndNode();
         if (end == null || path.getNodeCount() < 2) return false;
         int targetY = path.getTarget().getY();
-        return Math.abs(end.y - targetY) + 2 <= Math.abs(mob.getBlockY() - targetY)
-                && end.asBlockPos().distSqr(path.getTarget()) < mob.blockPosition().distSqr(path.getTarget());
+        return advancesToFloor(mob.getBlockY(), end.y, targetY, mob.blockPosition().distSqr(path.getTarget()),
+                end.asBlockPos().distSqr(path.getTarget()));
+    }
+    static boolean advancesToFloor(int startY, int endY, int targetY, double startDistanceSqr, double endDistanceSqr) {
+        return Math.abs(endY - targetY) + 2 <= Math.abs(startY - targetY) && endDistanceSqr < startDistanceSqr;
     }
 
     public static boolean hasActiveMealCall(ChangedEntity mob){

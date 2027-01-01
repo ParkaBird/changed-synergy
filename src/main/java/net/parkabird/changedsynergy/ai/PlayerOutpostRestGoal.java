@@ -140,8 +140,8 @@ public final class PlayerOutpostRestGoal extends Goal {
             }
         }
         if (standToPlace.isEmpty()) return null;
-        Path path = mob.getNavigation().createPath(standToPlace.keySet(), 1);
-        if (path != null && path.canReach()) {
+        Path path = CreatureTaskNavigation.campPath(mob, standToPlace.keySet(), 1);
+        if (path != null) {
             BlockPos pathTarget = path.getTarget();
             BlockPos chosenStand = pathTarget;
             BlockPos chosenPlace = standToPlace.get(pathTarget);
@@ -163,11 +163,7 @@ public final class PlayerOutpostRestGoal extends Goal {
     }
 
     private boolean nearBedOrSeat(BlockPos pos) {
-        if (pos == null) return false;
-        double dx = mob.getX() - (pos.getX() + 0.5D);
-        double dy = mob.getY() - pos.getY();
-        double dz = mob.getZ() - (pos.getZ() + 0.5D);
-        return dy > -0.5D && dy < 1.5D && dx * dx + dz * dz <= 5.25D;
+        return pos != null && CreatureTaskNavigation.atPlace(mob, pos, 3.0625D);
     }
 
     @Override public boolean canContinueToUse() {
@@ -235,12 +231,12 @@ public final class PlayerOutpostRestGoal extends Goal {
                 return;
             }
         }
-        boolean arrived = nearBedOrSeat(bed) || (access != null && nearBedOrSeat(access));
+        boolean arrived = nearBedOrSeat(bed) || (access != null && CreatureTaskNavigation.atPlace(mob, access, 2.25D));
         if (!arrived) {
             if (--repath <= 0) {
                 repath = 20;
                 BlockPos navTarget = access != null ? access : bed;
-                if (!CreatureTaskNavigation.moveTo(mob, navTarget, 1, 0.30D)) remaining = 0;
+                if (!CreatureTaskNavigation.moveToCamp(mob, navTarget, 0, 0.30D)) remaining = 0;
             }
             return;
         }

@@ -23,6 +23,8 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.level.pathfinder.NodeEvaluator;
+import net.minecraft.world.level.pathfinder.Node;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -48,6 +50,8 @@ public abstract class LabTablePathfindingMixin extends NodeEvaluator {
     @Unique
     private static final ThreadLocal<Integer> CROUCH_PLAN_BASE_Y = new ThreadLocal<>();
 
+    @Unique private boolean changedSynergy$avoidCampDrops;
+
     @Inject(
             method = {
                 "prepare(Lnet/minecraft/world/level/PathNavigationRegion;Lnet/minecraft/world/entity/Mob;)V",
@@ -57,6 +61,8 @@ public abstract class LabTablePathfindingMixin extends NodeEvaluator {
             remap = false)
     private void changedSynergy$planTallCrouchClearance(
             PathNavigationRegion region, Mob walker, CallbackInfo callback) {
+        changedSynergy$avoidCampDrops = walker instanceof ChangedEntity resident
+                && CreatureNavigationSafety.avoidCampDrops(resident);
         if (!CompanionOpenDoorGoal.isCrouchPlanning()) return;
         // Standing height 2.0 already uses entityHeight=2; still shrink so 2-block doors clear.
         if (this.entityHeight >= 2) this.entityHeight = 2;
@@ -68,6 +74,26 @@ public abstract class LabTablePathfindingMixin extends NodeEvaluator {
             this.entityWidth = 1;
         }
         this.entityDepth = this.entityWidth;
+    }
+
+    // Reject one-way drops during expansion so A* can still choose a longer staircase.
+    @Inject(method = {"getNeighbors([Lnet/minecraft/world/level/pathfinder/Node;Lnet/minecraft/world/level/pathfinder/Node;)I",
+            "m_6065_([Lnet/minecraft/world/level/pathfinder/Node;Lnet/minecraft/world/level/pathfinder/Node;)I"},
+            at = @At("RETURN"), cancellable = true, remap = false)
+    private void changedSynergy$avoidLedges(Node[] neighbors, Node from, CallbackInfoReturnable<Integer> callback) {
+        if (!changedSynergy$avoidCampDrops) return;
+        int count = callback.getReturnValueI(), kept = 0;
+        for (int i = 0; i < count; i++) {
+            Node next = neighbors[i];
+            if (from.y - next.y > 1 && next.type != BlockPathTypes.WATER) {
+                BlockPos foot = next.asBlockPos();
+                if (!level.getBlockState(foot).is(BlockTags.CLIMBABLE)
+                        && !level.getBlockState(foot.above()).is(BlockTags.CLIMBABLE)
+                        && !level.getBlockState(from.asBlockPos()).is(BlockTags.CLIMBABLE)) continue;
+            }
+            neighbors[kept++] = next;
+        }
+        if (kept != count) callback.setReturnValue(kept);
     }
 
     @Inject(

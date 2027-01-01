@@ -38,6 +38,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.parkabird.changedsynergy.ChangedSynergyConfig;
@@ -76,6 +77,7 @@ public final class PlayerOutpostMealGoal extends Goal {
     private BlockPos place;
     private int remaining;
     private int repath;
+    private Path initialPath;
     private int seatedTicks;
     private boolean pillow;
     private boolean seated;
@@ -132,9 +134,8 @@ public final class PlayerOutpostMealGoal extends Goal {
         fire = campfire(level, outpost);
         if (fire == null) return false;
         bodyWidth = Math.max(mob.getBbWidth(), ChangedAddonCompat.alphaRenderScale(mob) * 0.65D);
-        place = selectPlace(level, true);
-        pillow = place != null;
-        if (place == null) place = selectPlace(level, false);
+        place = selectPlace(level);
+        pillow = place != null && PlayerOutpostRestGoal.isRestPoint(level.getBlockState(place));
         if (place == null) mob.getPersistentData().putLong(UNAVAILABLE_UNTIL, level.getGameTime() + 200L);
         return place != null;
     }
@@ -153,9 +154,8 @@ public final class PlayerOutpostMealGoal extends Goal {
         foodStand = fetchingFood ? PlayerOutpostWorkGoal.approach(mob, outpost, level, outpost.storage) : null;
         fetchingFood &= foodStand != null;
         foodStore = outpost.storage;
-        if (requested(level, outpost, mob))
-            mob.getPersistentData().putLong(REQUEST, outpost.mealRequestedAt);
-        else mob.getPersistentData().putLong(GATHER_DAY, day(level));
+        if (!fetchingFood && initialPath != null) mob.getNavigation().moveTo(initialPath, WALK_SPEED);
+        initialPath = null;
         claims(level).put(place, new Claim(mob.getUUID(), level.getGameTime() + MAX_DURATION + 20, bodyWidth));
         mob.getPersistentData().putLong(PLACE, place.asLong());
         ACTIVE.add(mob);
@@ -183,7 +183,7 @@ public final class PlayerOutpostMealGoal extends Goal {
         if (fetchingFood) {
             if (outpost.storage == null || !outpost.storage.equals(foodStore) || !level.hasChunkAt(outpost.storage)) { fetchingFood = false; return; }
             if (mob.distanceToSqr(Vec3.atBottomCenterOf(foodStand)) > 2.0D) {
-                if (!walkTo(foodStand, foodStand.getY())) fetchingFood = false;
+                if (!walkTo(foodStand)) fetchingFood = false;
                 return;
             }
             Container storage = PlayerOutpostData.container(level, outpost.storage);
@@ -204,9 +204,8 @@ public final class PlayerOutpostMealGoal extends Goal {
             if (ate && --restAfterMeal <= 0) remaining = 0;
             return;
         }
-        double y = place.getY() + (pillow ? 0.32D : 0.0D);
-        if (mob.distanceToSqr(place.getX() + 0.5D, y, place.getZ() + 0.5D) > 1.6D) {
-            if (!walkTo(place, y)) remaining = 0;
+        if (!CreatureTaskNavigation.atPlace(mob, place, 1.6D)) {
+            if (!walkTo(place)) remaining = 0;
             return;
         }
         mob.getNavigation().stop();
@@ -229,6 +228,8 @@ public final class PlayerOutpostMealGoal extends Goal {
         if (!(mob.getVehicle() instanceof SeatEntity seat)) { remaining = 0; return; }
         mob.getPersistentData().putUUID(SEAT, seat.getUUID());
         seated = true;
+        if (requested(level, outpost, mob)) mob.getPersistentData().putLong(REQUEST, outpost.mealRequestedAt);
+        else mob.getPersistentData().putLong(GATHER_DAY, day(level));
         status("meal_sit");
         mob.getLookControl().setLookAt(fire.getX() + 0.5D, fire.getY() + 0.75D, fire.getZ() + 0.5D);
         ServerPlayer owner = level.getServer().getPlayerList().getPlayer(outpost.owner);
@@ -240,6 +241,7 @@ public final class PlayerOutpostMealGoal extends Goal {
     @Override public void stop() {
         mob.getNavigation().stop();
         cleanup(mob);
+        if (!seated && remaining <= 0) mob.getPersistentData().putLong(UNAVAILABLE_UNTIL, mob.level().getGameTime() + 60L);
         remaining = 0;
         seated = false;
         place = null;
@@ -249,10 +251,10 @@ public final class PlayerOutpostMealGoal extends Goal {
 
     @Override public boolean requiresUpdateEveryTick() { return true; }
 
-    private boolean walkTo(BlockPos destination, double y) {
+    private boolean walkTo(BlockPos destination) {
         if (--repath > 0) return true;
         repath = PATH_RETRY_TICKS;
-        return PlayerOutpostGoal.walkTo(mob, destination, y, WALK_SPEED);
+        return CreatureTaskNavigation.moveToCamp(mob, destination, 0, WALK_SPEED);
     }
 
     private boolean available(boolean allowSeat) {
@@ -317,31 +319,40 @@ public final class PlayerOutpostMealGoal extends Goal {
                 && !state.getValue(CampfireBlock.WATERLOGGED) ? pos : null;
     }
 
-    private BlockPos selectPlace(ServerLevel level, boolean onPillow) {
+    private BlockPos selectPlace(ServerLevel level) {
+        initialPath = null;
         List<BlockPos> candidates = new ArrayList<>();
-        if (onPillow) {
-            PlayerOutpostData.get(level.getServer()).refreshRestPlaces(level, outpost);
-            for (BlockPos point : outpost.restPoints)
-                if (!claimed(level, point) && safePlace(level, point, true)) candidates.add(point);
-        } else for (BlockPos cursor : BlockPos.betweenClosed(fire.offset(-8, -2, -8), fire.offset(8, 2, 8))) {
+        PlayerOutpostData.get(level.getServer()).refreshRestPlaces(level, outpost);
+        for (BlockPos point : outpost.restPoints)
+            if (!claimed(level, point) && safePlace(level, point, true)) candidates.add(point);
+        for (BlockPos cursor : BlockPos.betweenClosed(fire.offset(-8, -1, -8), fire.offset(8, 1, 8))) {
             if (!claimed(level, cursor) && safePlace(level, cursor, false)) candidates.add(cursor.immutable());
         }
         double angle = Math.toRadians(Math.floorMod(mob.getUUID().hashCode(), 360));
         double radius = Math.min(5.5D, 3.0D + bodyWidth / 2.0D);
         Vec3 preferred = Vec3.atCenterOf(fire).add(Math.cos(angle) * radius, 0.0D, Math.sin(angle) * radius);
-        candidates.sort(Comparator.<BlockPos>comparingInt(pos -> CreatureRestPlaces.rank(level,pos))
+        candidates.sort(Comparator.<BlockPos>comparingInt(pos -> seatPriority(level, pos))
                 .thenComparingDouble(pos -> Vec3.atCenterOf(pos).distanceToSqr(preferred)));
-        // ponytail: at most eight local path probes per attempt; no world-wide work-site search.
-        for (int index = 0; index < Math.min(8, candidates.size()); index++) {
-            BlockPos pos = candidates.get(index);
-            var path = mob.getNavigation().createPath(pos, 0);
-            if (path != null && path.canReach()) return pos;
+        // One bounded search per tier, with seats on the fire's floor first.
+        for (int i = 0; i < candidates.size();) {
+            BlockPos first = candidates.get(i);
+            int end = i + 1;
+            int priority = seatPriority(level, first);
+            while (end < candidates.size() && seatPriority(level, candidates.get(end)) == priority) end++;
+            initialPath = CreatureTaskNavigation.campPath(mob, candidates.subList(i, Math.min(end, i + 8)), 0);
+            if (initialPath != null) return initialPath.getTarget();
+            i = end;
         }
         return null;
     }
 
+    private int seatPriority(ServerLevel level, BlockPos pos) {
+        return (pos.getY() == fire.getY() ? 0 : 3) + CreatureRestPlaces.rank(level, pos);
+    }
+
     private boolean safePlace(ServerLevel level, BlockPos pos, boolean onPillow) {
-        if (!outpost.contains(pos) || !level.hasChunkAt(pos) || !level.hasChunkAt(pos.above(4))) return false;
+        if (Math.abs(pos.getY() - fire.getY()) > 1 || !outpost.contains(pos)
+                || !level.hasChunkAt(pos) || !level.hasChunkAt(pos.above(4))) return false;
         double width = bodyWidth;
         double dx = pos.getX() - fire.getX(), dz = pos.getZ() - fire.getZ();
         double distance = dx * dx + dz * dz;
